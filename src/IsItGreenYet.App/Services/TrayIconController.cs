@@ -64,7 +64,9 @@ internal sealed class TrayIconController : IDisposable
     private readonly TrayIconPalette? _palette;
 
     private Drawing.Icon? _currentIcon;
-    private (OverallState State, bool Badge)? _shownIcon;
+
+    /// <summary>目前圖示有沒有角標；null 是還沒設過圖示。圖示固定，只有角標會變。</summary>
+    private bool? _shownBadge;
 
     /// <summary>最近一次套用的快照：換語言時用它重組 tooltip。</summary>
     private MonitorSnapshot? _appliedSnapshot;
@@ -140,8 +142,8 @@ internal sealed class TrayIconController : IDisposable
             _notifyIcon.ContextMenuStrip = menu;
             _notifyIcon.MouseClick += OnMouseClick;
 
-            // 先有圖示與 tooltip 再顯示：NotifyIcon 沒有圖示時不會加進系統匣。還沒有快照時是無資料、沒有角標（spec §7.3 第 4 列）。
-            ApplyIcon(OverallState.NoData, badge: false);
+            // 先有圖示與 tooltip 再顯示：NotifyIcon 沒有圖示時不會加進系統匣。還沒有快照時沒有角標。
+            ApplyIcon(badge: false);
             ApplyTooltip(InitialTooltip);
             _notifyIcon.Visible = true;
         }
@@ -194,7 +196,7 @@ internal sealed class TrayIconController : IDisposable
         }
     }
 
-    /// <summary>依快照更新圖示與 tooltip（UI 執行緒）。圖示只在整體狀態或角標改變時重畫。</summary>
+    /// <summary>依快照更新圖示與 tooltip（UI 執行緒）。圖示固定，只在角標改變時重畫；tooltip 寫進行中與失敗的數量。</summary>
     internal void ApplySnapshot(MonitorSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -205,7 +207,7 @@ internal sealed class TrayIconController : IDisposable
 
         _appliedSnapshot = snapshot;
         var summary = snapshot.Summary;
-        ApplyIcon(summary.State, badge: summary.Issues != ConnectionIssue.None);
+        ApplyIcon(badge: summary.Issues != ConnectionIssue.None);
 
         DateTimeOffset? local = snapshot.LastUpdatedUtc is { } updated
             ? TimeZoneInfo.ConvertTime(updated, _time.LocalTimeZone)
@@ -318,18 +320,21 @@ internal sealed class TrayIconController : IDisposable
         }
     }
 
-    /// <summary>狀態或角標改變時才重畫；新圖示設好之後才釋放舊的（同 SAM），舊的 HICON 不會留著。</summary>
-    private void ApplyIcon(OverallState state, bool badge)
+    /// <summary>
+    /// 角標改變時才重畫；新圖示設好之後才釋放舊的（同 SAM），舊的 HICON 不會留著。
+    /// 大小用系統小圖示的大小（系統匣圖示的大小），讓系統匣不必再縮放。
+    /// </summary>
+    private void ApplyIcon(bool badge)
     {
-        if (_notifyIcon is null || _palette is null || _shownIcon == (state, badge))
+        if (_notifyIcon is null || _palette is null || _shownBadge == badge)
         {
             return;
         }
 
         var previous = _currentIcon;
-        _currentIcon = TrayIconFactory.Create(state, badge, _palette);
+        _currentIcon = TrayIconFactory.Create(badge, _palette, Forms.SystemInformation.SmallIconSize.Width);
         _notifyIcon.Icon = _currentIcon;
-        _shownIcon = (state, badge);
+        _shownBadge = badge;
         previous?.Dispose();
     }
 

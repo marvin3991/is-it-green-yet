@@ -8,7 +8,7 @@ namespace IsItGreenYet.Core.Tests.Engine;
 /// <summary>
 /// 算成失敗的鍵，最後結論那一組裡最新的一筆失敗不在最近一次 E4 第 1 頁時，每 <see cref="Tuning.FailingRunRecheck"/> 用 E6 重查一次
 /// （規格沒有這一項，見 docs/spec-deviations.md）：在 GitHub 上被刪掉的失敗 run 只有 E6 會回 404，
-/// 不重查的話它一直是那個鍵的最後結論，系統匣一直是紅色。
+/// 不重查的話它一直是那個鍵的最後結論，一直算失敗。
 /// </summary>
 public class MonitorEngineFailingRecheckTests
 {

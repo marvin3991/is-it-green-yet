@@ -442,7 +442,7 @@ public sealed partial class MonitorEngine
     /// 算成失敗的鍵（failing）要重查的 run，每個鍵最多一筆（規格沒有這一項，見 docs/spec-deviations.md）：
     /// lastDecisive 組裡決定性結論是失敗的 run 中最新的一筆；組裡有任何一筆失敗在最近一次 E4 第 1 頁時不查，
     /// E4 回應裡有它就表示還在，這一組一定還算失敗。同一組裡成功、取消的 run 不查：刪掉它們不會改變這一組的結論。
-    /// 在 GitHub 上被刪掉的 run 不會再出現在 E4，只有 E6 會回 404；不重查的話它一直是那個鍵的最後結論，系統匣一直是紅色。
+    /// 在 GitHub 上被刪掉的 run 不會再出現在 E4，只有 E6 會回 404；不重查的話它一直是那個鍵的最後結論，一直算失敗。
     /// 查到 404 之後換下一筆：同一組較舊的失敗，或較舊一組的結論。
     /// </summary>
     private HashSet<long> FailingRecheckCandidates(RepoInfo repo, IReadOnlyList<long> latestPage)

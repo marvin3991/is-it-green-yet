@@ -25,7 +25,7 @@ internal sealed record CliOutput(int SchemaVersion, string State, int ExitCode, 
     public const int CurrentSchemaVersion = 1;
 }
 
-/// <summary>§10.6 的退出碼。1 &gt; 2 &gt; 0 的順序和系統匣一致（P1 §7.3）。</summary>
+/// <summary>§10.6 的退出碼。1 &gt; 2 &gt; 0 的順序和 App 的整體狀態一致（P1 §7.3）。</summary>
 internal static class CliExitCode
 {
     public const int Success = 0;

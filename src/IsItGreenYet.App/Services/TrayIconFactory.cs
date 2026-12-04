@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using IsItGreenYet.Core;
-using IsItGreenYet.Core.Models;
 using Drawing = System.Drawing;
 using Drawing2D = System.Drawing.Drawing2D;
 using Imaging = System.Drawing.Imaging;
@@ -9,28 +8,16 @@ using Media = System.Windows.Media;
 namespace IsItGreenYet.App.Services;
 
 /// <summary>
-/// 系統匣圖示用的顏色，全部取自 Design.xaml 既有的 token（spec §16.1：不新增任何顏色；§16.2 的對應）。
+/// 系統匣角標用的顏色，全部取自 Design.xaml 既有的 token（spec §16.1：不新增任何顏色）。
 /// </summary>
 internal sealed record TrayIconPalette(
-    Drawing.Color Failure,
-    Drawing.Color Pending,
-    Drawing.Color Success,
-    Drawing.Color NoData,
-    Drawing.Color Glyph,
     Drawing.Color BadgeBackground,
     Drawing.Color BadgeMark)
 {
-    private const string DangerKey = "Brush.Danger";
     private const string WarningKey = "Brush.Warning";
-    private const string AccentKey = "Brush.Accent";
-    private const string MutedKey = "Brush.Text.Muted";
-    private const string AccentForegroundKey = "Brush.Accent.Foreground";
     private const string WindowBackgroundKey = "Brush.Window.Background";
 
-    /// <summary>
-    /// 從 WPF 資源取色：失敗 Danger、進行中 Warning、全部成功 Accent、無資料 Text Muted（spec §7.3），
-    /// 形狀用 Accent Foreground（spec §12），角標是 Window Background 底加 Warning 色「!」（spec §7.3）。
-    /// </summary>
+    /// <summary>從 WPF 資源取色：角標是 Window Background 底加 Warning 色的外圈與「!」（spec §7.3）。</summary>
     /// <param name="findResource">例如 <c>Application.TryFindResource</c>；找不到時回 null。</param>
     /// <exception cref="InvalidOperationException">找不到其中一個色彩資源，或它不是單色筆刷。</exception>
     public static TrayIconPalette FromResources(Func<object, object?> findResource)
@@ -38,11 +25,6 @@ internal sealed record TrayIconPalette(
         ArgumentNullException.ThrowIfNull(findResource);
 
         return new TrayIconPalette(
-            Failure: ColorOf(DangerKey),
-            Pending: ColorOf(WarningKey),
-            Success: ColorOf(AccentKey),
-            NoData: ColorOf(MutedKey),
-            Glyph: ColorOf(AccentForegroundKey),
             BadgeBackground: ColorOf(WindowBackgroundKey),
             BadgeMark: ColorOf(WarningKey));
 
@@ -51,76 +33,46 @@ internal sealed record TrayIconPalette(
                 ? Drawing.Color.FromArgb(color.A, color.R, color.G, color.B)
                 : throw new InvalidOperationException($"找不到系統匣圖示要用的色彩資源 {key}。");
     }
-
-    public Drawing.Color Fill(OverallState state) => state switch
-    {
-        OverallState.Failure => Failure,
-        OverallState.Pending => Pending,
-        OverallState.Success => Success,
-        _ => NoData,
-    };
 }
 
 /// <summary>
-/// 系統匣的狀態圖示（spec §12、§7.3、§16.2），沿用 SAM 的做法：GDI+ 畫 <see cref="Tuning.TrayIconSize"/> 見方的點陣圖、
-/// GetHicon 後 Clone、立即 DestroyIcon。
+/// 系統匣圖示：固定用 App 圖示 <c>Assets/app.ico</c>（和 exe 同一份，由 tools/generate-icon.ps1 產生），不隨整體狀態改變
+/// （2026-12-05 起，和 spec §12、§7.3 不同，見 docs/spec-deviations.md）。有連線問題時右下角疊加角標。
+/// 沿用 SAM 的做法：GDI+ 畫點陣圖、GetHicon 後 Clone、立即 DestroyIcon。
 /// </summary>
 /// <remarks>
 /// <para>
-/// 圓角方塊填狀態色，上面用 Accent Foreground 畫形狀：失敗 ✕、進行中或排隊三點、全部成功 ✓、無資料短橫線。
-/// 形狀一律用線段與圓畫，不用文字，也不只靠顏色區分。有連線問題時，右下角疊加深色小圓加 Warning 色「!」。
+/// 圖示畫成系統小圖示的大小（100% 縮放 16、125% 20、150% 24），直接取 app.ico 裡同樣大小的那一格，
+/// 系統匣不必再縮放，小尺寸的字形才清楚。app.ico 沒有那個大小時取最接近的一格縮放。
 /// </para>
 /// <para>
-/// 以下座標都在邊長 <see cref="Tuning.TrayIconSize"/>（32）的格線上，筆畫與間距是設計選擇：
-/// 系統匣在 100% 縮放時把圖示縮成 16×16、150% 時縮成 24×24，筆畫 4 縮小後約 2 px／3 px，三個點之間還留得下空隙。
+/// 角標的座標在邊長 <see cref="Tuning.TrayIconSize"/>（32）的格線上，畫的時候依實際大小縮放。筆畫與間距是設計選擇。
 /// 不做動畫（spec §12、Q21）。
 /// </para>
 /// </remarks>
 internal static class TrayIconFactory
 {
-    private const int IconSize = Tuning.TrayIconSize;
+    /// <summary>App 圖示（組件名稱是 csproj 的 AssemblyName，同 ToastWindow 標頭用的那一份）。</summary>
+    private static readonly Uri AppIconUri = new("pack://application:,,,/IsItGreenYet;component/Assets/app.ico", UriKind.Absolute);
 
-    /// <summary>圓角方塊的圓角半徑（同 SAM 的 8）。</summary>
-    private const float CornerRadius = 8f;
-
-    private const float QuarterTurn = 90f;
-
-    /// <summary>格線中心（✕、三點、短橫線都以這裡為中心）。</summary>
-    private const float Center = IconSize / 2f;
-
-    /// <summary>✕、✓、短橫線的筆畫粗細。</summary>
-    private const float GlyphStroke = 4f;
-
-    /// <summary>✕ 兩臂與短橫線的端點離中心各 5.5（短橫線加上兩端圓頭後全長 15）。</summary>
-    private const float CrossHalf = 5.5f;
-
-    private const float DashHalf = 5.5f;
-
-    /// <summary>✓ 的三個點：左端、轉折、右端。</summary>
-    private static readonly Drawing.PointF[] CheckPoints = [new(8.5f, 16.5f), new(13.5f, 21.5f), new(23.5f, 11.5f)];
-
-    /// <summary>三點「…」：半徑 2.5、間距 7.5，點與點之間留 2.5 的空隙，縮到 16×16 時仍分得開。</summary>
-    private const float DotRadius = 2.5f;
-
-    private const float DotSpacing = 7.5f;
+    /// <summary>角標座標的格線邊長。</summary>
+    private const float Grid = Tuning.TrayIconSize;
 
     /// <summary>角標的圓心與半徑：外圈貼齊右下角。</summary>
-    private const float BadgeCenter = IconSize - BadgeRadius - BadgeRing;
+    private const float BadgeCenter = Grid - BadgeRadius - BadgeRing;
 
     private const float BadgeRadius = 7f;
 
-    /// <summary>角標外圈用狀態色描一圈：在深色工作列上也看得出角標的輪廓，也和形狀隔開。</summary>
+    /// <summary>
+    /// 角標外圈：在深色工作列上也看得出角標的輪廓，也和底下的圖示隔開。
+    /// 用和「!」相同的 Warning 色：App 圖示的外框是 Accent 青色，青色外圈會和外框黏在一起。
+    /// </summary>
     private const float BadgeRing = 1.5f;
 
     /// <summary>
-    /// 有角標時形狀往左上移，讓出右下角：形狀不縮小、也幾乎不被角標蓋到（✕ 的右下端只少掉一點圓頭）。
-    /// </summary>
-    private const float BadgeGlyphShift = 5f;
-
-    /// <summary>
     /// 「!」的直線（上端、下端）與下方的點。含圓頭後直線佔格線 18–24、點佔 26–29，上下都離圓邊 1.5（= BadgeRadius 7 − 圓心離角標中心 4 − 半徑 1.5）。
-    /// 中間空 2 格（24–26）：100% 縮放縮成 16×16 時一格是半個像素，這 2 格剛好是一整列像素，
-    /// 直線和點才不會糊成一條；150% 縮成 24×24 時也還有一列。
+    /// 中間空 2 格（24–26）：畫成 16×16 時一格是半個像素，這 2 格剛好是一整列像素，
+    /// 直線和點才不會糊成一條；畫成 24×24 時也還有一列。
     /// </summary>
     private const float MarkStroke = 3f;
 
@@ -137,11 +89,12 @@ internal static class TrayIconFactory
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(IntPtr handle);
 
-    /// <summary>建立狀態圖示。呼叫端負責 Dispose。</summary>
+    /// <summary>建立系統匣圖示。呼叫端負責 Dispose。</summary>
     /// <param name="badge">有連線問題（未登入、全域暫停、離線、持續 5xx、API 版本錯誤，spec §7.3）時疊加角標。</param>
-    public static Drawing.Icon Create(OverallState state, bool badge, TrayIconPalette palette)
+    /// <param name="size">邊長（像素），系統小圖示的大小。</param>
+    public static Drawing.Icon Create(bool badge, TrayIconPalette palette, int size)
     {
-        using var bitmap = Render(state, badge, palette);
+        using var bitmap = Render(badge, palette, size);
 
         // GetHicon 產生的是未受管理的控制代碼，Clone 出獨立副本後必須立刻銷毀，否則會漏 GDI 物件（同 SAM）。
         var handle = bitmap.GetHicon();
@@ -157,37 +110,37 @@ internal static class TrayIconFactory
     }
 
     /// <summary>畫出圖示的點陣圖（<see cref="Create"/> 與預覽共用）。呼叫端負責 Dispose。</summary>
-    internal static Drawing.Bitmap Render(OverallState state, bool badge, TrayIconPalette palette)
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> 不是正數。</exception>
+    /// <exception cref="InvalidOperationException">找不到 App 圖示的資源。</exception>
+    internal static Drawing.Bitmap Render(bool badge, TrayIconPalette palette, int size)
     {
         ArgumentNullException.ThrowIfNull(palette);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
 
-        var bitmap = new Drawing.Bitmap(IconSize, IconSize, Imaging.PixelFormat.Format32bppArgb);
+        var bitmap = new Drawing.Bitmap(size, size, Imaging.PixelFormat.Format32bppArgb);
         try
         {
             using var graphics = Drawing.Graphics.FromImage(bitmap);
             graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias;
+            graphics.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBicubic;
 
-            // 像素中心在 (i + 0.5, i + 0.5)：格線座標 16 剛好是兩個像素的交界，形狀才會對稱。
+            // 像素中心在 (i + 0.5, i + 0.5)：格線座標 16 剛好是兩個像素的交界，角標才會對稱。
             graphics.PixelOffsetMode = Drawing2D.PixelOffsetMode.HighQuality;
             graphics.Clear(Drawing.Color.Transparent);
 
-            var fill = palette.Fill(state);
-            using (var background = new Drawing.SolidBrush(fill))
-            using (var square = RoundedSquare())
+            using (var frame = LoadAppIconFrame(size))
+            using (var attributes = new Imaging.ImageAttributes())
             {
-                graphics.FillPath(background, square);
+                // app.ico 沒有剛好這個大小時（自訂縮放比例）要縮放：邊緣取樣用鏡像的像素，不然最外一圈會和圖外的透明混成半透明。
+                attributes.SetWrapMode(Drawing2D.WrapMode.TileFlipXY);
+                graphics.DrawImage(frame, new Drawing.Rectangle(0, 0, size, size), 0, 0, frame.Width, frame.Height, Drawing.GraphicsUnit.Pixel, attributes);
             }
 
             if (badge)
             {
-                graphics.TranslateTransform(-BadgeGlyphShift, -BadgeGlyphShift);
-                DrawGlyph(graphics, state, palette.Glyph);
-                graphics.ResetTransform();
-                DrawBadge(graphics, fill, palette);
-            }
-            else
-            {
-                DrawGlyph(graphics, state, palette.Glyph);
+                var scale = size / Grid;
+                graphics.ScaleTransform(scale, scale);
+                DrawBadge(graphics, palette);
             }
 
             return bitmap;
@@ -199,36 +152,36 @@ internal static class TrayIconFactory
         }
     }
 
-    private static void DrawGlyph(Drawing.Graphics graphics, OverallState state, Drawing.Color color)
+    /// <summary>
+    /// app.ico 裡最接近 <paramref name="size"/> 的一格（ICO 裡的 PNG 原樣解碼，保留透明度）。呼叫端負責 Dispose。
+    /// </summary>
+    private static Drawing.Bitmap LoadAppIconFrame(int size)
     {
-        using var pen = RoundPen(color, GlyphStroke);
-        using var brush = new Drawing.SolidBrush(color);
-        switch (state)
+        System.Windows.Resources.StreamResourceInfo? resource;
+        try
         {
-            case OverallState.Failure:
-                graphics.DrawLine(pen, Center - CrossHalf, Center - CrossHalf, Center + CrossHalf, Center + CrossHalf);
-                graphics.DrawLine(pen, Center + CrossHalf, Center - CrossHalf, Center - CrossHalf, Center + CrossHalf);
-                break;
-            case OverallState.Pending:
-                foreach (var offset in (ReadOnlySpan<float>)[-DotSpacing, 0f, DotSpacing])
-                {
-                    FillCircle(graphics, brush, Center + offset, Center, DotRadius);
-                }
-
-                break;
-            case OverallState.Success:
-                graphics.DrawLines(pen, CheckPoints);
-                break;
-            default:
-                graphics.DrawLine(pen, Center - DashHalf, Center, Center + DashHalf, Center);
-                break;
+            resource = System.Windows.Application.GetResourceStream(AppIconUri);
         }
+        catch (System.IO.IOException ex)
+        {
+            // 找不到資源時丟的是 IOException；改成呼叫端會處理的 InvalidOperationException（建構時降級成一般視窗，之後只寫 error.log）。
+            throw new InvalidOperationException("找不到 App 圖示的資源 Assets/app.ico。", ex);
+        }
+
+        if (resource is null)
+        {
+            throw new InvalidOperationException("找不到 App 圖示的資源 Assets/app.ico。");
+        }
+
+        using var stream = resource.Stream;
+        using var icon = new Drawing.Icon(stream, size, size);
+        return icon.ToBitmap();
     }
 
-    /// <summary>右下角的角標：先用狀態色描外圈（隔開底下的形狀），再畫深色圓與 Warning 色的「!」（直線＋點，不用文字）。</summary>
-    private static void DrawBadge(Drawing.Graphics graphics, Drawing.Color ring, TrayIconPalette palette)
+    /// <summary>右下角的角標：先用 Warning 色描外圈（隔開底下的圖示），再畫深色圓與 Warning 色的「!」（直線＋點，不用文字）。</summary>
+    private static void DrawBadge(Drawing.Graphics graphics, TrayIconPalette palette)
     {
-        using (var ringBrush = new Drawing.SolidBrush(ring))
+        using (var ringBrush = new Drawing.SolidBrush(palette.BadgeMark))
         {
             FillCircle(graphics, ringBrush, BadgeCenter, BadgeCenter, BadgeRadius + BadgeRing);
         }
@@ -238,33 +191,16 @@ internal static class TrayIconFactory
             FillCircle(graphics, background, BadgeCenter, BadgeCenter, BadgeRadius);
         }
 
-        using var markPen = RoundPen(palette.BadgeMark, MarkStroke);
+        using var markPen = new Drawing.Pen(palette.BadgeMark, MarkStroke)
+        {
+            StartCap = Drawing2D.LineCap.Round,
+            EndCap = Drawing2D.LineCap.Round,
+        };
         using var markBrush = new Drawing.SolidBrush(palette.BadgeMark);
         graphics.DrawLine(markPen, BadgeCenter, MarkTop, BadgeCenter, MarkBottom);
         FillCircle(graphics, markBrush, BadgeCenter, MarkDotY, MarkDotRadius);
     }
 
-    private static Drawing.Pen RoundPen(Drawing.Color color, float width) => new(color, width)
-    {
-        StartCap = Drawing2D.LineCap.Round,
-        EndCap = Drawing2D.LineCap.Round,
-        LineJoin = Drawing2D.LineJoin.Round,
-    };
-
     private static void FillCircle(Drawing.Graphics graphics, Drawing.Brush brush, float centerX, float centerY, float radius) =>
         graphics.FillEllipse(brush, centerX - radius, centerY - radius, radius * 2, radius * 2);
-
-    /// <summary>填滿整張點陣圖的圓角方塊；四個角各畫四分之一圓弧（GDI+ 的角度從 3 點鐘方向順時針算）。</summary>
-    private static Drawing2D.GraphicsPath RoundedSquare()
-    {
-        const float diameter = CornerRadius * 2;
-        const float far = IconSize - diameter;
-        var path = new Drawing2D.GraphicsPath();
-        path.AddArc(0, 0, diameter, diameter, 2 * QuarterTurn, QuarterTurn);
-        path.AddArc(far, 0, diameter, diameter, 3 * QuarterTurn, QuarterTurn);
-        path.AddArc(far, far, diameter, diameter, 0, QuarterTurn);
-        path.AddArc(0, far, diameter, diameter, QuarterTurn, QuarterTurn);
-        path.CloseFigure();
-        return path;
-    }
 }
