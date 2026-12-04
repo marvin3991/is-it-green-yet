@@ -103,7 +103,7 @@ public static class RunStateMapper
         "queued" or "requested" or "pending" => (DisplayState.Queued, RunCategory.Pending, status),
         "in_progress" => (DisplayState.InProgress, RunCategory.Pending, status),
         "waiting" => (DisplayState.Waiting, RunCategory.Waiting, status),
-        // 完成前不認得的狀態一律當未完成，避免 GitHub 新增執行中的值時系統匣誤顯示綠燈。
+        // 完成前不認得的狀態一律當未完成，避免 GitHub 新增執行中的值時整體狀態誤判成全部成功。
         _ => (DisplayState.Unknown, RunCategory.Pending, status),
     };
 

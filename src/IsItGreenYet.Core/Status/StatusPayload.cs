@@ -43,7 +43,7 @@ public sealed record StatusRun(
 /// </summary>
 /// <param name="AppVersion">App 的完整 InformationalVersion（<see cref="Engine.EngineDependencies.AppVersion"/>）。</param>
 /// <param name="SnapshotAt">這份狀態對應的快照時間。</param>
-/// <param name="Overall">系統匣的整體狀態（spec §7.3）：<c>failure</c>、<c>in_progress</c>、<c>success</c>、<c>no_data</c>。</param>
+/// <param name="Overall">App 算出的整體狀態（spec §7.3）：<c>failure</c>、<c>in_progress</c>、<c>success</c>、<c>no_data</c>。</param>
 /// <param name="SignedIn">true：已登入；false：未登入（401 後）；null：還在確認。</param>
 /// <param name="ApiVersionError">發生 API 版本錯誤（spec §4.1）。</param>
 /// <param name="RefreshMode">自動更新的設定值，用 settings.json 的寫法：<c>auto</c>、<c>30s</c>、<c>1m</c>、<c>5m</c>、<c>paused</c>。</param>

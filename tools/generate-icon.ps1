@@ -28,20 +28,26 @@ chcp 65001 > $null
 
 Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 
-# 圖示設計：圓環＋打勾，也就是「綠了沒」的答案（spec §16.3）。EvenOdd 讓圓環中空。
-# 圓環照 spec：外圓半徑 96、內圓半徑 70。打勾比 spec 加粗，16×16 才看得清楚：
-# 兩臂平行邊的截距差由 36 加到 48（垂直於臂的寬度由 25.5 變成 48 ÷ √2 ≈ 33.9），長臂末端內縮 6，
-# 打勾離內圓至少 16（16×16 時的 1 px）。推導見 docs/design-notes.md。
-$pathData = 'F0 M 32,128 A 96,96 0 1 1 224,128 A 96,96 0 1 1 32,128 Z ' +
-            'M 58,128 A 70,70 0 1 1 198,128 A 70,70 0 1 1 58,128 Z ' +
-            'M 77,131 L 101,107 L 116,122 L 154,84 L 178,108 L 116,170 Z'
-$backgroundColor = '#12171C'
-$foregroundColor = '#4FC3B6'
-$cornerRadius = 48.0
+# 圖示設計：「缺口銘牌」，切角外框裡的「ci」字母標誌，固定圖案、不表示 CI 狀態（2026-12-05 起，見 docs/design-notes.md）。
+# 由下往上畫：切掉左上與右下兩角的深色底牌、上緣斷開的青色外框、近白的 C、i 的點與直桿。
+# 最窄的部件 32（16×16 時 2 px），部件之間至少 24（1.5 px）。顏色都是 Design.xaml 的 token：
+# Brush.Window.Background #12171C、Brush.Accent #4FC3B6、Brush.Text.Primary #F2F5F7。
+$windowBackground = '#12171C'
+$accent = '#4FC3B6'
+$textPrimary = '#F2F5F7'
+$layers = @(
+    @{ Fill = $windowBackground; Path = 'M 64,0 H 256 V 208 L 192,256 H 0 V 48 Z' },
+    @{ Fill = $accent; Path = 'M 120,0 H 64 L 0,48 V 256 H 192 L 256,208 V 0 H 224 V 191 L 180,224 H 32 V 65 L 76,32 H 120 Z' },
+    @{ Fill = $textPrimary; Path = 'M 136,64 H 96 A 40,40 0 0 0 56,104 V 152 A 40,40 0 0 0 96,192 H 136 V 160 H 96 A 8,8 0 0 1 88,152 V 104 A 8,8 0 0 1 96,96 H 136 Z' },
+    @{ Fill = $textPrimary; Path = 'M 160,16 H 192 V 48 H 160 Z' },
+    @{ Fill = $textPrimary; Path = 'M 160,80 H 192 V 184 H 160 Z' }
+)
 $designSize = 256.0
 
 # 16 起跳涵蓋標題列與工作列，256 供 Explorer 大圖示使用（同 SAM）。
-$sizes = @(16, 20, 24, 32, 48, 64, 128, 256)
+# 系統匣直接用和系統小圖示一樣大的那一格（TrayIconFactory），所以 Windows 各標準縮放比例的系統小圖示大小
+# （16 × 比例：100%～500% 是 16、20、24、28、32、36、40、48、56、64、72、80）都要有，否則要放大、變糊。
+$sizes = @(16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 128, 256)
 
 # 預覽圖版面：每格 256 見方、四周留白 10、格與格之間 14，白底（同 spec §16.3 那張預覽）。
 $previewSizes = @(256, 32, 16)
@@ -55,18 +61,17 @@ $previewHeight = (2 * $previewMargin) + $previewCell
 function New-IconBitmap {
     param([int]$Size)
 
-    $geometry = [System.Windows.Media.Geometry]::Parse($pathData)
-    $background = [System.Windows.Media.SolidColorBrush]::new(
-        [System.Windows.Media.ColorConverter]::ConvertFromString($backgroundColor))
-    $foreground = [System.Windows.Media.SolidColorBrush]::new(
-        [System.Windows.Media.ColorConverter]::ConvertFromString($foregroundColor))
-
     $visual = [System.Windows.Media.DrawingVisual]::new()
     $context = $visual.RenderOpen()
     try {
-        $rect = [System.Windows.Rect]::new(0, 0, $designSize, $designSize)
-        $context.DrawRoundedRectangle($background, $null, $rect, $cornerRadius, $cornerRadius)
-        $context.DrawGeometry($foreground, $null, $geometry)
+        foreach ($layer in $layers) {
+            $brush = [System.Windows.Media.SolidColorBrush]::new(
+                [System.Windows.Media.ColorConverter]::ConvertFromString($layer.Fill))
+
+            # F1：Nonzero 填色規則（每一層都是不自我交疊的單一輪廓）。
+            $geometry = [System.Windows.Media.Geometry]::Parse('F1 ' + $layer.Path)
+            $context.DrawGeometry($brush, $null, $geometry)
+        }
     }
     finally {
         $context.Close()
