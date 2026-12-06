@@ -21,7 +21,7 @@ IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件�
 
 本專案只發行兩個相依框架（framework-dependent）的 exe：`IsItGreenYet.exe`、`IsItGreenYet-cli.exe`。.NET 本體不在 exe 裡，由使用者向 Microsoft 安裝，見待確認第 1 項。
 
-NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` 跟著建置用的 SDK：2026-11-06 的 CI 建置（發版前的 dry-run，分支上的 commit `02b2462`）用 SDK 10.0.403，apphost 是 10.0.14；runner 上的 SDK 比較新時，apphost 的版本可能也比較新。
+NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` 沒有鎖，跟著建置用的 SDK：runner 上的 SDK 比較新時，apphost 的版本可能也比較新。2026-11-06 的 CI 建置（發版前的 dry-run，分支上的 commit `02b2462`）用 SDK 10.0.403，apphost 是 10.0.14；2026-12-06 的 CI 建置用 SDK 10.0.404，apphost 是 10.0.15。每一版實際用的 SDK、apphost 版本與 host 的版本字串，記在 `docs/testing/acceptance.md` 該版的發版驗證。
 
 | 元件 | 出現在 | 授權 | 依據 |
 |---|---|---|---|
@@ -55,18 +55,18 @@ NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` �
      - `license-information.md` 的 Redistribution 節 2024-12 改寫前，host 的條款連到 MIT 的 `LICENSE.TXT`；Microsoft 的 Rich Lander 2024-12-19 在 dotnet/core#9658 說那次更新沒有改變條款（員工說法，也不算點名）。同一節另寫 Windows 的二進位還適用 `license-information-windows.md` 的額外條款，那一頁沒有列 apphost。
    - 反面（傾向 .NET Library License）：
      - `license-information.md` 的 Redistribution 節現在寫應用程式適用 Product 與 Package 兩類條款，並提到內嵌在應用程式裡的 executable host；Windows 的 Product 發行是 .NET Library License。
-     - 建置用的 apphost 來自 SDK 安裝資料夾的 packs（`Microsoft.NETCore.App.Host.win-x64` 10.0.14；本機與 CI 都由 MSBuild 的 `AppHostSourcePath` 讀到這個位置）。SDK 本身的 `LICENSE.txt` 是 .NET Library License，本機那份 apphost pack 沒有附授權檔。
-   - NuGet 的 MIT 標示不當依據：nuget.org 上同版本的 `Microsoft.NETCore.App.Host.win-x64` 10.0.14 的 `.nuspec` 標 MIT（commit `0427b9a`）。這個標示已知不可靠（第 2 項；同一個 pack 裡的 `singlefilehost`，`license-information-windows.md` 列為 .NET Library License），也不是實際用到的那一份：建置時用的是 SDK packs 資料夾裡的 apphost，那份 `apphost.exe` 內嵌同一個 commit，和 NuGet 版是否逐位元相同沒有比對。
+     - 建置用的 apphost 來自 SDK 安裝資料夾的 packs（`Microsoft.NETCore.App.Host.win-x64`，版本跟著 SDK，見上面「發行檔裡的元件」；本機與 CI 都由 MSBuild 的 `AppHostSourcePath` 讀到這個位置）。SDK 本身的 `LICENSE.txt` 是 .NET Library License；本機的 apphost pack 沒有附授權檔（10.0.14 與 10.0.15 都是）。
+   - NuGet 的 MIT 標示不當依據：nuget.org 上同版本的 `Microsoft.NETCore.App.Host.win-x64` 的 `.nuspec` 標 MIT（10.0.14 記的 commit 是 `0427b9a`，10.0.15 是 `8e0f8ed`）。這個標示已知不可靠（第 2 項；同一個 pack 裡的 `singlefilehost`，`license-information-windows.md` 列為 .NET Library License），也不是實際用到的那一份：建置時用的是 SDK packs 資料夾裡的 apphost，那份 `apphost.exe` 內嵌的 commit 和同版本的 `.nuspec` 相同，和 NuGet 版是否逐位元相同沒有比對。
    - apphost 靜態連結 VC runtime（推論：`dotnet/runtime` 的 `eng/native/configurecompiler.cmake` 預設靜態連結，host 區段也沒有 `vcruntime140` 字樣，不分大小寫）。那份授權沒有讀到，適用什麼條款不確定，所以即使 apphost 適用 MIT，也不代表二進位全部是 MIT 內容。Jan Kotas 2024-12-18 在 dotnet/core#9668 審查文件時提到 VC++ runtime 這類靜態連結的內容，認為文件提到第三方聲明檔就夠了（員工說法）；下面附的 .NET 第三方聲明沒有 VC++ 字樣。`e_sqlite3.dll` 的匯入表只有 KERNEL32，也是靜態連結（推論），同樣沒有讀到條款。
 
-   這是專案作者的判斷，官方沒有點名，也不是法律意見。如果 apphost 適用 .NET Library License，第 1 項的條件就會落到兩個 exe，要回頭決定。CI 建的兩個 exe，host 區段的版本字串是 `10.0.14 @Commit: 0427b9a…`，和本機建置相同；發行流程每次建置都會印出版本字串與 apphost 的來源。
+   這是專案作者的判斷，官方沒有點名，也不是法律意見。如果 apphost 適用 .NET Library License，第 1 項的條件就會落到兩個 exe，要回頭決定。發行流程每次建置都會印出 apphost 的來源與 host 區段的版本字串（例如 `10.0.15 @Commit: 8e0f8ed…`），每一版的值記在 `docs/testing/acceptance.md`。apphost 換成這一項沒有列到的版本時，先重查這一項再發行。
 5. **SQLitePCLRaw 2.1.13 的 NOTICE**：套件裡沒有 NOTICE，上游也沒有 `v2.1.13` tag（`v2.1.14` 也沒有，2026-11-04 查）。下面附的是上游 `maint_21` 分支把版本號改成 2.1.13 的 commit（`0873d14`）裡的 `NOTICE.TXT`；這份和 `v2.1.12` tag 的 `NOTICE.TXT` 同為 blob `9b4d10b`。裡面有 SQLCipher 與 OpenSSL 的段落，全文保留。2026-11-04 檢查 2.1.13 win-x64 的 `e_sqlite3.dll`（SHA-256 `b7385d722c83fb52142a00477a726723745916d22a555711ee89834c1111fb2e`）的字串、編譯選項、匯出函式機器碼、匯入表與密碼學常數，沒有發現 SQLCipher 或 OpenSSL；`sqlite3_key` 等四個匯出只回傳 1。沒有完整反組譯，這顆 DLL 的公開建置設定也查不到。兩個 exe 裡的那一顆雜湊和上面相同，本機建置 `0.2.0+2834a78` 的四個 exe（含現在不發行的兩個自封式）也是同一顆；兩個相依框架 exe 的 bundle 清單也沒有這兩者的 DLL。發行流程每次建置都比對這個雜湊，不同就不產生 release。換版本要重查。
 
 ## 授權全文
 
 ### MIT License
 
-適用 Microsoft.Data.Sqlite、Microsoft.Data.Sqlite.Core。本專案也把 `apphost` 當 MIT 處理，見待確認第 4 項。文字取自 `dotnet/dotnet` 的 `src/efcore/LICENSE.txt`，和 runtime pack 10.0.14 附的授權檔相同。
+適用 Microsoft.Data.Sqlite、Microsoft.Data.Sqlite.Core。本專案也把 `apphost` 當 MIT 處理，見待確認第 4 項。文字取自 `dotnet/dotnet` 的 `src/efcore/LICENSE.txt`，和 runtime pack 10.0.14、10.0.15 附的授權檔相同。
 
 ````text
 The MIT License (MIT)
@@ -514,7 +514,7 @@ License for OpenSSL libcrypto
 
 ### .NET 執行階段的第三方聲明
 
-取自 runtime pack `Microsoft.NETCore.App.Runtime.win-x64` 10.0.14 的 `THIRD-PARTY-NOTICES.TXT`。exe 裡來自 `dotnet/runtime` 的只有 `apphost`（bundle 清單見待確認第 1 項），.NET 本體由使用者向 Microsoft 安裝；`apphost` 的靜態內容沒有審計，哪幾條適用不確定，所以全文留著。
+取自 runtime pack `Microsoft.NETCore.App.Runtime.win-x64` 10.0.14 的 `THIRD-PARTY-NOTICES.TXT`；10.0.15 的同一個檔案和它逐位元相同（2026-12-06 比對）。exe 裡來自 `dotnet/runtime` 的只有 `apphost`（bundle 清單見待確認第 1 項），.NET 本體由使用者向 Microsoft 安裝；`apphost` 的靜態內容沒有審計，哪幾條適用不確定，所以全文留著。
 
 ````text
 .NET Runtime uses third-party libraries or other resources that may be
