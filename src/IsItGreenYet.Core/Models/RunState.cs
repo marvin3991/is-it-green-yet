@@ -1,6 +1,6 @@
 namespace IsItGreenYet.Core.Models;
 
-/// <summary>判定類別（spec §7.1）：決定算不算失敗、要不要加速輪詢、系統匣顏色。</summary>
+/// <summary>判定類別（spec §7.1）：決定算不算失敗、要不要加速輪詢、整體狀態。</summary>
 public enum RunCategory
 {
     /// <summary>未完成：queued、in_progress、requested、pending，以及不認得的非 completed 狀態。</summary>
@@ -38,7 +38,7 @@ public sealed record RunState(DisplayState Display, RunCategory Category, string
     public bool IsCompleted => Category is RunCategory.Success or RunCategory.Failure or RunCategory.Gray;
 }
 
-/// <summary>系統匣與摘要列的整體狀態，依優先序由上到下（spec §7.3）。</summary>
+/// <summary>整體狀態，依優先序由上到下（spec §7.3）。2026-12-05 起系統匣圖示固定，不再依它變色；命令列的 overall 照舊用它。</summary>
 public enum OverallState
 {
     Failure,
@@ -47,7 +47,7 @@ public enum OverallState
     NoData,
 }
 
-/// <summary>全域性的連線問題，用疊加角標表示，不取代狀態色（spec §7.3）。</summary>
+/// <summary>全域性的連線問題，在系統匣圖示上用疊加角標表示（spec §7.3）。</summary>
 [Flags]
 public enum ConnectionIssue
 {

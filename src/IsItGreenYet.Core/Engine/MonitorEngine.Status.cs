@@ -113,7 +113,7 @@ public sealed partial class MonitorEngine
             runs.AsReadOnly());
     }
 
-    /// <summary>系統匣的整體狀態（P1 §7.3）；NoData 與不認得的值都是 no_data。</summary>
+    /// <summary>整體狀態（P1 §7.3）；NoData 與不認得的值都是 no_data。</summary>
     private static string OverallText(OverallState state) => state switch
     {
         OverallState.Failure => "failure",

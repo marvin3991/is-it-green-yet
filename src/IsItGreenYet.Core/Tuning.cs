@@ -177,6 +177,10 @@ public static class Tuning
 
     /// <inheritdoc cref="HideActorBelow"/>
     public const double HideTimeDetailBelow = 710;
+
+    /// <summary>
+    /// 系統匣連線角標的設計格線邊長，畫的時候依實際大小縮放。系統匣圖示本身用 app.ico 裡和系統小圖示一樣大的那一格。
+    /// </summary>
     public const int TrayIconSize = 32;
 
     // ── 寫入與操作後追蹤（第二階段 spec §3.2、§5.3、§6、§7）──────────────

@@ -4,7 +4,7 @@
 
 回到 [README](../README.zh-TW.md)。
 
-`IsItGreenYet-cli.exe` 讀執行中的 App 寫進 `%LOCALAPPDATA%\IsItGreenYet\cache.db` 的狀態表，輸出一個 JSON 物件，用退出碼表示整體狀態，結果和系統匣一致。電腦要有 .NET 10 Runtime（裝了 .NET 10 Desktop Runtime 就有，見 [README 的系統需求](../README.zh-TW.md#系統需求)）。
+`IsItGreenYet-cli.exe` 讀執行中的 App 寫進 `%LOCALAPPDATA%\IsItGreenYet\cache.db` 的狀態表，輸出一個 JSON 物件，用退出碼表示整體狀態。電腦要有 .NET 10 Runtime（裝了 .NET 10 Desktop Runtime 就有，見 [README 的系統需求](../README.zh-TW.md#系統需求)）。
 
 ```
 IsItGreenYet-cli.exe status --json [--refresh]
@@ -57,7 +57,7 @@ JSON 的欄位（依輸出的順序）：
 | `heartbeatAt` | 命令列（讀表） | App 最後一次寫入狀態表的時間（心跳） |
 | `refreshed` | 命令列 | 帶 `--refresh`，而且等到 App 這次刷新完成時是 `true`；其他時候是 `false` |
 | `refreshPartial` | 命令列 | `refreshed` 是 `true`，而且這次刷新沒有完整做完（超過 90 秒，或被離線、限流暫停、未登入等擋住）時是 `true`；其他時候是 `false` |
-| `overall` | App | 系統匣的整體狀態：`failure`、`in_progress`、`success`、`no_data`。「全部成功」要至少一個追蹤項目的最新結論是成功，只有 App 知道，所以命令列不從 `counts` 自己推。第一次執行或快取資料庫重建之後，全部查完之前不會是 `success`（沒有失敗或進行中時是 `no_data`，退出碼 3；已經有監看中的 repo、第一個 repo 還沒查回來時，退出碼是 4 `data_stale`，見[已知限制第 33 項](known-limitations.zh-TW.md)） |
+| `overall` | App | App 算出的整體狀態：`failure`、`in_progress`、`success`、`no_data`。「全部成功」要至少一個追蹤項目的最新結論是成功，只有 App 知道，所以命令列不從 `counts` 自己推。第一次執行或快取資料庫重建之後，全部查完之前不會是 `success`（沒有失敗或進行中時是 `no_data`，退出碼 3；已經有監看中的 repo、第一個 repo 還沒查回來時，退出碼是 4 `data_stale`，見[已知限制第 33 項](known-limitations.zh-TW.md)） |
 | `signedIn` | App | `true`：已登入；`false`：未登入（收到 401 之後）；`null`：還在確認（App 剛啟動，或離線啟動、還沒驗證完） |
 | `apiVersionError` | App | 是否發生 API 版本錯誤（400／410，App 已停止所有輪詢）。不放在 `connection` 裡，因為它會讓退出碼變成 4 |
 | `refreshMode` | App | 自動更新的設定值：`auto`、`30s`、`1m`、`5m`、`paused`（同 `settings.json` 的 `refreshMode`） |
@@ -100,7 +100,7 @@ JSON 的欄位（依輸出的順序）：
 
 - 第 0 列不是命令列自己判斷的：.NET 的啟動程式（apphost）找不到 Runtime，程式根本沒有開始執行，所以 stdout 沒有 JSON，stderr 是英文的錯誤訊息與下載連結。`-2147450749`（十六進位 `0x80008083`，自算）是 2026-11-05 用 `DOTNET_ROOT` 指空資料夾模擬量到的 PowerShell `$LASTEXITCODE`（n=2），沒有在真的沒裝 Runtime 的電腦上試過。其他 Runtime 問題是別的值：同一天用 `DOTNET_ROOT` 指到只有 .NET 8 的資料夾，`--help` 與 `status --json` 都是 `-2147450730`（`0x80008096`，n=2），訊息是 `You must install or update .NET to run this application.`，一樣沒有 JSON。腳本要把 0～4 以外的退出碼都當成命令列沒有執行。
 - 第 4 列包含 App 寫進命令列不認得的內容（例如新版本的 `overall` 值）：`status_json` 讀不懂時 `appVersion`、`heartbeatAt` 照樣有值，其他 App 寫的欄位是 `null`；時間欄讀不懂或 SQLite 錯誤時兩者也是 `null`。
-- 失敗與進行中同時成立時回 1：1 > 2 > 0 的順序和系統匣一致。
+- 失敗與進行中同時成立時回 1：1 > 2 > 0 的順序和 App 的整體狀態一致。
 - 未登入算錯誤（4），不算沒有資料（3）：腳本要分得出「沒有資料」和「沒辦法拿到資料」。`signedIn` 是 `null`（還在確認）時不算未登入。
 - 心跳只能證明 App 還在跑，不能證明資料是新的（例如剛睡醒、剛啟動、長時間離線或全域暫停），所以另外有第 11 列。自動更新設成「暫停」超過 1 小時也會回 `data_stale`，這時 `refreshMode` 是 `paused`。
 - 離線、全域暫停、GitHub 持續 5xx 本身不改變退出碼，由 `connection` 表示；持續超過 1 小時就會變成第 11 列的 `data_stale`。

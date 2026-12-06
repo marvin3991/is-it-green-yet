@@ -24,7 +24,7 @@ Get-Content "$env:LOCALAPPDATA\IsItGreenYet\logs\api*.log" | Where-Object {
 | M3 | 螢幕鎖定 | `Win+L` 鎖定，期間讓某個追蹤中的 run 完成，再解鎖 | 鎖定期間不彈提示；解鎖後一則「鎖定期間的變化（…）」彙總並立即刷新；鎖定期間 `api.log` 裡同一個輪詢目標的請求間隔至少 300 秒 |
 | M4 | 專注輔助 | 開啟專注輔助（勿擾）後觸發失敗通知 | 自製提示仍出現在右下角 |
 | M5 | 多螢幕 | (a) 視窗移到副螢幕後結束程式，拔掉副螢幕再啟動；(b) 副螢幕接著時，在副螢幕最大化後結束程式再啟動 | (a) 視窗回到主螢幕置中；(b) 在副螢幕以最大化還原，不蓋住工作列 |
-| M6 | 高 DPI | 把縮放改成 150%／200%，看系統匣圖示、主畫面、repo 管理頁、設定頁、提示視窗 | 系統匣圖示（150% 時是 24×24）的形狀與角標清楚；各視窗沒有截字或重疊；縮放視窗時欄位依序隱藏 |
+| M6 | 高 DPI | 把縮放改成 150%／200%，看系統匣圖示、主畫面、repo 管理頁、設定頁、提示視窗 | 系統匣圖示（150% 時是 24×24）的「ci」與角標清楚（改縮放後先重新啟動 App 再看，執行中改縮放見已知限制第 47 項）；各視窗沒有截字或重疊；縮放視窗時欄位依序隱藏 |
 | M7 | Explorer 重啟 | 工作管理員重新啟動「Windows 檔案總管」；另測一次改主要顯示器的縮放 | 系統匣圖示重新出現，tooltip 與右鍵選單正常 |
 | M8 | 開機自啟 | 設定頁勾「開機自動啟動」按儲存，在 PowerShell 執行 `(Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('IsItGreenYet', $null)`；重開機；之後取消勾選再儲存、再查一次 | 值是 `"<exe 路徑>" --tray`；重開機後只出現在系統匣、不開視窗；取消後值被刪除 |
 | M9 | 重複啟動 | 程式在跑（含收在系統匣）時再執行一次 exe | 喚回既有視窗，工作管理員裡只留一份 |
@@ -54,7 +54,7 @@ Get-Content "$env:LOCALAPPDATA\IsItGreenYet\logs\api*.log" | Where-Object {
 | M33 | 資料夾建立失敗（`%LOCALAPPDATA%` 不可寫） | 結束程式、把 `%LOCALAPPDATA%\IsItGreenYet` 改名備份，在同一個位置建一個名為 `IsItGreenYet` 的空檔案（不是資料夾）再啟動；測完刪掉檔案、把資料夾改回 | 對話框「無法建立資料夾「…\IsItGreenYet」，程式無法儲存資料。原因：…」，按確定後程式結束 |
 | M34 | 開啟資料夾 | 系統匣、設定頁的「開啟資料夾」各按一次（「未預期錯誤」橫幅的「開啟資料夾」見下方沒有列成步驟的項目） | 檔案總管開 `%LOCALAPPDATA%\IsItGreenYet` |
 | M35 | 日誌遮罩 | 執行一段時間後，在 PowerShell 執行 `Select-String -Pattern 'gh[opusr]_','github_pat_' -Path "$env:LOCALAPPDATA\IsItGreenYet\logs\api.log","$env:LOCALAPPDATA\IsItGreenYet\error.log"` | 沒有任何結果；`api.log` 有 `/user` 這一行 |
-| M36 | 圖示外觀 | 看標題列、工作列、檔案總管裡的 exe 圖示（16×16），以及淺色工作列上的系統匣圖示 | 圓環加打勾清楚可辨；系統匣圖示邊緣沒有明顯的深色描邊（已知限制第 26 項） |
+| M36 | 圖示外觀 | 看標題列、工作列、檔案總管裡的 exe 圖示（16×16），以及淺色工作列上的系統匣圖示 | 「ci」字樣與外框清楚可辨，系統匣與 exe 是同一個圖案；系統匣圖示邊緣沒有明顯的深色描邊（已知限制第 26 項） |
 | M37 | 結束時的收尾 | 系統匣右鍵「結束」後立刻再執行 exe；另外在剛按「靜音此 repo」後馬上結束、再啟動 | 前者符合已知限制第 5 項（可能沒有視窗，再執行一次就正常）；後者重新啟動後該 repo 仍是靜音 |
 | M38 | 長時間執行 | 連續執行 1 天以上，用工作管理員看記憶體與控制代碼數 | 沒有持續上升 |
 | M39 | 開機自啟的舊格式改寫 | 在 PowerShell 執行 `Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'IsItGreenYet' -Value '"<exe 路徑>"'`（沒有 `--tray` 的舊格式）；開設定頁，不改任何東西直接按「儲存」，再用 M8 的指令查一次 | 設定頁開啟時「開機自動啟動」已經勾選；儲存後值變成 `"<exe 路徑>" --tray`（路徑是目前執行中的 exe） |

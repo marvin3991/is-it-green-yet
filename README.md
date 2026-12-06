@@ -14,7 +14,7 @@ A Windows system tray tool that shows the GitHub Actions runs of your repos and 
 
 ## Features
 
-- **Tray status**: a ✕ on red if anything failed, a "…" on yellow if anything is in progress or queued, a ✓ on teal if everything succeeded; a "!" badge means a connection problem.
+- **Tray**: the icon is fixed and doesn't change with the CI status; its tooltip shows how many runs are in progress and failed, and a "!" badge means a connection problem.
 - **Main window**: the latest 30 runs of each monitored repo, with filters, search, a needs-attention-only view, and the estimated time remaining for in-progress runs.
 - **Notifications**: when a tracked run fails, a run you triggered succeeds, a run you marked finishes, or a new version is available, a notification pops up at the bottom right without stealing focus.
 - **Saves quota**: polling sends only `GET` requests, with an ETag when it has one; a 304 doesn't count against the primary quota.
@@ -95,7 +95,7 @@ Details and the permissions a PAT needs are in [Authentication and permissions](
 
 | To do this | Do this |
 |---|---|
-| See the overall status | Look at the tray icon (when it first appears, it's in Windows 11's hidden icons area) |
+| See the overall status | Hover over the tray icon: its tooltip shows how many runs are in progress and failed (the icon is fixed and doesn't change with the status; when it first appears, it's in Windows 11's hidden icons area); a notification also pops up when something fails |
 | Open the main window | Left-click the tray icon |
 | Refresh now, or search | `F5`, or `Ctrl+F` |
 | Show only what needs action | Check "Needs attention only" |
@@ -111,7 +111,7 @@ Everything else is in [Usage](docs/usage.md).
 .\IsItGreenYet-cli.exe status --json
 ```
 
-Prints one line of JSON. The exit code gives the overall status, matching the tray (0 success, 1 failure, 2 in progress, 3 no data), or 4 when the status can't be determined, for example when the app isn't running or you're signed out. The full output and exit codes (including when the runtime is missing) are in [Command line](docs/cli.md).
+Prints one line of JSON. The exit code gives the overall status (0 success, 1 failure, 2 in progress, 3 no data), or 4 when the status can't be determined, for example when the app isn't running or you're signed out. The full output and exit codes (including when the runtime is missing) are in [Command line](docs/cli.md).
 
 ## Data and privacy
 
