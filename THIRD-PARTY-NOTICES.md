@@ -1,6 +1,6 @@
 # 第三方聲明（Third-Party Notices）
 
-IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件中繼資料、上游 repo 與官方頁面查到的（apphost 與 runtime pack 10.0.15 的部分是 2026-12-06 查的），查不到或不確定的項目都有標明。
+IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件中繼資料、上游 repo 與官方頁面查到的（10.0.15 的 apphost pack 與 runtime pack 是 2026-12-06 查的），查不到或不確定的項目都有標明。
 
 ## 字型
 
