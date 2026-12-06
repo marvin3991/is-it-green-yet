@@ -26,6 +26,15 @@ public class ReleaseExeCheckTests : IDisposable
     private const string FailureAnnotation = "::error::";
     private const int FailureExitCode = 1;
 
+    /// <summary>
+    /// 合成 exe 的 host 版本字串，格式和 apphost 的相同（版本、空白、@Commit:、40 個十六進位字元的 commit）。
+    /// Run 預設只允許這一個，其他案例才不會多一個版本字串的錯。
+    /// </summary>
+    private const string FakeHostVersion = "10.0.99 @Commit: 0123456789abcdef0123456789abcdef01234567";
+
+    /// <summary>聲明檔與腳本裡的 host 版本字串：和腳本抓版本字串的規則相同，只是不能跨過空白、反引號（Markdown 的程式碼標記）與單引號（腳本的字串）。</summary>
+    private const string HostVersionPattern = @"\d+\.\d+\.\d+[^\s`']{0,40} @Commit: [0-9a-f]{7,40}";
+
     /// <summary>腳本要啟動 pwsh 並讀兩個合成檔；CI 的 runner 比本機慢，抓寬一點。</summary>
     private static readonly TimeSpan ScriptTimeout = TimeSpan.FromMinutes(2);
 
@@ -220,6 +229,66 @@ public class ReleaseExeCheckTests : IDisposable
     }
 
     [Fact]
+    public void 腳本預設允許的host版本和聲明檔第4項列的相同()
+    {
+        // CI 與發版不帶參數，比對的是腳本的預設值：第 4 項查過哪些版本，預設就剛好允許哪些，多一個少一個都不行。
+        var allowed = DefaultAllowedHostVersions();
+
+        var notices = File.ReadAllText(Path.Combine(RepoRoot(), NoticesFile));
+        // 第 4 項從「4. 」開頭的那一行到「5. 」開頭的那一行之前。
+        var item4 = Regex.Match(notices, @"^4\. .*?(?=^5\. )", RegexOptions.Multiline | RegexOptions.Singleline);
+        Assert.True(item4.Success, $"{NoticesFile} 找不到待確認第 4 項");
+        var listed = Regex.Matches(item4.Value, HostVersionPattern).Select(m => m.Value).Distinct().Order(StringComparer.Ordinal).ToList();
+
+        Assert.NotEmpty(allowed);
+        Assert.Equal(allowed.Order(StringComparer.Ordinal), listed);
+    }
+
+    [Fact]
+    public void 腳本預設允許的host版本都通過()
+    {
+        foreach (var version in DefaultAllowedHostVersions())
+        {
+            WriteBundle(AppExe, AppFiles, hostVersion: version);
+            WriteBundle(CliExe, CliFiles, hostVersion: version);
+
+            var result = Run(allowedHostVersion: null);
+
+            Assert.Contains($"host 的版本字串：{version}", result.Output, StringComparison.Ordinal);
+            Assert.DoesNotContain("聲明檔第 4 項沒有這個版本", result.Output, StringComparison.Ordinal);
+            Assert.DoesNotContain("找不到版本字串", result.Output, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void host版本不在允許清單時失敗()
+    {
+        const string other = "10.0.98 @Commit: fedcba9876543210fedcba9876543210fedcba98";
+        WriteBundle(AppExe, AppFiles);
+        WriteBundle(CliExe, CliFiles, hostVersion: other);
+
+        var result = Run();
+
+        Assert.Equal(FailureExitCode, result.ExitCode);
+        Assert.Contains($"{CliExe} 的 host 版本字串「{other}」不在允許清單裡：聲明檔第 4 項沒有這個版本，先重查第 4 項並改聲明檔", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain($"{AppExe} 的 host 版本字串", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void 找不到host版本字串時失敗()
+    {
+        WriteBundle(AppExe, AppFiles, hostVersion: null);
+        WriteBundle(CliExe, CliFiles);
+
+        var result = Run();
+
+        Assert.Equal(FailureExitCode, result.ExitCode);
+        Assert.Contains("host 的版本字串：找不到", result.Output, StringComparison.Ordinal);
+        Assert.Contains($"{AppExe} 的 host 區段找不到版本字串", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain($"{CliExe} 的 host 區段找不到版本字串", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void 不該有的字只在bundle裡時不算()
     {
         // 內嵌的聲明檔本身就有這些字，所以只看 host 區段。
@@ -251,12 +320,35 @@ public class ReleaseExeCheckTests : IDisposable
     private static List<string> FailureLines(string output) =>
         output.Split('\n').Where(line => line.StartsWith(FailureAnnotation, StringComparison.Ordinal)).ToList();
 
-    private void WriteBundle(string exe, IReadOnlyList<string> files, byte[]? hostWord = null, string? bundledText = null)
+    /// <summary>腳本 -AllowedHostVersions 的預設值，每一項都要是 host 版本字串的格式。</summary>
+    private static List<string> DefaultAllowedHostVersions()
+    {
+        var script = File.ReadAllText(Path.Combine(RepoRoot(), Script));
+        var match = Regex.Match(script, @"\$AllowedHostVersions\s*=\s*@\(([^)]*)\)");
+        Assert.True(match.Success, $"{Script} 找不到 -AllowedHostVersions 的預設值");
+
+        var versions = Regex.Matches(match.Groups[1].Value, "'([^']*)'").Select(m => m.Groups[1].Value).ToList();
+        Assert.All(versions, version => Assert.Matches($"^{HostVersionPattern}$", version));
+        return versions;
+    }
+
+    private void WriteBundle(string exe, IReadOnlyList<string> files, byte[]? hostWord = null, string? bundledText = null, string? hostVersion = FakeHostVersion)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream, Encoding.UTF8);
 
         writer.Write(HostFiller);
+        if (hostVersion is not null)
+        {
+            // apphost 的版本字串是 UTF-16、以 null 結尾；腳本從檔案開頭兩個 byte 一組解碼，所以要從偶數位置開始。
+            if (stream.Position % sizeof(char) != 0)
+            {
+                throw new InvalidOperationException("host 版本字串要從偶數位置開始。");
+            }
+
+            writer.Write(Encoding.Unicode.GetBytes(hostVersion + '\0'));
+        }
+
         if (hostWord is not null)
         {
             writer.Write(hostWord);
@@ -298,7 +390,9 @@ public class ReleaseExeCheckTests : IDisposable
         File.WriteAllBytes(Path.Combine(_directory, exe), stream.ToArray());
     }
 
-    private (int ExitCode, string Output) Run(string? expectedSqliteSha256 = null)
+    /// <param name="expectedSqliteSha256">null 時用合成的 e_sqlite3.dll 的雜湊。</param>
+    /// <param name="allowedHostVersion">null 時不帶參數，用腳本的預設值。</param>
+    private (int ExitCode, string Output) Run(string? expectedSqliteSha256 = null, string? allowedHostVersion = FakeHostVersion)
     {
         var start = new ProcessStartInfo(Shell)
         {
@@ -315,6 +409,11 @@ public class ReleaseExeCheckTests : IDisposable
 
         start.ArgumentList.Add("-ExpectedSqliteSha256");
         start.ArgumentList.Add(expectedSqliteSha256 ?? Convert.ToHexString(SHA256.HashData(FakeSqlite)).ToLowerInvariant());
+        if (allowedHostVersion is not null)
+        {
+            start.ArgumentList.Add("-AllowedHostVersions");
+            start.ArgumentList.Add(allowedHostVersion);
+        }
 
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();

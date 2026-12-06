@@ -79,7 +79,7 @@ pwsh -File tools/generate-icon.ps1 -PreviewPath docs/icon-preview.png
 2. 開 PR、合併。
 3. 在 `main` 上打 tag 並推送，tag 是 `v` 加上版本（例如 `v0.3.0`）：`git tag v0.3.0`、`git push origin v0.3.0`。
 4. workflow 跑完後，到 Releases 頁面確認 draft 內容：兩個 exe、`SHA256SUMS.txt`、`LICENSE`、`THIRD-PARTY-NOTICES.md`，以及自動產生的 release notes。接著親手驗 CI 建的 exe：
-   - 看 build job 的「檢查發行的 exe」步驟（`tools/check-release-exes.ps1`）。它確認 bundle 清單、`e_sqlite3.dll` 的雜湊、host 區段與著作權欄位都符合 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 的依據，不符時 workflow 就中止，不會有 draft。把它印出的 SDK 版本、apphost 的來源與版本字串，和上一版與聲明檔比對，連同兩個 exe 的雜湊記到 [testing/acceptance.md](testing/acceptance.md)。不一樣時先查原因；還沒 Publish 的 draft 可以刪掉，刪掉 tag 再重來。apphost 的版本不在聲明檔待確認第 4 項列的版本裡時，先重查第 4 項並改聲明檔；聲明檔內嵌在 exe，改了就要刪掉 draft 與 tag，合併之後重打 tag。
+   - 看 build job 的「檢查發行的 exe」步驟（`tools/check-release-exes.ps1`）。它確認 bundle 清單、`e_sqlite3.dll` 的雜湊、host 區段（包括 apphost 的版本字串）與著作權欄位都符合 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 的依據，不符時 workflow 就中止，不會有 draft。把它印出的 SDK 版本、apphost 的來源與版本字串，和上一版與聲明檔比對，連同兩個 exe 的雜湊記到 [testing/acceptance.md](testing/acceptance.md)。不一樣時先查原因；還沒 Publish 的 draft 可以刪掉，刪掉 tag 再重來。apphost 的版本字串不在聲明檔待確認第 4 項列的版本裡時，這一步會失敗、不會有 draft：先重查第 4 項並改聲明檔，再把新的版本字串加進腳本 `-AllowedHostVersions` 的預設值（單元測試會比對兩邊）；聲明檔內嵌在 exe，改了就要刪掉 tag（有 draft 的話一起刪），合併之後重打 tag。
    - 用瀏覽器下載 draft 的 exe 與 `SHA256SUMS.txt`。要用瀏覽器才有網路標記（`Zone.Identifier`）：`curl.exe` 與 `Invoke-WebRequest` 不寫（2026-11-05 本機實測），`gh release download` 也不寫（2026-11-06 實跑）。
    - 移到自己專用的資料夾，不要留在下載資料夾。在同一顆磁碟搬移會保留網路標記（推論，沒有實測）。
    - 照 [README](../README.zh-TW.md#沒有程式碼簽章) 的指令驗 SHA256。
@@ -105,7 +105,7 @@ tag 含 `-`（例如 `v0.3.0-beta.1`）時會標成 prerelease。`/releases/late
 - tag 去掉 `v` 之後，要等於兩個 csproj 的 `<Version>`，而且是合法的 SemVer。
 - tag 指向的 commit 要在 `main` 上，而且建立 release 時 tag 還指向這次建置的 commit（建置期間被移動就中止）。
 - `THIRD-PARTY-NOTICES.md` 不能有 `RELEASE-BLOCKER` 標記。這個標記表示第三方聲明還有待辦：有新的待辦時加上，確認之後刪掉那一行。
-- `tools/check-release-exes.ps1` 的檢查要全部通過（見第 4 步）。
+- `tools/check-release-exes.ps1` 的檢查要全部通過，包括 apphost 的版本字串要是聲明檔待確認第 4 項列的版本（見第 4 步）。
 - 不能有同名的 release（包括 draft），不會覆蓋。
 
 打 tag 之前可以先跑 dry-run：到 Actions 頁面手動執行 Release，或執行 `gh workflow run release.yml --ref main`（`--ref` 也可以是分支）。它會檢查兩個 csproj 的版本彼此一致、跑完整單元測試、建置並檢查兩個 exe、產生雜湊，把產物上傳成 artifact `release-files`（保留 7 天），不建 release；有 `RELEASE-BLOCKER` 標記只顯示警告。

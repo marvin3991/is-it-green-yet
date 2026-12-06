@@ -11,15 +11,21 @@
     - e_sqlite3.dll 的 SHA-256 等於聲明檔第 5 項記的值。換套件版本時兩邊一起改。
     - host 區段（檔案開頭到 bundle 第一個檔）沒有 WerRegister、Watson、coreclr.dll、vcruntime140（只有這個字不分大小寫），ASCII 與 UTF-16 都看。
       不能掃整個 exe：內嵌的聲明檔本身就有這些字。
+    - host 區段的版本字串（例如「10.0.15 @Commit: 8e0f8ed…」）在 -AllowedHostVersions 裡，也就是聲明檔第 4 項查過的 apphost。
+      找不到版本字串也算不符。runner 換了 SDK、apphost 跟著換版本時會停在這裡。
     - 檔案內容的 LegalCopyright 等於 csproj 的 <Copyright>，ProductVersion 以 csproj 的 <Version> 加上 + 開頭。
 
-    另外印出 SDK 版本、apphost 的來源路徑與 host 區段裡的版本字串，給發版時對照，不判斷。
+    另外印出 SDK 版本與 apphost 的來源路徑，給發版時對照，不判斷。
 
 .PARAMETER Directory
     發行檔資料夾，預設 dist\。
 
 .PARAMETER ExpectedSqliteSha256
     e_sqlite3.dll 的 SHA-256（小寫十六進位）。預設是聲明檔第 5 項的值。
+
+.PARAMETER AllowedHostVersions
+    允許的 host 版本字串，要和 exe 裡的完整相同（版本、空白、@Commit:、commit）。預設是聲明檔第 4 項列的版本。
+    換新版本時先重查第 4 項並改聲明檔，再把它加進這裡的預設值。
 
 .PARAMETER NoEnvironmentInfo
     不印 SDK 與 apphost 的來源（要跑 dotnet msbuild，比較慢）。單元測試用。
@@ -34,6 +40,13 @@ param(
     # SHA-256 是 64 個十六進位字元。ValidatePattern 不分大小寫，比對時再轉小寫。
     [ValidatePattern('\A[0-9a-f]{64}\z')]
     [string]$ExpectedSqliteSha256 = 'b7385d722c83fb52142a00477a726723745916d22a555711ee89834c1111fb2e',
+    # 格式和下面抓版本字串的規則相同。ValidatePattern 不分大小寫，比對時也不分（-contains）。
+    [ValidateNotNullOrEmpty()]
+    [ValidatePattern('\A\d+\.\d+\.\d+[^\x00]{0,40} @Commit: [0-9a-f]{7,40}\z')]
+    [string[]]$AllowedHostVersions = @(
+        '10.0.14 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa'
+        '10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7'
+    ),
     [ValidateNotNullOrEmpty()]
     [string]$Root = (Join-Path $PSScriptRoot '..'),
     [switch]$NoEnvironmentInfo
@@ -269,9 +282,16 @@ function Test-Exe {
     }
 
     # 例如「10.0.14 @Commit: 0427b9a…」。版本後面可能有預覽版的後綴（-rc.2 之類），最多抓 40 個字；
-    # commit 是 7～40 個十六進位字元（縮寫到完整的 SHA-1）。只印出來給人對照，不判斷。
+    # commit 是 7～40 個十六進位字元（縮寫到完整的 SHA-1）。要在 -AllowedHostVersions 裡（預設是聲明檔第 4 項列的版本），
+    # 不在或找不到都算失敗：第 4 項只查過那幾個版本的 apphost。
     $hostVersion = [regex]::Match([System.Text.Encoding]::Unicode.GetString([System.Text.Encoding]::Latin1.GetBytes($hostText)), '\d+\.\d+\.\d+[^\x00]{0,40} @Commit: [0-9a-f]{7,40}')
     Write-Host "host 的版本字串：$(if ($hostVersion.Success) { $hostVersion.Value } else { '找不到' })"
+    if (-not $hostVersion.Success) {
+        Write-Failure "$($Expected.Exe) 的 host 區段找不到版本字串，不能確認 apphost 是聲明檔第 4 項查過的版本：先查出 apphost 的版本，聲明檔第 4 項沒有這個版本時，先重查第 4 項並改聲明檔；版本字串的格式變了，就改這個腳本的讀法。"
+    }
+    elseif ($AllowedHostVersions -notcontains $hostVersion.Value) {
+        Write-Failure "$($Expected.Exe) 的 host 版本字串「$($hostVersion.Value)」不在允許清單裡：聲明檔第 4 項沒有這個版本，先重查第 4 項並改聲明檔，再把它加進 tools/check-release-exes.ps1 的 -AllowedHostVersions 預設值。"
+    }
 
     $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($path)
     $copyright = Get-ProjectProperty $Expected.Project 'Copyright'
