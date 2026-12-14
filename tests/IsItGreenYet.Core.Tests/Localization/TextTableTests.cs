@@ -150,6 +150,18 @@ public class TextTableTests
     }
 
     [Fact]
+    public void 無法復原的錯誤通知_說明程式會關閉並指出error_log()
+    {
+        // App 的畫面引擎失效時用系統訊息框顯示一次，接著結束程式（App 的 UnhandledErrorReporter）。
+        Assert.Equal(
+            "IsItGreenYet 的畫面無法再顯示（可能是系統記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。",
+            UiText.Of(AppLanguage.TraditionalChinese).ErrorUnrecoverableWithLog);
+        Assert.Equal(
+            "IsItGreenYet can no longer display its windows (the system may be low on memory), so it will close.\n\nDetails were saved to:\n{0}\n\nPlease start IsItGreenYet again later.",
+            UiText.Of(AppLanguage.English).ErrorUnrecoverableWithLog);
+    }
+
+    [Fact]
     public void 設定頁引用的選單名稱和run選單一致()
     {
         // 設定頁「…『這筆完成時通知我』的 run 完成時通知」引用 run 選單的項目名稱，畫面上要找得到同一個名稱。

@@ -24,6 +24,7 @@
 - **每分鐘請求上限（§6.3）**：設定頁驗證 PAT 的 `GET /user` 不經過監看引擎的節流（已知限制第 21 項）。
 - **新增的版面 token（§16.1）**：規格要新樣式只引用既有的 token。顏色確實只引用 `Design.xaml` 的色票；但圓角另外新增了 `Radius.None`（0）、`Radius.RadioButton`（10）與彈出層控制項用的 `Radius.Control`（4），間距與尺寸也在 `Controls.xaml` 的新增區段定義了新的 token（`Margin.*`、`Padding.*`、`Size.*` 等）。介面調整時，`Design.xaml` 另外新增字重 `FontWeight.Emphasis` 與膠囊用的 `Converter.CapsuleRadius`、`Style.Border.Capsule`、`Style.Rectangle.Capsule`，並移除 `Radius.Chip`（規格 §16.1 要新樣式放在 `Controls.xaml`）。
 - **錯誤對話框（§15）**：規格寫 UI 執行緒的未預期例外「跳 MessageBox」。程式改用自己的深色對話框（仿 Windows 11 的 ContentDialog，見 `docs/design-notes.md` 的「彈出畫面」）；對話框建立或顯示失敗，或對話框還開著時又發生錯誤，才退回系統 MessageBox。啟動失敗、快取資料庫無法開啟、資料夾開不起來的訊息也走同一個對話框。
+- **UI 執行緒的未預期例外（§15）**：規格寫「寫 error.log、跳 MessageBox、程式繼續執行」。2026-12-14 起（2026-12-13 錯誤框一直疊上來、結束時又跳錯誤框之後）：對話框排到出錯的那則訊息處理完才開，不在出錯的呼叫裡直接開；這個對話框還沒出現或還開著時再發生的只寫 error.log，不疊第二個框；程式已經要求結束（包括主視窗正在關閉、Windows 登出或關機沒有取消）之後只寫 error.log。記憶體不足或 WPF 畫面引擎失效這類無法復原的錯誤（之後所有視窗都畫不出來），依專案作者的決定不繼續執行：馬上結束程式，視窗與系統匣圖示都收掉之後用系統訊息框通知一次。錯誤對話框的 owner 改成只用看得到的主視窗（原本是使用中的視窗），避免設定頁這類被程式關掉的視窗連帶摧毀對話框、模態迴圈卻沒有結束。
 - **字型（§16.1）**：規格沿用 SAM 的 `Segoe UI Variable, Microsoft JhengHei UI, Segoe UI`。程式依專案作者指定改成英數用 Consolas、中文用微軟正黑體（`Consolas, Microsoft JhengHei UI`；2026-10-26 中文先用內嵌的霞鶩文楷等寬 TC，2026-10-29 改成微軟正黑體、不內嵌）。原本的 `SemiBold` 與 `Bold` 改用同一個字重 `575`（見[外觀與語言](usage.zh-TW.md#外觀與語言)）。
 - **介面語言**：規格沒有這一項。依專案作者要求（2026-10-26）新增英文／繁體中文語言選單，畫面文字集中在 Core 的字串表。
 - **彈出畫面的外觀（§16）**：規格只要求沿用 SAM 的視覺。程式另外把系統匣右鍵選單、WPF 的選單與 ToolTip 改成深色，選單、提示視窗與錯誤對話框的外框交給 DWM 畫（圓角、陰影、框線色），提示視窗加上 App 圖示與名稱的標頭，設定頁的「儲存」改成強調色按鈕。
