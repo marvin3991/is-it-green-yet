@@ -1,6 +1,6 @@
 # 第三方聲明（Third-Party Notices）
 
-IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件中繼資料、上游 repo 與官方頁面查到的（10.0.15 的 apphost pack 與 runtime pack 是 2026-12-06 查的），查不到或不確定的項目都有標明。
+IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件中繼資料、上游 repo 與官方頁面查到的（10.0.15 的 apphost pack 與 runtime pack 是 2026-12-06 查的，10.0.16 的是 2026-12-14 查的），查不到或不確定的項目都有標明。
 
 ## 字型
 
@@ -21,7 +21,7 @@ IsItGreenYet 隨程式散布的第三方元件。授權是 2026-11-04 從套件�
 
 本專案只發行兩個相依框架（framework-dependent）的 exe：`IsItGreenYet.exe`、`IsItGreenYet-cli.exe`。.NET 本體不在 exe 裡，由使用者向 Microsoft 安裝，見待確認第 1 項。
 
-NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` 不在 lock 檔裡，版本跟著建置用的 SDK：runner 換上較新的 SDK 時，apphost 也可能跟著換新。2026-11-06 的 CI 建置（發版前的 dry-run，分支上的 commit `02b2462`）用 SDK 10.0.403，apphost 是 10.0.14；2026-12-06 的 CI 與發版建置用 SDK 10.0.404，apphost 是 10.0.15。每一版實際用的 SDK、apphost 版本與 host 區段的版本字串，記在 `docs/testing/acceptance.md` 該版的發版驗證。
+NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` 不在 lock 檔裡，版本跟著建置用的 SDK：runner 換上較新的 SDK 時，apphost 也可能跟著換新。2026-11-06 的 CI 建置（發版前的 dry-run，分支上的 commit `02b2462`）用 SDK 10.0.403，apphost 是 10.0.14；2026-12-06 的 CI 與發版建置用 SDK 10.0.404，apphost 是 10.0.15；2026-12-14 的 CI 建置（PR #8 分支上的 commit `2cbbe5e`）用 SDK 10.0.405，apphost 是 10.0.16。每一版實際用的 SDK、apphost 版本與 host 區段的版本字串，記在 `docs/testing/acceptance.md` 該版的發版驗證。
 
 | 元件 | 出現在 | 授權 | 依據 |
 |---|---|---|---|
@@ -55,18 +55,18 @@ NuGet 套件的版本由 lock 檔（`packages.lock.json`）固定。`apphost` �
      - `license-information.md` 的 Redistribution 節 2024-12 改寫前，host 的條款連到 MIT 的 `LICENSE.TXT`；Microsoft 的 Rich Lander 2024-12-19 在 dotnet/core#9658 說那次更新沒有改變條款（員工說法，也不算點名）。同一節另寫 Windows 的二進位還適用 `license-information-windows.md` 的額外條款，那一頁沒有列 apphost。
    - 反面（傾向 .NET Library License）：
      - `license-information.md` 的 Redistribution 節現在寫應用程式適用 Product 與 Package 兩類條款，並提到內嵌在應用程式裡的 executable host；Windows 的 Product 發行是 .NET Library License。
-     - 建置用的 apphost 來自 SDK 安裝資料夾的 packs（`Microsoft.NETCore.App.Host.win-x64`，版本跟著 SDK，見上面「發行檔裡的元件」；本機與 CI 都由 MSBuild 的 `AppHostSourcePath` 讀到這個位置）。SDK 安裝資料夾的 `LICENSE.txt` 是 .NET Library License；本機的 apphost pack 都沒有附授權檔（SDK 10.0.403 附的 10.0.14、SDK 10.0.404 附的 10.0.15）。
-   - NuGet 的 MIT 標示不當依據：nuget.org 上 `Microsoft.NETCore.App.Host.win-x64` 10.0.14 與 10.0.15 的 `.nuspec` 都標 MIT（記的 commit 依序是 `0427b9a`、`8e0f8ed`）。這個標示已知不可靠（第 2 項；同一個 pack 裡的 `singlefilehost`，`license-information-windows.md` 列為 .NET Library License）；NuGet 上的套件也不是實際用到的那一份：建置時用的是 SDK packs 資料夾裡的 apphost，10.0.14 與 10.0.15 的 `apphost.exe` 內嵌的 commit 各和同版本 `.nuspec` 記的相同，和 NuGet 版是否逐位元相同沒有比對。
+     - 建置用的 apphost 來自 SDK 安裝資料夾的 packs（`Microsoft.NETCore.App.Host.win-x64`，版本跟著 SDK，見上面「發行檔裡的元件」；本機與 CI 都由 MSBuild 的 `AppHostSourcePath` 讀到這個位置）。SDK 安裝資料夾的 `LICENSE.txt` 是 .NET Library License；本機的 apphost pack 都沒有附授權檔（SDK 10.0.403 附的 10.0.14、SDK 10.0.404 附的 10.0.15、SDK 10.0.405 附的 10.0.16）。
+   - NuGet 的 MIT 標示不當依據：nuget.org 上 `Microsoft.NETCore.App.Host.win-x64` 10.0.14、10.0.15、10.0.16 的 `.nuspec` 都標 MIT（記的 commit 依序是 `0427b9a`、`8e0f8ed`、`70751fc`）。這個標示已知不可靠（第 2 項；同一個 pack 裡的 `singlefilehost`，`license-information-windows.md` 列為 .NET Library License）；NuGet 上的套件也不是實際用到的那一份：建置時用的是 SDK packs 資料夾裡的 apphost，10.0.14、10.0.15、10.0.16 的 `apphost.exe` 內嵌的 commit 各和同版本 `.nuspec` 記的相同，和 NuGet 版是否逐位元相同沒有比對。
    - apphost 靜態連結 VC runtime（推論：`dotnet/runtime` 的 `eng/native/configurecompiler.cmake` 預設靜態連結，host 區段也沒有 `vcruntime140` 字樣，不分大小寫）。那份授權沒有讀到，適用什麼條款不確定，所以即使 apphost 適用 MIT，也不代表二進位全部是 MIT 內容。Jan Kotas 2024-12-18 在 dotnet/core#9668 審查文件時提到 VC++ runtime 這類靜態連結的內容，認為文件提到第三方聲明檔就夠了（員工說法）；下面附的 .NET 第三方聲明沒有 VC++ 字樣。`e_sqlite3.dll` 的匯入表只有 KERNEL32，也是靜態連結（推論），同樣沒有讀到條款。
 
-   這是專案作者的判斷，官方沒有點名，也不是法律意見。如果 apphost 適用 .NET Library License，第 1 項的條件就會落到兩個 exe，要回頭決定。發行流程每次建置都會印出 apphost 的來源，並檢查 host 區段的版本字串：只接受這一項查過的兩個版本，`10.0.14 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa` 與 `10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7`，其他版本或找不到版本字串都不產生 release。2026-12-06 的發版建置是其中的 10.0.15，和同一天用 SDK 10.0.404 的本機建置相同；每一版的值記在 `docs/testing/acceptance.md`。apphost 換成其他版本時，要先重查第 4 項並改這份聲明，才能發行。
+   這是專案作者的判斷，官方沒有點名，也不是法律意見。如果 apphost 適用 .NET Library License，第 1 項的條件就會落到兩個 exe，要回頭決定。發行流程每次建置都會印出 apphost 的來源，並檢查 host 區段的版本字串：只接受這一項查過的三個版本，`10.0.14 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa`、`10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7` 與 `10.0.16 @Commit: 70751fcf866e05a69b085a8d9e233b5da81aef80`，其他版本或找不到版本字串都不產生 release。2026-12-06 的發版建置是其中的 10.0.15，和同一天用 SDK 10.0.404 的本機建置相同；2026-12-14 的 CI 建置（PR #8 分支上的 `2cbbe5e`）是 10.0.16，版本字串和本機 SDK 10.0.405 附的 `apphost.exe` 內嵌的相同；每一版的值記在 `docs/testing/acceptance.md`。apphost 換成其他版本時，要先重查第 4 項並改這份聲明，才能發行。
 5. **SQLitePCLRaw 2.1.13 的 NOTICE**：套件裡沒有 NOTICE，上游也沒有 `v2.1.13` tag（`v2.1.14` 也沒有，2026-11-04 查）。下面附的是上游 `maint_21` 分支把版本號改成 2.1.13 的 commit（`0873d14`）裡的 `NOTICE.TXT`；這份和 `v2.1.12` tag 的 `NOTICE.TXT` 同為 blob `9b4d10b`。裡面有 SQLCipher 與 OpenSSL 的段落，全文保留。2026-11-04 檢查 2.1.13 win-x64 的 `e_sqlite3.dll`（SHA-256 `b7385d722c83fb52142a00477a726723745916d22a555711ee89834c1111fb2e`）的字串、編譯選項、匯出函式機器碼、匯入表與密碼學常數，沒有發現 SQLCipher 或 OpenSSL；`sqlite3_key` 等四個匯出只回傳 1。沒有完整反組譯，這顆 DLL 的公開建置設定也查不到。兩個 exe 裡的那一顆雜湊和上面相同，本機建置 `0.2.0+2834a78` 的四個 exe（含現在不發行的兩個自封式）也是同一顆；兩個相依框架 exe 的 bundle 清單也沒有這兩者的 DLL。發行流程每次建置都比對這個雜湊，不同就不產生 release。換版本要重查。
 
 ## 授權全文
 
 ### MIT License
 
-適用 Microsoft.Data.Sqlite、Microsoft.Data.Sqlite.Core。本專案也把 `apphost` 當 MIT 處理，見待確認第 4 項。文字取自 `dotnet/dotnet` 的 `src/efcore/LICENSE.txt`，和 runtime pack 10.0.14、10.0.15 附的授權檔相同。
+適用 Microsoft.Data.Sqlite、Microsoft.Data.Sqlite.Core。本專案也把 `apphost` 當 MIT 處理，見待確認第 4 項。文字取自 `dotnet/dotnet` 的 `src/efcore/LICENSE.txt`，和 runtime pack 10.0.14、10.0.15、10.0.16 附的授權檔相同（三個 `LICENSE.TXT` 逐位元相同）。
 
 ````text
 The MIT License (MIT)
@@ -514,7 +514,7 @@ License for OpenSSL libcrypto
 
 ### .NET 執行階段的第三方聲明
 
-取自 runtime pack `Microsoft.NETCore.App.Runtime.win-x64` 10.0.14 的 `THIRD-PARTY-NOTICES.TXT`；10.0.15 的同一個檔案和它逐位元相同（2026-12-06 比對）。exe 裡來自 `dotnet/runtime` 的只有 `apphost`（bundle 清單見待確認第 1 項），.NET 本體由使用者向 Microsoft 安裝；`apphost` 的靜態內容沒有審計，哪幾條適用不確定，所以全文留著。
+取自 runtime pack `Microsoft.NETCore.App.Runtime.win-x64` 10.0.16 的 `THIRD-PARTY-NOTICES.TXT`（2026-12-14，nupkg 的 SHA512 和 nuget.org 公布的相同）。10.0.14 與 10.0.15 的同一個檔案彼此逐位元相同（2026-12-06 比對）；10.0.16 比它們多了「License notice for ICU」一節（ICU、時區資料庫、Google double-conversion），AMD 的著作權年份從 2008-2020 改成 2008-2022，其他相同（2026-12-14 比對，去掉換行的 CR 之後）。exe 裡來自 `dotnet/runtime` 的只有 `apphost`（bundle 清單見待確認第 1 項），.NET 本體由使用者向 Microsoft 安裝；`apphost` 的靜態內容沒有審計，哪幾條適用不確定，所以全文留著。
 
 ````text
 .NET Runtime uses third-party libraries or other resources that may be
@@ -583,6 +583,112 @@ Except as contained in this notice, the name of a copyright holder shall
 not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
+
+License notice for ICU
+-------------------------------
+
+https://github.com/dotnet/icu/blob/58e2e000169550ff39d0aaae7e105377279e9b75/icu/icu4c/LICENSE
+
+For the main ICU license, see "License notice for Unicode data" above.
+
+Third-Party Software Licenses
+
+This section contains third-party software notices and/or additional
+terms for licensed third-party software components included within ICU
+libraries.
+
+----------------------------------------------------------------------
+
+ICU License - ICU 1.8.1 to ICU 57.1
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+
+----------------------------------------------------------------------
+
+Time Zone Database
+
+  ICU uses the public domain data and code derived from Time Zone
+Database for its time zone support. The ownership of the TZ database
+is explained in BCP 175: Procedure for Maintaining the Time Zone
+Database section 7.
+
+ # 7.  Database Ownership
+ #
+ #    The TZ database itself is not an IETF Contribution or an IETF
+ #    document.  Rather it is a pre-existing and regularly updated work
+ #    that is in the public domain, and is intended to remain in the
+ #    public domain.  Therefore, BCPs 78 [RFC5378] and 79 [RFC3979] do
+ #    not apply to the TZ Database or contributions that individuals make
+ #    to it.  Should any claims be made and substantiated against the TZ
+ #    Database, the organization that is providing the IANA
+ #    Considerations defined in this RFC, under the memorandum of
+ #    understanding with the IETF, currently ICANN, may act in accordance
+ #    with all competent court orders.  No ownership claims will be made
+ #    by ICANN or the IETF Trust on the database or the code.  Any person
+ #    making a contribution to the database or code waives all rights to
+ #    future claims in that contribution or in the TZ Database.
+
+----------------------------------------------------------------------
+
+Google double-conversion
+
+Copyright 2006-2011, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 License notice for zlib-ng
 -----------------------
@@ -1689,7 +1795,7 @@ Algorithms", Cassio Neri and Lorenz Schneider. https://arxiv.org/pdf/2102.06959.
 License notice for amd/aocl-libm-ose
 -------------------------------
 
-Copyright (C) 2008-2020 Advanced Micro Devices, Inc. All rights reserved.
+Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:

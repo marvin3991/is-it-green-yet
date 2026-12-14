@@ -46,6 +46,7 @@ param(
     [string[]]$AllowedHostVersions = @(
         '10.0.14 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa'
         '10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7'
+        '10.0.16 @Commit: 70751fcf866e05a69b085a8d9e233b5da81aef80'
     ),
     [ValidateNotNullOrEmpty()]
     [string]$Root = (Join-Path $PSScriptRoot '..'),
