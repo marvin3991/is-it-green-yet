@@ -243,6 +243,38 @@ M61～M63 與 M66 在 2026-11-05 做了不需要專案作者動手的部分；M6
   - 這次比較算數，因為 Zone 3 有跳警告。
 - **沒做**：用 Edge 或 Chrome 下載時的畫面；按「仍要執行」之後的行為；Smart App Control；系統匣的「!」角標（兩次都沒有連線問題）；提示視窗標頭的新圖示；設定頁「授權與第三方聲明」對話框裡的文字。
 
+## 0.4.1 發版驗證
+
+2026-12-14 推送 tag `v0.4.1`（main 的 `3c617a5`，[#9](https://github.com/marvin3991/is-it-green-yet/pull/9) 的 squash；這一版的內容是 [#8](https://github.com/marvin3991/is-it-green-yet/pull/8) 與 [#6](https://github.com/marvin3991/is-it-green-yet/pull/6)）之後，照[發版流程](../building.zh-TW.md#發版流程)第 4 步驗 draft。專案作者委託操作者代做，方式和 [0.3.0](#030-發版驗證) 相同；網路標記那一項由專案作者自己在檔案總管雙擊（原因見該項）。每一項都只做了 1 次（n=1）。
+
+- **發版 workflow**：單元測試 2,476 個全過（`IsItGreenYet.Core.Tests` 2,432 個、`IsItGreenYet.App.Tests` 44 個），「檢查發行的 exe」通過。兩個 exe 的 bundle 各 9 個檔，`e_sqlite3.dll` 的雜湊和 0.4.0 相同，host 區段的四個字都是 0 次。
+- **建置環境和 0.4.0 不同**：
+  - runner 的 SDK 從 10.0.404 換成 10.0.405。repo 沒有改：`global.json` 允許較新的 SDK（見[開發說明](../development.md)），發版 workflow 的 `actions/setup-dotnet` 依它裝了 10.0.405。
+  - apphost 來自 SDK 安裝資料夾的 `packs\Microsoft.NETCore.App.Host.win-x64\10.0.16`（0.4.0 是 10.0.15）。發版前用 #6 重查了[第三方聲明](../../THIRD-PARTY-NOTICES.md)待確認第 4 項，把 10.0.16 加進去，附的 .NET 第三方聲明也換成 10.0.16 版；`tools/check-release-exes.ps1` 改成只接受第 4 項列的 apphost 版本。
+  - host 的版本字串是 `10.0.16 @Commit: 70751fcf866e05a69b085a8d9e233b5da81aef80`（0.4.0 是 `10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7`）。
+  - 和聲明檔比對：SDK 10.0.405、apphost 10.0.16 和[第三方聲明](../../THIRD-PARTY-NOTICES.md)「發行檔裡的元件」記的相同（那裡記的是 #8 分支上 `2cbbe5e` 的 CI 建置）；版本字串在待確認第 4 項列的版本裡。
+  - host 區段的大小和 0.4.0 相同（180,224 與 163,840 bytes），apphost 換版只改了內容。
+- **draft 的檔案**：兩個 exe、`SHA256SUMS.txt`、`LICENSE`、`THIRD-PARTY-NOTICES.md`。
+  - GitHub 記錄的雜湊和 `SHA256SUMS.txt` 相同。
+  - `LICENSE` 和 0.4.0 相同。`THIRD-PARTY-NOTICES.md` 是 #6 改過的版本，換行是 CRLF，轉成 LF 後和 `3c617a5` 的檔案相同；兩個 exe 內嵌的聲明和這個 CRLF 的檔逐位元相同。
+  - 兩個 exe 和 main 的 CI（push `3c617a5`）建的 SHA-256 相同；大小也和 #9 的 CI、本機建置（`bdcdf9e`）量的相同。
+  - 比 0.4.0 大：App 多 10,752 bytes、命令列多 6,656 bytes。bundle 裡兩個 exe 共用的 `IsItGreenYet.Core.dll` 從 857,088 變成 863,744（+6,656），App 的 `IsItGreenYet.dll` 從 328,192 變成 332,288（+4,096）；命令列的 `IsItGreenYet-cli.dll` 大小不變，101 bytes 不同（版本字樣，以及跟著變的 PE 時間戳與 MVID）；兩個 `deps.json` 大小不變，只改了版本字樣；其他檔和 0.4.0 相同。
+
+  | 檔案 | 大小（bytes） | SHA-256 |
+  |---|---|---|
+  | `IsItGreenYet.exe` | 3,645,440 | `6b7c9e61d23ae0a2b75ba51a719cd473d8e57d56caeca0d7dde00f102c150f70` |
+  | `IsItGreenYet-cli.exe` | 3,342,348 | `0a33a568cca8601eeaddf9985298ff9f131f8169cbc3f03677a4045ce39f0645` |
+
+- **下載**：用 `gh release download` 下載，沒有網路標記；用 README 的指令比對，兩個 exe 都是 `True`。這次沒有用瀏覽器下載，列在「沒做」。
+- **版本**：從系統匣結束原本的 App，啟動下載的 App（主視窗出現）之後執行 `IsItGreenYet-cli.exe status --json`。`appVersion` 與 `cliVersion` 都是 `0.4.1+3c617a5…`，`reason` 是空的，退出碼 1（當時有失敗的 run）。
+- **聲明**：`IsItGreenYet-cli.exe notices` 的退出碼 0，輸出等於 `LICENSE`、分隔線、`THIRD-PARTY-NOTICES.md` 依序接起來。設定頁的對話框這次沒有開。
+- **#8 的修正**：exe 裡有 #8 新增的程式與「無法復原的錯誤」通知文字。錯誤路徑的實際行為沒有在發行的 exe 上重現（畫面引擎失效沒辦法在實機刻意觸發），只有 `IsItGreenYet.App.Tests` 的單元測試涵蓋。#8 合併前在分支的 Debug 建置上做過三個結束情境的冒煙測試（見 #8），只走正常結束的路徑；App 與主視窗之間的接線也是靠這些測試與審查確認。驗證期間 draft 的 App 啟動 4 次（含 Zone 2 那份）、結束 3 次，最後一次啟動後查 `%LOCALAPPDATA%\IsItGreenYet\error.log`，沒有新增紀錄。
+- **網路標記**：照第 4 步的指令建 Zone 2、Zone 3 兩份，建複本時確認電腦連得上 GitHub（約 1 小時後雙擊時沒有再確認）。操作者的桌面自動化這次沒辦法操作檔案總管，改由專案作者在檔案總管雙擊並回報結果；操作者沒有看到畫面上的文字。
+  - Zone 3：跳出 SmartScreen 警告，沒有執行。系統紀錄相符：開啟這份之後 SmartScreen 的程序隨即啟動，這份沒有解開 bundle（`%TEMP%\.net` 下沒有它的資料夾）。
+  - Zone 2：沒有警告，直接啟動（`%TEMP%\.net` 下有它解開的資料夾）。
+  - 這次比較算數，因為 Zone 3 有跳警告。
+- **沒做**：用 Edge 或 Chrome 下載時的畫面；Zone 3 警告的文字（這次操作者沒看到）；按「仍要執行」之後的行為；Smart App Control；系統匣的「!」角標；設定頁的「授權與第三方聲明」對話框（這次沒有開）；#8 錯誤路徑在發行 exe 上的實際行為。
+
 ## 測試環境：MSIX 檔案導向
 
 2026-10-30 做第一階段手動測試時發現：從 MSIX 封裝的程式（這次是 Claude 桌面 App）啟動的行程，看到的 `%LOCALAPPDATA%` 會被 Windows 導向該套件的私有位置（`%LOCALAPPDATA%\Packages\<套件>\LocalCache\Local\`）。所以：
