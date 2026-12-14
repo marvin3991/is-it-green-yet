@@ -171,6 +171,7 @@ internal static partial class TextTables
         StartupFailed = "IsItGreenYet couldn't start. Details were saved to:\n{0}\n\n{1}",
         StartupDatabaseFailed = "Couldn't create or open the cache database:\n{0}\n\n{1}",
         ErrorUnexpectedWithLog = "An unexpected error occurred. Details were saved to:\n{0}\n\n{1}",
+        ErrorUnrecoverableWithLog = "IsItGreenYet hit an error it can't recover from (the rendering engine failed or memory ran out), so it will close.\n\nDetails were saved to:\n{0}\n\nPlease start IsItGreenYet again later.",
         StartupAutoStartNoPath = "Couldn't find the app's executable path, so Start with Windows couldn't be set.",
         StartupAutoStartKeyFailed = "Couldn't open the startup registry key.",
         StartupAutoStartFailed = "Couldn't set Start with Windows: {0}",

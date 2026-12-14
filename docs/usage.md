@@ -75,7 +75,7 @@ Hover over the tray icon for the tooltip to see "is anything red, is anything ru
 
 - Dark theme, with the color palette taken from stop-annoying-me (SAM). Branch chips, the filter and "Auto-refresh" drop-downs, and the thin progress bar are pill-shaped (the corner radius is half the height).
 - Pop-ups look close to Windows 11: the tray context menu, run menu, filter drop-downs, hover tooltips, and the context menus of text boxes and scroll bars are all dark; the rounded corners, shadows, and borders of menus, notification windows, and error dialogs are drawn by Windows (DWM). On Windows 10, which doesn't support this, they have square corners with a border.
-- The error dialog is the app's own dark window (modeled on the Windows 11 ContentDialog). The app falls back to the system MessageBox only if the dialog fails to be created or shown, or if another error occurs while the dialog is open.
+- The error dialog is the app's own dark window (modeled on the Windows 11 ContentDialog). The app falls back to the system MessageBox only if the dialog fails to be created or shown, or if another error message has to be shown while the dialog is open; an unexpected exception that happens while the unexpected-error dialog is still open is only written to error.log. After an error the app can't recover from (the rendering engine failed or memory ran out), the app exits and then says so once in a system message box.
 
 ### When the window is narrow
 

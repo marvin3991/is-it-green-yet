@@ -211,6 +211,38 @@ M61～M63 與 M66 在 2026-11-05 做了不需要專案作者動手的部分；M6
   - `api.log` 裡這筆 run 只有一個請求：03:06:42 查單筆 run，回 404。這是 App 啟動後 1 小時又 3 秒。App 啟動後，那個 repo 第一次抓 runs 清單是 02:06:51，這次查詢比它再過 1 小時還早 9 秒，因為重查在 App 啟動、排程時就排好了。間隔和[和設計規格的差異](../spec-deviations.md)寫的重查間隔（1 小時）一致。
 - **沒做**：用 Edge 或 Chrome 下載時的畫面；按「仍要執行」之後的行為；Smart App Control。
 
+## 0.4.0 發版驗證
+
+2026-12-06 第一次推送 tag `v0.4.0`（main 的 `26d5837`，[#4](https://github.com/marvin3991/is-it-green-yet/pull/4) 的 squash）。發版 workflow 印出的 apphost 是 10.0.15，但當時內嵌在 exe 的[第三方聲明](https://github.com/marvin3991/is-it-green-yet/blob/26d5837/THIRD-PARTY-NOTICES.md)（第 58、62 行）寫的是 10.0.14 與 `10.0.14 @Commit: 0427b9a…`。用 [#5](https://github.com/marvin3991/is-it-green-yet/pull/5) 改聲明檔並合併（main 的 `74b480a`，#5 的 squash），再照[發版流程](../building.zh-TW.md#發版流程)第 4 步刪掉還沒 Publish 的 draft 與 tag，在 `74b480a` 重打 tag `v0.4.0`。下面記的是重做那次的 draft，照第 4 步驗；寫明「第一次的 draft」的地方，是在刪掉的那一份上看的。專案作者委託操作者代做，方式和 [0.3.0](#030-發版驗證) 相同。每份 draft 的每一項都只做了 1 次（n=1），時間是 UTC+8。
+
+- **發版 workflow**：單元測試 2,427 個全過，「檢查發行的 exe」通過。兩個 exe 的 bundle 各 9 個檔，`e_sqlite3.dll` 的雜湊和 0.3.1 相同，host 區段的四個字都是 0 次。
+- **建置環境和 0.3.1 不同**：
+  - runner 的 SDK 從 10.0.403 換成 10.0.404。repo 沒有改：`global.json` 允許較新的 SDK（見[開發說明](../development.md)）。
+  - apphost 來自 SDK 安裝資料夾的 `packs\Microsoft.NETCore.App.Host.win-x64\10.0.15`（0.3.1 是 10.0.14）。10.0.15 已列在聲明檔待確認第 4 項。
+  - host 的版本字串是 `10.0.15 @Commit: 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7`（0.3.1 是 `10.0.14 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa`）。
+  - 和聲明檔比對：SDK 10.0.404、apphost 10.0.15 和[第三方聲明](../../THIRD-PARTY-NOTICES.md)「發行檔裡的元件」寫的相同；版本字串和待確認第 4 項寫的 `10.0.15 @Commit: 8e0f8ed…` 相同。
+  - host 區段（檔案開頭到 bundle 的第一個檔）：App 是 180,224 bytes（0.3.1 是 188,416），命令列是 163,840 bytes（相同）。App 少的 8,192 bytes，是 host 的資源區段（`.rsrc`）少了 7,168：[#3](https://github.com/marvin3991/is-it-green-yet/pull/3) 換了 `app.ico`，圖示資源本身少 7,470 bytes，加上資源目錄與 512 bytes 對齊的差。另外 host 結尾補到 4,096 的空白從 2,560 變成 1,536，少了 1,024。host 的其他 PE 區段（`.text`、`.rdata`、`.data`、`.pdata`、`.reloc`）大小都和 0.3.1 相同，apphost 換版只改了內容，沒有改大小；第一次和重做的 draft，各區段大小也相同。
+- **draft 的檔案**：兩個 exe、`SHA256SUMS.txt`、`LICENSE`、`THIRD-PARTY-NOTICES.md`。
+  - GitHub 記錄的雜湊和 `SHA256SUMS.txt` 相同。
+  - `LICENSE` 和 0.3.1 相同。`THIRD-PARTY-NOTICES.md` 是 #5 改過的版本，換行是 CRLF，轉成 LF 後和 `74b480a` 的檔案相同；兩個 exe 內嵌的聲明和這個 CRLF 的檔逐位元相同。
+  - 兩個 exe 和 main 的 CI（push `74b480a`）建的 SHA-256 相同；大小也和 #5 最後一次 CI（head `7a9345a`，tree 和 `74b480a` 相同）、本機建置（`a8d134f`）量的相同。
+  - 比第一次的 draft（3,633,664 與 3,334,668 bytes）各大 1,024 bytes：bundle 裡只有內嵌聲明的 `IsItGreenYet.Core.dll` 變大（856,064 → 857,088），其他 8 個檔大小相同。
+
+  | 檔案 | 大小（bytes） | SHA-256 |
+  |---|---|---|
+  | `IsItGreenYet.exe` | 3,634,688 | `1eda4922408e33ec495dbab66186aa1f999289cf561872bbe0cb2d4eadef073e` |
+  | `IsItGreenYet-cli.exe` | 3,335,692 | `066f561b2d9473920cd6a72b1baedd0acdd69955152da719a6c758b26f3805c0` |
+
+- **下載**：用 `gh release download` 下載，沒有網路標記；用 README 的指令比對，兩個 exe 都是 `True`。這次沒有用瀏覽器下載，列在「沒做」（0.3.0 用 Chrome 時的情形見 0.3.0）。
+- **版本**：從系統匣結束原本的 App，啟動下載的 App 之後執行 `IsItGreenYet-cli.exe status --json`。`appVersion` 與 `cliVersion` 都是 `0.4.0+74b480a…`，`reason` 是空的，退出碼 1（當時有失敗的 run）。
+- **聲明**：`IsItGreenYet-cli.exe notices` 的退出碼 0，輸出等於 `LICENSE`、分隔線、`THIRD-PARTY-NOTICES.md` 依序接起來。設定頁的「授權與第三方聲明」對話框開得起來，但操作者沒有讀到裡面的文字（UI 自動化讀不到）。App 與命令列用同一段程式（`EmbeddedNotices.ReadAll`）讀內嵌的聲明，兩個 exe 裡的 `IsItGreenYet.Core.dll` 逐位元相同，所以對話框顯示的應該和 `notices` 的輸出相同（推論）。
+- **固定的系統匣圖示（#3）**：第一次的 draft 看過。總狀態是失敗時，系統匣是固定的「ci」圖示，沒有角標，不是舊版的紅底 ✕；tooltip 是「IsItGreenYet」與「0 進行中 · 1 失敗 · 更新於 14:10」。工作列按鈕與檔案總管裡的 exe 也是新圖示。圖示在 Windows 的隱藏圖示區裡看。重做和第一次的 draft 只差在內嵌的聲明檔（#5 另外改的 3 份文件不嵌進 exe），程式沒有改，這項沒有重看。
+- **網路標記**：照第 4 步的指令建 Zone 2、Zone 3 兩份，電腦連網，在檔案總管雙擊。第一次的 draft 也做過，結果相同。
+  - Zone 3：SmartScreen 擋下，標題、內文、按「其他資訊」之後的內容都和 0.3.0 相同。按「不要執行」。
+  - Zone 2：沒有警告，直接啟動。
+  - 這次比較算數，因為 Zone 3 有跳警告。
+- **沒做**：用 Edge 或 Chrome 下載時的畫面；按「仍要執行」之後的行為；Smart App Control；系統匣的「!」角標（兩次都沒有連線問題）；提示視窗標頭的新圖示；設定頁「授權與第三方聲明」對話框裡的文字。
+
 ## 測試環境：MSIX 檔案導向
 
 2026-10-30 做第一階段手動測試時發現：從 MSIX 封裝的程式（這次是 Claude 桌面 App）啟動的行程，看到的 `%LOCALAPPDATA%` 會被 Windows 導向該套件的私有位置（`%LOCALAPPDATA%\Packages\<套件>\LocalCache\Local\`）。所以：
