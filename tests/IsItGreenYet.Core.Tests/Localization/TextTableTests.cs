@@ -152,12 +152,13 @@ public class TextTableTests
     [Fact]
     public void 無法復原的錯誤通知_說明程式會關閉並指出error_log()
     {
-        // App 的畫面引擎失效時用系統訊息框顯示一次，接著結束程式（App 的 UnhandledErrorReporter）。
+        // App 的畫面引擎失效或記憶體不足時結束程式，收尾之後由 App.OnExit 用系統訊息框顯示一次。
+        // 不寫成單一原因：畫面引擎也可能因為記憶體以外的原因失效（WPF 的 MediaContext_RenderThreadError）。
         Assert.Equal(
-            "IsItGreenYet 的畫面無法再顯示（可能是系統記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。",
+            "IsItGreenYet 發生無法復原的錯誤（畫面引擎失效或記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。",
             UiText.Of(AppLanguage.TraditionalChinese).ErrorUnrecoverableWithLog);
         Assert.Equal(
-            "IsItGreenYet can no longer display its windows (the system may be low on memory), so it will close.\n\nDetails were saved to:\n{0}\n\nPlease start IsItGreenYet again later.",
+            "IsItGreenYet hit an error it can't recover from (the rendering engine failed or memory ran out), so it will close.\n\nDetails were saved to:\n{0}\n\nPlease start IsItGreenYet again later.",
             UiText.Of(AppLanguage.English).ErrorUnrecoverableWithLog);
     }
 

@@ -456,8 +456,8 @@ public partial class App : Application
     /// 看不到時（例如啟動失敗、收在系統匣）在游標所在的螢幕置中（WPF 的 CenterScreen）並出現在工作列，否則找不到它。
     /// </summary>
     /// <remarks>
-    /// 這是錯誤路徑，對話框本身不能讓訊息消失：建立或顯示時丟任何例外（例如 XAML 資源載入失敗），
-    /// 或對話框還開著時又要顯示一個錯誤，都改用系統 MessageBox。
+    /// 這是錯誤路徑，對話框本身不能讓訊息消失：建立或顯示時丟例外（例如 XAML 資源載入失敗），
+    /// 或對話框還開著時又要顯示一個錯誤，都改用系統 MessageBox。例外是記憶體不足這類無法復原的失敗：交給 <see cref="UnhandledErrorReporter"/> 結束程式。
     /// 未預期的例外由 <see cref="UnhandledErrorReporter"/> 排程呼叫這裡，它自己的對話框排好或開著時再來的只寫記錄、不會疊上來。
     /// 主畫面的寫入結果（被拒、結果不確定，第二階段 spec §9.4）也用這個顯示。
     /// </remarks>
@@ -487,8 +487,15 @@ public partial class App : Application
             }
             catch (Exception ex)
             {
-                _errorLog?.Write("顯示錯誤對話框失敗，改用系統訊息框", ex);
                 CloseQuietly(dialog);
+
+                // 記憶體不足這類無法復原的失敗：結束程式（收尾後才通知），不再開退路框。
+                if (_errorReporter.TryReportUnrecoverable(ex))
+                {
+                    return;
+                }
+
+                _errorLog?.Write("顯示錯誤對話框失敗，改用系統訊息框", ex);
             }
             finally
             {

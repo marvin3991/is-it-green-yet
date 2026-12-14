@@ -12,7 +12,8 @@ namespace IsItGreenYet.App.Services;
 /// <list type="bullet">
 /// <item>
 /// 和畫面引擎同步或等它回覆的 DUCE.Channel.SyncFlush／WaitForNextMessage：用 MS.Internal.HRESULT.Check 把失敗轉成例外，
-/// 記憶體不足是 OutOfMemoryException（2026-12-13 的 7 筆），其他原因是 COMException。HRESULT.Check 有沒有被內嵌決定它會不會出現在堆疊最上層，所以先跳過它。
+/// 記憶體不足是 OutOfMemoryException（2026-12-13 的 7 筆），其他原因依 HRESULT 轉換（失效時多半是 COMException），所以不看例外型別，看丟出的方法。
+/// HRESULT.Check 有沒有被內嵌決定它會不會出現在堆疊最上層，所以先跳過它。
 /// </item>
 /// <item>
 /// MediaContext.NotifyPartitionIsZombie：收到失效通知時丟 OutOfMemoryException 或 InvalidOperationException。
@@ -20,8 +21,9 @@ namespace IsItGreenYet.App.Services;
 /// </item>
 /// </list>
 /// <para>
-/// 記憶體不足（OutOfMemoryException）不論從哪裡丟出都算：UI 執行緒上配置失敗，代表系統記憶體已經用完，畫面引擎也會跟著失敗，
-/// 物件也可能只建立了一半。
+/// 記憶體不足（OutOfMemoryException）不論從哪裡丟出都算，這是設計選擇：寧可多判也不漏判。UI 執行緒上配置失敗多半代表記憶體已經用完
+/// （WPF 也把顯示卡記憶體不足轉成這個例外），畫面引擎隨時會跟著失敗，物件也可能只建立了一半。少數和可用記憶體無關的情況
+/// （例如 StringBuilder 超過自訂的容量上限）也會被算進來；這個 App 沒有自訂容量上限的 StringBuilder。
 /// </para>
 /// </remarks>
 internal static class UiFailureClassifier

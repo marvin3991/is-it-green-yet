@@ -339,7 +339,7 @@ public sealed class TextTable
     /// <summary>{0}：error.log 的路徑；{1}：例外訊息。</summary>
     public required string ErrorUnexpectedWithLog { get; init; }
 
-    /// <summary>畫面引擎失效等無法復原的錯誤，通知後結束程式（系統訊息框）。{0}：error.log 的路徑。</summary>
+    /// <summary>畫面引擎失效或記憶體不足等無法復原的錯誤：App 結束程式，收尾之後用系統訊息框通知一次。{0}：error.log 的路徑。</summary>
     public required string ErrorUnrecoverableWithLog { get; init; }
 
     public required string StartupAutoStartNoPath { get; init; }

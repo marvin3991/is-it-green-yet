@@ -156,7 +156,7 @@ internal static partial class TextTables
         StartupFailed = "IsItGreenYet 無法啟動，詳細內容已記錄到：\n{0}\n\n{1}",
         StartupDatabaseFailed = "無法建立或開啟快取資料庫：\n{0}\n\n{1}",
         ErrorUnexpectedWithLog = "發生未預期的錯誤，詳細內容已記錄到：\n{0}\n\n{1}",
-        ErrorUnrecoverableWithLog = "IsItGreenYet 的畫面無法再顯示（可能是系統記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。",
+        ErrorUnrecoverableWithLog = "IsItGreenYet 發生無法復原的錯誤（畫面引擎失效或記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。",
         StartupAutoStartNoPath = "取不到程式的執行檔路徑，無法設定開機自動啟動。",
         StartupAutoStartKeyFailed = "無法開啟開機啟動的登錄檔機碼。",
         StartupAutoStartFailed = "設定開機自動啟動失敗：{0}",

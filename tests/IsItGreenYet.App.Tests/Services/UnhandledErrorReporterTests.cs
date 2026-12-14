@@ -232,6 +232,53 @@ public class UnhandledErrorReporterTests
         });
     }
 
+    [Fact]
+    public void 錯誤框建立失敗是無法復原的錯誤_交給回報並要求結束()
+    {
+        // App.ShowError 自己接住建立或顯示對話框時的例外（例如記憶體不足時 new ErrorDialog），要交回來分類，不能只開退路框。
+        StaDispatcher.Run(async dispatcher =>
+        {
+            var h = new Harness(dispatcher);
+
+            var handled = h.Reporter.TryReportUnrecoverable(new OutOfMemoryException("建立對話框時記憶體不足"));
+            await dispatcher.DrainAsync();
+
+            Assert.True(handled);
+            Assert.Equal(["log:建立對話框時記憶體不足", "unrecoverable", "shutdown"], h.Events);
+        });
+    }
+
+    [Fact]
+    public void 錯誤框建立失敗是一般錯誤_交還呼叫端改用退路框()
+    {
+        StaDispatcher.Run(async dispatcher =>
+        {
+            var h = new Harness(dispatcher);
+
+            var handled = h.Reporter.TryReportUnrecoverable(new InvalidOperationException("XAML 資源載入失敗"));
+            await dispatcher.DrainAsync();
+
+            Assert.False(handled);
+            Assert.Empty(h.Events);
+        });
+    }
+
+    [Fact]
+    public void 結束途中錯誤框建立失敗_只寫記錄_也不開退路框()
+    {
+        StaDispatcher.Run(async dispatcher =>
+        {
+            var h = new Harness(dispatcher);
+
+            h.Lifetime.RequestShutdown();
+            var handled = h.Reporter.TryReportUnrecoverable(new OutOfMemoryException("結束中記憶體不足"));
+            await dispatcher.DrainAsync();
+
+            Assert.True(handled);
+            Assert.Equal(["shutdown", "log:結束中記憶體不足"], h.Events);
+        });
+    }
+
     private sealed class Harness
     {
         public Harness(Dispatcher dispatcher)

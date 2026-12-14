@@ -69,6 +69,48 @@ namespace IsItGreenYet.App.Tests.Services
         }
 
         [Fact]
+        public void 名稱符合的方法在堆疊下方_丟出例外的不是它_不算()
+        {
+            // 只看丟出例外的那一層：同步方法往下呼叫到的程式碼出錯，不是畫面引擎失效。
+            var thrown = Record.Exception(() => Wpf.Composition.DUCE.Channel.SyncFlush(ThrowOrdinaryError));
+
+            Assert.False(UiFailureClassifier.IsUnrecoverable(thrown!));
+        }
+
+        [Fact]
+        public void MediaContext的其他方法丟出的例外_不算()
+        {
+            // 例如版面配置或動畫一直沒有收斂時 FireInvokeOnRenderCallbacks 丟的 InvalidOperationException：App 的問題，畫面引擎沒有壞。
+            var thrown = Record.Exception(Wpf.MediaContext.FireInvokeOnRenderCallbacks);
+
+            Assert.False(UiFailureClassifier.IsUnrecoverable(thrown!));
+        }
+
+        [Fact]
+        public void 判斷依據的WPF型別與方法在目前的執行階段都存在()
+        {
+            // 規則用名稱比對 WPF 的 internal 成員；.NET 改版改了名稱的話，這裡會失敗，而不是規則默默失效。
+            var presentationCore = typeof(System.Windows.Media.Visual).Assembly;
+            const BindingFlags anyMember = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            string[][] expected =
+            [
+                ["System.Windows.Media.Composition.DUCE+Channel", "SyncFlush"],
+                ["System.Windows.Media.Composition.DUCE+Channel", "WaitForNextMessage"],
+                ["System.Windows.Media.MediaContext", "NotifyPartitionIsZombie"],
+                ["System.Windows.Media.MediaContext", "NotifyChannelMessage"],
+                ["System.Windows.Media.MediaContext", "NotifySyncChannelMessage"],
+                ["MS.Internal.HRESULT", "Check"],
+            ];
+
+            var missing = expected
+                .Where(pair => presentationCore.GetType(pair[0])?.GetMethods(anyMember).Any(method => method.Name == pair[1]) != true)
+                .Select(pair => $"{pair[0]}.{pair[1]}")
+                .ToList();
+
+            Assert.Empty(missing);
+        }
+
+        [Fact]
         public void 型別名稱相同但不在WPF的命名空間_不算()
         {
             var thrown = Record.Exception(Lookalike.Composition.DUCE.Channel.SyncFlush);
@@ -151,6 +193,9 @@ namespace System.Windows.Media.Composition
             public static void SyncFlush() => throw new InvalidOperationException("模擬畫面引擎失效（HRESULT.Check 已內嵌）");
 
             [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void SyncFlush(Action callee) => callee();
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
             public static void WaitForNextMessage() => MS.Internal.HRESULT.Check("模擬畫面引擎失效（HRESULT.Check 沒有內嵌）");
 
             [MethodImpl(MethodImplOptions.NoInlining)]
@@ -171,6 +216,9 @@ namespace System.Windows.Media
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void NotifySyncChannelMessage() => NotifyPartitionIsZombie();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void FireInvokeOnRenderCallbacks() => throw new InvalidOperationException("模擬版面配置一直沒有收斂");
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void NotifyPartitionIsZombie() => throw new InvalidOperationException("模擬畫面引擎失效的通知");

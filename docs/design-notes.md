@@ -34,7 +34,7 @@
 - 兩個都是 Windows 內建的字型，只用名稱參照、不隨程式散布（見 repo 根目錄的 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)）；單元測試 `ThirdPartyNoticesTests` 擋住 App 專案再出現字型檔。微軟正黑體用介面版 `Microsoft JhengHei UI`：和一般版在同一個字型檔（`msjh.ttc`），字形相同，行距比較緊（`1.27 em`，一般版 `1.33 em`）。
 - 字重：樣式只用 `Normal` 與 `FontWeight.Emphasis`（`575`，在 `Design.xaml`；原本的 `SemiBold` 8 處與 repo 名稱連結的 `Bold` 1 處都改用它）。575 原本是為了只有 Regular、Medium 兩個字重的文楷取的，換成微軟正黑體後照用：2026-10-29 查 WPF 的 `GlyphTypeface`，575 時 Consolas 是 `CONSOLAB.TTF`、微軟正黑體 UI 是 `MSJHBD.TTC`，都沒有 `StyleSimulations`（不是假粗體），結果和原本的 `SemiBold` 一樣；量測殼掃描全部畫面也沒有一段假粗體。
 - 行高與基線取清單第一個字型 Consolas（行距 `1.1709 em`、基線 `0.920 em`；微軟正黑體 UI 自己是 `1.27 em`、`1.016 em`）。2026-10-29 實測：用 `FontFamily.Default` 的 TextBlock 不論內容是英文、中文或混排，14 DIP 一行都是 `16.39`、12 DIP 都是 `14.05`，和只用 Consolas 相同；中文字寬 `1 em`。比 Segoe UI Variable（`1.33 em`）矮：14 DIP 從 `18.62` 變 `16.39`、12 DIP 從 `15.96` 變 `14.05`。
-- 滑鼠停留的提示文字（ToolTip）另外用隱含樣式設成同一組字型（`Controls.xaml`，外觀見下方「彈出畫面」）；WPF 內建的右鍵選單（輸入框的剪下／複製／貼上、捲軸的捲動選單）套主畫面的選單樣式，字型也同上。系統匣右鍵選單見下方「提示視窗與系統匣」。錯誤對話框是程式自己的視窗（`Views/ErrorDialog.xaml`），字型同上；只有它顯示失敗、退回系統 `MessageBox` 時是系統字型。
+- 滑鼠停留的提示文字（ToolTip）另外用隱含樣式設成同一組字型（`Controls.xaml`，外觀見下方「彈出畫面」）；WPF 內建的右鍵選單（輸入框的剪下／複製／貼上、捲軸的捲動選單）套主畫面的選單樣式，字型也同上。系統匣右鍵選單見下方「提示視窗與系統匣」。錯誤對話框是程式自己的視窗（`Views/ErrorDialog.xaml`），字型同上；只有它顯示失敗、退回系統 `MessageBox` 時，以及無法復原時結束後的通知（也是系統 `MessageBox`）是系統字型。
 
 ### 字型的驗證（2026-10-29）
 
@@ -423,7 +423,7 @@ ViewBox 是 `0 0 256 256`。五層都用 `Nonzero` 填色，由下往上：
 | 輸入框（主畫面與 repo 管理頁的搜尋框、設定頁的數字欄位與 PAT、錯誤對話框的訊息）的「剪下／複製／貼上」、捲軸的「捲動這裡…」 | 原本是系統主題的淺色選單（`#F5F5F5` 底、方角、沒有 DWM 圓角）。改成和 run 選單一樣的深色選單：標題的存取鍵照常（例如「剪下(T)」），右邊顯示快速鍵（`Ctrl+X` 等），沒有勾選欄，捲軸選單的分隔線是深色。這些選單是 WPF 自己建立的：捲軸的是一般的 ContextMenu，`Controls.xaml` 的隱含樣式就套得上；輸入框的是 WPF 內部的子類別，隱含樣式只認完全相同的型別，`Themes/BuiltinMenus.cs` 啟動時用它的型別再登記一次同一個樣式。兩者都在選單建立時套上，popup 的第一個畫面就是深色。開不開、開在哪裡（唯讀時只在選取範圍上才開、Shift+F10 開在插入點旁）仍照 WPF 原本的做法 |
 | 滑鼠停留提示（ToolTip） | 原本是系統預設的淺色底、灰框、方角。改成深色（見上方「補充控制項樣式」） |
 | 提示視窗 | 見上方「提示視窗與系統匣」：DWM 外框、標頭、顯示順序。標頭的 App 圖示有報讀名稱「IsItGreenYet 圖示」（英文 IsItGreenYet icon） |
-| 錯誤對話框 | 原本是系統 `MessageBox`（淺色、Windows 7 式的按鈕與圖示）。改成 `Views/ErrorDialog.xaml`，仿 Windows 11 的 ContentDialog：內容區 Surface 底、錯誤圖示（清單列失敗圖示的形狀放大到 20）加標題「IsItGreenYet」、可以選取複製的訊息；按鈕列另一層 Window Background 底、上緣 Surface Hover 分隔線，「確定」用強調色、放在右半邊，Enter 與 Esc 都能關；`Ctrl+C` 複製標題加整段訊息，同系統 MessageBox，只有焦點在訊息、又有選取文字時才只複製選取的部分（訊息失去焦點後選取範圍看不到，這時也複製整段）；訊息不是 Tab 停駐點（Tab 只在按鈕之間移動，同系統 MessageBox）；訊息超過最大高度時，焦點不論在「確定」還是訊息，`↑`／`↓` 捲一行、`PageUp`／`PageDown` 捲一頁、`Home`／`End`（含 `Ctrl`）到頭尾（對話框的 `PreviewKeyDown` 處理，焦點不移動、不出現多的焦點框；訊息的插入點不顯示，交給訊息自己處理時 `↑`／`↓` 只移動看不到的插入點、到邊緣才捲，所以焦點在訊息時也由對話框處理），加 `Shift` 的鍵照常交給訊息延伸選取，訊息不需要捲動時這些鍵照常交給焦點所在的元素；「確定」的焦點框只在用鍵盤操作後出現（見上方）；播系統的錯誤音效。有使用中的視窗（沒有就用看得到的主視窗）時以它為 owner、置中在它上面；都沒有時（啟動失敗、收在系統匣）在游標所在的螢幕置中並出現在工作列。對話框建立或顯示失敗、或對話框開著時又來一個錯誤，退回系統 `MessageBox`（`App.ShowError`） |
+| 錯誤對話框 | 原本是系統 `MessageBox`（淺色、Windows 7 式的按鈕與圖示）。改成 `Views/ErrorDialog.xaml`，仿 Windows 11 的 ContentDialog：內容區 Surface 底、錯誤圖示（清單列失敗圖示的形狀放大到 20）加標題「IsItGreenYet」、可以選取複製的訊息；按鈕列另一層 Window Background 底、上緣 Surface Hover 分隔線，「確定」用強調色、放在右半邊，Enter 與 Esc 都能關；`Ctrl+C` 複製標題加整段訊息，同系統 MessageBox，只有焦點在訊息、又有選取文字時才只複製選取的部分（訊息失去焦點後選取範圍看不到，這時也複製整段）；訊息不是 Tab 停駐點（Tab 只在按鈕之間移動，同系統 MessageBox）；訊息超過最大高度時，焦點不論在「確定」還是訊息，`↑`／`↓` 捲一行、`PageUp`／`PageDown` 捲一頁、`Home`／`End`（含 `Ctrl`）到頭尾（對話框的 `PreviewKeyDown` 處理，焦點不移動、不出現多的焦點框；訊息的插入點不顯示，交給訊息自己處理時 `↑`／`↓` 只移動看不到的插入點、到邊緣才捲，所以焦點在訊息時也由對話框處理），加 `Shift` 的鍵照常交給訊息延伸選取，訊息不需要捲動時這些鍵照常交給焦點所在的元素；「確定」的焦點框只在用鍵盤操作後出現（見上方）；播系統的錯誤音效。主視窗看得到時以它為 owner、置中在它上面；看不到時（啟動失敗、收在系統匣）在游標所在的螢幕置中並出現在工作列。2026-12-14 以前優先用使用中的視窗當 owner，但設定頁這類會被程式關掉的 owner 會連帶摧毀對話框、模態迴圈卻不結束，所以改成只用主視窗。對話框建立或顯示失敗、或對話框開著時又有別的錯誤訊息要顯示，退回系統 `MessageBox`（`App.ShowError`）；UI 執行緒的未預期例外在它自己的對話框開著時只寫 error.log，記憶體不足這類無法復原的失敗則結束程式（`UnhandledErrorReporter`） |
 | 設定頁的「儲存」 | 原本和「取消」一樣是次要按鈕。改用 `Style.Button.Accent`（Windows 11 對話框的主要動作用強調色）；驗證 PAT 期間停用時是 Surface Hover 底、Text Muted 字 |
 | 第三方授權（2026-10-26 新增，2026-10-29 移除） | 內嵌文楷時，為了 OFL 第 2 條在設定頁加了「授權」卡片與第三方授權對話框（`Views/LicenseDialog.xaml`）。改用 Windows 內建的微軟正黑體、不再散布字型後，對話框、卡片、連結樣式與相關字串一起移除，原本的做法見合併這些變更的 PR 的 commit 歷史 |
 | 授權與第三方聲明（2026-11-05 新增） | 設定頁最下方的入口開 `Views/NoticesDialog.xaml`：外框用 `Style.Window.Dialog.Resizable`（可以縮放，同設定頁），內文用 `Style.TextBox.Message`、字級 `FontSize.Caption`，按鍵用 `Views/DialogMessageKeys.cs`；「關閉」用 `Style.Button.Accent`，同錯誤對話框的 `IsDefault`＋`IsCancel`。內容來自 Core 的 `EmbeddedNotices`，沒有翻譯，英文介面看到的聲明也是繁體中文 |
@@ -432,7 +432,7 @@ ViewBox 是 `0 0 256 256`。五層都用 `Nonzero` 填色，由下往上：
 
 - 主視窗、設定頁、repo 管理頁的外框：改成不透明視窗加 DWM 圓角會影響縮放、最大化、拖曳與每秒更新的畫面，也牽涉 spec Q16 的既有決定（先用透明圓角，效能不好才改），要先問專案作者。
 - WPF 內建的 Fluent 主題（`Application.ThemeMode`）：.NET 10 仍標 `[Experimental("WPF0001")]`，會換掉所有預設範本、和 SAM 的色票與自訂樣式衝突，也改不到系統匣選單與系統 MessageBox。
-- 加 `app.manifest` 讓系統 MessageBox 套上 Windows 11 的按鈕與圖示：仍是淺色；錯誤對話框改用自己的視窗後，MessageBox 只剩退路會用到。
+- 加 `app.manifest` 讓系統 MessageBox 套上 Windows 11 的按鈕與圖示：仍是淺色；錯誤對話框改用自己的視窗後，MessageBox 只剩退路，以及無法復原時結束後的通知會用到。
 - 系統匣圖示的 tooltip、檔案總管、瀏覽器：由 Windows 殼層或其他程式繪製，App 改不了。
 - 主畫面的訊息條：本來就是深色。
 - 錯誤對話框加「開啟資料夾」按鈕：是新增的行為、spec 沒有，要做先問專案作者。

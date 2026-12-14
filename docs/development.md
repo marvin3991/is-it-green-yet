@@ -6,7 +6,7 @@
 
 ## 進度與驗收摘要
 
-> **目前進度（2026-12-14）**：版本 `0.4.0`（系統匣與 exe 改用固定的「ci」圖示，不再依狀態變色；0.3.1 修正在 GitHub 上刪掉失敗的 run 之後一直算失敗；兩者都見 [spec-deviations.md](spec-deviations.md)）。第一階段（唯讀監看）與第二階段（在 App 內重跑與取消 run、命令列 `IsItGreenYet-cli.exe`，見[第二階段設計規格](specs/2026-10-29-phase2-design.md)）都已實作完成。檢查新版本（[設計規格](specs/2026-10-24-design.md) §9.6）也已實作，連到真實 GitHub 的部分要等公開之後照手動測試清單的 M65 驗證。單元測試 2,466 個（Core.Tests 2,428、App.Tests 38），2026-12-14 本機 Debug 與 Release 都跑了全部 2,466 個，全部通過（其中 2 個 `預設環境檢查完不持有Mutex`、`預設環境開得到App建立的刷新事件` 在 App 開著時要排除，那天 App 沒開）。兩個階段的實機驗收紀錄見 [testing/acceptance.md](testing/acceptance.md)；第二階段 23 項裡通過 10 項、部分通過 12 項、沒有照設想走到 1 項（2026-10-31 補測強制取消之後）。
+> **目前進度（2026-12-14）**：版本 `0.4.0`（系統匣與 exe 改用固定的「ci」圖示，不再依狀態變色；0.3.1 修正在 GitHub 上刪掉失敗的 run 之後一直算失敗；兩者都見 [spec-deviations.md](spec-deviations.md)）。第一階段（唯讀監看）與第二階段（在 App 內重跑與取消 run、命令列 `IsItGreenYet-cli.exe`，見[第二階段設計規格](specs/2026-10-29-phase2-design.md)）都已實作完成。檢查新版本（[設計規格](specs/2026-10-24-design.md) §9.6）也已實作，連到真實 GitHub 的部分要等公開之後照手動測試清單的 M65 驗證。單元測試 2,472 個（Core.Tests 2,428、App.Tests 44），2026-12-14 本機 Debug 與 Release 都跑了全部 2,472 個，全部通過（其中 2 個 `預設環境檢查完不持有Mutex`、`預設環境開得到App建立的刷新事件` 在 App 開著時要排除，那天 App 沒開）。兩個階段的實機驗收紀錄見 [testing/acceptance.md](testing/acceptance.md)；第二階段 23 項裡通過 10 項、部分通過 12 項、沒有照設想走到 1 項（2026-10-31 補測強制取消之後）。
 >
 > App 端沒有自動化 UI 測試（`tests/IsItGreenYet.App.Tests` 只測未預期錯誤的處理與結束程式的時機，在測試自己開的 STA 執行緒上跑真的 WPF Dispatcher 與不顯示的視窗），畫面與 Windows 整合的行為要照[手動測試清單](testing/manual-checklist.md)在實機確認；第一階段的手動測試清單在 2026-10-30～31 做了不需要人在場的部分（52 項裡通過 15、部分通過 15，其餘要人在場或另外的環境，見[第一階段的手動測試](testing/acceptance.md#第一階段的手動測試)），設計規格 §18 另列的實測沒有另外建沙盒：fork PR 的 run 欄位與待核准 run 的狀態改讀公開 repo 的回應，repo 改名已實測（見[第一階段的驗收](testing/acceptance.md#第一階段的驗收)）。已知的問題見[已知限制](known-limitations.zh-TW.md)，和設計規格不同的地方見 [spec-deviations.md](spec-deviations.md)。
 
@@ -17,7 +17,7 @@ src/IsItGreenYet.Core          純邏輯（GitHub API 用戶端、監看引擎�
 src/IsItGreenYet.App           WPF 介面、系統匣、提示視窗、Windows 專屬服務（單一實例、開機自啟、認證管理員、鎖定與睡眠事件、命令列刷新事件）
 src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式）：讀狀態表、輸出 JSON 與退出碼；只參考 Core
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,428 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
-tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機，38 個（2026-12-14 全部跑過、全部通過）
+tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機，44 個（2026-12-14 全部跑過、全部通過）
 tools/generate-icon.ps1        由向量路徑產生多尺寸 app.ico（可另外輸出預覽圖）
 tools/publish.ps1              跑測試 → 產圖示 → 輸出兩個單一執行檔（App 與命令列，都是相依框架）到 dist\
 tools/check-markdown-links.ps1 檢查所有 Markdown 的相對連結與錨點都存在（CI 會跑）

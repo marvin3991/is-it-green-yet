@@ -52,6 +52,21 @@ internal sealed class UnhandledErrorReporter(Dispatcher dispatcher, IUnhandledEr
         dispatcher.InvokeAsync(() => ShowUnexpectedError(exception));
     }
 
+    /// <summary>
+    /// 顯示錯誤對話框時自己接住的例外（App.ShowError 建立或顯示對話框失敗）：無法復原就照 <see cref="Report"/> 處理（寫記錄、要求結束），
+    /// 回傳 true，呼叫端不要再開退路的系統訊息框；其他錯誤回傳 false、不做任何事，由呼叫端照原本的方式記錄並改用退路。
+    /// </summary>
+    public bool TryReportUnrecoverable(Exception exception)
+    {
+        if (!UiFailureClassifier.IsUnrecoverable(exception))
+        {
+            return false;
+        }
+
+        Report(exception);
+        return true;
+    }
+
     private void ShowUnexpectedError(Exception exception)
     {
         try
