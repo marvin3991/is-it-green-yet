@@ -35,7 +35,8 @@ chcp 65001 > $null
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $appName = 'IsItGreenYet'
-$testProject = 'tests/IsItGreenYet.Core.Tests'
+# Core 與 Cli 的測試、App 層的測試（WPF）；兩個都要過才發行。
+$testProjects = @('tests/IsItGreenYet.Core.Tests', 'tests/IsItGreenYet.App.Tests')
 $runtimeIdentifier = 'win-x64'
 
 # 兩個發行檔：暫存子資料夾名稱、專案、dotnet publish 產生的 exe 檔名（AssemblyName，也是在 dist\ 裡的檔名）。
@@ -98,7 +99,9 @@ Push-Location $repoRoot
 try {
     if (-not $SkipTests) {
         Write-Host '→ 執行單元測試' -ForegroundColor Cyan
-        Invoke-Dotnet -Step '單元測試' -Arguments @('test', $testProject, '--nologo')
+        foreach ($testProject in $testProjects) {
+            Invoke-Dotnet -Step "單元測試（$testProject）" -Arguments @('test', $testProject, '--nologo')
+        }
     }
     else {
         Write-Warning '已略過單元測試'

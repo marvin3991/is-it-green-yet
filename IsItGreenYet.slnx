@@ -5,6 +5,7 @@
     <Project Path="src/IsItGreenYet.Core/IsItGreenYet.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/IsItGreenYet.App.Tests/IsItGreenYet.App.Tests.csproj" />
     <Project Path="tests/IsItGreenYet.Core.Tests/IsItGreenYet.Core.Tests.csproj" />
   </Folder>
 </Solution>
