@@ -30,6 +30,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 讓 App 層的測試直接驗證 internal 的類別（未預期錯誤的回報、結束程式） -->
+    <InternalsVisibleTo Include="IsItGreenYet.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 視窗的 Icon 以 pack URI 讀取（同 SAM）；圖示由 tools/generate-icon.ps1 產生 -->
     <Resource Include="Assets\app.ico" />
   </ItemGroup>

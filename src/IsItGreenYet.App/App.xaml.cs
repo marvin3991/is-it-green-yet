@@ -45,6 +45,11 @@ public partial class App : Application
     // 結束時取消；Engine 收尾逾時還可能拿著這個 token，所以不 Dispose（行程本來就要結束）。
     private readonly CancellationTokenSource _shutdown = new();
 
+    /// <summary>結束程式一律經過這裡（不直接呼叫 Shutdown）：要求結束之後，未預期的錯誤只寫記錄、不再跳視窗。</summary>
+    private readonly AppLifetime _lifetime;
+
+    private readonly UnhandledErrorReporter _errorReporter;
+
     private SingleInstanceGuard? _instanceGuard;
     private AppPaths? _paths;
     private ErrorLog? _errorLog;
@@ -57,6 +62,15 @@ public partial class App : Application
 
     /// <summary>錯誤對話框正在顯示（見 <see cref="ShowError"/>）。</summary>
     private bool _errorDialogOpen;
+
+    /// <summary>發生無法復原的錯誤，結束時（<see cref="OnExit"/> 收尾之後）要用系統訊息框通知使用者。</summary>
+    private bool _unrecoverableNoticePending;
+
+    public App()
+    {
+        _lifetime = new AppLifetime(Shutdown);
+        _errorReporter = new UnhandledErrorReporter(Dispatcher, new UnhandledErrorUi(this), _lifetime);
+    }
 
     /// <summary>各視窗共用的物件（同 SAM 的 AppServices）。啟動流程完成前存取會丟例外。</summary>
     internal static AppHost Services =>
@@ -89,7 +103,7 @@ public partial class App : Application
             _instanceGuard.SignalExistingInstance();
             _instanceGuard.Dispose();
             _instanceGuard = null;
-            Shutdown();
+            _lifetime.RequestShutdown();
             return;
         }
 
@@ -104,7 +118,7 @@ public partial class App : Application
         {
             // %LOCALAPPDATA% 不可寫：顯示錯誤並指出路徑（spec §15，同 SAM）。訊息已經含路徑。
             ShowError(ex.Message);
-            Shutdown();
+            _lifetime.RequestShutdown();
             return;
         }
 
@@ -126,7 +140,7 @@ public partial class App : Application
             // 啟動到一半失敗：ShutdownMode 是 OnExplicitShutdown，不收掉的話會變成沒有視窗的殭屍行程。
             _errorLog.Write("啟動失敗", ex);
             ShowError(Loc.Format(Loc.Texts.StartupFailed, paths.ErrorLogPath, _redactor.Redact(ex.Message)));
-            Shutdown();
+            _lifetime.RequestShutdown();
         }
     }
 
@@ -141,7 +155,7 @@ public partial class App : Application
         {
             _errorLog!.Write("快取資料庫初始化失敗", ex);
             ShowError(Loc.Format(Loc.Texts.StartupDatabaseFailed, paths.CacheDbPath, _redactor.Redact(ex.Message)));
-            Shutdown();
+            _lifetime.RequestShutdown();
             return;
         }
 
@@ -167,6 +181,9 @@ public partial class App : Application
         _mainWindow = new MainWindow(_host);
         _mainWindow.SourceInitialized += OnMainWindowSourceInitialized;
         MainWindow = _mainWindow;
+
+        // 主視窗真的關掉才結束程式（收到系統匣不算）；不在主視窗的 Closing 裡結束，見 AppLifetime。
+        _lifetime.ShutdownWhenClosed(_mainWindow);
 
         // 系統匣不可用時維持 IsTrayAvailable = false：✕ 直接結束，不收到看不到的系統匣（spec §10.1、§12）。
         _tray = CreateTray(_host, _mainWindow, time);
@@ -386,17 +403,37 @@ public partial class App : Application
     private static bool HasTrayArgument(string[] args) =>
         args.Any(arg => string.Equals(arg, StartupManager.TrayArgument, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>UI 執行緒的未預期例外：寫 error.log、跳對話框、程式繼續執行（spec §15，同 SAM）。</summary>
+    /// <summary>
+    /// UI 執行緒的未預期例外：寫 error.log、跳對話框、程式繼續執行（spec §15，同 SAM）。
+    /// 對話框排到這則訊息處理完才開，結束途中不開，無法復原時結束程式、收尾後才通知，見 <see cref="UnhandledErrorReporter"/>。
+    /// </summary>
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _errorLog?.Write("未處理的例外", e.Exception);
+        try
+        {
+            _errorReporter.Report(e.Exception);
+        }
+        catch (Exception ex)
+        {
+            // 處理常式自己丟例外的話，Handled 設了也沒用，例外會從視窗訊息裡穿出去；例如記憶體真的用完時分析堆疊也會失敗。
+            _errorLog?.Write("處理未預期的例外時失敗", ex);
+        }
 
-        var logPath = (_paths ?? AppPaths.Default).ErrorLogPath;
-        ShowError(Loc.Format(Loc.Texts.ErrorUnexpectedWithLog, logPath, _redactor.Redact(e.Exception.Message)));
-
-        // 已經回報給使用者，讓程式繼續跑，不要因為一次錯誤就整個關掉。
+        // 已經記錄下來，讓程式繼續跑，不要因為一次錯誤就整個關掉（無法復原時由 UnhandledErrorReporter 正常結束程式）。
         e.Handled = true;
     }
+
+    /// <summary>Windows 登出或關機而且沒有取消：WPF 接著會自己結束程式，之後的未預期錯誤只寫記錄。</summary>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (!e.Cancel)
+        {
+            _lifetime.MarkSessionEnding();
+        }
+    }
+
+    private string ErrorLogPath => (_paths ?? AppPaths.Default).ErrorLogPath;
 
     /// <summary>沒有人等待的背景工作失敗（在終結器執行緒上觸發）：寫 error.log、橫幅提示，不跳對話框（spec §15）。</summary>
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -415,12 +452,13 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// 顯示錯誤（spec §15）：深色的錯誤對話框（<see cref="ErrorDialog"/>）。App 有看得到的視窗時以使用中的那一個（沒有就用主視窗）為 owner、置中在它上面；
-    /// 沒有時（例如啟動失敗、收在系統匣）在游標所在的螢幕置中（WPF 的 CenterScreen）並出現在工作列，否則找不到它。
+    /// 顯示錯誤（spec §15）：深色的錯誤對話框（<see cref="ErrorDialog"/>）。主視窗看得到時以它為 owner、置中在它上面（見 <see cref="ErrorDialogOwner"/>）；
+    /// 看不到時（例如啟動失敗、收在系統匣）在游標所在的螢幕置中（WPF 的 CenterScreen）並出現在工作列，否則找不到它。
     /// </summary>
     /// <remarks>
-    /// 這是錯誤路徑，對話框本身不能讓訊息消失：建立或顯示時丟任何例外（例如 XAML 資源載入失敗），
-    /// 或對話框還開著時又來一個錯誤（包括對話框自己出錯又觸發 DispatcherUnhandledException），都改用系統 MessageBox。
+    /// 這是錯誤路徑，對話框本身不能讓訊息消失：建立或顯示時丟例外（例如 XAML 資源載入失敗），
+    /// 或對話框還開著時又要顯示一個錯誤，都改用系統 MessageBox。例外是記憶體不足這類無法復原的失敗：交給 <see cref="UnhandledErrorReporter"/> 結束程式。
+    /// 未預期的例外由 <see cref="UnhandledErrorReporter"/> 排程呼叫這裡，它自己的對話框排好或開著時再來的只寫記錄、不會疊上來。
     /// 主畫面的寫入結果（被拒、結果不確定，第二階段 spec §9.4）也用這個顯示。
     /// </remarks>
     internal void ShowError(string message)
@@ -449,8 +487,15 @@ public partial class App : Application
             }
             catch (Exception ex)
             {
-                _errorLog?.Write("顯示錯誤對話框失敗，改用系統訊息框", ex);
                 CloseQuietly(dialog);
+
+                // 記憶體不足這類無法復原的失敗：結束程式（收尾後才通知），不再開退路框。
+                if (_errorReporter.TryReportUnrecoverable(ex))
+                {
+                    return;
+                }
+
+                _errorLog?.Write("顯示錯誤對話框失敗，改用系統訊息框", ex);
             }
             finally
             {
@@ -474,10 +519,12 @@ public partial class App : Application
         }
     }
 
-    /// <summary>使用中的視窗；沒有就是看得到的主視窗；都沒有回 null。從沒顯示過或已經隱藏的視窗不能當 owner（WPF 會丟例外）。</summary>
-    private Window? ErrorDialogOwner() =>
-        Windows.OfType<Window>().FirstOrDefault(window => window is { IsActive: true, IsVisible: true })
-        ?? (MainWindow is { IsVisible: true } main ? main : null);
+    /// <summary>
+    /// 看得到的主視窗；沒有回 null。從沒顯示過或已經隱藏的視窗不能當 owner（WPF 會丟例外）。
+    /// 不用設定頁、repo 管理這類會被程式關掉的視窗：owner 被摧毀時 Windows 連帶摧毀錯誤對話框，卻不經過 WPF 結束模態迴圈的步驟，
+    /// ShowDialog 就一直不返回（之後的未預期錯誤會因為「對話框還開著」而只寫記錄）。主視窗只在結束程式時才關。
+    /// </summary>
+    private Window? ErrorDialogOwner() => MainWindow is { IsVisible: true } main ? main : null;
 
     protected override void OnExit(ExitEventArgs e)
     {
@@ -510,6 +557,14 @@ public partial class App : Application
 
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
         _instanceGuard?.Dispose();
+
+        // 無法復原的錯誤（UnhandledErrorReporter）：視窗、系統匣都收掉、單一實例也放開之後才通知，使用者看完就能重新開啟。
+        // 系統 MessageBox 由 Windows 繪製，WPF 的畫面引擎失效時照樣顯示得出來；這時已經沒有 App 的視窗，它沒有 owner、會出現在工作列。
+        if (_unrecoverableNoticePending)
+        {
+            MessageBox.Show(Loc.Format(Loc.Texts.ErrorUnrecoverableWithLog, ErrorLogPath), AppTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
         base.OnExit(e);
     }
 
@@ -532,6 +587,21 @@ public partial class App : Application
         catch (Exception ex)
         {
             _errorLog?.Write("結束監看引擎失敗", ex);
+        }
+    }
+
+    /// <summary><see cref="UnhandledErrorReporter"/> 要做的事：寫 error.log、錯誤對話框、記下結束時要顯示的無法復原通知。</summary>
+    private sealed class UnhandledErrorUi(App app) : IUnhandledErrorUi
+    {
+        public void Log(Exception exception) => app._errorLog?.Write("未處理的例外", exception);
+
+        public void ShowUnexpectedError(Exception exception) =>
+            app.ShowError(Loc.Format(Loc.Texts.ErrorUnexpectedWithLog, app.ErrorLogPath, app._redactor.Redact(exception.Message)));
+
+        public void ReportUnrecoverable()
+        {
+            app._errorLog?.WriteMessage("無法復原的錯誤", "畫面無法再顯示或記憶體不足，結束程式，收尾後通知使用者。");
+            app._unrecoverableNoticePending = true;
         }
     }
 }

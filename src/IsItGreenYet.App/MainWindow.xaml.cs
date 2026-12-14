@@ -225,18 +225,22 @@ public partial class MainWindow : Window
             return;
         }
 
+        // 不在這裡結束程式：App 等這個視窗真的關掉（Closed）才結束（AppLifetime.ShutdownWhenClosed）。
         base.OnClosing(e);
-        if (!e.Cancel)
-        {
-            Application.Current.Shutdown();
-        }
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        _closed = true;
-        Detach();
-        base.OnClosed(e);
+        try
+        {
+            _closed = true;
+            Detach();
+        }
+        finally
+        {
+            // Closed 事件一定要發出：App 靠它結束程式，漏掉的話行程會留著（視窗已經關了，系統匣的「結束」也關不掉）。
+            base.OnClosed(e);
+        }
     }
 
     // ── 快照 ────────────────────────────────────────────────────────────
