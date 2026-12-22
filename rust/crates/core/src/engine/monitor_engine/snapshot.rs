@@ -257,9 +257,9 @@ impl MonitorEngine {
 
     /// repo 管理頁：所有看得到的 repo（spec §11.1），依名稱排序。
     fn repo_rows(&self, st: &StepState) -> Vec<RepoStatusRow> {
-        // StringComparer.OrdinalIgnoreCase：換成大寫之後比 UTF-16。
+        // StringComparer.OrdinalIgnoreCase：換成大寫之後比碼位（和 StringComparer.Ordinal 不同，不是比 UTF-16），也就是 str 的順序。
         let mut repos: Vec<_> = st.repos.values().collect();
-        repos.sort_by_cached_key(|repo| (to_upper(&repo.full_name).encode_utf16().collect::<Vec<_>>(), repo.id));
+        repos.sort_by_cached_key(|repo| (to_upper(&repo.full_name), repo.id));
         repos
             .into_iter()
             .map(|repo| {

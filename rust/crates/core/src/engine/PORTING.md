@@ -85,7 +85,7 @@ C# 用 `.ToList()` 的地方本來就是同一個原因。
 - 排序是「開始時間由新到舊，再依 id 由大到小」，兩個都反向。
 - `actions`、`run_states` 兩次 `evaluate` 只差 `global_block` 與 `in_flight`。
 - `decided_failure`：同一個 attempt 號碼以 run 本身為準，所以先濾掉再接上，然後由大到小穩定排序。
-- `repo_rows`：`OrdinalIgnoreCase` 用 `filtering::ordinal_ignore_case::to_upper` 之後比 UTF-16；`to_lowercase` 會把 `_` 排錯邊。
+- `repo_rows`：`OrdinalIgnoreCase` 用 `filtering::ordinal_ignore_case::to_upper` 之後直接比 `str`（.NET 在這裡比的是碼位，不是 UTF-16）；`to_lowercase` 會把 `_` 排錯邊。
 - `StatusSummary` 的計數是 `usize`，`LoadingProgress` 是 `i32`。
 - `C# CurrentBanner`、`IsNotice` 沒有了：橫幅是值，不必沿用同一個實例。C# 測試的 `Assert.Same(banner, …)` 改成比內容（含 `notice_id`）。
 
