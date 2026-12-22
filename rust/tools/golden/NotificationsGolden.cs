@@ -99,6 +99,13 @@ internal sealed class NotificationQueueGolden : IGolden
 
     private static readonly string[] Urls = ["https://github.com/o/r/actions/runs/1", "https://github.com/o/r/actions/runs/2", "not a url", "", "http://evil.example/x"];
 
+    // 操作的編號；其他數字見 Lines 的 switch。
+    private const int Add = 0;
+    private const int Lock = 20;
+    private const int Unlock = 21;
+    private const int Flush = 10;
+    private const int LockedRound = 14;
+
     public string Name => "notifications_queue";
 
     public IEnumerable<object> Lines()
@@ -110,12 +117,23 @@ internal sealed class NotificationQueueGolden : IGolden
             var queue = new NotificationQueue(time);
             var steps = new List<object?[]>();
             var count = random.Next(5, 22);
+            var script = new Queue<int>();
             for (var step = 0; step < count; step++)
             {
+                if (script.Count == 0)
+                {
+                    // 「鎖定、加入、解鎖、送出」一輪隨機很難湊齊，排成固定的一串。
+                    var next = random.Next(LockedRound + 1);
+                    foreach (var operation in next == LockedRound ? [Lock, Add, Unlock, Flush] : new[] { next })
+                    {
+                        script.Enqueue(operation);
+                    }
+                }
+
                 object? input = null;
                 object? output = null;
                 string name;
-                switch (random.Next(14))
+                switch (script.Dequeue())
                 {
                     case <= 3:
                         name = "add";
@@ -133,9 +151,9 @@ internal sealed class NotificationQueueGolden : IGolden
                         time.Advance(TimeSpan.FromTicks(ticks));
                         input = ticks;
                         break;
-                    case 6:
+                    case (6 or Lock or Unlock) and var operation:
                         name = "lock";
-                        var locked = random.Chance(0.5);
+                        var locked = operation == 6 ? random.Chance(0.5) : operation == Lock;
                         queue.SetLocked(locked);
                         input = locked;
                         break;
