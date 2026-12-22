@@ -2,6 +2,7 @@
 //!
 //! 用法：
 //! - UI 執行緒收到快照、按鍵、點擊或計時器時呼叫對應的方法，做完回傳的 [`MainEffect`]，再讀 [`MainWindow::view`] 更新畫面。
+//! - 要用到設定、引擎與 error.log 的方法由呼叫端傳入 [`MainWindowHost`]（`AppHost`），這裡不持有它。
 //! - 計時器只有一個：每次呼叫之後讀 [`MainWindow::next_tick`]，時間到了呼叫 [`MainWindow::tick`]。
 //! - 要在引擎執行緒上做的事（複製失敗 log、寫入）也是 [`MainEffect`]，做完把結果交給 `finish_…`；不管成功、失敗、取消都要呼叫。
 
@@ -26,9 +27,12 @@ use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::uri::Uri;
 use iigy_core::{CoreError, Result, tuning};
 
+use crate::app_host::{AppHost, StartupWarning};
+use crate::app_startup::APP_TITLE;
 use crate::filter_view_model::{FilterChange, FilterViewModel};
-use crate::main_view_model::{MainAction, MainViewModel, REFRESH_MODES, StartupWarning, refresh_mode_text};
+use crate::main_view_model::{MainAction, MainViewModel, REFRESH_MODES, StartupBanner, refresh_mode_text};
 use crate::run_row_view_model::{RowLink, RunRowView};
+use crate::window_placement::{DipRect, MainWindowPlacement, WindowState};
 
 use keyboard::{FocusTarget, Key, KeyIntent, Modifiers, key_intent};
 use list_width::ListMetrics;
@@ -38,24 +42,44 @@ use view::{
     TitleBarView,
 };
 
-const TITLE: &str = "IsItGreenYet";
-
 /// 設計選擇：訊息條停留的時間（同 SAM 主視窗的訊息條）。
 pub const SNACKBAR_DURATION: TimeSpan = TimeSpan::from_secs(4);
 
-/// 主視窗用到的 `AppHost`。
+/// 主視窗用到的 [`AppHost`]；測試換成假的，才看得到送給引擎的指令與存檔失敗。
 pub trait MainWindowHost {
-    /// 目前的設定；和設定頁、系統匣讀寫的是同一份。
-    fn settings(&self) -> AppSettings;
+    fn settings(&self) -> &AppSettings;
     /// 改目前的設定（只在記憶體）。
-    fn change_settings(&self, change: &mut dyn FnMut(&mut AppSettings));
-    /// 把目前的設定寫進 settings.json。
+    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings));
     fn save_settings(&self) -> Result<()>;
-    /// `MonitorEngine::post`。
     fn post(&self, command: EngineCommand);
     fn error_log(&self) -> &ErrorLog;
-    /// 寫 error.log；同一種錯誤 10 分鐘內只用橫幅提示一次，橫幅由 `MainWindow::show_background_error` 送回來（spec §15）。
     fn report_background_error(&self, context: &str, error: &CoreError);
+}
+
+impl MainWindowHost for AppHost {
+    fn settings(&self) -> &AppSettings {
+        self.settings()
+    }
+
+    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings)) {
+        self.change_settings(|settings, _| change(settings));
+    }
+
+    fn save_settings(&self) -> Result<()> {
+        self.save_settings()
+    }
+
+    fn post(&self, command: EngineCommand) {
+        self.post(command);
+    }
+
+    fn error_log(&self) -> &ErrorLog {
+        self.error_log()
+    }
+
+    fn report_background_error(&self, context: &str, error: &CoreError) {
+        self.report_background_error(context, error);
+    }
 }
 
 /// App 要做的事。
@@ -76,7 +100,7 @@ pub enum MainEffect {
     OpenRepoManager,
     /// 按下儲存之後呼叫 [`MainWindow::apply_saved_settings`]。
     OpenSettings,
-    /// 用檔案總管開啟資料夾，結果交給 [`MainWindow::finish_open_data_folder`]。
+    /// `window_navigator::open_data_folder`；開不起來時呼叫 [`MainWindow::open_data_folder_failed`]。
     OpenDataFolder,
     /// 焦點移到搜尋框並選取全部文字。
     FocusSearch,
@@ -121,30 +145,6 @@ pub enum RowPart {
     Branch,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WindowState {
-    Normal,
-    Minimized,
-    Maximized,
-}
-
-/// 視窗的位置與大小（96 DPI 的邏輯單位）。
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct WindowBounds {
-    pub left: f64,
-    pub top: f64,
-    pub width: f64,
-    pub height: f64,
-}
-
-/// 關閉視窗之前要存的位置。
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct WindowSituation {
-    pub state: WindowState,
-    /// 一般狀態（不是最大化、最小化）的位置與大小；從沒顯示過時是 `None`。
-    pub normal_bounds: Option<WindowBounds>,
-}
-
 /// 使用者要關閉視窗時怎麼做（spec §10.1）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CloseDecision {
@@ -171,7 +171,6 @@ pub struct KeyOutcome {
 }
 
 pub struct MainWindow {
-    host: Box<dyn MainWindowHost>,
     time: Arc<dyn TimeProvider>,
     view_model: MainViewModel,
 
@@ -187,8 +186,7 @@ pub struct MainWindow {
     is_detached: bool,
     is_tray_available: bool,
 
-    /// 最小化之前是不是最大化：最小化中結束時，還原時要回到最大化。
-    restore_to_maximized: bool,
+    placement: MainWindowPlacement,
 
     selected_run_id: Option<i64>,
     is_run_menu_open: bool,
@@ -241,16 +239,19 @@ impl CopyKind {
 const COPY_FAILED_LOG_CONTEXT: &str = "複製失敗 log";
 
 impl MainWindow {
+    /// `placement`：`MainWindowPlacement::restore` 給的；它同時給建立視窗用的位置。
     pub fn new(
-        host: Box<dyn MainWindowHost>,
+        settings: &AppSettings,
+        startup_warning: Option<&StartupWarning>,
+        placement: MainWindowPlacement,
         time: Arc<dyn TimeProvider>,
-        startup_warning: Option<StartupWarning>,
     ) -> Self {
-        let settings = host.settings();
         let filter = FilterViewModel::new(&settings.filters);
+        let startup_banner = startup_warning
+            .cloned()
+            .map(|warning| -> StartupBanner { Box::new(move |language| warning.banner(language)) });
         Self {
-            host,
-            view_model: MainViewModel::new(time.clone(), filter, startup_warning, settings.refresh_mode),
+            view_model: MainViewModel::new(time.clone(), filter, startup_banner, settings.refresh_mode),
             time,
             lifetime: CancellationToken::new(),
             is_visible: false,
@@ -259,7 +260,7 @@ impl MainWindow {
             is_closed: false,
             is_detached: false,
             is_tray_available: false,
-            restore_to_maximized: settings.window.maximized,
+            placement,
             selected_run_id: None,
             is_run_menu_open: false,
             open_dropdown: None,
@@ -274,16 +275,16 @@ impl MainWindow {
 
     // ── 畫面 ────────────────────────────────────────────────────────
 
-    pub fn view(&self) -> MainView {
+    /// `settings`：目前的設定（`AppHost::settings`）。
+    pub fn view(&self, settings: &AppSettings) -> MainView {
         let texts = texts();
-        let settings = self.host.settings();
         MainView {
             title_bar: TitleBarView {
-                title: TITLE,
+                title: APP_TITLE,
                 pin_label: if settings.always_on_top { texts.main_unpin } else { texts.main_pin },
                 repo_manager_label: texts.common_repo_manager,
                 settings_label: texts.common_settings,
-                close_label: if self.closes_to_tray(&settings) { texts.main_close_to_tray } else { texts.main_exit },
+                close_label: if self.closes_to_tray(settings) { texts.main_close_to_tray } else { texts.main_exit },
             },
             topmost: settings.always_on_top,
             banner: self.view_model.banner(),
@@ -334,28 +335,28 @@ impl MainWindow {
 
     // ── 快照（spec §10.8、§10.10）────────────────────────────────────
 
-    /// 引擎發布的最新快照（`EngineFeed` 已經轉到 UI 執行緒，連續好幾份只留最新的一份）。
-    pub fn on_snapshot(&mut self, snapshot: Arc<MonitorSnapshot>) {
+    /// 引擎發布的最新快照（`HostEvent::Snapshot`：已經轉到 UI 執行緒，連續好幾份只留最新的一份）。
+    pub fn on_snapshot(&mut self, host: &mut dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
         if self.is_detached {
             return;
         }
         if self.is_visible {
             self.hidden_snapshot = None;
-            self.apply_snapshot(snapshot);
+            self.apply_snapshot(host, snapshot);
         } else {
             self.hidden_snapshot = Some(snapshot);
         }
     }
 
     /// 視窗顯示或隱藏（最小化仍算看得到，照常更新）。
-    pub fn set_visible(&mut self, is_visible: bool) {
+    pub fn set_visible(&mut self, host: &mut dyn MainWindowHost, is_visible: bool) {
         if self.is_visible == is_visible {
             return;
         }
         self.is_visible = is_visible;
         if is_visible {
             if let Some(snapshot) = self.hidden_snapshot.take() {
-                self.apply_snapshot(snapshot);
+                self.apply_snapshot(host, snapshot);
             }
 
             // 收在系統匣期間計時器停著，回來時先補成現在的時間文字。
@@ -367,18 +368,18 @@ impl MainWindow {
 
     /// 套用一份快照。這裡每秒都會跑，失敗時不能交給未預期錯誤的對話框（每次都跳）：
     /// 改成寫 error.log，同一種錯誤 10 分鐘內只用橫幅提示一次（spec §15）。
-    fn apply_snapshot(&mut self, snapshot: Arc<MonitorSnapshot>) {
+    fn apply_snapshot(&mut self, host: &mut dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
         let applied = attempt(|| {
             self.view_model.apply(snapshot);
             Ok(())
         });
         if let Err(error) = applied {
-            self.host.report_background_error("更新主畫面", &error);
+            host.report_background_error("更新主畫面", &error);
         }
         self.after_change();
     }
 
-    /// `AppHost` 回報的背景錯誤：每次都是新的一則橫幅。
+    /// `AppHost` 回報的背景錯誤（`HostEvent::BackgroundError`）：每次都是新的一則橫幅。
     pub fn show_background_error(&mut self, banner: BannerInfo) {
         if !self.is_detached {
             self.view_model.set_background_error(banner);
@@ -434,19 +435,25 @@ impl MainWindow {
 
     // ── 鍵盤（spec §10.12）──────────────────────────────────────────
 
-    pub fn key_down(&mut self, key: Key, modifiers: Modifiers, focus: FocusTarget) -> KeyOutcome {
+    pub fn key_down(
+        &mut self,
+        host: &mut dyn MainWindowHost,
+        key: Key,
+        modifiers: Modifiers,
+        focus: FocusTarget,
+    ) -> KeyOutcome {
         let effect = match key_intent(key, modifiers, focus) {
             None => return KeyOutcome::default(),
             Some(KeyIntent::RefreshNow) => {
-                self.refresh_now();
+                self.refresh_now(host);
                 None
             }
             Some(KeyIntent::FocusSearch) => Some(MainEffect::FocusSearch),
             Some(KeyIntent::ClearSearch) => {
-                self.set_search_text("");
+                self.set_search_text(host, "");
                 None
             }
-            Some(KeyIntent::OpenRun(run_id)) => self.open_run(run_id),
+            Some(KeyIntent::OpenRun(run_id)) => self.open_run(host, run_id),
             Some(KeyIntent::OpenRunMenu(run_id)) => {
                 return KeyOutcome { handled: self.open_run_menu(run_id), effect: None };
             }
@@ -475,19 +482,19 @@ impl MainWindow {
     }
 
     /// 在選取的列上按 Enter。
-    pub fn open_run(&mut self, run_id: i64) -> Option<MainEffect> {
+    pub fn open_run(&mut self, host: &mut dyn MainWindowHost, run_id: i64) -> Option<MainEffect> {
         let link = self.view_model.row(run_id)?.run_link.clone();
-        self.open_link(&link)
+        self.open_link(host, &link)
     }
 
-    pub fn open_row_link(&mut self, run_id: i64, part: RowPart) -> Option<MainEffect> {
+    pub fn open_row_link(&mut self, host: &mut dyn MainWindowHost, run_id: i64, part: RowPart) -> Option<MainEffect> {
         let row = self.view_model.row(run_id)?;
         let link = match part {
             RowPart::Repo => row.repo_actions_link.clone(),
             RowPart::Trigger => row.trigger_link.clone()?,
             RowPart::Branch => row.branch_link.clone()?,
         };
-        self.open_link(&link)
+        self.open_link(host, &link)
     }
 
     /// 右鍵、Shift+F10、選單鍵與 ⋯ 按鈕開的是同一個選單；⋯ 開在按鈕下方，其他照平台的慣例。這一列同時變成選取的列。
@@ -516,12 +523,12 @@ impl MainWindow {
     }
 
     /// 按下 run 選單的一個項目，作用在選單開著的那一筆；在 [`Self::close_run_menu`] 之前或之後呼叫都可以。
-    pub fn run_command(&mut self, command: RunCommand) -> Option<MainEffect> {
+    pub fn run_command(&mut self, host: &mut dyn MainWindowHost, command: RunCommand) -> Option<MainEffect> {
         let row = self.view_model.menu_row()?.clone();
         match command {
-            RunCommand::OpenRun => self.open_link(&row.run_link),
-            RunCommand::OpenPullRequest => self.open_link(row.pull_request_link.as_ref()?),
-            RunCommand::OpenCommit => self.open_link(&row.commit_link),
+            RunCommand::OpenRun => self.open_link(host, &row.run_link),
+            RunCommand::OpenPullRequest => self.open_link(host, row.pull_request_link.as_ref()?),
+            RunCommand::OpenCommit => self.open_link(host, &row.commit_link),
             RunCommand::CopyRunUrl => Some(self.start_copy(row.run_url_text.clone(), CopyKind::RunUrl)),
             RunCommand::CopyFailedLog => {
                 self.show_message(texts().message_fetching_logs);
@@ -530,11 +537,11 @@ impl MainWindow {
             }
             RunCommand::ToggleWatch => {
                 // 畫面在下一份快照更新。
-                self.host.post(EngineCommand::SetWatched { run_id: row.run_id, watched: !row.is_watched });
+                host.post(EngineCommand::SetWatched { run_id: row.run_id, watched: !row.is_watched });
                 None
             }
             RunCommand::MuteRepo => {
-                self.mute_repo(&row);
+                self.mute_repo(host, &row);
                 None
             }
             RunCommand::Write(action) => Some(self.begin_write(action, &row)),
@@ -542,16 +549,20 @@ impl MainWindow {
     }
 
     /// 「靜音此 repo」：寫入 repo_overrides，引擎下一步就從清單與計數移除（spec §10.9）。保留原本的強制納入值。
-    fn mute_repo(&mut self, row: &RunRowView) {
+    fn mute_repo(&mut self, host: &dyn MainWindowHost, row: &RunRowView) {
         let value = RepoOverride { muted: true, ..self.view_model.override_of(row.repo_id) };
-        self.host.post(EngineCommand::SetOverride { repo_id: row.repo_id, value });
+        host.post(EngineCommand::SetOverride { repo_id: row.repo_id, value });
         self.show_message(format(texts().message_repo_muted, &[&row.repo_full_name]));
     }
 
     // ── 複製（spec §10.9）───────────────────────────────────────────
 
     /// 引擎取回失敗的 job log：放進剪貼簿，或顯示為什麼沒有。
-    pub fn finish_copy_failed_log(&mut self, result: Result<CopyLogResult>) -> Option<MainEffect> {
+    pub fn finish_copy_failed_log(
+        &mut self,
+        host: &dyn MainWindowHost,
+        result: Result<CopyLogResult>,
+    ) -> Option<MainEffect> {
         match result {
             Ok(CopyLogResult { success: true, text: Some(text), message }) => {
                 Some(self.start_copy(text, CopyKind::FailedLog { message }))
@@ -563,7 +574,7 @@ impl MainWindow {
             // 程式正在結束，引擎已經停止。
             Err(CoreError::Cancelled | CoreError::Disposed) => None,
             Err(error) => {
-                self.report_unexpected(COPY_FAILED_LOG_CONTEXT, &error);
+                self.report_unexpected(host, COPY_FAILED_LOG_CONTEXT, &error);
                 None
             }
         }
@@ -578,7 +589,7 @@ impl MainWindow {
 
     /// App 試過一次剪貼簿的結果。作業系統回報失敗（`CoreError::Os`）是剪貼簿被其他程式佔用：
     /// 重試 `CLIPBOARD_RETRIES` 次，每次間隔 `CLIPBOARD_RETRY_DELAY`，由計時器再要求一次，等待時畫面照常更新。
-    pub fn finish_clipboard(&mut self, id: u64, result: Result<()>) {
+    pub fn finish_clipboard(&mut self, host: &dyn MainWindowHost, id: u64, result: Result<()>) {
         let Some(index) = self.copies.iter().position(|copy| copy.write.id == id) else {
             return;
         };
@@ -595,10 +606,10 @@ impl MainWindow {
                 CopyKind::FailedLog { message } => self.show_message(message),
             },
             Err(error @ CoreError::Os { .. }) => {
-                self.host.error_log().write("複製到剪貼簿失敗", &error);
+                host.error_log().write("複製到剪貼簿失敗", &error);
                 self.show_message(texts().message_clipboard_busy);
             }
-            Err(error) => self.report_unexpected(copy.kind.context(), &error),
+            Err(error) => self.report_unexpected(host, copy.kind.context(), &error),
         }
     }
 
@@ -631,14 +642,19 @@ impl MainWindow {
     }
 
     /// 已受理與未送出用訊息條，被拒與結果不確定用錯誤對話框；程式正在結束時不顯示（同複製失敗 log）。
-    pub fn finish_send_write(&mut self, run_id: i64, result: Result<WriteResult>) -> Option<MainEffect> {
+    pub fn finish_send_write(
+        &mut self,
+        host: &dyn MainWindowHost,
+        run_id: i64,
+        result: Result<WriteResult>,
+    ) -> Option<MainEffect> {
         let result = match result {
             Ok(result) => result,
             Err(error) => {
                 self.view_model.cancel_sending(run_id);
                 // 程式正在結束，引擎已經停止：不顯示。
                 if !matches!(error, CoreError::Cancelled | CoreError::Disposed) {
-                    self.report_unexpected("送出寫入", &error);
+                    self.report_unexpected(host, "送出寫入", &error);
                 }
                 return None;
             }
@@ -658,20 +674,24 @@ impl MainWindow {
 
     // ── 篩選列、自動更新（spec §10.3、§10.4）─────────────────────────
 
-    pub fn set_search_text(&mut self, text: &str) {
-        self.change_filter(|filter| filter.set_search_text(text));
+    pub fn set_search_text(&mut self, host: &mut dyn MainWindowHost, text: &str) {
+        self.change_filter(host, |filter| filter.set_search_text(text));
     }
 
-    pub fn set_attention_only(&mut self, attention_only: bool) {
-        self.change_filter(|filter| filter.set_attention_only(attention_only));
+    pub fn set_attention_only(&mut self, host: &mut dyn MainWindowHost, attention_only: bool) {
+        self.change_filter(host, |filter| filter.set_attention_only(attention_only));
     }
 
-    fn change_filter(&mut self, change: impl FnOnce(&mut FilterViewModel) -> FilterChange) {
+    fn change_filter(
+        &mut self,
+        host: &mut dyn MainWindowHost,
+        change: impl FnOnce(&mut FilterViewModel) -> FilterChange,
+    ) {
         if self.view_model.change_filter(change) == FilterChange::Preferences {
             // 篩選偏好（不含搜尋文字）存進 settings.json（spec §10.4）。
             let preferences = self.view_model.filter().to_preferences();
-            self.host.change_settings(&mut |settings| settings.filters = preferences.clone());
-            self.try_save_settings();
+            host.change_settings(&mut |settings| settings.filters = preferences.clone());
+            self.try_save_settings(host);
         }
         self.after_change();
     }
@@ -717,55 +737,55 @@ impl MainWindow {
     }
 
     /// 按下下拉裡的一個項目：篩選切換勾選、下拉留著；自動更新套用並關閉。
-    pub fn choose(&mut self, choice: &DropdownChoice) {
+    pub fn choose(&mut self, host: &mut dyn MainWindowHost, choice: &DropdownChoice) {
         match choice {
             DropdownChoice::Filter { field, value } => {
                 let options = self.view_model.filter().field(*field).options();
                 if let Some(option) = options.iter().find(|option| option.value == *value) {
                     let is_checked = !option.is_checked;
-                    self.change_filter(|filter| filter.set_option_checked(*field, value, is_checked));
+                    self.change_filter(host, |filter| filter.set_option_checked(*field, value, is_checked));
                 }
             }
             DropdownChoice::RefreshMode(mode) => {
                 self.close_dropdown();
-                self.set_refresh_mode(*mode);
+                self.set_refresh_mode(host, *mode);
             }
         }
     }
 
     /// 「自動更新」的選擇（spec §10.3）：交給引擎、存進 settings.json；選「暫停」時記住前一個模式（previousRefreshMode）。
-    pub fn set_refresh_mode(&mut self, mode: RefreshMode) {
-        let current = self.host.settings().refresh_mode;
+    pub fn set_refresh_mode(&mut self, host: &mut dyn MainWindowHost, mode: RefreshMode) {
         self.view_model.show_refresh_mode(mode);
-        if current == mode {
+        if host.settings().refresh_mode == mode {
             return;
         }
 
-        self.host.change_settings(&mut |settings| {
+        host.change_settings(&mut |settings| {
             if mode == RefreshMode::Paused {
                 settings.previous_refresh_mode = settings.refresh_mode;
             }
             settings.refresh_mode = mode;
         });
-        self.host.post(EngineCommand::SetRefreshMode(mode));
-        self.try_save_settings();
+        host.post(EngineCommand::SetRefreshMode(mode));
+        self.try_save_settings(host);
     }
 
     /// 系統匣的「暫停自動更新／恢復自動更新」：暫停時設成 Paused，恢復時回到 previousRefreshMode（spec §10.3）。
-    pub fn toggle_auto_refresh_paused(&mut self) {
-        let settings = self.host.settings();
+    pub fn toggle_auto_refresh_paused(&mut self, host: &mut dyn MainWindowHost) {
+        let settings = host.settings();
         let is_paused = settings.refresh_mode == RefreshMode::Paused;
-        self.set_refresh_mode(if is_paused { settings.previous_refresh_mode } else { RefreshMode::Paused });
+        let mode = if is_paused { settings.previous_refresh_mode } else { RefreshMode::Paused };
+        self.set_refresh_mode(host, mode);
     }
 
     // ── 標題列、橫幅、空狀態的按鈕 ───────────────────────────────────
 
     /// 橫幅、空狀態與篩選列的按鈕；標題列的 repo 管理與設定也用它。
-    pub fn perform(&mut self, action: MainAction) -> Option<MainEffect> {
+    pub fn perform(&mut self, host: &mut dyn MainWindowHost, action: MainAction) -> Option<MainEffect> {
         match action {
-            MainAction::RecheckAuth => self.host.post(EngineCommand::RecheckAuth),
-            MainAction::RetryNow => self.refresh_now(),
-            MainAction::ClearFilters => self.change_filter(FilterViewModel::clear_all),
+            MainAction::RecheckAuth => host.post(EngineCommand::RecheckAuth),
+            MainAction::RetryNow => self.refresh_now(host),
+            MainAction::ClearFilters => self.change_filter(host, FilterViewModel::clear_all),
             MainAction::OpenSettings => return Some(MainEffect::OpenSettings),
             MainAction::OpenRepoManager => return Some(MainEffect::OpenRepoManager),
             MainAction::OpenDataFolder => return Some(MainEffect::OpenDataFolder),
@@ -774,31 +794,27 @@ impl MainWindow {
     }
 
     /// 全量刷新（F5、橫幅與空狀態的「立即重試」、系統匣的「立即刷新」，spec §6.6）。
-    pub fn refresh_now(&mut self) {
-        self.host.post(EngineCommand::RefreshAll);
+    pub fn refresh_now(&self, host: &dyn MainWindowHost) {
+        host.post(EngineCommand::RefreshAll);
     }
 
     pub fn dismiss_banner(&mut self) {
         self.view_model.dismiss_banner();
     }
 
-    pub fn toggle_pin(&mut self) {
-        self.host.change_settings(&mut |settings| settings.always_on_top = !settings.always_on_top);
-        self.try_save_settings();
+    pub fn toggle_pin(&mut self, host: &mut dyn MainWindowHost) {
+        host.change_settings(&mut |settings| settings.always_on_top = !settings.always_on_top);
+        self.try_save_settings(host);
     }
 
-    /// 資料夾開不起來時寫記錄並提示。
-    pub fn finish_open_data_folder(&mut self, result: Result<()>) {
-        if let Err(error) = result {
-            self.host.error_log().write("開啟資料夾失敗", &error);
-            self.show_message(texts().common_folder_failed);
-        }
+    pub fn open_data_folder_failed(&mut self) {
+        self.show_message(texts().common_folder_failed);
     }
 
     /// 設定頁儲存之後即時套用：「視窗置頂」（spec §11.2）、✕ 的說明與介面語言。
     /// 換了語言時回 `true`：共用的目前語言已經換好、主視窗的文字也重算了，App 要再叫系統匣與其他開著的視窗重算。
-    pub fn apply_saved_settings(&mut self) -> bool {
-        let language = self.host.settings().language;
+    pub fn apply_saved_settings(&mut self, settings: &AppSettings) -> bool {
+        let language = settings.language;
         if language == localization::current() {
             return false;
         }
@@ -816,19 +832,19 @@ impl MainWindow {
     // ── 連結（spec §10.7）───────────────────────────────────────────
 
     /// 只開 https://github.com/ 的網址；不符合就不開並寫 error.log。
-    fn open_link(&mut self, link: &RowLink) -> Option<MainEffect> {
+    fn open_link(&mut self, host: &dyn MainWindowHost, link: &RowLink) -> Option<MainEffect> {
         if let Some(uri) = link.uri.as_ref().filter(|uri| web_links::is_allowed(uri)) {
             return Some(MainEffect::OpenLink(uri.clone()));
         }
         let written = link.uri.as_ref().map(Uri::to_string).unwrap_or_default();
         let message = format!("網址不是 https://github.com/，不開啟：{written}");
-        self.host.error_log().write_message("開啟連結", &message);
+        host.error_log().write_message("開啟連結", &message);
         self.show_message(texts().message_link_blocked);
         None
     }
 
-    pub fn open_link_failed(&mut self, error: &CoreError) {
-        self.host.error_log().write("開啟連結失敗", error);
+    pub fn open_link_failed(&mut self, host: &dyn MainWindowHost, error: &CoreError) {
+        host.error_log().write("開啟連結失敗", error);
         self.show_message(texts().message_browser_failed);
     }
 
@@ -843,22 +859,21 @@ impl MainWindow {
         settings.minimize_to_tray && self.is_tray_available
     }
 
-    /// 視窗的狀態改變了。
+    /// 視窗在一般位置建好了，還沒顯示。回 `true` 時切成最大化。
+    #[must_use]
+    pub fn window_created(&mut self) -> bool {
+        self.placement.window_created()
+    }
+
     pub fn window_state_changed(&mut self, state: WindowState) {
-        if state != WindowState::Minimized {
-            self.restore_to_maximized = state == WindowState::Maximized;
-        }
+        self.placement.state_changed(state);
     }
 
     /// 把視窗叫回前景，供系統匣、重複啟動與提示視窗使用（同 SAM）。`state` 是視窗現在的狀態。
-    pub fn bring_to_front(&self, state: WindowState) -> BringToFront {
+    pub fn bring_to_front(&self, settings: &AppSettings, state: WindowState) -> BringToFront {
         BringToFront {
-            restore_to: (state == WindowState::Minimized).then_some(if self.restore_to_maximized {
-                WindowState::Maximized
-            } else {
-                WindowState::Normal
-            }),
-            topmost_after: self.host.settings().always_on_top,
+            restore_to: (state == WindowState::Minimized).then(|| self.placement.state_before_minimized()),
+            topmost_after: settings.always_on_top,
         }
     }
 
@@ -868,9 +883,15 @@ impl MainWindow {
     }
 
     /// 視窗要關閉（✕、Alt+F4、程式結束）：存好位置，決定是收到系統匣還是真的關閉。每次都讀當下的設定。
-    pub fn close_requested(&mut self, situation: &WindowSituation) -> CloseDecision {
-        self.save_placement(situation);
-        if !self.is_exiting && self.closes_to_tray(&self.host.settings()) {
+    /// `state` 與 `normal_bounds` 同 `MainWindowPlacement::save`。
+    pub fn close_requested(
+        &mut self,
+        host: &mut dyn MainWindowHost,
+        state: WindowState,
+        normal_bounds: Option<DipRect>,
+    ) -> CloseDecision {
+        self.save_placement(host, state, normal_bounds);
+        if !self.is_exiting && self.closes_to_tray(host.settings()) {
             CloseDecision::HideToTray
         } else {
             CloseDecision::Close
@@ -884,9 +905,14 @@ impl MainWindow {
     }
 
     /// 程式由別處結束（例如 Windows 登出）時，視窗可能沒有經過關閉的流程，在這裡補存位置。
-    pub fn shutdown_started(&mut self, situation: &WindowSituation) {
+    pub fn shutdown_started(
+        &mut self,
+        host: &mut dyn MainWindowHost,
+        state: WindowState,
+        normal_bounds: Option<DipRect>,
+    ) {
         if !self.is_closed {
-            self.save_placement(situation);
+            self.save_placement(host, state, normal_bounds);
         }
         self.detach();
     }
@@ -900,32 +926,16 @@ impl MainWindow {
     }
 
     /// 記住位置、大小與是否最大化（spec §10.1）。從沒顯示過（例如開機只在系統匣）時不覆蓋舊值。
-    fn save_placement(&mut self, situation: &WindowSituation) {
-        let Some(bounds) = situation.normal_bounds else {
-            return;
-        };
-        if ![bounds.left, bounds.top, bounds.width, bounds.height].iter().all(|value| value.is_finite()) {
-            return;
+    fn save_placement(&mut self, host: &mut dyn MainWindowHost, state: WindowState, normal_bounds: Option<DipRect>) {
+        if let Some(placement) = self.placement.save(state, normal_bounds) {
+            host.change_settings(&mut |settings| settings.window = placement.clone());
+            self.try_save_settings(host);
         }
-
-        let maximized = match situation.state {
-            WindowState::Normal => false,
-            WindowState::Maximized => true,
-            WindowState::Minimized => self.restore_to_maximized,
-        };
-        self.host.change_settings(&mut |settings| {
-            settings.window.left = Some(bounds.left);
-            settings.window.top = Some(bounds.top);
-            settings.window.width = bounds.width.max(tuning::WINDOW_MIN_WIDTH);
-            settings.window.height = bounds.height.max(tuning::WINDOW_MIN_HEIGHT);
-            settings.window.maximized = maximized;
-        });
-        self.try_save_settings();
     }
 
-    fn try_save_settings(&mut self) {
-        if let Err(error) = self.host.save_settings() {
-            self.host.error_log().write("儲存設定失敗", &error);
+    fn try_save_settings(&mut self, host: &dyn MainWindowHost) {
+        if let Err(error) = host.save_settings() {
+            host.error_log().write("儲存設定失敗", &error);
             self.show_message(texts().message_settings_save_failed);
         }
     }
@@ -938,8 +948,8 @@ impl MainWindow {
         self.snackbar = Some(Snackbar { text: text.into(), hide_at });
     }
 
-    fn report_unexpected(&mut self, context: &str, error: &CoreError) {
-        self.host.error_log().write(context, error);
+    fn report_unexpected(&mut self, host: &dyn MainWindowHost, context: &str, error: &CoreError) {
+        host.error_log().write(context, error);
 
         // spec 沒有給文字的訊息用最短的說明。
         self.show_message(texts().common_unexpected_error);

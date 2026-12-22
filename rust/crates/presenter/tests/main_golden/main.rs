@@ -5,6 +5,7 @@
 
 mod collection_sync;
 mod filter;
+mod language_switch;
 mod run_row;
 mod samples;
 mod view_model;

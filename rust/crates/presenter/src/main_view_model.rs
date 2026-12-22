@@ -26,7 +26,7 @@ pub const REFRESH_MODES: [RefreshMode; 5] =
     [RefreshMode::Auto, RefreshMode::Seconds30, RefreshMode::Minute1, RefreshMode::Minutes5, RefreshMode::Paused];
 
 /// 啟動時 DB 或設定檔損毀復原的提示：依語言產生，每次的 `notice_id` 相同（換語言時重新產生）。
-pub type StartupWarning = Box<dyn Fn(AppLanguage) -> BannerInfo>;
+pub type StartupBanner = Box<dyn Fn(AppLanguage) -> BannerInfo>;
 
 /// 「自動更新」選項的文字，用目前的語言。
 pub fn refresh_mode_text(mode: RefreshMode) -> &'static str {
@@ -158,7 +158,7 @@ pub struct MainViewModel {
     /// 還沒回傳時是 `None`。收到序號比它大、而且那筆不是 `InFlight` 的快照才清掉；標記期間四個寫入項目都停用。
     sending: HashMap<i64, Option<i64>>,
 
-    startup_warning_factory: Option<StartupWarning>,
+    startup_warning_factory: Option<StartupBanner>,
     startup_warning: Option<BannerInfo>,
     background_error: Option<BannerInfo>,
     current_banner: Option<BannerInfo>,
@@ -182,7 +182,7 @@ impl MainViewModel {
     pub fn new(
         time: Arc<dyn TimeProvider>,
         filter: FilterViewModel,
-        startup_warning: Option<StartupWarning>,
+        startup_warning: Option<StartupBanner>,
         refresh_mode: RefreshMode,
     ) -> Self {
         let mut created = Self {

@@ -12,7 +12,7 @@ use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::tracking::StatusSummary;
 use iigy_presenter::filter_view_model::{FilterField, FilterViewModel};
 use iigy_presenter::main_view_model::{
-    ActionButton, BannerTone, MainAction, MainViewModel, REFRESH_MODES, StartupWarning, refresh_mode_text,
+    ActionButton, BannerTone, MainAction, MainViewModel, REFRESH_MODES, StartupBanner, refresh_mode_text,
 };
 use iigy_test_support::ManualClock;
 use serde_json::{Value, json};
@@ -28,7 +28,7 @@ fn 主畫面的每一步相同() {
         let clock = ManualClock::new(now());
         let repos = samples::repos(&line["repos"]);
         let pool: Vec<RunRow> = list(&line["pool"]).iter().map(|row| samples::row(row, &repos)).collect();
-        let warning = maybe(&line["warning"], banner_kind).map(|kind| -> StartupWarning {
+        let warning = maybe(&line["warning"], banner_kind).map(|kind| -> StartupBanner {
             Box::new(move |language| BannerInfo {
                 notice_id: 900,
                 ..BannerInfo::new(kind, format!("startup {language:?}"), None)
