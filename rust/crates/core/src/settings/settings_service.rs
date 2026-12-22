@@ -105,7 +105,7 @@ impl SettingsService {
         let mut options = OpenOptions::new();
         options.write(true).create(true).truncate(true);
         share_for_reading(&mut options).open(&temp_path)?.write_all(json.as_bytes())?;
-        replace_file(&temp_path, &self.file_path)?;
+        fs::rename(&temp_path, &self.file_path)?;
         Ok(())
     }
 
@@ -122,7 +122,7 @@ impl SettingsService {
         let stamp =
             format!("{:04}{:02}{:02}{:02}{:02}{:02}", now.year, now.month, now.day, now.hour, now.minute, now.second);
         let backup_path = self.path_with_suffix(&format!(".broken-{stamp}.bak"));
-        replace_file(&self.file_path, &backup_path).ok().map(|()| backup_path)
+        fs::rename(&self.file_path, &backup_path).ok().map(|()| backup_path)
     }
 
     fn path_with_suffix(&self, suffix: &str) -> PathBuf {
@@ -151,11 +151,6 @@ fn share_for_reading(options: &mut OpenOptions) -> &mut OpenOptions {
         options.share_mode(FILE_SHARE_READ);
     }
     options
-}
-
-/// `File.Move(…, overwrite: true)`。
-fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
-    fs::rename(from, to)
 }
 
 /// `File.ReadAllText(path, Encoding.UTF8)`：開頭有 BOM 時照它的編碼（UTF-8、UTF-16、UTF-32），沒有就是 UTF-8。
