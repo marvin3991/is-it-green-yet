@@ -23,7 +23,21 @@ pwsh -File tools/publish.ps1
 | `IsItGreenYet.exe` | App | 3,645,440 bytes（約 3.48 MiB） | 電腦需已安裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | `IsItGreenYet-cli.exe` | [命令列](cli.zh-TW.md) | 3,342,348 bytes（約 3.19 MiB） | 電腦需已安裝 .NET 10 Runtime（裝了 .NET 10 Desktop Runtime 就有：Desktop Runtime 的安裝程式包含 .NET Runtime） |
 
-大小是版本 `0.4.1` 某一次建置的值（MiB 以 1024² bytes 換算），每次建置都可能不同。兩個都是相依框架版（framework-dependent），不含 .NET Runtime；第一版不發自封式（self-contained），和規格不同的地方見[和設計規格的差異](spec-deviations.md)。安裝 Runtime 的指令與缺 Runtime 時的提示見 [README 的系統需求](../README.zh-TW.md#系統需求)。`dist\` 只會有這兩個檔案。命令列的 `status --json` 只讀 App 寫的狀態，命令列自己不打 GitHub API，所以 `status --json` 要搭配執行中的 App 使用（見[命令列](cli.zh-TW.md)）。
+大小是版本 `0.4.1` 某一次建置的值（MiB 以 1024² bytes 換算），每次建置都可能不同。兩個都是相依框架版（framework-dependent），不含 .NET Runtime；release 不發自封式（self-contained），和規格不同的地方見[和設計規格的差異](spec-deviations.md)。自己用的話可以[建成自封式](#自封式自己用)。安裝 Runtime 的指令與缺 Runtime 時的提示見 [README 的系統需求](../README.zh-TW.md#系統需求)。`dist\` 只會有這兩個檔案。命令列的 `status --json` 只讀 App 寫的狀態，命令列自己不打 GitHub API，所以 `status --json` 要搭配執行中的 App 使用（見[命令列](cli.zh-TW.md)）。
+
+## 自封式（自己用）
+
+不想安裝 .NET Runtime 時，可以把它包進 exe：
+
+```powershell
+pwsh -File tools/publish.ps1 -SelfContained
+```
+
+- 兩個檔名不變，大小變成約 152 MiB（App）與 73 MiB（命令列）。執行時的記憶體和一般版本差不多。
+- .NET 的安全性更新不會套用到已經建好的 exe：要更新 .NET SDK，再重新建置、換掉 exe。
+- 只給自己用，不要散布：exe 裡多了 .NET 與 WPF 的執行階段，[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 沒有涵蓋。
+- App 的新版本通知指的是 release 的一般版本，那個版本要安裝 Runtime。
+- 只在有安裝 .NET 的電腦上執行過，確認沒有載入安裝的 Runtime；還沒在沒有 .NET 的電腦上試過。
 
 ## 執行檔的注意事項
 
@@ -52,6 +66,7 @@ pwsh -File tools/publish.ps1
 | 參數 | 說明 |
 |---|---|
 | `-SkipTests` | 略過單元測試（會顯示警告） |
+| `-SelfContained` | 輸出包含 .NET Runtime 的[自封式](#自封式自己用)，只給自己用 |
 | `-OutputDirectory <路徑>` | 輸出資料夾，預設 `dist\`。會整個刪掉重建（不經過資源回收桶），所以不能指到磁碟根目錄、repo 根目錄或 repo 的上層資料夾；路徑是檔案，或資料夾裡有兩個發行檔以外的項目（包括隱藏檔與子資料夾，舊版留下的 `-selfcontained` exe 也算，要先手動刪除）時，跑測試之前就中止並列出第一個不符的名稱，什麼都不刪 |
 
 ## 開發時的一般指令

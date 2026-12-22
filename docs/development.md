@@ -19,7 +19,7 @@ src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式�
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,432 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
 tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機，44 個（2026-12-14 全部跑過、全部通過）
 tools/generate-icon.ps1        由向量路徑產生多尺寸 app.ico（可另外輸出預覽圖）
-tools/publish.ps1              跑測試 → 產圖示 → 輸出兩個單一執行檔（App 與命令列，都是相依框架）到 dist\
+tools/publish.ps1              跑測試 → 產圖示 → 輸出兩個單一執行檔（App 與命令列，預設相依框架；-SelfContained 是只給自己用的自封式）到 dist\
 tools/check-markdown-links.ps1 檢查所有 Markdown 的相對連結與錨點都存在（CI 會跑）
 tools/check-lock-files.ps1     確認鎖定模式開著、NuGet lock 檔沒有被產生或改寫（CI 與發版會跑）
 tools/check-release-exes.ps1   唯讀檢查發行的兩個 exe：bundle 清單、e_sqlite3.dll 雜湊、host 區段、著作權欄位（CI 與發版會跑）
