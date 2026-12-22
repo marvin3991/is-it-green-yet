@@ -19,7 +19,7 @@ src/IsItGreenYet.Mac           macOS 版介面（Avalonia）：選單列圖示�
 src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式）：讀狀態表、輸出 JSON 與退出碼；只參考 Core
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,432 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
 tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機、繪圖方式的設定，45 個（2026-12-22 全部跑過、全部通過）
-tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，49 個（見「macOS 版」）
+tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，78 個（見「macOS 版」）
 packaging/macos/               Info.plist 與 AppIcon.icns
 tools/build-macos-app.sh       建 dist/IsItGreenYet.app（含 .NET、ad-hoc 簽署）
 tools/generate-mac-icons.swift 由同一份向量路徑產生 AppIcon.icns 與選單列的模板圖
@@ -79,7 +79,7 @@ macOS 版（`src/IsItGreenYet.Mac`、`tests/IsItGreenYet.Mac.Tests`）另外直�
 
 - **鎖定模式：** GitHub Actions 會設 `CI=true`，所以 CI 與發版的還原都是鎖定模式：專案的相依或平台和 lock 檔不符時失敗（`NU1004`），內容雜湊不對時也失敗（`NU1403`）。本機沒有這個環境變數，還原時會照常更新 lock 檔。
 - **鎖定模式擋不到的：** lock 檔不見時，還原不會失敗，而是重新產生一份，所以 CI 與發版會跑 `tools/check-lock-files.ps1`，確認鎖定模式開著、lock 檔沒有被產生或改寫。手改 lock 檔的 `resolved` 不一定會在還原這一步失敗，所以 PR 裡的 lock 檔差異要看。
-- **更新套件：** 改 csproj 的版本，執行 `dotnet restore IsItGreenYet.slnx --force-evaluate`，把 lock 檔一起 commit；再同步上面的表與 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)。換了 SQLite 相關的套件或 bundle 裡的檔案時，`tools/check-release-exes.ps1` 的 bundle 清單與 `e_sqlite3.dll` 雜湊的預設值也要一起改（單元測試會比對這個預設值和聲明檔）。
+- **更新套件：** 改 csproj 的版本，執行 `dotnet restore IsItGreenYet.slnx --force-evaluate`，再到 macOS 上執行 `dotnet restore IsItGreenYet.Mac.slnx --force-evaluate`（macOS 版的 lock 檔也鎖了 Core 的套件，沒更新時 CI 的「macOS 版」job 會失敗），把 lock 檔一起 commit；再同步上面的表、[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 與 [THIRD-PARTY-NOTICES.macos.md](../THIRD-PARTY-NOTICES.macos.md)。換了 SQLite 相關的套件或 bundle 裡的檔案時，`tools/check-release-exes.ps1` 的 bundle 清單與 `e_sqlite3.dll` 雜湊的預設值也要一起改（單元測試會比對這個預設值和聲明檔）。
 - **沒有鎖的：** .NET SDK 與 runner。`global.json` 允許較新的 SDK，換 SDK 時 exe 會不同（2026-11-06 本機比對 10.0.402 與 10.0.403，兩個 exe 的大小相同、雜湊不同）。`apphost` 也來自 SDK：2026-11-06 本機與 CI 都是 SDK 10.0.403 附的 10.0.14，2026-12-06 本機與 CI 都是 SDK 10.0.404 附的 10.0.15，2026-12-14 本機與 CI 都是 SDK 10.0.405 附的 10.0.16，見 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 的「發行檔裡的元件」與待確認第 4 項。runner 或本機換成附其他版本 apphost 的 SDK 時，`tools/check-release-exes.ps1` 會失敗，CI 的「發行（只檢查）」與發版都會停下，處理方式見[自行建置](building.zh-TW.md#發版流程)的發版流程第 4 步。SDK 相同時，同一個 commit 的本機建置和 CI 建置逐位元相同（2026-11-06 比對分支上的 `02b2462`，兩個 exe 的 SHA-256 都相同，n=1）。
 - **單一檔案分析器關著：** `PublishSingleFile` 預設會開它，它要還原 `Microsoft.NET.ILLink.Tasks`，版本跟著 SDK 走。這個套件留在 lock 檔的話，runner 的 SDK 一更新，發行就會報 `NU1004`，所以 `Directory.Build.props` 把它關掉。分析器只產生警告（`IL3000` 這一類），開著時也是 0 個（2026-11-06）。動到讀取組件路徑或資源的程式時，可以手動跑一次。兩個參數都要帶，少了 `EnableRuntimePackDownload` 時分析器不會執行，也不會有任何提示；lock 檔有被改寫才代表它真的跑了，跑完要還原：
 
@@ -110,7 +110,8 @@ macOS 版（`src/IsItGreenYet.Mac`、`tests/IsItGreenYet.Mac.Tests`）另外直�
 - **共用的原始檔**：`AppHost.cs`、`Localization/Loc.cs`、`Services/EngineFeed.cs` 與 `ViewModels/*.cs` 由 macOS 專案直接連結，不能引用 `System.Windows`。平台自己的部分（UI 執行緒、PAT 的存放處、執行 gh）由 `AppHostPlatform` 傳入。
 - **文字**：macOS 的用語（選單列、鑰匙圈、⌘）在 Core 的 `MacOSTextTables`，只覆寫和 Windows 不同的項目；啟動時設定 `UiText.UseMacOSWording`。
 - **組裝**：`MacShell` 對應 `App.xaml.cs` 的啟動與收尾。E2E 測試用同一份 `MacShell`，只把 GitHub、gh、鑰匙圈、瀏覽器與 Dock 換成假的，操作用模擬的滑鼠與鍵盤。
-- **睡眠**：.NET 在 macOS 的單調時鐘於睡眠時停住，監看引擎用「tick 隔太久」判斷喚醒的備援不會成立，所以由 `SystemEventsMonitor` 接系統的電源通知。
+- **睡眠**：.NET 在 macOS 的單調時鐘於睡眠時停住，限流暫停與退避會多等一段睡眠的時間，所以監看引擎改用 `SleepAwareTimeProvider`，和 Windows 一樣把睡眠算進去。喚醒由 `SystemEventsMonitor` 接系統的電源通知。
+- **無畫面測試測不到的**：全螢幕與縮放的動畫、⌘H 隱藏、別的程式全螢幕時的提示、滑鼠的實際位置，都要用真的 App 看。
 - 在 macOS 上編譯 Windows 版（只能編譯，不能執行）：`dotnet build src/IsItGreenYet.App -p:EnableWindowsTargeting=true`。
 
 ```bash

@@ -12,7 +12,7 @@ using IsItGreenYet.Core.Services;
 
 namespace IsItGreenYet.App;
 
-/// <summary>AppHost 用到、每個平台自己提供的東西（Windows：App.xaml.cs；macOS：IsItGreenYet.Mac 的 App.axaml.cs）。</summary>
+/// <summary>AppHost 用到、每個平台自己提供的東西（Windows：App.xaml.cs；macOS：IsItGreenYet.Mac 的 MacShell.cs）。</summary>
 /// <param name="PostToUi">排到 UI 執行緒執行；UI 執行緒已經結束（程式正在結束）時不丟例外，直接放棄。</param>
 /// <param name="Credentials">存放 PAT 的地方。</param>
 /// <param name="Processes">執行 gh。</param>

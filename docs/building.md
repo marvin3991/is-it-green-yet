@@ -73,8 +73,8 @@ A computer with [Smart App Control](https://learn.microsoft.com/en-us/windows/ap
 ## Development commands
 
 ```powershell
-dotnet build
-dotnet test
+dotnet build IsItGreenYet.slnx
+dotnet test IsItGreenYet.slnx
 dotnet run --project src/IsItGreenYet.App
 dotnet run --project src/IsItGreenYet.Cli -- status --json
 ```
@@ -91,7 +91,7 @@ pwsh -File tools/generate-icon.ps1 -PreviewPath docs/icon-preview.png
 
 `.github/workflows/release.yml` builds the published files into a **draft** release when a `v*.*.*` tag is pushed; the project author checks the contents and publishes it by hand.
 
-1. Change `<Version>` in `src/IsItGreenYet.App/IsItGreenYet.App.csproj` and `src/IsItGreenYet.Cli/IsItGreenYet.Cli.csproj`; the two must match.
+1. Change `<Version>` in `src/IsItGreenYet.App/IsItGreenYet.App.csproj` and `src/IsItGreenYet.Cli/IsItGreenYet.Cli.csproj`; the two must match. Set `src/IsItGreenYet.Mac/IsItGreenYet.Mac.csproj` to the same version too, or the macOS job (macOS 版) fails on the PR. Releases don't include the macOS version, so the checks below only look at the first two.
 2. Open a PR and merge it.
 3. Create a tag on `main` and push it. The tag is `v` plus the version (for example `v0.3.0`): `git tag v0.3.0`, `git push origin v0.3.0`.
 4. When the workflow finishes, check the draft on the Releases page: the two exes, `SHA256SUMS.txt`, `LICENSE`, `THIRD-PARTY-NOTICES.md`, and the generated release notes. Then verify the exes built by CI by hand:

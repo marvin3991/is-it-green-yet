@@ -39,7 +39,7 @@ tools/build-macos-app.sh
 
 - 沒有 Intel 版，也沒有發行檔。新版本的提示照常出現，但 release 裡只有 Windows 的檔案，macOS 版要重新建置。
 - 命令列（`IsItGreenYet-cli`）沒有打包進來。自己建置後 `status --json` 讀得到狀態；`--refresh` 只支援 Windows，在 macOS 會回 `app_not_running`。
-- 用 PAT 登入時，每次重新建置之後，macOS 可能會再問一次要不要讓 IsItGreenYet 讀取鑰匙圈：ad-hoc 簽署的 App 每次建置都算不同的程式。
+- 用 PAT 登入時，每次重新建置之後，macOS 可能會再問一次要不要讓 IsItGreenYet 讀取鑰匙圈：ad-hoc 簽署的 App 每次建置都算不同的程式。按了「拒絕」時畫面只會顯示尚未登入，按「重新檢查」會再問一次。
 - 在「系統設定 > 一般 > 登入項目」關掉自動啟動時，設定頁仍顯示已勾選。
 - 點提示視窗會讓 IsItGreenYet 變成使用中的程式；提示出現時不會搶焦點。
 

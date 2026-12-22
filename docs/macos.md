@@ -39,7 +39,7 @@ The app is only ad-hoc signed, with no Apple Developer ID signature and no notar
 
 - There's no Intel version and no release download. New-version notifications still appear, but releases only contain Windows files, so rebuild the macOS version instead.
 - The command line (`IsItGreenYet-cli`) isn't packaged. If you build it yourself, `status --json` can read the status; `--refresh` works only on Windows and returns `app_not_running` on macOS.
-- If you sign in with a PAT, macOS may ask again whether IsItGreenYet can read the keychain after every rebuild: with ad-hoc signing, each build counts as a different app.
+- If you sign in with a PAT, macOS may ask again whether IsItGreenYet can read the keychain after every rebuild: with ad-hoc signing, each build counts as a different app. If you choose Deny, the app only says you're not signed in; choose Check again to be asked once more.
 - If you turn off automatic start in System Settings > General > Login Items, Settings in the app still shows it as checked.
 - Clicking a notification makes IsItGreenYet the active app; it doesn't take the focus when it appears.
 

@@ -73,8 +73,8 @@ pwsh -File tools/publish.ps1 -SelfContained
 ## 開發時的一般指令
 
 ```powershell
-dotnet build
-dotnet test
+dotnet build IsItGreenYet.slnx
+dotnet test IsItGreenYet.slnx
 dotnet run --project src/IsItGreenYet.App
 dotnet run --project src/IsItGreenYet.Cli -- status --json
 ```
@@ -91,7 +91,7 @@ pwsh -File tools/generate-icon.ps1 -PreviewPath docs/icon-preview.png
 
 `.github/workflows/release.yml` 在推送 `v*.*.*` tag 時，把發行檔建成 **draft** release；專案作者確認內容之後，才手動發佈。
 
-1. 改 `src/IsItGreenYet.App/IsItGreenYet.App.csproj` 與 `src/IsItGreenYet.Cli/IsItGreenYet.Cli.csproj` 的 `<Version>`，兩個要相同。
+1. 改 `src/IsItGreenYet.App/IsItGreenYet.App.csproj` 與 `src/IsItGreenYet.Cli/IsItGreenYet.Cli.csproj` 的 `<Version>`，兩個要相同；`src/IsItGreenYet.Mac/IsItGreenYet.Mac.csproj` 也改成同一個版本，否則 PR 的「macOS 版」job 會失敗（發行檔不含 macOS 版，下面的檢查只看前兩個）。
 2. 開 PR、合併。
 3. 在 `main` 上打 tag 並推送，tag 是 `v` 加上版本（例如 `v0.3.0`）：`git tag v0.3.0`、`git push origin v0.3.0`。
 4. workflow 跑完後，到 Releases 頁面確認 draft 內容：兩個 exe、`SHA256SUMS.txt`、`LICENSE`、`THIRD-PARTY-NOTICES.md`，以及自動產生的 release notes。接著親手驗 CI 建的 exe：
