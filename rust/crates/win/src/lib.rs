@@ -23,6 +23,7 @@ pub mod single_instance;
 pub mod startup_manager;
 #[cfg(test)]
 mod test_desktop;
+pub mod tray_icon;
 pub mod tray_image;
 mod wide;
 pub mod win_http;
@@ -36,5 +37,6 @@ pub use instance_names::InstanceNames;
 pub use process_runner::WindowsProcessRunner;
 pub use single_instance::SingleInstanceGuard;
 pub use startup_manager::{StartupManager, StartupState};
+pub use tray_icon::{TrayEvent, TrayIcon, TrayState};
 pub use win_http::WinHttpTransport;
 pub use window_handle::WindowHandle;
