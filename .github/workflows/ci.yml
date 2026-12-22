@@ -122,3 +122,39 @@ jobs:
           function chcp {}
           ./tools/check-lock-files.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  rust:
+    name: Rust 版（建置與測試）
+    runs-on: windows-latest
+    # 還沒有在 runner 上的時間紀錄；本機乾淨建置加測試的時間見 rust/ARCHITECTURE.md。上限抓 45 分鐘。
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: rust
+    env:
+      CARGO_TERM_COLOR: never
+      # 每次都是乾淨的 runner，增量編譯只會多占磁碟。
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # runner 內建 rustup；版本與元件照 rust/rust-toolchain.toml。
+      - name: 安裝工具鏈
+        run: |
+          rustup toolchain install
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustc --version
+
+      - name: 格式
+        run: cargo fmt --all --check
+
+      # --locked：Cargo.lock 和 Cargo.toml 不符時失敗，不會自己改寫。
+      - name: 靜態檢查
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: 測試
+        run: cargo test --workspace --locked
+
+      - name: 發行建置（只檢查）
+        run: cargo build --release --locked
