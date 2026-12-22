@@ -106,11 +106,11 @@ jobs:
       - name: 測試（macOS 版，含 E2E）
         run: dotnet test IsItGreenYet.Mac.slnx -c Release --no-build
 
-      # 監看引擎在 macOS 上也要對。排除的是驗證 Windows 行為的測試：檔案鎖與 ACL、具名事件、Windows 的 exe。
+      # 監看引擎在 macOS 上也要對。驗證 Windows 行為的測試（檔案鎖、ACL、具名事件）標了 WindowsFact，會自己略過；這裡排除的是檢查 Windows exe 的腳本。
       - name: 測試（Core）
         run: >
           dotnet test tests/IsItGreenYet.Core.Tests -c Release --no-build --filter
-          "FullyQualifiedName!~ReleaseExeCheckTests&FullyQualifiedName!~SettingsServiceTests&FullyQualifiedName!~ApiLogTests&FullyQualifiedName!~預設環境開得到App建立的刷新事件"
+          "FullyQualifiedName!~ReleaseExeCheckTests"
 
       - name: 打包（只檢查）
         run: tools/build-macos-app.sh "$RUNNER_TEMP/app"

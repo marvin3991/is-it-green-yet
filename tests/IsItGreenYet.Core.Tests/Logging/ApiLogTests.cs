@@ -1,5 +1,6 @@
 using System.Text;
 using IsItGreenYet.Core.Logging;
+using IsItGreenYet.Core.Tests.Auth;
 using IsItGreenYet.Core.Tests.TestSupport;
 
 namespace IsItGreenYet.Core.Tests.Logging;
@@ -211,7 +212,7 @@ public class ApiLogTests
             Directory.GetFiles(directory).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
     }
 
-    [Fact]
+    [WindowsFact]
     public void 輪替時api_log被其他程式開著不會蓋掉舊檔且照樣寫入()
     {
         using var workspace = new TempWorkspace();
@@ -247,7 +248,7 @@ public class ApiLogTests
             Directory.GetFiles(directory).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
     }
 
-    [Fact]
+    [WindowsFact]
     public void 推移舊檔到一半失敗時放回api_log且舊檔都不少()
     {
         using var workspace = new TempWorkspace();

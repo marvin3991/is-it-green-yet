@@ -7,6 +7,7 @@ using IsItGreenYet.Core.Engine;
 using IsItGreenYet.Core.Localization;
 using IsItGreenYet.Core.Models;
 using IsItGreenYet.Core.Services;
+using IsItGreenYet.Core.Tests.Auth;
 using IsItGreenYet.Core.Tests.TestSupport;
 
 namespace IsItGreenYet.Core.Tests.Services;
@@ -136,7 +137,7 @@ public class SettingsServiceTests
 
     // ── 讀不到設定檔（其他程式開著、權限不足）──────────────────────────
 
-    [Theory]
+    [WindowsTheory]
     [InlineData(FileAccess.Read, FileShare.None)]
     [InlineData(FileAccess.ReadWrite, FileShare.None)]
     [InlineData(FileAccess.ReadWrite, FileShare.Read)]
@@ -162,7 +163,7 @@ public class SettingsServiceTests
         Assert.Equal([workspace.Paths.SettingsPath], SettingsFiles(workspace));
     }
 
-    [Fact]
+    [WindowsFact]
     public void 讀不到又改名失敗之後即使檔案放開了也拒絕儲存_原檔不動()
     {
         using var workspace = new TempWorkspace();
@@ -175,7 +176,7 @@ public class SettingsServiceTests
         Assert.Equal([workspace.Paths.SettingsPath], SettingsFiles(workspace));
     }
 
-    [Fact]
+    [WindowsFact]
     public void 讀不到又改名失敗之後檔案還開著時也拒絕儲存_不留暫存檔()
     {
         using var workspace = new TempWorkspace();
@@ -191,7 +192,7 @@ public class SettingsServiceTests
         Assert.Equal([workspace.Paths.SettingsPath], SettingsFiles(workspace));
     }
 
-    [Theory]
+    [WindowsTheory]
     [InlineData(AppLanguage.TraditionalChinese)]
     [InlineData(AppLanguage.English)]
     public void 拒絕儲存的訊息依設定的語言說明重新啟動即可(AppLanguage language)
@@ -204,7 +205,7 @@ public class SettingsServiceTests
         Assert.Equal(UiText.Of(language).SettingsSaveRefusedFileKept, exception.Message);
     }
 
-    [Fact]
+    [WindowsFact]
     public void 放開之後新的執行讀回原本的設定_可以照常儲存()
     {
         using var workspace = new TempWorkspace();
@@ -225,7 +226,7 @@ public class SettingsServiceTests
         Assert.Equal(300, new SettingsService(workspace.Paths.SettingsPath).Load().LogTailLines);
     }
 
-    [Fact]
+    [WindowsFact]
     public void 同一個物件放開之後再讀成功就不再拒絕儲存()
     {
         using var workspace = new TempWorkspace();
@@ -261,7 +262,7 @@ public class SettingsServiceTests
     }
 
     /// <summary>FileShare.None 時讀不到（IOException）；FileShare.Read 時讀得到、內容損毀（JsonException），但一樣改不了名。</summary>
-    [Theory]
+    [WindowsTheory]
     [InlineData(FileShare.None, typeof(IOException))]
     [InlineData(FileShare.Read, typeof(JsonException))]
     public void 內容損毀又被開著時這次拒絕儲存_下次啟動才改名保留(FileShare share, Type expectedError)
@@ -291,7 +292,7 @@ public class SettingsServiceTests
     }
 
     /// <summary>既有行為：持有者允許刪除時改名成功，健康的檔案也被當成損毀，但有備份與橫幅，不是靜默遺失（docs/behavior.zh-TW.md 例外處理）。</summary>
-    [Theory]
+    [WindowsTheory]
     [InlineData(FileAccess.Read, FileShare.Delete)]
     [InlineData(FileAccess.ReadWrite, FileShare.Read | FileShare.Delete)]
     [InlineData(FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)]
@@ -335,7 +336,7 @@ public class SettingsServiceTests
     }
 
     /// <summary>持續性的讀取失敗不能永遠拒絕儲存：改名之後這次就能存，下次啟動讀得到（重新啟動救不了這種情況）。</summary>
-    [Fact]
+    [WindowsFact]
     [SupportedOSPlatform("windows")]
     public void 權限拒絕讀取時照舊改名保留_可以儲存()
     {
@@ -366,7 +367,7 @@ public class SettingsServiceTests
     /// 權限連改名都拒絕：重新啟動也一樣，拒絕儲存的話設定會永遠存不進去，所以放行；原檔會被覆蓋，只留 error.log 的原因。
     /// 改名另外用不共用刪除的 handle 擋住：行程開著備份與還原權限時（例如從 Git Bash 以系統管理員權限跑），ACL 擋不住改名，覆蓋則兩種情況都做得到。
     /// </summary>
-    [Fact]
+    [WindowsFact]
     [SupportedOSPlatform("windows")]
     public void 權限拒絕完全控制時不拒絕儲存_不會永遠存不進去()
     {
