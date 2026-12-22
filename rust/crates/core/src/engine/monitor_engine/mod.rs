@@ -43,6 +43,7 @@ use super::state::{
     EngineSettings, Handlers, NO_RECOVERY_RETRY, NO_TICK, NoticeKind, SharedState, StepState, WakeSignal,
 };
 use super::{EngineCommand, EngineDependencies, MonitorSnapshot, UpdateCheckRecord, engine_text};
+use crate::auth::AuthManager;
 use crate::cancel::{Cancel, race};
 use crate::data::CacheRepository;
 use crate::error::{attempt, attempt_async};
@@ -71,6 +72,7 @@ pub struct MonitorEngine {
     client: Arc<GitHubClient>,
     /// 讀取的端點，也是四個寫入端點（`ActionsWriter`，第二階段 spec §3.1）；寫入只有 `send_write` 會用。
     api: GitHubApi,
+    auth: AuthManager,
     throttle: RequestThrottle,
     secondary: SecondaryBackoff,
     forbidden_burst: ForbiddenBurstDetector,
@@ -113,6 +115,7 @@ impl MonitorEngine {
             cache: deps.cache.clone(),
             api: GitHubApi::new(client.clone()),
             client,
+            auth: AuthManager::new(deps.token_provider.clone(), deps.redactor.clone()),
             throttle: RequestThrottle::new(time.clone()),
             secondary: SecondaryBackoff::new(time.clone()),
             forbidden_burst: ForbiddenBurstDetector::new(time.clone()),
@@ -570,6 +573,8 @@ impl MonitorEngine {
 /// 新填好的 async 方法先加在這裡，錯誤訊息才會指到真正有問題的那一個。全部填完之後移除，由 tests/engine/harness.rs 檢查。
 fn async_methods_are_send(engine: &MonitorEngine, st: &mut StepState, repo: &Arc<RepoInfo>, cancel: &Cancel) {
     fn check(_: impl Send) {}
+    check(engine.on_unauthorized(None, cancel));
+    check(engine.refuse_token(None, cancel));
     check(engine.startup_rate_limit(st, cancel));
     check(engine.download_log(repo, 1, 1, cancel));
 }

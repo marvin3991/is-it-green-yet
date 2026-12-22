@@ -2,11 +2,12 @@
 
 use std::sync::Arc;
 
-use super::MonitorEngine;
+use super::{MonitorEngine, is_stopping};
 use crate::Result;
 use crate::cancel::Cancel;
 use crate::engine::PollTarget;
 use crate::engine::state::{Outcome, PauseText, SentWith, StepState, Token};
+use crate::error::attempt_async;
 use crate::github::{ApiResult, RateLimitKind, RateLimitSnapshot};
 use crate::models::RepoInfo;
 use crate::polling::RequestPriority;
@@ -104,15 +105,26 @@ impl MonitorEngine {
 
     /// 要用目前的 token 重送一次時回 `true`。
     pub(super) async fn on_unauthorized(&self, rejected_token: Option<&Arc<str>>, cancel: &Cancel) -> Result<bool> {
-        // catch（取消照常往外傳）：AuthManager 已經進入未登入；只記下錯誤，回 false。report_unexpected("重新取得 token")
-        todo!("MonitorEngine.Requests.cs:378-394")
+        match attempt_async(self.auth.on_unauthorized(rejected_token.map(AsRef::as_ref), cancel)).await {
+            Err(error) if !is_stopping(&error, cancel) => {
+                // AuthManager 已經進入未登入；只記下錯誤。
+                self.report_unexpected("重新取得 token", &error);
+                Ok(false)
+            }
+            result => result,
+        }
     }
 
     /// 用新 token 重送仍收到 401（spec §13.2 第 2 點）：不再重取 token，直接進入未登入；
     /// 恢復交給定期重新檢查（值改變才用 E1 驗證一次）與「重新檢查」按鈕。
     pub(super) async fn refuse_token(&self, rejected_token: Option<&Arc<str>>, cancel: &Cancel) -> Result<()> {
-        // catch（取消照常往外傳）：report_unexpected("進入未登入")
-        todo!("MonitorEngine.Requests.cs:400-414")
+        match attempt_async(self.auth.refuse(rejected_token.map(AsRef::as_ref), cancel)).await {
+            Err(error) if !is_stopping(&error, cancel) => {
+                self.report_unexpected("進入未登入", &error);
+                Ok(())
+            }
+            result => result,
+        }
     }
 }
 

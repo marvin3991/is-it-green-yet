@@ -11,6 +11,7 @@
 | `state.rs` | 87 個步驟專用欄位（`StepState`）、共用狀態（`SharedState`）、所有巢狀型別，以及只看記憶體的查詢（`is_monitored`、`state_of`、`is_held`、`retry_interval`、`post_action_run_ids`…） |
 | `monitor_engine/state.rs` | `data`（C# 的 `Data` 加 `TrackingInput`）、`evaluate_keys`、`publish_repo_lookup`、`runs_cache_key`、`repo_cache_prefixes` |
 | 送出請求的範例 | 輪詢：`targets.rs` 的 `startup_rate_limit`；使用者操作：`user_actions.rs` 的 `download_log` |
+| 接例外的範例 | `requests.rs` 的 `on_unauthorized`、`refuse_token` |
 | `poll_scheduler.rs`、`action_rules.rs`、`engine_text.rs`、`token_identity.rs` | 完整，有測試與 golden 比對 |
 
 ## 2. 固定寫法
@@ -88,7 +89,7 @@ C# 用 `.ToList()` 的地方本來就是同一個原因。
 - `StatusSummary` 的計數是 `usize`，`LoadingProgress` 是 `i32`。
 - `C# CurrentBanner`、`IsNotice` 沒有了：橫幅是值，不必沿用同一個實例。C# 測試的 `Assert.Same(banner, …)` 改成比內容（含 `notice_id`）。
 
-### requests.rs ← MonitorEngine.Requests.cs（67–323、341–368、378–661、666–931）
+### requests.rs ← MonitorEngine.Requests.cs（67–323、341–368、421–661、666–931）
 - `call`：`last_call_sent` 每次送出前都要更新；`deferred_retry_token` 的比較在 `observe` 之後，收到任何 HTTP 回應就清掉。
 - `on_unauthorized` 回 `true` 之後才讀 `self.auth.token()`，讀到的是新的那一把。
 - `run_target` 的收尾（`current`、`cli_refresh`）在取消時也要做。
