@@ -1,10 +1,13 @@
 //! 和 C# 版逐行比對。資料由 `rust/tools/golden` 產生（`rust/ARCHITECTURE.md`「和 C# 版比對」）。
+#![allow(non_snake_case)]
 
 mod json_escape;
 mod json_number;
 mod settings_encoding;
 mod settings_read;
 mod settings_write;
+mod status_read;
+mod status_write;
 
 use std::path::Path;
 

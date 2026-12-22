@@ -72,10 +72,10 @@ fn read_offset(rest: &mut &[u8]) -> Option<Option<TimeSpan>> {
     (minutes < MINUTES_PER_HOUR && total <= MAX_OFFSET_MINUTES).then(|| Some(TimeSpan::from_mins(sign * total)))
 }
 
-/// 小數點後面的 tick；第 8 位以後捨去。
+/// 小數點後面的 tick；第 8 位以後捨去。小數點後面直接接時差（`:00.Z`）也算 0，同 .NET；什麼都沒有就不行。
 fn fraction(rest: &mut &[u8]) -> Option<i64> {
     let count = rest.iter().take_while(|byte| byte.is_ascii_digit()).count();
-    if !(1..=MAX_FRACTION_DIGITS).contains(&count) {
+    if rest.is_empty() || count > MAX_FRACTION_DIGITS {
         return None;
     }
     let (written, tail) = rest.split_at(count);

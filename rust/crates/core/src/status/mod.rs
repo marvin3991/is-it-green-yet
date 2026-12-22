@@ -2,6 +2,8 @@
 //!
 //! 鍵名固定英文 camelCase，不隨介面語言改變；欄位順序就是輸出順序。
 
+pub mod status_json;
+
 use crate::time::DateTimeOffset;
 
 /// 和系統匣相同的計數（spec §7.4）。
