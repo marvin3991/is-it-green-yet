@@ -34,7 +34,7 @@ pub async fn within<T>(limit: Duration, work: impl Future<Output = T>) -> T {
 const WORKERS: usize = 6;
 
 /// 只聽 127.0.0.1 的伺服器，每個連線交給測試的程式處理。執行緒數固定，不替每個連線開一條：
-/// 這台機器的防毒軟體讓未簽章的程式每開一條執行緒要等 0.5 秒左右（2026-12-23 實測）。
+/// 有些防毒軟體會讓沒有簽章的程式每開一條執行緒都要等一段時間（實測過 0.5 秒左右）。
 pub struct TestServer {
     address: SocketAddr,
     stopping: Arc<AtomicBool>,
@@ -144,21 +144,13 @@ impl Connection {
 
 /// `SO_LINGER` 設成 0 秒：關閉時直接送 RST。標準函式庫沒有這個選項。
 fn reset_on_close(socket: std::os::windows::io::RawSocket) {
-    #[repr(C)]
-    struct Linger {
-        on_off: u16,
-        seconds: u16,
-    }
-    const SOL_SOCKET: i32 = 0xFFFF;
-    const SO_LINGER: i32 = 0x0080;
-    #[link(name = "ws2_32")]
-    unsafe extern "system" {
-        fn setsockopt(socket: usize, level: i32, name: i32, value: *const Linger, length: i32) -> i32;
-    }
-    let linger = Linger { on_off: 1, seconds: 0 };
+    use windows_sys::Win32::Networking::WinSock::{LINGER, SO_LINGER, SOL_SOCKET, setsockopt};
+
+    let linger = LINGER { l_onoff: 1, l_linger: 0 };
     // SAFETY: socket 有效；這個選項的值是 LINGER 結構，長度就是它的大小。
-    let result =
-        unsafe { setsockopt(socket as usize, SOL_SOCKET, SO_LINGER, &raw const linger, size_of::<Linger>() as i32) };
+    let result = unsafe {
+        setsockopt(socket as usize, SOL_SOCKET, SO_LINGER, (&raw const linger).cast(), size_of::<LINGER>() as i32)
+    };
     assert_eq!(result, 0);
 }
 
