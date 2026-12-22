@@ -199,3 +199,29 @@ fn lacks_repo_scope(scopes: Option<&str>) -> bool {
     let mut entries = scopes.unwrap_or_default().split(',').map(str::trim).filter(|entry| !entry.is_empty()).peekable();
     entries.peek().is_some() && !entries.any(|entry| entry.eq_ignore_ascii_case(REPO_SCOPE))
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::super::user_actions::scopes_note;
+    use super::lacks_repo_scope;
+    use crate::localization::AppLanguage;
+
+    /// 兩個判讀都是私有的，所以比對放在這裡，不在 tests/engine/golden。資料由 `rust/tools/golden` 產生。
+    #[test]
+    fn scope的判讀和csharp版相同() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/engine_scopes.jsonl");
+        let text = std::fs::read_to_string(path).expect("golden file");
+        let mut differences = Vec::new();
+        for line in text.lines() {
+            let expected: Value = serde_json::from_str(line).expect("golden line");
+            let scopes = expected["scopes"].as_str();
+            let (lacks, noted) = (lacks_repo_scope(scopes), scopes_note(scopes, AppLanguage::English).is_some());
+            if expected["lacks"] != lacks || expected["noted"] != noted {
+                differences.push(format!("{line}: got {lacks} {noted}"));
+            }
+        }
+        assert!(!text.is_empty() && differences.is_empty(), "{}", differences.join("\n"));
+    }
+}

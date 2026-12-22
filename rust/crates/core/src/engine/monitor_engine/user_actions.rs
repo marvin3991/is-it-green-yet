@@ -466,7 +466,7 @@ impl MonitorEngine {
 }
 
 /// X-OAuth-Scopes 有值但不含 repo 時提示（spec §4.4）；標頭不存在或值為空時不判斷。
-fn scopes_note(scopes: Option<&str>, language: AppLanguage) -> Option<String> {
+pub(super) fn scopes_note(scopes: Option<&str>, language: AppLanguage) -> Option<String> {
     // 這裡的 scope 名稱區分大小寫；actions.rs 的 lacks_repo_scope 不分，照 C# 各自的寫法。
     let scopes = scopes.filter(|scopes| !is_blank(scopes))?;
     let has_repo = scopes.split(',').any(|scope| scope.trim() == REPO_SCOPE);
