@@ -66,6 +66,8 @@ internal sealed class TestShell : IDisposable
 
     public string DatabasePath => _workspace.Paths.CacheDbPath;
 
+    public string SettingsPath => _workspace.Paths.SettingsPath;
+
     public string ErrorLog => File.Exists(_workspace.Paths.ErrorLogPath) ? File.ReadAllText(_workspace.Paths.ErrorLogPath) : string.Empty;
 
     /// <summary>重新讀一次 settings.json。</summary>
