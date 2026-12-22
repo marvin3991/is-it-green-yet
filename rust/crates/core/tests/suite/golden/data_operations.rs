@@ -216,7 +216,7 @@ impl<'a> Scenario<'a> {
                         .ok_or_else(|| CoreError::Argument("out of range".to_owned()))?;
                     repository.add_duration_sample(
                         first + index / 2,
-                        (index % 2) as i32,
+                        (1 - index % 2) as i32,
                         Load::load(repo_id),
                         WORKFLOW_ID,
                         Load::load(duration),

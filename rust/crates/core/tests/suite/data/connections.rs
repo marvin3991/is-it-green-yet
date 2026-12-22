@@ -11,10 +11,9 @@ use iigy_core::error::attempt;
 use iigy_core::github::HttpCacheStore;
 use iigy_core::models::AccountInfo;
 use iigy_core::notifications::NotifiedStore;
-use iigy_core::time::TimeSpan;
 use iigy_test_support::{ManualClock, TempWorkspace};
 
-use super::support::{at, connect, corrupt_table, ensure};
+use super::support::{at, connect, corrupt_table, count, ensure};
 
 fn repository(workspace: &TempWorkspace) -> CacheRepository {
     CacheRepository::new(workspace.paths().cache_db_path(), clock())
@@ -95,9 +94,10 @@ fn 清空時正在用的連線用完就關閉() {
     release.send(()).unwrap();
     writer.join().unwrap();
 
-    // 沒有任何連線留著，才搬得走；資料已經寫進去了。
-    database_initializer::set_aside(&database, &*self::clock()).unwrap();
-    assert!(!database.exists());
+    // 這裡不再清空連線池：最後一條連線已經關閉，WAL 才會寫回主檔、檔案才搬得走。
+    assert!(!workspace.file("cache.db-wal").exists());
+    fs::rename(&database, workspace.file("moved.db")).unwrap();
+    assert_eq!(count(&workspace.file("moved.db"), "account"), 1);
 }
 
 /// 執行中重建之後，同一個物件接著用新的檔案，不會讀到舊連線看到的內容。
@@ -134,13 +134,12 @@ fn 別的連線佔著寫入鎖時等到放開為止() {
     });
 
     let started = Instant::now();
-    // 先讀再寫的交易：延遲交易在這裡會立刻回 SQLITE_BUSY。
-    repository.add_duration_sample(1, 1, 1001, 501, TimeSpan::from_secs(1), at((2026, 10, 24), (2, 0, 0))).unwrap();
+    // 先讀再寫的交易：延遲交易讀完之後才要寫入鎖，會立刻回 SQLITE_BUSY，不會等。
+    repository.delete_repo(1001).unwrap();
     let waited = started.elapsed();
 
     release.join().unwrap();
     assert!(waited >= HELD / 2, "{waited:?}");
-    assert_eq!(repository.get_duration_samples(1001, 501).unwrap(), [TimeSpan::from_secs(1)]);
 }
 
 /// 兩條工作交錯讀寫：每一筆都要成功，而且看得到彼此寫入的結果。
