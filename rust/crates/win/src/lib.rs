@@ -12,6 +12,7 @@
 pub mod app_probe;
 pub mod clock;
 pub mod credential_store;
+pub mod display;
 pub mod display_language;
 pub mod folders;
 pub mod hidden_window;
