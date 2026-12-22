@@ -51,10 +51,18 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 
 | 項目 | C# | Rust | 原因 |
 |---|---|---|---|
-| 網址解析 | `System.Uri` | `uri.rs`，看不懂就拒絕 | 主機判斷決定 token 送給誰，寧可嚴格 |
-| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件 |
+| 網址解析 | `System.Uri` | `uri.rs`，看不懂就拒絕 | 主機判斷決定 token 送給誰，寧可嚴格。主機名稱含底線、結尾有點、空的埠號、帶帳號密碼、IPv6 都拒絕；`%7E`、`%2e%2e` 照原樣保留。記錄檔只會多遮、不會少遮 |
+| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件。不保留 cookie、允許 HTTP/2；GET 遇到對方沒回應就關閉連線時換一條連線重送 3 次，同 .NET，POST 一律不重送 |
+| 轉址目標不是 http／https | 記下目標、不跟隨 | 當成目標不能用 | 同樣不跟隨 |
+| 日期與數字的文字 | `DateTimeOffset.Parse` 很寬鬆 | 只接受程式自己會寫的格式與 GitHub 的格式 | 只有手改過的 `cache.db` 才碰得到 |
+| 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 31 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |
+| error.log 的內容 | 例外型別、訊息、呼叫堆疊 | 錯誤種類與訊息，沒有堆疊 | Rust 的錯誤不帶堆疊；panic 另記檔名與行號 |
 | `SettingsChanged` | 和 App 共用同一個物件 | 帶一份複本 | Rust 不允許這種共用 |
 | run 網址不合法的提示行 | `about:blank` | `None` | 同樣不會開啟 |
+| 找不到 LocalAppData | 資料夾變成目前資料夾底下的相對路徑 | 回報錯誤 | 不把資料寫到不明的地方 |
+| 找 `gh` | 靠啟動時把目前資料夾設成 System32，避免執行到旁邊的同名檔案 | 標準函式庫本來就不找目前資料夾 | 結果相同 |
+| `SHA-256` 的 token 識別 | 雜湊後比較 | 標準函式庫的雜湊加上每次執行不同的亂數鍵 | 只在記憶體比較，不必為此多一個套件 |
+| SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試
 

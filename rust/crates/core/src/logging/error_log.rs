@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 
-use super::{NEW_LINE, SecretRedactor, append_utf8, usable_directory};
+use super::{SecretRedactor, append_utf8, usable_directory};
 use crate::error::attempt;
 use crate::time::{DateTimeOffset, TimeProvider};
-use crate::{CoreError, Result, tuning};
+use crate::{CoreError, NEW_LINE, Result, tuning};
 
 const FILE_NAME: &str = "error.log";
 

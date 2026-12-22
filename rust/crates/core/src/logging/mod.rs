@@ -12,9 +12,6 @@ pub use api_log::{ApiLog, ApiLogEntry};
 pub use error_log::ErrorLog;
 pub use secret_redactor::SecretRedactor;
 
-/// 兩個 log 都用 Windows 的換行（C# 的 `Environment.NewLine`）。
-const NEW_LINE: &str = "\r\n";
-
 const BYTE_ORDER_MARK: &[u8] = "\u{FEFF}".as_bytes();
 
 /// 沒有指定資料夾（空白）時整個不寫。

@@ -1,6 +1,7 @@
 //! HTTP 傳輸層的介面（C# 注入的 `HttpMessageHandler`）。實作在 `iigy-win`（WinHTTP），測試用假的。
 //!
-//! 傳輸層不跟隨轉址、不重試、不管逾時：這些都由 `github::client` 處理。
+//! 傳輸層不跟隨轉址、不管逾時，也不因為回應的內容重試：這些都由 `github_client` 處理。
+//! 唯一的例外是連線被對方關掉、還沒收到任何回應的 GET，傳輸層可以換一條連線重送（同 .NET 的 `SocketsHttpHandler`）。
 //! 取消就是丟掉回傳的 future、回應或內容，實作要在被丟掉時中止請求並釋放資源。
 
 use std::fmt;

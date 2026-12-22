@@ -6,12 +6,12 @@ use std::{fs, io};
 
 use parking_lot::Mutex;
 
-use super::{NEW_LINE, SecretRedactor, append_utf8, usable_directory};
+use super::{SecretRedactor, append_utf8, usable_directory};
 use crate::error::attempt;
 use crate::http::Method;
 use crate::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use crate::uri::Uri;
-use crate::{Result, is_blank, tuning};
+use crate::{NEW_LINE, Result, is_blank, tuning};
 
 /// api.log 的一行（spec §14.4）。不含任何標頭或內容。
 ///
