@@ -57,7 +57,7 @@ const MARK_BOTTOM: f64 = BADGE_CENTER - 1.0;
 const MARK_DOT_Y: f64 = BADGE_CENTER + 4.0;
 const MARK_DOT_RADIUS: f64 = 1.5;
 
-/// GDI+ 把寬度不到這麼多像素的線畫成 1 像素寬：100% 縮放（16×16）時「!」的直線就是這樣（比對 C# 版的像素得到的）。
+/// GDI+ 把寬度不超過這麼多像素的線畫成 1 像素寬：100% 縮放（16×16）時「!」的直線就是這樣（比對 C# 版的像素得到的）。
 const THINNEST_STROKE: f64 = 1.5;
 
 /// GDI+ 的 `SmoothingMode.AntiAlias`：每個像素取橫 8、直 4 個點，看有幾個在圖形裡。
@@ -111,8 +111,8 @@ impl TrayImage {
 
     /// 顏色乘過不透明度的點陣圖直接交給 `CreateIconIndirect`，內容和 C# 版的 `Bitmap.GetHicon` 相同。
     ///
-    /// Windows 畫圖示時會再乘一次，所以半透明的像素（圖示的圓角與角標外緣，16×16 時共 11 個）比原圖暗一點。
-    /// C# 版就是這樣，照搬；要修的話是改成交出沒乘過的顏色。
+    /// 圖示要的其實是沒乘過的顏色：用 `DrawIconEx` 畫時會再乘一次，半透明的像素（圖示的圓角與角標外緣，16×16 時共 11 個）
+    /// 比原圖暗一點（2026-12-23 用 C# 版的圖示實測；工作列自己怎麼畫沒有查）。C# 版就是這樣，照搬。
     pub fn to_icon(&self) -> Result<OwnedIcon> {
         let info = top_down_bitmap(self.size);
         let mut bits = ptr::null_mut();
