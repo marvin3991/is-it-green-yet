@@ -1,1 +1,31 @@
-//! Windows 專屬的實作：WinHTTP、認證管理員、執行 gh、時鐘、具名核心物件。
+//! Windows 專屬的實作：WinHTTP、時鐘、認證管理員、執行 gh、具名核心物件、開機自動啟動、資料夾位置與顯示語言。
+//!
+//! 對應 C# 版 App 的 `Services` 與命令列的 `CliEnvironment`，以及 .NET 內建、Rust 沒有的部分（`SocketsHttpHandler`、
+//! `TimeProvider.System`、`Process`）。`unsafe` 只出現在這個 crate，每一段都寫明為什麼成立（`SAFETY`）。
+//!
+//! 具名核心物件、認證的目標名稱、開機啟動的值與資料夾名稱都是參數，預設是正式的名稱：測試與並排試用的版本用自己的，
+//! 不會碰到使用者正在跑的 App。
+
+#![cfg(windows)]
+
+pub mod app_probe;
+pub mod clock;
+pub mod credential_store;
+pub mod display_language;
+pub mod folders;
+pub mod instance_names;
+pub mod os_error;
+pub mod process_runner;
+pub mod single_instance;
+pub mod startup_manager;
+mod wide;
+pub mod win_http;
+
+pub use app_probe::{AppProbe, RefreshSignal, SignalOpen};
+pub use clock::SystemClock;
+pub use credential_store::WindowsCredentialStore;
+pub use instance_names::InstanceNames;
+pub use process_runner::WindowsProcessRunner;
+pub use single_instance::SingleInstanceGuard;
+pub use startup_manager::{StartupManager, StartupState};
+pub use win_http::WinHttpTransport;
