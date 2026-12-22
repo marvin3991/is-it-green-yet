@@ -169,8 +169,9 @@ impl FilterFieldViewModel {
         match self.field {
             // Status 依 §7.1 的顯示順序（DisplayState 的宣告順序）。
             FilterField::Status => self.options.sort_by_key(|option| parse_status(&option.value)),
-            // 不分大小寫排序；只差大小寫的兩個值再用原字串分出固定順序。.NET 的 Ordinal 比的是 UTF-16。
-            _ => self.options.sort_by_cached_key(|option| (utf16(&to_upper(&option.text)), utf16(&option.text))),
+            // 不分大小寫排序；只差大小寫的兩個值再用原字串分出固定順序。
+            // .NET 的 OrdinalIgnoreCase 依碼位排（和比 UTF-16 的 Ordinal 不同：～ 排在 🚀 前面），就是 Rust 字串的順序。
+            _ => self.options.sort_by_cached_key(|option| (to_upper(&option.text), option.text.clone())),
         }
     }
 }
@@ -329,8 +330,4 @@ fn status_text(name: &str) -> String {
 /// 只認 `DisplayState` 的名稱（分大小寫，同設定檔的列舉規則）。
 fn parse_status(name: &str) -> Option<DisplayState> {
     DisplayState::ALL.into_iter().find(|state| state.name() == name)
-}
-
-fn utf16(text: &str) -> Vec<u16> {
-    text.encode_utf16().collect()
 }
