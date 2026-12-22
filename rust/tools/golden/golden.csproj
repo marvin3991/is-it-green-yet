@@ -21,6 +21,8 @@
   <!-- App（WPF）裡和畫面無關的檔案，直接編譯同一份原始碼；它用到的 Loc 由 AppStubs.cs 提供。 -->
   <ItemGroup>
     <Compile Include="..\..\..\src\IsItGreenYet.App\Services\StartupManager.cs" Link="App\StartupManager.cs" />
+    <Compile Include="..\..\..\src\IsItGreenYet.App\Services\EngineFeed.cs" Link="App\EngineFeed.cs" />
+    <Compile Include="..\..\..\src\IsItGreenYet.App\ViewModels\*.cs" LinkBase="App" />
   </ItemGroup>
 
 </Project>
