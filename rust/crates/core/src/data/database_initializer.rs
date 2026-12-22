@@ -234,8 +234,11 @@ fn ensure_sidecars_not_in_use(database_path: &Path, access: Access) -> Result<()
 }
 
 /// `File.Move`。std 的 rename 在 Windows 上比較寬鬆：目的地是唯讀，或是別的程式開著但允許刪除時，會改用另一種方式蓋過去；
-/// 而且沒有「不覆寫」的選項。這幾種都先擋下來，和 C# 版在同樣的情況下失敗。
+/// 沒有「不覆寫」的選項，連資料夾也會搬。這幾種都先擋下來，和 C# 版在同樣的情況下失敗。
 fn move_file(from: &Path, to: &Path, overwrite: bool) -> Result<()> {
+    if !from.is_file() {
+        return Err(with_path(io::ErrorKind::NotFound.into(), from));
+    }
     match fs::symlink_metadata(to) {
         Ok(_) if !overwrite => return Err(with_path(io::ErrorKind::AlreadyExists.into(), to)),
         Ok(existing) if existing.is_dir() => return Err(with_path(io::ErrorKind::PermissionDenied.into(), to)),
