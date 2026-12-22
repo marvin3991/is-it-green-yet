@@ -1,11 +1,18 @@
 //! cache.db（Data/*.cs；spec §14.3）。
+//!
+//! 每個方法各拿一條連線，兩條工作同時讀寫時真的在不同的連線上跑，由 SQLite 排隊（WAL）；連線從連線池拿，見 [`clear_all_pools`]。
 
 mod cache_repository;
 pub mod database_initializer;
+mod sqlite;
+pub mod status_snapshot_reader;
 
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 pub use cache_repository::CacheRepository;
+pub use sqlite::clear_all_pools;
+pub use status_snapshot_reader::{StatusReadKind, StatusReadResult};
 
 use crate::time::DateTimeOffset;
 
@@ -80,8 +87,10 @@ pub struct RepoPermissionsUpdate {
 /// 啟動時檢查資料庫的結果。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DatabaseInitResult {
+    /// 原本的資料庫檔無法開啟，已重建空白資料庫；有沒有改名保留看 `backup_path`。
     pub recovered_from_corruption: bool,
-    pub backup_path: Option<std::path::PathBuf>,
+    /// 損毀檔被改名後的完整路徑；沒有發生復原，或復原時沒有留備份（主檔已經不在）時是 `None`。
+    pub backup_path: Option<PathBuf>,
 }
 
 /// `ArgumentException.ThrowIfNullOrWhiteSpace`。
@@ -90,4 +99,12 @@ fn require_text(value: &str, name: &str) -> crate::Result<()> {
         return Err(crate::CoreError::Argument(format!("{name} must not be blank")));
     }
     Ok(())
+}
+
+/// 資料庫路徑是空白的：呼叫端寫錯了，不是檔案的問題。
+fn require_path(path: &Path) -> crate::Result<()> {
+    match path.to_str() {
+        Some(text) => require_text(text, "database_path"),
+        None => Ok(()),
+    }
 }
