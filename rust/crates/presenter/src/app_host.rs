@@ -346,7 +346,7 @@ impl AppHost {
     }
 
     /// 改設定；要在同一個步驟裡存檔（失敗要改回來）時用傳進去的 [`SettingsService`]。所有存檔都在 UI 執行緒，它沒有鎖。
-    /// 引擎取 token 用的認證方式、語言跟著更新；其他設定要讓引擎知道，另外呼叫 [`Self::post_settings_changed`]。
+    /// 引擎取 token 用的認證方式、語言跟著更新；其他設定引擎有自己的一份，設定頁儲存時另外送 `EngineCommand::SettingsChanged`。
     pub fn change_settings<R>(&mut self, change: impl FnOnce(&mut AppSettings, &SettingsService) -> R) -> R {
         let result = change(&mut self.settings, &self.settings_store);
         *self.shared.token_settings.lock() = TokenSettings::from(&self.settings);
@@ -356,11 +356,6 @@ impl AppHost {
     /// 寫入失敗時由呼叫端決定怎麼提示。
     pub fn save_settings(&self) -> Result<()> {
         self.settings_store.save(&self.settings)
-    }
-
-    /// 設定頁儲存之後：把目前設定的一份複本交給引擎。
-    pub fn post_settings_changed(&self) {
-        self.post(EngineCommand::SettingsChanged(Box::new(self.settings.clone())));
     }
 
     // ── 事件 ──────────────────────────────────────────────────────

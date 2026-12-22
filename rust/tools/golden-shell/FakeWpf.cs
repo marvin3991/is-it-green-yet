@@ -1,3 +1,4 @@
+// 重新產生比對資料：dotnet run --project rust/tools/golden-shell -c Release -- rust/crates/presenter/tests/golden
 using System.ComponentModel;
 
 // 連結進來的 App 原始碼用到的 WPF 與 WinForms 型別，只做到比對需要的程度：不畫東西，事件與時間由產生比對資料的程式控制。

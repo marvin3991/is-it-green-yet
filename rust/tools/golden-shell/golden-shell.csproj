@@ -3,7 +3,7 @@
   <!--
     用 C# 版 App 的外殼（提示視窗、系統匣、未預期錯誤、視窗位置）產生 Rust 測試要比對的資料。
     直接編譯同一份 App 原始碼，它用到的 WPF 與 WinForms 型別由 FakeWpf.cs 提供：不開真的視窗，時間由程式控制。
-    和 ../golden 分開，因為假的型別會和真的撞名。只在改了 C# 版的規則時手動執行。
+    和 ../golden 分開，因為假的型別會和真的撞名。只在改了 C# 版的規則時手動執行，指令見 FakeWpf.cs 開頭。
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
