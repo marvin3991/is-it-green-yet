@@ -268,7 +268,8 @@ unsafe extern "system" fn window_procedure(window: HWND, id: u32, wparam: WPARAM
                 SetWindowLongPtrW(window, GWLP_USERDATA, 0);
                 Rc::from_raw(state)
             };
-            state.jobs.close();
+            // 丟掉還沒執行的工作時可能執行到它們的解構函式。
+            state.guard(|| state.jobs.close());
         } else {
             // 處理途中視窗可能被摧毀（處理常式丟掉了最後一份 `HiddenWindow`），所以自己也握一份。
             // SAFETY: 指標來自 `Rc::into_raw`，視窗的那一份還在，計數至少是 1。

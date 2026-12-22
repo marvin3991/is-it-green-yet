@@ -65,7 +65,7 @@ pub enum TrayState {
 /// 都在 UI 執行緒上觸發。座標是螢幕的實際像素。
 #[derive(Debug)]
 pub enum TrayEvent {
-    /// 按一下左鍵，或用鍵盤選取（Enter、空白鍵；按 Enter 時 Windows 可能送兩次）。
+    /// 按一下左鍵，或用鍵盤選取（Enter、空白鍵）。按一次鍵盤會送幾次沒有實測，動作要經得起重複（例如把視窗叫到前景）。
     /// 按兩下時只有第一下會觸發，同 `NotifyIcon.MouseClick`。
     Activated {
         anchor: Point,

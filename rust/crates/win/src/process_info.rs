@@ -6,9 +6,9 @@
 //! Rust（穩定版）做不到同樣的事：
 //!
 //! - `Vec`、`String`、`Box` 等配置失敗時，標準函式庫呼叫 `handle_alloc_error`，在 stderr 印一行就直接中止行程
-//!   （`__fastfail`，結束代碼 0xC0000409）。不是 panic：`catch_unwind`、panic hook、解構函式、例外處理常式都不會執行，
-//!   error.log 沒有紀錄，系統匣圖示留到滑鼠經過才消失。Windows 的事件檢視器（應用程式記錄）會有一筆當機紀錄。
-//!   2026-12-23 用 rustc 1.99.1 實測；攔截用的 `std::alloc::set_alloc_error_hook` 仍只有 nightly 有。
+//!   （結束代碼 0xC0000409）。不是 panic：`catch_unwind` 攔不到，panic hook 與解構函式都不會執行，error.log 沒有紀錄，
+//!   系統匣圖示會留到滑鼠經過才消失。2026-12-23 用 rustc 1.99.1 在 Windows 11 實測，事件檢視器（應用程式記錄）裡也沒有
+//!   當機紀錄；攔截用的 `std::alloc::set_alloc_error_hook` 仍只有 nightly 有。
 //! - 用 `try_reserve` 配置的會回錯誤，可以自己處理；大小由外部決定的緩衝區（例如下載的 log）應該用它。
 //! - Windows 自己配置失敗時回錯誤碼，不會中止，用 [`is_out_of_memory`] 判斷。
 //!

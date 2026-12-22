@@ -12,6 +12,9 @@ fn 自動隱藏的工作列那一邊留空隙() {
         (MONITOR, AutoHideEdges { top: true, ..NONE }, Rect { top: 2, ..MONITOR }),
         (MONITOR, AutoHideEdges { right: true, ..NONE }, Rect { right: -2, ..MONITOR }),
         (MONITOR, AutoHideEdges { bottom: true, ..NONE }, Rect { bottom: 1078, ..MONITOR }),
+        (Rect { left: -1872, ..MONITOR }, AutoHideEdges { left: true, ..NONE }, Rect { left: -1872, ..MONITOR }),
+        (Rect { top: 48, ..MONITOR }, AutoHideEdges { top: true, ..NONE }, Rect { top: 48, ..MONITOR }),
+        (Rect { right: -48, ..MONITOR }, AutoHideEdges { right: true, ..NONE }, Rect { right: -48, ..MONITOR }),
         (taskbar_at_bottom, NONE, taskbar_at_bottom),
         (taskbar_at_bottom, AutoHideEdges { bottom: true, ..NONE }, taskbar_at_bottom),
         (

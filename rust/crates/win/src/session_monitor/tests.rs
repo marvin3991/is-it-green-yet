@@ -6,7 +6,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 use super::*;
-use crate::test_desktop::{Recorder, TestHiddenWindow, hidden_window, pump_one};
+use crate::test_desktop::{Recorder, TestHiddenWindow, hidden_window, pump_one, pump_until};
 
 /// WM_WTSSESSION_CHANGE 裡不處理的原因。
 const WTS_CONSOLE_CONNECT: u32 = 1;
@@ -43,6 +43,9 @@ fn 訂閱得到而且一開始沒有事件() {
     let fixture = start();
     assert!(fixture.monitor.inner.session_registered.get());
     assert!(fixture.monitor.network.is_some());
+    // 記下開始時的狀態，程度沒變的通知才不會被當成變得可用。
+    let (_again, reach) = NetworkNotification::subscribe(fixture.window.handle()).unwrap();
+    assert_eq!(fixture.monitor.inner.network_reach.get(), reach);
     while pump_one() {}
     // 這段期間剛好鎖定或換網路的話會有別的事件，只看有沒有訂閱失敗。
     assert!(fixture.events.take().iter().all(|event| !event.starts_with("SubscriptionFailed")));
@@ -114,6 +117,23 @@ fn 網路只在連得更遠時通知() {
         let expected: &[&str] = if notified { &["NetworkAvailable"] } else { &[] };
         assert_eq!(events, expected, "第 {index} 步");
     }
+}
+
+/// 系統從自己的執行緒通知；事件仍在 UI 執行緒上觸發（`Recorder` 不能跨執行緒，編譯器就擋住了）。
+#[test]
+fn 別的執行緒來的網路通知排進佇列() {
+    let fixture = start();
+    fixture.monitor.inner.network_reach.set(NetworkReach::None);
+    let window = fixture.window.handle();
+    let hint = NL_NETWORK_CONNECTIVITY_HINT {
+        ConnectivityLevel: NetworkConnectivityLevelHintInternetAccess,
+        ..Default::default()
+    };
+    // SAFETY: 和系統呼叫時一樣，視窗的控制代碼有效。
+    std::thread::spawn(move || unsafe { on_network_change(window.raw() as *const c_void, hint) }).join().unwrap();
+    assert_eq!(fixture.events.len(), 0);
+    pump_until("網路通知", || fixture.events.len() > 0);
+    assert_eq!(fixture.events.take(), ["NetworkAvailable"]);
 }
 
 #[test]

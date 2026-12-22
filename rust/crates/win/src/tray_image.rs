@@ -5,7 +5,7 @@
 //! 系統匣不必再縮放，小尺寸的字形才清楚。app.ico 沒有那個大小時取最接近的一格縮放。
 //!
 //! C# 版用 GDI+ 畫。這裡自己畫，常駐的程式不必為了一個 16×16 的圖載入 GDI+：取樣的位置與縮放的核照 GDI+ 的結果取，
-//! 和 C# 版逐像素比對的差異寫在 tests/desktop_services/tray_image.rs。不做動畫（spec §12、Q21）。
+//! 和 C# 版逐像素比對的差異寫在 tray_image/tests.rs。不做動畫（spec §12、Q21）。
 
 use std::ptr;
 
@@ -111,7 +111,7 @@ impl TrayImage {
 
     /// 顏色乘過不透明度的點陣圖直接交給 `CreateIconIndirect`，內容和 C# 版的 `Bitmap.GetHicon` 相同。
     ///
-    /// Windows 畫圖示時會再乘一次，所以半透明的像素（圖示圓角與角標外緣，16×16 時各 10 個左右）比原圖暗一點。
+    /// Windows 畫圖示時會再乘一次，所以半透明的像素（圖示的圓角與角標外緣，16×16 時共 11 個）比原圖暗一點。
     /// C# 版就是這樣，照搬；要修的話是改成交出沒乘過的顏色。
     pub fn to_icon(&self) -> Result<OwnedIcon> {
         let info = top_down_bitmap(self.size);

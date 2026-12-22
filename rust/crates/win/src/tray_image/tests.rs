@@ -67,9 +67,23 @@ fn 圖示的內容就是點陣圖() {
     }
 }
 
+/// 縮放的核有負的部分：半透明的白色旁邊是不透明的黑色時，算出來的顏色會比不透明度大。
 #[test]
-fn 顏色不會比不透明度大() {
-    // 縮放的核有負的部分，邊緣算出來可能超出範圍。
+fn 縮放後的顏色不會比不透明度大() {
+    const WHITE: Pixel = [100; CHANNELS];
+    const BLACK: Pixel = [0, 0, 0, OPAQUE];
+    let pixels = (0..16).map(|index| if index % 4 < 2 { WHITE } else { BLACK }).collect();
+    let image = TrayImage { size: 4, pixels }.scaled_to(9);
+    assert_eq!((image.size, image.pixels.len()), (9, 81));
+    for pixel in &image.pixels {
+        assert!(pixel[..ALPHA].iter().all(|value| *value <= pixel[ALPHA]), "{pixel:?}");
+    }
+    // 靠近交界的白色確實被壓低過，不然這個測試沒有意義。
+    assert!(image.pixels.iter().any(|pixel| pixel[0] == pixel[ALPHA] && pixel[0] < 100), "{:?}", &image.pixels[..9]);
+}
+
+#[test]
+fn 真的圖示縮放後顏色也不會比不透明度大() {
     for size in [17, 18, 19, 21, 50, 100, 255] {
         let image = render(ICO, false, &PALETTE, size).unwrap();
         for pixel in &image.pixels {
