@@ -13,7 +13,7 @@ use iigy_presenter::settings_view_model::{
     CheckConnectionRequest, PatText, SettingsControl, SettingsEffect, SettingsWindow, VerifyTokenRequest,
 };
 
-use super::settings_world::{LONGEST_PAT, SettingsWorld, auth_snapshot, settings_text, shorten};
+use super::settings_world::{LONGEST_PAT, SettingsWorld, auth_snapshot, settings_text};
 
 const FOLDER: &str = r"C:\Users\alice\AppData\Local\IsItGreenYet";
 const UNEXPECTED: &str = "發生未預期的錯誤，已記錄到 error.log。";
@@ -1001,12 +1001,56 @@ fn 開不了資料夾或授權對話框時顯示錯誤_下次儲存時清掉() {
     assert_eq!(error_text(&window), "");
 }
 
+/// XAML 裡拿得到焦點的元件依文件順序（也就是 Tab 的順序）的種類與名稱。
+fn focusable_in_xaml() -> Vec<(String, Option<String>)> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/IsItGreenYet.App/Views/SettingsWindow.xaml");
+    let xaml = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let tags = xaml.split('<').filter_map(|tag| {
+        let (kind, attributes) = tag.split_once(char::is_whitespace)?;
+        matches!(kind, "Button" | "RadioButton" | "CheckBox" | "TextBox" | "PasswordBox" | "Hyperlink")
+            .then(|| (kind.to_owned(), attributes.split('>').next().unwrap_or_default().to_owned()))
+    });
+    tags.map(|(kind, attributes)| {
+        let name = attributes.split_once("x:Name=\"").and_then(|(_, rest)| rest.split_once('"'));
+        (kind, name.map(|(name, _)| name.to_owned()))
+    })
+    .collect()
+}
+
 #[test]
-fn tab順序沒有重複也沒有漏掉() {
-    let order = SettingsControl::TAB_ORDER;
-    let unique: std::collections::HashSet<_> = order.iter().collect();
-    assert_eq!(unique.len(), order.len());
-    assert_eq!((order.first(), order.last()), (Some(&SettingsControl::TitleClose), Some(&SettingsControl::Save)));
-    // 太長的 PAT 在呼叫紀錄裡只寫名稱，不會把整段印出來。
-    assert_eq!(shorten(&"x".repeat(LONGEST_PAT)), "<longest>");
+fn tab順序同csharp版的xaml() {
+    let expected = [
+        ("Button", None, SettingsControl::TitleClose),
+        ("RadioButton", Some("GhCliRadio"), SettingsControl::GhCli),
+        ("RadioButton", Some("PatRadio"), SettingsControl::Pat),
+        ("Button", Some("CheckConnectionButton"), SettingsControl::CheckConnection),
+        ("PasswordBox", Some("PatBox"), SettingsControl::PatBox),
+        ("Button", Some("ClearPatButton"), SettingsControl::ClearPat),
+        ("CheckBox", Some("IgnoreEnvBox"), SettingsControl::IgnoreGhTokenEnv),
+        ("CheckBox", Some("IncludeForksBox"), SettingsControl::IncludeForks),
+        ("CheckBox", Some("IncludeCollaboratorsBox"), SettingsControl::IncludeCollaboratorRepos),
+        ("CheckBox", Some("NotifyFailureBox"), SettingsControl::NotifyTrackedFailure),
+        ("CheckBox", Some("NotifySuccessBox"), SettingsControl::NotifyMyRunSuccess),
+        ("CheckBox", Some("NotifyWatchedBox"), SettingsControl::NotifyWatchedRunDone),
+        ("TextBox", Some("FailureSecondsBox"), SettingsControl::FailureToastSeconds),
+        ("TextBox", Some("SuccessSecondsBox"), SettingsControl::SuccessToastSeconds),
+        ("TextBox", Some("LogLinesBox"), SettingsControl::LogTailLines),
+        ("CheckBox", Some("AllowWriteActionsBox"), SettingsControl::AllowWriteActions),
+        ("CheckBox", Some("RunAtStartupBox"), SettingsControl::RunAtStartup),
+        ("CheckBox", Some("MinimizeToTrayBox"), SettingsControl::MinimizeToTray),
+        ("CheckBox", Some("AlwaysOnTopBox"), SettingsControl::AlwaysOnTop),
+        ("CheckBox", Some("CheckForUpdatesBox"), SettingsControl::CheckForUpdates),
+        ("RadioButton", Some("EnglishRadio"), SettingsControl::English),
+        ("RadioButton", Some("TraditionalChineseRadio"), SettingsControl::TraditionalChinese),
+        ("Button", Some("OpenFolderButton"), SettingsControl::OpenDataFolder),
+        ("Hyperlink", None, SettingsControl::ProjectLink),
+        ("Hyperlink", None, SettingsControl::Notices),
+        ("Button", Some("CancelButton"), SettingsControl::Cancel),
+        ("Button", Some("SaveButton"), SettingsControl::Save),
+    ];
+
+    let names: Vec<_> = expected.iter().map(|(kind, name, _)| ((*kind).to_owned(), name.map(str::to_owned))).collect();
+    assert_eq!(focusable_in_xaml(), names);
+    assert_eq!(SettingsControl::TAB_ORDER, expected.map(|(_, _, control)| control));
 }

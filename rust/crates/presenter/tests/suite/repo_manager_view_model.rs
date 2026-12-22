@@ -330,3 +330,13 @@ fn 四欄的文字包含每一種可能() {
     assert_eq!(mutes, ["靜音", "取消靜音"]);
     assert_eq!(forces, ["強制納入", "取消強制納入"]);
 }
+
+#[test]
+fn 窄版的門檻同csharp版的xaml() {
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/IsItGreenYet.App/Themes/Controls.xaml");
+    let xaml = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let (_, rest) = xaml.split_once("x:Key=\"Size.RepoRow.NameMinWidth\">").expect("the threshold");
+    let value: f64 = rest.split('<').next().and_then(|value| value.parse().ok()).expect("a number");
+    assert_eq!(value, NAME_MIN_WIDTH);
+}
