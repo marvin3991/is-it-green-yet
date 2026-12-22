@@ -10,11 +10,12 @@ publish.workspace = true
 
 [dependencies]
 iigy-core = { workspace = true }
+
 parking_lot.workspace = true
 
 [lints]
 workspace = true
 
 [dev-dependencies]
-iigy-test-support.workspace = true
 serde_json.workspace = true
+iigy-test-support.workspace = true
