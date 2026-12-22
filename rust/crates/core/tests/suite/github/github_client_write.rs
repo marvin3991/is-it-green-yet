@@ -56,8 +56,11 @@ async fn 各種2xx都算受理() {
         // 回應 schema 是空物件，不解析內容：就算內容不是 JSON、甚至讀不完也算受理。
         let garbage = Setup::new(FakeHttp::new(move |_| Ok(Reply::status(code).body("<not json>"))));
         let endless = Setup::new(FakeHttp::with_async(move |_| Box::pin(async move { Ok(hanging_body(code, &[])) })));
+        let (task, _) =
+            endless.start(|client, cancel| async move { client.post(TOKEN, RERUN_PATH, &cancel).await }).await;
+        assert!(task.is_finished());
 
-        for result in [post(&garbage, RERUN_PATH).await, post(&endless, RERUN_PATH).await] {
+        for result in [post(&garbage, RERUN_PATH).await, task.await.unwrap().unwrap()] {
             assert_eq!(ApiOutcome::Ok, result.outcome);
             assert!(result.is_success());
             assert_eq!(i32::from(code), result.status_code);
