@@ -291,7 +291,7 @@ fn workflow_text(run: &RunInfo) -> String {
     if name.is_empty() { single_line(file_name(&run.path)) } else { name }
 }
 
-/// `Path.GetFileName`（Windows 的規則）：最後一個 `/`、`\` 之後的部分；`C:名稱` 也去掉磁碟機代號。
+/// `Path.GetFileName`（Windows 的規則），引擎補 workflow 名稱時也用：最後一個 `/`、`\` 之後的部分；`C:名稱` 也去掉磁碟機代號。
 pub(crate) fn file_name(path: &str) -> &str {
     let name = path.rsplit(['/', '\\']).next().unwrap_or_default();
     match name.as_bytes() {

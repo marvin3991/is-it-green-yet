@@ -12,5 +12,6 @@ mod repository;
 mod settings;
 mod smoke;
 mod status;
+mod time;
 mod tracking;
 mod updates;

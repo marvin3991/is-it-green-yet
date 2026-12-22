@@ -1,6 +1,7 @@
 //! 和 C# 版逐行比對。資料由 `rust/tools/golden` 產生（`rust/ARCHITECTURE.md`「和 C# 版比對」）。
 #![allow(non_snake_case)]
 
+mod blank_characters;
 mod data_backups;
 mod data_odd_rows;
 mod data_operations;
@@ -9,22 +10,43 @@ mod data_show;
 mod data_status_reader;
 mod data_times;
 mod describe_redirect;
+mod discovery_classify;
+mod discovery_listing;
+mod display_duration;
+mod display_pr_numbers;
+mod display_start_time;
+mod display_text;
+mod display_web_links;
 mod error_classifier;
 mod github_api;
+mod ignore_case;
 mod json_escape;
 mod json_number;
 mod link_header;
 mod log_files;
 mod log_tail;
+mod logic_samples;
+mod notifications_plan;
+mod notifications_queue;
+mod polling_interval;
+mod polling_sequence;
 mod repo_path;
+mod run_filter;
 mod secret_redactor;
+mod sem_version;
 mod settings_encoding;
 mod settings_read;
 mod settings_write;
 mod status_read;
 mod status_write;
 mod text_table;
+mod time_span;
+mod tracking_duration;
+mod tracking_evaluate;
+mod tracking_state;
+mod tracking_summary;
 mod ui_text;
+mod update_rules;
 mod write_text;
 
 use std::path::{Path, PathBuf};
