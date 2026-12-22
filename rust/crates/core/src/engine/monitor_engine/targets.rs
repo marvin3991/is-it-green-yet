@@ -8,8 +8,8 @@ use crate::Result;
 use crate::cancel::Cancel;
 use crate::data::RepoPermissionsUpdate;
 use crate::engine::PollTarget;
-use crate::engine::state::{PendingCompletion, RepoData, RepoListRound, StepState};
-use crate::github::{HttpCacheEntry, RepoPage};
+use crate::engine::state::{PendingCompletion, RepoData, RepoListRound, StepState, Token};
+use crate::github::{ApiOutcome, HttpCacheEntry, RepoPage};
 use crate::models::{AccountInfo, RepoCategory, RepoInfo, RunAttemptRecord, RunInfo, RunState, WorkflowInfo};
 use crate::time::{DateTimeOffset, TimeSpan};
 use crate::tracking::KeyEvaluation;
@@ -69,7 +69,14 @@ impl MonitorEngine {
     }
 
     pub(super) async fn startup_rate_limit(&self, st: &mut StepState, cancel: &Cancel) -> Result<i32> {
-        todo!("MonitorEngine.Targets.cs:211-220")
+        let (result, requests) = self
+            .call(st, async |token: Token| self.api.get_rate_limit(token.as_deref(), cancel).await, None, cancel)
+            .await?;
+        if result.outcome == ApiOutcome::Ok {
+            self.record_rate_limit(st, result.value.as_ref());
+        }
+
+        Ok(requests)
     }
 
     /// 離線時的 E10 探測：有任何回應就恢復（`observe` 會全量刷新），連線仍失敗就倍增間隔。

@@ -6,6 +6,7 @@
 use std::sync::Arc;
 
 use super::MonitorEngine;
+use super::requests::NO_RESPONSE;
 use crate::Result;
 use crate::cancel::Cancel;
 use crate::engine::state::{SentWith, StepState, Token, UserResult};
@@ -76,14 +77,21 @@ impl MonitorEngine {
     }
 
     /// E9；下載主機回非 2xx 時重新呼叫 E9 一次（spec §4.2 E9）。回傳結果與 log 的最後幾行。
-    async fn download_log(
+    pub(super) async fn download_log(
         &self,
         repo: &Arc<RepoInfo>,
         job_id: i64,
         tail_lines: i32,
         cancel: &Cancel,
     ) -> UserResult<(ApiResult<()>, Vec<String>)> {
-        todo!("MonitorEngine.UserActions.cs:301-311")
+        let download =
+            async |token: Token| self.api.get_job_log_tail(token.as_deref(), repo, job_id, tail_lines, cancel).await;
+        let first = self.user_call(download, |response| &response.0, cancel).await?;
+        if first.0.outcome != ApiOutcome::OtherError || first.0.status_code == NO_RESPONSE {
+            return Ok(first);
+        }
+
+        self.user_call(download, |response| &response.0, cancel).await
     }
 
     /// 使用者操作送出一個請求：等節流器（比輪詢優先）、401 照 §13.2 最多重送一次（重送仍 401 就進入未登入）、限流照 §6.4 全域暫停。

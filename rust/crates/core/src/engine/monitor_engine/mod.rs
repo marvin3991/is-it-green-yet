@@ -46,7 +46,9 @@ use super::{EngineCommand, EngineDependencies, MonitorSnapshot, UpdateCheckRecor
 use crate::cancel::{Cancel, race};
 use crate::data::CacheRepository;
 use crate::error::{attempt, attempt_async};
+use crate::github::{GitHubApi, GitHubClient};
 use crate::localization::AppLanguage;
+use crate::models::RepoInfo;
 use crate::notifications::ToastContent;
 use crate::polling::{ForbiddenBurstDetector, OfflineDetector, RequestThrottle, SecondaryBackoff, ServerErrorDetector};
 use crate::time::{DateTimeOffset, TimeProvider, TimeSpan};
@@ -66,6 +68,9 @@ pub struct MonitorEngine {
     deps: EngineDependencies,
     time: Arc<dyn TimeProvider>,
     cache: Arc<CacheRepository>,
+    client: Arc<GitHubClient>,
+    /// 讀取的端點，也是四個寫入端點（`ActionsWriter`，第二階段 spec §3.1）；寫入只有 `send_write` 會用。
+    api: GitHubApi,
     throttle: RequestThrottle,
     secondary: SecondaryBackoff,
     forbidden_burst: ForbiddenBurstDetector,
@@ -97,8 +102,17 @@ impl MonitorEngine {
         let shared = SharedState::new(&deps.settings);
         let refresh_mode = shared.settings.lock().refresh_mode;
         let time = deps.time.clone();
+        let client = Arc::new(GitHubClient::new(
+            deps.transport.clone(),
+            deps.cache.clone(),
+            deps.api_log.clone(),
+            time.clone(),
+            deps.user_agent.clone(),
+        ));
         Arc::new(Self {
             cache: deps.cache.clone(),
+            api: GitHubApi::new(client.clone()),
+            client,
             throttle: RequestThrottle::new(time.clone()),
             secondary: SecondaryBackoff::new(time.clone()),
             forbidden_burst: ForbiddenBurstDetector::new(time.clone()),
@@ -550,4 +564,12 @@ impl MonitorEngine {
         // catch：每一個指令一個。只寫 error_log.write("結束前寫入指令 " + command.name())，不用 report_unexpected
         todo!("MonitorEngine.cs:375-397")
     }
+}
+
+/// 編譯期檢查：每個步驟的 future 都要能跨執行緒搬移（`tokio::spawn` 的要求）。呼叫端還是骨架時，公開方法的檢查走不到這些方法；
+/// 新填好的 async 方法先加在這裡，錯誤訊息才會指到真正有問題的那一個。全部填完之後移除，由 tests/engine/harness.rs 檢查。
+fn async_methods_are_send(engine: &MonitorEngine, st: &mut StepState, repo: &Arc<RepoInfo>, cancel: &Cancel) {
+    fn check(_: impl Send) {}
+    check(engine.startup_rate_limit(st, cancel));
+    check(engine.download_log(repo, 1, 1, cancel));
 }

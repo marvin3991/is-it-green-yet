@@ -10,10 +10,11 @@ use crate::data::RepoState;
 use crate::discovery::{DiscoveryOptions, RepoClassification};
 use crate::engine::TargetKind;
 use crate::engine::state::{LanguageText, RepoData, StepState};
+use crate::github::GitHubClient;
 use crate::models::{AccountInfo, RepoInfo};
 use crate::time::{DateTimeOffset, TimeSpan};
 use crate::tracking::{KeyEvaluation, RepoTrackingInput, evaluate};
-use crate::{Result, hook_scope};
+use crate::{Result, hook_scope, tuning};
 
 impl MonitorEngine {
     pub(super) fn options(&self) -> DiscoveryOptions {
@@ -182,11 +183,13 @@ impl MonitorEngine {
 }
 
 /// E4 主要輪詢的快取鍵，和 `GitHubApi::get_runs` 組的網址相同（完整網址當鍵，Task 9 的約定）。
-pub(super) fn runs_cache_key(repo: &RepoInfo) -> String {
-    todo!("MonitorEngine.State.cs:269-270")
+pub(super) fn runs_cache_key(repo: &RepoInfo) -> Result<String> {
+    let path = GitHubClient::repo_path(&repo.full_name)?;
+    Ok(format!("{}{path}/actions/runs?per_page={}", tuning::API_BASE_URL, tuning::RUNS_PAGE_SIZE))
 }
 
 /// repo 改名後要刪掉的舊網址快取前綴：完整網址與相對路徑兩種寫法（spec §5.4）。
-pub(super) fn repo_cache_prefixes(full_name: &str) -> [String; 2] {
-    todo!("MonitorEngine.State.cs:273-277")
+pub(super) fn repo_cache_prefixes(full_name: &str) -> Result<[String; 2]> {
+    let path = GitHubClient::repo_path(full_name)? + "/";
+    Ok([format!("{}{path}", tuning::API_BASE_URL), path])
 }
