@@ -102,7 +102,13 @@ internal sealed class TrackingEvaluateGolden : IGolden
         var random = new Random(2);
         for (var index = 0; index < 380; index++)
         {
-            var branches = index % 3 == 0 ? Branches : ["main", "feature/login", "～wave", "🚀launch"];
+            // 只有兩個分支的那三分之一，「最新的 run」才常常 created_at 同分。
+            string[] branches = (index % 3) switch
+            {
+                0 => Branches,
+                1 => ["main", "feature/login"],
+                _ => ["main", "feature/login", "～wave", "🚀launch"],
+            };
             // 剛好 90 天、差一個 tick、未來。
             DateTimeOffset At() => Now.AddTicks(random.Pick<long>([0, -1, -1, -36_000_000_000, -36_000_000_000, 1, -90 * TimeSpan.TicksPerDay, -90 * TimeSpan.TicksPerDay - 1]));
             long RepoId() => random.Chance(0.05) ? 300 : Repo.Id;
