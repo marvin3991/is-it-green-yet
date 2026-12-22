@@ -77,3 +77,48 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./tools/check-lock-files.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  macos:
+    name: macOS 版
+    # 鑰匙圈、codesign 與 AppKit 只有 macOS 有；專案只支援 Apple Silicon，macos-latest 是 arm64。
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      # Avalonia 的建置工具已經在專案裡排除，這裡再關一次它的使用統計。
+      AVALONIA_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: 還原套件
+        run: |
+          dotnet restore IsItGreenYet.Mac.slnx
+          dotnet restore tests/IsItGreenYet.Core.Tests
+
+      - name: 建置
+        run: |
+          dotnet build IsItGreenYet.Mac.slnx -c Release --no-restore
+          dotnet build tests/IsItGreenYet.Core.Tests -c Release --no-restore
+
+      - name: 測試（macOS 版，含 E2E）
+        run: dotnet test IsItGreenYet.Mac.slnx -c Release --no-build
+
+      # 監看引擎在 macOS 上也要對。排除的是驗證 Windows 行為的測試：檔案鎖與 ACL、具名事件、Windows 的 exe。
+      - name: 測試（Core）
+        run: >
+          dotnet test tests/IsItGreenYet.Core.Tests -c Release --no-build --filter
+          "FullyQualifiedName!~ReleaseExeCheckTests&FullyQualifiedName!~SettingsServiceTests&FullyQualifiedName!~ApiLogTests&FullyQualifiedName!~預設環境開得到App建立的刷新事件"
+
+      - name: 打包（只檢查）
+        run: tools/build-macos-app.sh "$RUNNER_TEMP/app"
+
+      # 還原與打包都不能產生或改寫 lock 檔。腳本會呼叫 Windows 才有的 chcp，先補一個空的。
+      - name: 檢查 lock 檔
+        shell: pwsh
+        run: |
+          function chcp {}
+          ./tools/check-lock-files.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
