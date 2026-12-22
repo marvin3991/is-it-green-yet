@@ -11,6 +11,9 @@ publish.workspace = true
 [dependencies]
 iigy-core = { workspace = true }
 
+parking_lot.workspace = true
+tokio.workspace = true
+
 [lints]
 workspace = true
 
