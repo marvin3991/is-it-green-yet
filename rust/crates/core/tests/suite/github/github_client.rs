@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use iigy_core::CoreError;
-use iigy_core::cancel::Cancel;
+use iigy_core::cancel::{Cancel, CancellationToken};
 use iigy_core::github::{ApiOutcome, ApiResult, RateLimitKind, RateLimitSnapshot, ResponseBody};
 use iigy_core::http::{Method, TransportError};
 use iigy_core::time::TimeSpan;
@@ -140,6 +140,17 @@ async fn 不帶條件或快取沒有ETag時不送If_None_Match() {
     assert!(requests.iter().all(|request| request.header("If-None-Match").is_none()));
     // 不帶條件時連快取都不查。
     assert_eq!([USER_URL], *cache.lookups());
+}
+
+#[tokio::test]
+async fn 快取的ETag是空白時不送If_None_Match() {
+    let cache = FakeCacheStore::with([cache_entry(USER_URL, Some(" "), None, None)]);
+    let http = FakeHttp::new(|_| Ok(ok()));
+    let setup = Setup::with_cache(http.clone(), cache);
+
+    get_item(&setup, "/user").await;
+
+    assert_eq!(None, http.requests()[0].header("If-None-Match"));
 }
 
 #[tokio::test]
@@ -588,6 +599,27 @@ async fn 讀取body時呼叫端取消也寫一行api_log() {
     let lines = setup.api_log();
     assert_eq!(1, lines.len());
     assert!(lines[0].contains("\t/user\t200\tcore\t"));
+}
+
+/// 回應到的同時被取消、內容已經在緩衝區：不能因為「讀得到」就當成沒有取消。
+#[tokio::test]
+async fn 內容已經到了才取消時讀取也算取消() {
+    let cancellation = CancellationToken::new();
+    let http = {
+        let cancellation = cancellation.clone();
+        FakeHttp::new(move |_| {
+            cancellation.cancel();
+            Ok(ok())
+        })
+    };
+    let setup = Setup::new(http);
+
+    let result = setup.client.get::<Item>(TOKEN, "/user", None, true, &cancellation.into()).await;
+
+    assert!(matches!(result, Err(CoreError::Cancelled)));
+    let lines = setup.api_log();
+    assert_eq!(1, lines.len());
+    assert!(lines[0].contains("\t/user\t200\t"));
 }
 
 #[tokio::test]
