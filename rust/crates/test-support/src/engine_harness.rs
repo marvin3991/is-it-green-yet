@@ -21,7 +21,7 @@ use parking_lot::Mutex;
 use rusqlite::Connection;
 
 use crate::clock::{ManualClock, TAIPEI};
-use crate::fake_data;
+use crate::fake_data::{self, Item};
 use crate::fake_github::{FakeGitHub, RepoWorld};
 use crate::fake_tokens::FakeTokenProvider;
 use crate::settle;
@@ -41,6 +41,10 @@ pub const SEED_PATH: &str = "/repos/octo-org/sample-app/actions/workflows/161335
 
 /// 檢查新版本的端點；刻意寫字面值，不用 `tuning`：owner 與 repo 是需求。
 pub const RELEASE_PATH: &str = "/repos/marvin3991/is-it-green-yet/releases/latest";
+
+/// 超過 90 天沒有 push 的假 repo（第 6 條）。
+pub const STALE_REPO_ID: i64 = 2007;
+pub const STALE_REPO_NAME: &str = "octo-org/sample-old";
 
 /// 防止 [`EngineHarness::drain`] 因為實作錯誤無限迴圈。
 const MAX_DRAIN_STEPS: usize = 500;
@@ -244,6 +248,17 @@ impl EngineHarness {
         sent
     }
 
+    /// 一步一步送，直到 `condition` 成立（每一步最多送一個請求）；沒有請求可以送、或步數用完還不成立時測試失敗。
+    pub async fn step_until(&self, condition: impl Fn(&Self) -> bool) {
+        const MAX_STEPS: usize = 100;
+        for _ in 0..MAX_STEPS {
+            if condition(self) || self.step().await == 0 {
+                break;
+            }
+        }
+        assert!(condition(self));
+    }
+
     /// 同一刻反覆全量刷新，直到節流器擋住為止（時間不前進，所有請求都在同一個 60 秒視窗內）。
     pub async fn fill_request_window(&self) {
         for _ in 0..tuning::MAX_REQUESTS_PER_MINUTE {
@@ -318,6 +333,43 @@ impl EngineHarness {
     pub fn error_log_text(&self) -> String {
         read_log(&self.workspace.paths().error_log_path())
     }
+}
+
+/// 幾個測試檔共用的情境（MonitorEngineReviewTests.cs 結尾的輔助方法）。
+impl EngineHarness {
+    /// 預設分支有成功；開啟中 PR 17 的失敗 run 只在 E4 第 1 頁之外（啟動之前就失敗），只有補抓看得到。
+    pub fn arrange_open_pull_request_with_older_failure(&self) {
+        let hour = TimeSpan::from_hours(1);
+        self.main.runs.lock().push(fake_data::run(9001, 42, "completed", Some("success"), start() - hour));
+        self.main.pulls.lock().push(fake_data::pull(17, "feature/login", fake_data::FEATURE_SHA));
+        self.main.older_runs.lock().push(
+            fake_data::run(9010, 43, "completed", Some("failure"), start() - TimeSpan::from_hours(2))
+                .branch("feature/login")
+                .sha(fake_data::FEATURE_SHA)
+                .event("pull_request")
+                .pull_requests(&[17]),
+        );
+    }
+
+    /// 超過 90 天沒有 push、但 10 天前有排程 run 的 repo（Q7 要救回來的那種）。
+    pub fn arrange_stale_repo_with_recent_run(&self) -> Arc<RepoWorld> {
+        let pushed_at = start() - TimeSpan::from_days(120);
+        let stale = self.github.add_repo(fake_data::repo(STALE_REPO_ID, STALE_REPO_NAME, Some(pushed_at)));
+        stale.runs.lock().push(
+            fake_data::run(9201, 3, "completed", Some("success"), start() - TimeSpan::from_days(10))
+                .event("schedule")
+                .in_repo(STALE_REPO_ID, STALE_REPO_NAME),
+        );
+        stale
+    }
+}
+
+/// 功能分支上進行中的 run（不在追蹤範圍）：被擠出第 1 頁之後改用 E6 以 `QUIET_MAX` 追蹤。
+pub fn stuck_feature_run() -> Item {
+    fake_data::run(9100, 77, "in_progress", None, start() - TimeSpan::from_mins(1))
+        .updated(start())
+        .branch("feature/x")
+        .sha(fake_data::FEATURE_SHA)
 }
 
 impl Default for EngineHarness {
