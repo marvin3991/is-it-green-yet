@@ -124,10 +124,22 @@ internal sealed class FakeCredentialStore : ICredentialStore
     public void Delete(string target) => _secrets.Remove(target);
 }
 
-/// <summary>只在 Windows 上執行的測試（要啟動 cmd.exe、ping.exe）。</summary>
+/// <summary>只在 Windows 上執行的測試（要啟動 cmd.exe、ping.exe，或驗證 Windows 的檔案鎖、ACL 與具名事件）。</summary>
 public sealed class WindowsFactAttribute : FactAttribute
 {
     public WindowsFactAttribute()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip = "只在 Windows 上執行";
+        }
+    }
+}
+
+/// <summary>同 <see cref="WindowsFactAttribute"/>，有參數的測試用。</summary>
+public sealed class WindowsTheoryAttribute : TheoryAttribute
+{
+    public WindowsTheoryAttribute()
     {
         if (!OperatingSystem.IsWindows())
         {

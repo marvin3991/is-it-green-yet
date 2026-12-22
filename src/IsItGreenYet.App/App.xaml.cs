@@ -8,6 +8,7 @@ using IsItGreenYet.App.Services;
 using IsItGreenYet.App.Themes;
 using IsItGreenYet.App.Views;
 using IsItGreenYet.Core;
+using IsItGreenYet.Core.Auth;
 using IsItGreenYet.Core.Data;
 using IsItGreenYet.Core.Engine;
 using IsItGreenYet.Core.Localization;
@@ -180,7 +181,8 @@ public partial class App : Application
 
         var startupWarning = BuildStartupWarning(database, settingsStore);
 
-        _host = new AppHost(paths, settingsStore, settings, _errorLog!, _redactor, time, startedAtUtc, startupWarning, Dispatcher);
+        var platform = new AppHostPlatform(action => Dispatcher.InvokeAsync(action), new WindowsCredentialStore(), new ProcessRunner());
+        _host = new AppHost(paths, settingsStore, settings, _errorLog!, _redactor, time, startedAtUtc, startupWarning, platform);
         s_services = _host;
 
         _sessionMonitor = new SessionMonitor(_host.Engine.Post, _host.ReportBackgroundError, _errorLog!);

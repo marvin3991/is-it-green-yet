@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- xunit v3 的測試專案是可以執行的程式；Avalonia 12 的無畫面測試只支援 v3，其他測試專案仍是 v2。 -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>osx-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IsItGreenYet.Mac\IsItGreenYet.Mac.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 假的 GitHub 與它的資料：和 Core 的引擎測試用同一份 -->
+    <Compile Include="..\IsItGreenYet.Core.Tests\Engine\FakeGitHub.cs" Link="Shared\FakeGitHub.cs" />
+    <Compile Include="..\IsItGreenYet.Core.Tests\Engine\FakeData.cs" Link="Shared\FakeData.cs" />
+    <Compile Include="..\IsItGreenYet.Core.Tests\TestSupport\FakeHttpHandler.cs" Link="Shared\FakeHttpHandler.cs" />
+    <Compile Include="..\IsItGreenYet.Core.Tests\TestSupport\Fixture.cs" Link="Shared\Fixture.cs" />
+    <Compile Include="..\IsItGreenYet.Core.Tests\TestSupport\TempWorkspace.cs" Link="Shared\TempWorkspace.cs" />
+  </ItemGroup>
+
+</Project>

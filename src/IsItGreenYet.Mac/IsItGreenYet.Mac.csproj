@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- 只支援 Apple Silicon。蓋掉 Directory.Build.props 的 win-x64：這個專案不發 Windows 版，也不在 IsItGreenYet.slnx 裡。 -->
+    <RuntimeIdentifiers>osx-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <!--
+      平常建置與測試用電腦上的 .NET；tools/build-macos-app.sh 帶 MacBundle=true 時才把 .NET 包進 .app（Mac 使用者通常沒有裝 .NET）。
+      不用命令列的 -r 與 -self-contained：那會連 Core 一起還原成 osx-arm64，和 Core 的 lock 檔不符。
+    -->
+    <SelfContained>false</SelfContained>
+    <SelfContained Condition="'$(MacBundle)' == 'true'">true</SelfContained>
+    <EnableRuntimePackDownload Condition="'$(MacBundle)' == 'true'">true</EnableRuntimePackDownload>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>IsItGreenYet</AssemblyName>
+    <RootNamespace>IsItGreenYet.Mac</RootNamespace>
+    <Product>IsItGreenYet</Product>
+    <AssemblyTitle>IsItGreenYet</AssemblyTitle>
+    <Copyright>Copyright (c) 2026 Marvin (marvin3991)</Copyright>
+    <Description>一眼看到自己名下所有 repo 的 GitHub Actions 是否綠燈（macOS）</Description>
+    <Version>0.4.1</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- 視窗的建構式要傳相依物件，沒有無參數的公開建構式；不從執行階段的 XAML 載入器建立視窗，這個警告不適用。 -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 不用 Avalonia.Desktop：它會多帶 Windows 與 Linux 的後端。 -->
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Native" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- Avalonia 間接帶進來的建置工具，建置時會送出使用統計；整個排除，不影響程式。 -->
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IsItGreenYet.Core\IsItGreenYet.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      和 Windows 版共用、不依賴 WPF 的原始檔：直接連結，兩個介面的行為才不會各走各的。
+      這些檔案不能引用 System.Windows；加了的話這個專案會編譯不過。
+    -->
+    <Compile Include="..\IsItGreenYet.App\AppHost.cs" Link="Shared\AppHost.cs" />
+    <Compile Include="..\IsItGreenYet.App\Localization\Loc.cs" Link="Shared\Loc.cs" />
+    <Compile Include="..\IsItGreenYet.App\Services\EngineFeed.cs" Link="Shared\EngineFeed.cs" />
+    <Compile Include="..\IsItGreenYet.App\ViewModels\*.cs" LinkBase="Shared\ViewModels" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- macOS 版多帶的元件的授權聲明；其他的在 Core 內嵌的 THIRD-PARTY-NOTICES.md -->
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.macos.md" LogicalName="IsItGreenYet.Mac.Legal.THIRD-PARTY-NOTICES.macos.md" Link="Legal\THIRD-PARTY-NOTICES.macos.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="IsItGreenYet.Mac.Tests" />
+  </ItemGroup>
+
+</Project>

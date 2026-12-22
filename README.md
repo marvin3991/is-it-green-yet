@@ -4,11 +4,13 @@
 [![Latest release](https://img.shields.io/github/v/release/marvin3991/is-it-green-yet)](https://github.com/marvin3991/is-it-green-yet/releases/latest)
 [![License](https://img.shields.io/github/license/marvin3991/is-it-green-yet)](LICENSE)
 ![.NET 10](https://img.shields.io/badge/.NET-10-blue)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows-blue)
+![Platforms: Windows and macOS](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
 
 English | [繁體中文](README.zh-TW.md)
 
 A Windows system tray tool that shows the GitHub Actions runs of your repos and your organizations' repos at a glance, so you can tell whether CI is green yet without opening a window.
+
+There's also a macOS menu bar version, which you currently build yourself; see [macOS version](docs/macos.md). The rest of this page is about the Windows version.
 
 ![Main window (sample data, English UI, default width 1000)](docs/images/main-window-en.png)
 
@@ -142,7 +144,7 @@ pwsh -File tools/publish.ps1
 
 This runs the unit tests and writes the two executables to `dist\`. Details are in [Building from source](docs/building.md).
 
-To release: change the version in both csproj files → open a PR and merge it → create and push a tag → check the draft, verify the exes by hand, and write the release notes by hand → press Publish. Details are in [Release process](docs/building.md#release-process).
+To release: change the version in all three csproj files (app, command line, and macOS version) → open a PR and merge it → create and push a tag → check the draft, verify the exes by hand, and write the release notes by hand → press Publish. Details are in [Release process](docs/building.md#release-process).
 
 ## Tech stack
 
@@ -156,6 +158,7 @@ To release: change the version in both csproj files → open a PR and merge it �
 | Document | What it covers |
 |---|---|
 | [Usage](docs/usage.md) | Every operation, keyboard shortcuts, appearance, and language |
+| [macOS version](docs/macos.md) | Building, differences from the Windows version, and known limitations |
 | [Command line](docs/cli.md) | Arguments, JSON output, exit codes, and `--refresh` |
 | [Authentication and permissions](docs/authentication.md) | gh CLI, fine-grained PATs, and the permissions write actions need |
 | [Building from source](docs/building.md) | Build steps, `publish.ps1` parameters, the two executables, and the release process |

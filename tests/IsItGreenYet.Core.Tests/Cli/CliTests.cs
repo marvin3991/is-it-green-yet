@@ -10,6 +10,7 @@ using IsItGreenYet.Core.Data;
 using IsItGreenYet.Core.Engine;
 using IsItGreenYet.Core.Models;
 using IsItGreenYet.Core.Status;
+using IsItGreenYet.Core.Tests.Auth;
 using IsItGreenYet.Core.Tests.TestSupport;
 using IsItGreenYet.Core.Tracking;
 using Microsoft.Data.Sqlite;
@@ -1062,7 +1063,7 @@ public class CliTests
         Assert.Equal(AppProbe.NotRunning, environment.ProbeApp());
     }
 
-    [Fact]
+    [WindowsFact]
     public void 預設環境開得到App建立的刷新事件()
     {
         var suffix = UniqueSuffix();

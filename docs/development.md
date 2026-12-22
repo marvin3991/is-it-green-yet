@@ -15,9 +15,14 @@
 ```
 src/IsItGreenYet.Core          純邏輯（GitHub API 用戶端、監看引擎、輪詢與節流、追蹤與彙總、通知判定、資料存取、設定、日誌遮罩、兩種語言的字串表），無 UI 相依
 src/IsItGreenYet.App           WPF 介面、系統匣、提示視窗、Windows 專屬服務（單一實例、開機自啟、認證管理員、鎖定與睡眠事件、命令列刷新事件）
+src/IsItGreenYet.Mac           macOS 版介面（Avalonia）：選單列圖示、視窗、macOS 專屬服務；AppHost、Loc、EngineFeed 與 ViewModels 直接連結 IsItGreenYet.App 的原始檔
 src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式）：讀狀態表、輸出 JSON 與退出碼；只參考 Core
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,432 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
 tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機、繪圖方式的設定，45 個（2026-12-22 全部跑過、全部通過）
+tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，78 個（見「macOS 版」）
+packaging/macos/               Info.plist 與 AppIcon.icns
+tools/build-macos-app.sh       建 dist/IsItGreenYet.app（含 .NET、ad-hoc 簽署）
+tools/generate-mac-icons.swift 由同一份向量路徑產生 AppIcon.icns 與選單列的模板圖
 tools/generate-icon.ps1        由向量路徑產生多尺寸 app.ico（可另外輸出預覽圖）
 tools/publish.ps1              跑測試 → 產圖示 → 輸出兩個單一執行檔（App 與命令列，預設相依框架；-SelfContained 是只給自己用的自封式）到 dist\
 tools/check-markdown-links.ps1 檢查所有 Markdown 的相對連結與錨點都存在（CI 會跑）
@@ -59,13 +64,22 @@ Microsoft.Data.Sqlite 會間接帶進下面這些套件（執行階段也會用�
 
 除此之外沒有直接引用的第三方套件。執行階段其餘都是 .NET 共享框架內建的元件：WPF、WinForms（`NotifyIcon`／`ContextMenuStrip` 做系統匣，`Screen.AllScreens` 用來檢查還原的視窗矩形是否和任何一個螢幕的工作區相交）、`Microsoft.Win32.SystemEvents`（鎖定、睡眠與喚醒事件）、`HttpClient`、`System.Text.Json`。
 
+macOS 版（`src/IsItGreenYet.Mac`、`tests/IsItGreenYet.Mac.Tests`）另外直接引用下面的套件，Windows 版不會用到；授權見 [THIRD-PARTY-NOTICES.macos.md](../THIRD-PARTY-NOTICES.macos.md)：
+
+| 套件 | 版本 | 用途 |
+|---|---|---|
+| Avalonia、Avalonia.Native、Avalonia.Skia、Avalonia.HarfBuzz、Avalonia.Themes.Fluent | 12.2.2 | 視窗、選單列圖示與繪圖。不用 `Avalonia.Desktop`：它會多帶 Windows 與 Linux 的後端 |
+| Avalonia.BuildServices | 12.0.0 | 只用來排除（`ExcludeAssets="all"`）：它在建置時會送出使用統計 |
+| Avalonia.Headless.XUnit | 12.2.2 | 無畫面測試（僅測試專案） |
+| xunit.v3 | 3.2.2 | 單元測試（僅測試專案）。Avalonia 12 的無畫面測試只支援 v3，其他測試專案仍是 v2 |
+
 ### 鎖版本
 
 每個專案都有 `packages.lock.json`，鎖住直接與間接相依的版本與內容雜湊；設定都在根目錄的 `Directory.Build.props`。
 
 - **鎖定模式：** GitHub Actions 會設 `CI=true`，所以 CI 與發版的還原都是鎖定模式：專案的相依或平台和 lock 檔不符時失敗（`NU1004`），內容雜湊不對時也失敗（`NU1403`）。本機沒有這個環境變數，還原時會照常更新 lock 檔。
 - **鎖定模式擋不到的：** lock 檔不見時，還原不會失敗，而是重新產生一份，所以 CI 與發版會跑 `tools/check-lock-files.ps1`，確認鎖定模式開著、lock 檔沒有被產生或改寫。手改 lock 檔的 `resolved` 不一定會在還原這一步失敗，所以 PR 裡的 lock 檔差異要看。
-- **更新套件：** 改 csproj 的版本，執行 `dotnet restore IsItGreenYet.slnx --force-evaluate`，把 lock 檔一起 commit；再同步上面的表與 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)。換了 SQLite 相關的套件或 bundle 裡的檔案時，`tools/check-release-exes.ps1` 的 bundle 清單與 `e_sqlite3.dll` 雜湊的預設值也要一起改（單元測試會比對這個預設值和聲明檔）。
+- **更新套件：** 改 csproj 的版本，執行 `dotnet restore IsItGreenYet.slnx --force-evaluate`，再到 macOS 上執行 `dotnet restore IsItGreenYet.Mac.slnx --force-evaluate`（macOS 版的 lock 檔也鎖了 Core 的套件，沒更新時 CI 的「macOS 版」job 會失敗），把 lock 檔一起 commit；再同步上面的表、[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 與 [THIRD-PARTY-NOTICES.macos.md](../THIRD-PARTY-NOTICES.macos.md)。換了 SQLite 相關的套件或 bundle 裡的檔案時，`tools/check-release-exes.ps1` 的 bundle 清單與 `e_sqlite3.dll` 雜湊的預設值也要一起改（單元測試會比對這個預設值和聲明檔）。
 - **沒有鎖的：** .NET SDK 與 runner。`global.json` 允許較新的 SDK，換 SDK 時 exe 會不同（2026-11-06 本機比對 10.0.402 與 10.0.403，兩個 exe 的大小相同、雜湊不同）。`apphost` 也來自 SDK：2026-11-06 本機與 CI 都是 SDK 10.0.403 附的 10.0.14，2026-12-06 本機與 CI 都是 SDK 10.0.404 附的 10.0.15，2026-12-14 本機與 CI 都是 SDK 10.0.405 附的 10.0.16，見 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 的「發行檔裡的元件」與待確認第 4 項。runner 或本機換成附其他版本 apphost 的 SDK 時，`tools/check-release-exes.ps1` 會失敗，CI 的「發行（只檢查）」與發版都會停下，處理方式見[自行建置](building.zh-TW.md#發版流程)的發版流程第 4 步。SDK 相同時，同一個 commit 的本機建置和 CI 建置逐位元相同（2026-11-06 比對分支上的 `02b2462`，兩個 exe 的 SHA-256 都相同，n=1）。
 - **單一檔案分析器關著：** `PublishSingleFile` 預設會開它，它要還原 `Microsoft.NET.ILLink.Tasks`，版本跟著 SDK 走。這個套件留在 lock 檔的話，runner 的 SDK 一更新，發行就會報 `NU1004`，所以 `Directory.Build.props` 把它關掉。分析器只產生警告（`IL3000` 這一類），開著時也是 0 個（2026-11-06）。動到讀取組件路徑或資源的程式時，可以手動跑一次。兩個參數都要帶，少了 `EnableRuntimePackDownload` 時分析器不會執行，也不會有任何提示；lock 檔有被改寫才代表它真的跑了，跑完要還原：
 
@@ -90,9 +104,24 @@ Microsoft.Data.Sqlite 會間接帶進下面這些套件（執行階段也會用�
 - 實作計畫沒有公開；文件與程式註解裡提到的計畫段落（例如 Task 編號、Review Focus、「和 spec 的差異與補充」）找不到原文；需要的決定請看設計規格、[和設計規格的差異](spec-deviations.md)與該則註解本身
 - 測試 fixture 全部是手寫的假資料；token、私人 repo 名稱與真實 API 回應不進版控。README 的截圖也是假資料（`octo-org/sample-app` 等）
 
+## macOS 版
+
+- 方案檔是 `IsItGreenYet.Mac.slnx`，和 `IsItGreenYet.slnx` 分開：Windows 的建置、lock 檔與發行都不受影響。
+- **共用的原始檔**：`AppHost.cs`、`Localization/Loc.cs`、`Services/EngineFeed.cs` 與 `ViewModels/*.cs` 由 macOS 專案直接連結，不能引用 `System.Windows`。平台自己的部分（UI 執行緒、PAT 的存放處、執行 gh）由 `AppHostPlatform` 傳入。
+- **文字**：macOS 的用語（選單列、鑰匙圈、⌘）在 Core 的 `MacOSTextTables`，只覆寫和 Windows 不同的項目；啟動時設定 `UiText.UseMacOSWording`。
+- **組裝**：`MacShell` 對應 `App.xaml.cs` 的啟動與收尾。E2E 測試用同一份 `MacShell`，只把 GitHub、gh、鑰匙圈、瀏覽器與 Dock 換成假的，操作用模擬的滑鼠與鍵盤。
+- **睡眠**：.NET 在 macOS 的單調時鐘於睡眠時停住，限流暫停與退避會多等一段睡眠的時間，所以監看引擎改用 `SleepAwareTimeProvider`，和 Windows 一樣把睡眠算進去。喚醒由 `SystemEventsMonitor` 接系統的電源通知。
+- **無畫面測試測不到的**：全螢幕與縮放的動畫、⌘H 隱藏、別的程式全螢幕時的提示、滑鼠的實際位置，都要用真的 App 看。
+- 在 macOS 上編譯 Windows 版（只能編譯，不能執行）：`dotnet build src/IsItGreenYet.App -p:EnableWindowsTargeting=true`。
+
+```bash
+dotnet test IsItGreenYet.Mac.slnx
+IIGY_SCREENSHOTS=/tmp/shots dotnet test IsItGreenYet.Mac.slnx   # 另外把測試中的畫面存成 PNG
+```
+
 ## CI
 
-`.github/workflows/ci.yml` 在 PR、push 到 `main` 與手動觸發時，用 `windows-latest` 還原、檢查 lock 檔、建置（Release）、跑單元測試，再跑一次發行並檢查兩個 exe（輸出不上傳）；只做檢查，不部署、不用 secrets。一次約 8～19 分鐘（2026-11-02～05 最近 40 次成功 run 的 job 是 448～1,104 秒，之後加的 lock 檢查與發行再多約 32 秒；2026-10-29～30 的 7 次 run 是 3m 12s～6m 05s，第一階段 2026-10-26 的 4 次 run 是 2m 14s～2m 49s）。依 GitHub 文件 [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，公開 repo 使用 GitHub 代管的標準 runner 不計費，私有 repo 會用掉帳號方案每月內含的 Actions 額度
+`.github/workflows/ci.yml` 在 PR、push 到 `main` 與手動觸發時，用 `windows-latest` 還原、檢查 lock 檔、建置（Release）、跑單元測試，再跑一次發行並檢查兩個 exe（輸出不上傳）；只做檢查，不部署、不用 secrets。另一個 job 用 `macos-latest` 建置並測試 macOS 版、跑 Core 的測試，再打包一次（同樣不上傳）。Windows 的 job 一次約 8～19 分鐘（2026-11-02～05 最近 40 次成功 run 的 job 是 448～1,104 秒，之後加的 lock 檢查與發行再多約 32 秒；2026-10-29～30 的 7 次 run 是 3m 12s～6m 05s，第一階段 2026-10-26 的 4 次 run 是 2m 14s～2m 49s）。依 GitHub 文件 [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，公開 repo 使用 GitHub 代管的標準 runner 不計費，私有 repo 會用掉帳號方案每月內含的 Actions 額度
 
 ## commit hook
 

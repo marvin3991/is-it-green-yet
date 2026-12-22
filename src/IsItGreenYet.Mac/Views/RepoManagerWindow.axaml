@@ -1,0 +1,123 @@
+<Window
+    x:Class="IsItGreenYet.Mac.Views.RepoManagerWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:IsItGreenYet.Mac.Localization"
+    xmlns:vm="using:IsItGreenYet.App.ViewModels"
+    Title="{l:T CommonRepoManager}"
+    Width="720"
+    Height="560"
+    MinWidth="540"
+    MinHeight="360"
+    x:DataType="vm:RepoManagerViewModel">
+    <!--  repo 管理：所有看得到的 repo、類別、狀態、略過的原因，以及靜音與強制納入  -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid Margin="16,14,16,8" ColumnDefinitions="Auto,Auto,*">
+            <TextBox
+                x:Name="SearchBox"
+                Width="220"
+                AutomationProperties.Name="{l:T CommonSearch}"
+                PlaceholderText="{l:T CommonSearchPlaceholder}"
+                Text="{Binding SearchText}" />
+            <CheckBox
+                x:Name="SkippedOnlyBox"
+                Grid.Column="1"
+                Margin="12,0,0,0"
+                Content="{l:T ReposSkippedOnly}"
+                IsChecked="{Binding SkippedOnly}" />
+            <TextBlock
+                Grid.Column="2"
+                Margin="12,0,0,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Classes="caption"
+                Text="{Binding CountText}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding CountText}" />
+        </Grid>
+
+        <Panel Grid.Row="1" Margin="6,0,6,10">
+            <ListBox
+                x:Name="RepoList"
+                AutomationProperties.Name="{l:T ReposList}"
+                Classes="records"
+                Grid.IsSharedSizeScope="True"
+                ItemsSource="{Binding Rows}"
+                KeyboardNavigation.TabNavigation="Continue">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem" x:DataType="vm:RepoRowViewModel">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+                    </Style>
+                    <!--  略過的 repo 名稱變淡  -->
+                    <Style Selector="TextBlock.skipped">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RepoRowViewModel">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition SharedSizeGroup="RepoCategory" Width="Auto" />
+                                <ColumnDefinition SharedSizeGroup="RepoStatus" Width="Auto" />
+                                <ColumnDefinition SharedSizeGroup="RepoMute" Width="Auto" />
+                                <ColumnDefinition SharedSizeGroup="RepoForce" Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock
+                                    Classes.skipped="{Binding !IsMonitored}"
+                                    Text="{Binding FullName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding FullName}" />
+                                <TextBlock
+                                    Classes="caption"
+                                    IsVisible="{Binding HasReason}"
+                                    Text="{Binding ReasonText}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Margin="8,0,0,0" Classes="badge">
+                                <TextBlock Text="{Binding CategoryText}" />
+                            </Border>
+                            <Border Grid.Column="2" Margin="6,0,0,0" Classes="badge">
+                                <TextBlock Text="{Binding StatusText}" />
+                            </Border>
+                            <Button
+                                Grid.Column="3"
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="{Binding MuteAutomationName}"
+                                Classes="chip"
+                                Click="OnMuteClick">
+                                <TextBlock Text="{Binding MuteButtonText}" />
+                            </Button>
+                            <!--  不能強制納入時停用，原因用 tooltip 說明  -->
+                            <Button
+                                Grid.Column="4"
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                AutomationProperties.HelpText="{Binding ForceTooltip}"
+                                AutomationProperties.Name="{Binding ForceAutomationName}"
+                                Classes="chip"
+                                Click="OnForceClick"
+                                IsEnabled="{Binding CanToggleForce}"
+                                ToolTip.ShowOnDisabled="True"
+                                ToolTip.Tip="{Binding ForceTooltip}">
+                                <TextBlock Text="{Binding ForceButtonText}" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Classes="caption"
+                IsVisible="{Binding HasEmptyState}"
+                Text="{Binding EmptyText}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </Panel>
+    </Grid>
+</Window>
