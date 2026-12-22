@@ -23,6 +23,7 @@ pub mod single_instance;
 pub mod startup_manager;
 #[cfg(test)]
 mod test_desktop;
+pub mod tray_image;
 mod wide;
 pub mod win_http;
 pub mod window_handle;
