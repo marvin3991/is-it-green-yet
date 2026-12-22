@@ -38,6 +38,9 @@ internal sealed class ToastScriptsGolden : IGolden
         new("不足一毫秒", [Ok], null, ToastTone.Failure, TimeSpan.FromTicks(20_000_001), new Uri(RunUrl + "3")),
     ];
 
+    /// <summary>行最多的那一則：多出現幾次，每一種網址才都點得到。</summary>
+    private const int SummaryContent = 2;
+
     /// <summary>毫秒：不動、比最短停留短、剛好、超過。</summary>
     private static readonly int[] Advances = [0, 1, 400, 1000, 1999, 2000, 2001, 5000, 11_999, 12_000, 119_999, 200_000];
 
@@ -124,14 +127,15 @@ internal sealed class ToastScriptsGolden : IGolden
 
     private static (string Op, int Value) NextOperation(Random random, ToastWindow toast) => random.Next(100) switch
     {
-        < 22 => ("present", random.Next(Contents.Length)),
+        < 22 => ("present", random.Chance(0.4) ? SummaryContent : random.Next(Contents.Length)),
         < 45 => ("advance", random.Pick(Advances)),
         < 57 => (toast.IsVisible && toast.IsMouseOver ? "leave" : "enter", 0),
         < 60 => ("leave", 0),
         < 74 => ("click", 0),
         < 78 => ("press", 0),
         < 82 => ("release", 0),
-        < 95 => ("line", random.Next(Refused.Length + 1)),
+        // 偶爾點到不存在的行（內容剛換掉）。
+        < 95 => ("line", random.Next((toast.Lines?.Count ?? 0) + 1)),
         < 98 => ("close", 0),
         _ => ("wm_close", 0),
     };
