@@ -23,7 +23,22 @@ The script first runs the full unit test suite and produces no output if any tes
 | `IsItGreenYet.exe` | App | 3,645,440 bytes (about 3.48 MiB) | The [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) must be installed |
 | `IsItGreenYet-cli.exe` | [Command line](cli.md) | 3,342,348 bytes (about 3.19 MiB) | The .NET 10 Runtime must be installed (installing the .NET 10 Desktop Runtime covers this: the Desktop Runtime installer includes the .NET Runtime) |
 
-The sizes are from one build of version `0.4.1` (MiB = 1024² bytes) and change from build to build. Both are framework-dependent and don't include the .NET runtime; the first release has no self-contained builds, which differs from the specs (see [Deviations from the design specs](spec-deviations.md) (Traditional Chinese)). For the command that installs the runtime and the message you get when it's missing, see [System requirements](../README.md#system-requirements) in the README. `dist\` contains only these two files. The command line's `status --json` only reads the status written by the app, and the command line never calls the GitHub API itself, so `status --json` has to be used with the app running (see [Command line](cli.md)).
+The sizes are from one build of version `0.4.1` (MiB = 1024² bytes) and change from build to build. Both are framework-dependent and don't include the .NET runtime; releases have no self-contained builds, which differs from the specs (see [Deviations from the design specs](spec-deviations.md) (Traditional Chinese)). For your own use, you can [build self-contained executables](#self-contained-build-for-your-own-use). For the command that installs the runtime and the message you get when it's missing, see [System requirements](../README.md#system-requirements) in the README. `dist\` contains only these two files. The command line's `status --json` only reads the status written by the app, and the command line never calls the GitHub API itself, so `status --json` has to be used with the app running (see [Command line](cli.md)).
+
+## Self-contained build (for your own use)
+
+If you don't want to install the .NET runtime, you can bundle it into the exes:
+
+```powershell
+pwsh -File tools/publish.ps1 -SelfContained
+```
+
+- The file names stay the same; the sizes become about 152 MiB (app) and 73 MiB (command line). Memory use while running is about the same as the regular build.
+- At startup the app also extracts WPF's native DLLs: about 10 MiB per build in total, in the same place as `e_sqlite3.dll` in the [next section](#running-the-executables). Old ones aren't cleaned up automatically.
+- .NET security updates don't reach an exe that's already built: update the .NET SDK, build again, and replace the exe.
+- For your own use only; don't distribute it. The exes then contain the .NET and WPF runtimes, which [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) doesn't cover.
+- The app's new-version notification refers to the regular build on the Releases page, which needs the runtime.
+- It has only been run on a computer with .NET installed, where the app didn't load the installed runtime; it hasn't been tried on a computer without .NET.
 
 ## Running the executables
 
@@ -52,6 +67,7 @@ A computer with [Smart App Control](https://learn.microsoft.com/en-us/windows/ap
 | Parameter | Description |
 |---|---|
 | `-SkipTests` | Skip the unit tests (shows a warning) |
+| `-SelfContained` | Produce [self-contained](#self-contained-build-for-your-own-use) exes that include the .NET runtime, for your own use only |
 | `-OutputDirectory <path>` | Output folder; `dist\` by default. The whole folder is deleted and recreated (it doesn't go through the Recycle Bin), so it can't point to a drive root, the repo root, or a parent folder of the repo. If the path is a file, or the folder contains anything other than the two published files (including hidden files and subfolders; `-selfcontained` exes left over from older versions count too, so delete them by hand first), the script stops before running the tests, names the first item that doesn't match, and deletes nothing |
 
 ## Development commands

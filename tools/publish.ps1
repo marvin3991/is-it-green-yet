@@ -5,27 +5,38 @@
 
 .DESCRIPTION
     會先跑完整單元測試，測試沒過就不產生輸出，避免把壞掉的版本交出去；接著重新產生圖示，
-    最後一次輸出兩個相依框架（framework-dependent）的單一執行檔（第一版不發自封式，見 docs/spec-deviations.md）：
+    最後一次輸出兩個單一執行檔。預設是相依框架（framework-dependent），release 發的就是這一種（見 docs/spec-deviations.md）：
 
       IsItGreenYet.exe       App，目標電腦要已安裝 .NET 10 Desktop Runtime
       IsItGreenYet-cli.exe   命令列，要有 .NET 10 Runtime（裝了 .NET 10 Desktop Runtime 就有）
 
+    加 -SelfContained 改成自封式（self-contained）：檔名相同，.NET Runtime 包在 exe 裡，目標電腦不用安裝。只給自己用，不要散布：
+    exe 裡多了 .NET 與 WPF 的執行階段，THIRD-PARTY-NOTICES.md 沒有涵蓋，tools/check-release-exes.ps1 也不會通過。
+
     兩者都設 PublishSingleFile 與 IncludeNativeLibrariesForSelfExtract：需要的原生 DLL（SQLite 的
     e_sqlite3.dll）會包進 exe，只複製 exe 就能執行
-    （spec §18、第二階段 spec §10.7）。每一個先發行到各自的暫存資料夾，確認只產生一個 exe 後才複製進 dist\；
+    （spec §18、第二階段 spec §10.7）；自封式的 App 另外包進 WPF 的原生 DLL。每一個先發行到各自的暫存資料夾，確認只產生一個 exe 後才複製進 dist\；
     暫存資料夾用完就刪掉。
 
     -OutputDirectory 指定的資料夾會整個刪掉重建（不經過資源回收桶），所以它不能是磁碟根目錄、repo 根目錄或 repo 的上層資料夾；
     路徑是檔案，或資料夾裡有上面兩個 exe 以外的項目（包括隱藏檔與子資料夾，舊版留下的 -selfcontained exe 也算）時，
     跑測試之前就中止，什麼都不刪。
 
+.PARAMETER SelfContained
+    輸出自封式。不壓縮：壓縮之後 exe 比較小，但執行時多占約 85～90 MiB 記憶體（2026-12-22 實測，條件見 docs/development.md）。
+    .NET 的安全性更新不會套用到已經建好的 exe，要更新 SDK 之後重新執行這個腳本。
+
 .EXAMPLE
     pwsh -File tools/publish.ps1
+
+.EXAMPLE
+    pwsh -File tools/publish.ps1 -SelfContained
 #>
 
 [CmdletBinding()]
 param(
     [switch]$SkipTests,
+    [switch]$SelfContained,
     [ValidateNotNullOrEmpty()]
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\dist')
 )
@@ -38,11 +49,12 @@ $appName = 'IsItGreenYet'
 # Core 與 Cli 的測試、App 層的測試（WPF）；兩個都要過才發行。
 $testProjects = @('tests/IsItGreenYet.Core.Tests', 'tests/IsItGreenYet.App.Tests')
 $runtimeIdentifier = 'win-x64'
+$deployment = $SelfContained ? 'self-contained' : 'framework-dependent'
 
 # 兩個發行檔：暫存子資料夾名稱、專案、dotnet publish 產生的 exe 檔名（AssemblyName，也是在 dist\ 裡的檔名）。
 $variants = @(
-    [pscustomobject]@{ Name = 'app-framework-dependent'; Project = 'src/IsItGreenYet.App'; FileName = 'IsItGreenYet.exe' }
-    [pscustomobject]@{ Name = 'cli-framework-dependent'; Project = 'src/IsItGreenYet.Cli'; FileName = 'IsItGreenYet-cli.exe' }
+    [pscustomobject]@{ Name = "app-$deployment"; Project = 'src/IsItGreenYet.App'; FileName = 'IsItGreenYet.exe' }
+    [pscustomobject]@{ Name = "cli-$deployment"; Project = 'src/IsItGreenYet.Cli'; FileName = 'IsItGreenYet-cli.exe' }
 )
 
 # dist\ 不進版控；單一檔案超過 50 MiB 時另外提醒，避免被誤放進 git（GitHub 拒收超過 100 MiB 的單一檔案）。
@@ -147,7 +159,7 @@ try {
             'publish', $variant.Project,
             '-c', 'Release',
             '-r', $runtimeIdentifier,
-            '--self-contained', 'false',
+            '--self-contained', ($SelfContained ? 'true' : 'false'),
             '-o', $staging,
             '--nologo',
             '-p:PublishSingleFile=true',
@@ -180,7 +192,14 @@ try {
     $actualFiles | Format-Table -AutoSize -Property Name,
         @{ N = 'Bytes'; E = { $_.Length } },
         @{ N = 'MiB'; E = { [math]::Round($_.Length / 1MB, 1) } } | Out-Host
-    Write-Host "  $appName.exe 需要目標電腦已安裝 .NET 10 Desktop Runtime；$appName-cli.exe 需要 .NET 10 Runtime（裝了 Desktop Runtime 就有）。"
+    if ($SelfContained) {
+        Write-Host '  兩個 exe 都包含 .NET Runtime，目標電腦不用安裝。.NET 有安全性更新時，要更新 SDK 再重新建置。'
+        Write-Warning '自封式只給自己用，不要散布：THIRD-PARTY-NOTICES.md 沒有涵蓋 exe 裡的 .NET 與 WPF 執行階段。'
+    }
+    else {
+        Write-Host "  $appName.exe 需要目標電腦已安裝 .NET 10 Desktop Runtime；$appName-cli.exe 需要 .NET 10 Runtime（裝了 Desktop Runtime 就有）。"
+    }
+
     foreach ($file in $actualFiles | Where-Object { $_.Length -gt $largeFileWarningBytes }) {
         Write-Warning "$($file.Name) 超過 $($largeFileWarningBytes / 1MB) MiB（$([math]::Round($file.Length / 1MB, 1)) MiB）：不要放進 git；GitHub 單檔上限 100 MiB。"
     }
