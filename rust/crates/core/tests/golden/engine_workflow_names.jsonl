@@ -1,0 +1,468 @@
+{"name":null,"workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":null,"workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":null,"workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":null,"workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":null,"workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":null,"workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":null,"workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":null,"workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":null,"workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":null,"workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":null,"workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":null,"workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":null,"workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":" ","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":" ","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":" ","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" ","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":" ","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":" ","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":" ","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":" ","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":" ","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":" ","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":" ","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":" ","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\t","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\t","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"\t","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\t","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\t","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"\t","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"\t","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\t","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\t","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"\t","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"\t","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\t","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"\t","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\u3000","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"\u3000","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"\u3000","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"\u3000","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\u3000","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"\u3000","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"\u3000","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u3000","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"\u3000","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"\u00A0","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"\u00A0","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u00A0","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"\u00A0","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\u0085","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"\u0085","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u0085","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"\u0085","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"\u0085","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\u0085","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"\u0085","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"\u0085","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u0085","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"\u0085","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\u2028","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"\u2028","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u2028","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"\u2028","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"\u2028","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\u2028","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"\u2028","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"\u2028","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"\u2028","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"CI"}
+{"name":"\u2028","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":"​","workflows":[],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"​","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"​"}
+{"name":"\uFEFF","workflows":[],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"\uFEFF","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"\uFEFF"}
+{"name":"᠎","workflows":[],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":"᠎","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"᠎"}
+{"name":" x ","workflows":[],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":" x ","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":" x "}
+{"name":"\u3000中文\u3000","workflows":[],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"\u3000中文\u3000","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"\u3000中文\u3000"}
+{"name":"{0}","workflows":[],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{0}","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"{0}"}
+{"name":"{","workflows":[],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"{","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"{"}
+{"name":"}{1}","workflows":[],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"}{1}","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"}{1}"}
+{"name":"\uD83D\uDE80","workflows":[],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"\uD83D\uDE80","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"\uD83D\uDE80"}
+{"name":"é","workflows":[],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"é","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"é"}
+{"name":"a\u0000b","workflows":[],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":" "}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\t"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u3000"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u00A0"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u0085"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u2028"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"​"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\uFEFF"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"᠎"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":" x "}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u3000中文\u3000"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"{0}"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"{"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"}{1}"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\uD83D\uDE80"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"é"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"a\u0000b"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":8,"name":"Lint"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":8,"name":"Lint"},{"id":7,"name":"CI"},{"id":7,"name":"後來的"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":"a\u0000b","workflows":[{"id":7,"name":"\u3000"},{"id":7,"name":"CI"}],"path":".github/workflows/ci.yml","expected":"a\u0000b"}
+{"name":null,"workflows":[],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[],"path":"ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[],"path":"","expected":""}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"","expected":""}
+{"name":null,"workflows":[],"path":" ","expected":" "}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":" ","expected":" "}
+{"name":null,"workflows":[],"path":"/","expected":""}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"/","expected":""}
+{"name":null,"workflows":[],"path":"dir/","expected":""}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"dir/","expected":""}
+{"name":null,"workflows":[],"path":"dir\\","expected":""}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"dir\\","expected":""}
+{"name":null,"workflows":[],"path":"a\\b.yml","expected":"b.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"a\\b.yml","expected":"b.yml"}
+{"name":null,"workflows":[],"path":"a/b\\c.yml","expected":"c.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"a/b\\c.yml","expected":"c.yml"}
+{"name":null,"workflows":[],"path":"a\\b/c.yml","expected":"c.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"a\\b/c.yml","expected":"c.yml"}
+{"name":null,"workflows":[],"path":"C:ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"C:ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[],"path":"c:ci.yml","expected":"ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"c:ci.yml","expected":"ci.yml"}
+{"name":null,"workflows":[],"path":"C:","expected":""}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"C:","expected":""}
+{"name":null,"workflows":[],"path":"C:/x/y.yml","expected":"y.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"C:/x/y.yml","expected":"y.yml"}
+{"name":null,"workflows":[],"path":"C:\\x\\y.yml","expected":"y.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"C:\\x\\y.yml","expected":"y.yml"}
+{"name":null,"workflows":[],"path":"1:y","expected":"1:y"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"1:y","expected":"1:y"}
+{"name":null,"workflows":[],"path":"é:y","expected":"é:y"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"é:y","expected":"é:y"}
+{"name":null,"workflows":[],"path":"x:y:z","expected":"y:z"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"x:y:z","expected":"y:z"}
+{"name":null,"workflows":[],"path":"dir/C:ci.yml","expected":"C:ci.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"dir/C:ci.yml","expected":"C:ci.yml"}
+{"name":null,"workflows":[],"path":".github/workflows/ci.yml@refs/heads/main","expected":"main"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":".github/workflows/ci.yml@refs/heads/main","expected":"main"}
+{"name":null,"workflows":[],"path":"dynamic/github-code-scanning/codeql","expected":"codeql"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"dynamic/github-code-scanning/codeql","expected":"codeql"}
+{"name":null,"workflows":[],"path":"工作流程/建置.yml","expected":"建置.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"工作流程/建置.yml","expected":"建置.yml"}
+{"name":null,"workflows":[],"path":"\uD83D\uDE80/\uD83D\uDE80.yml","expected":"\uD83D\uDE80.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"\uD83D\uDE80/\uD83D\uDE80.yml","expected":"\uD83D\uDE80.yml"}
+{"name":null,"workflows":[],"path":".github/workflows/\u3000","expected":"\u3000"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":".github/workflows/\u3000","expected":"\u3000"}
+{"name":null,"workflows":[],"path":"a／b.yml","expected":"a／b.yml"}
+{"name":" ","workflows":[{"id":7,"name":""}],"path":"a／b.yml","expected":"a／b.yml"}

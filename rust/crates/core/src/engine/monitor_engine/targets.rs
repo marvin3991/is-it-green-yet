@@ -1365,3 +1365,73 @@ pub(super) fn workflow_display_name(run: &RunInfo, workflows: &[WorkflowInfo]) -
         .or_else(|| listed().filter(|name| !is_blank(name)).cloned())
         .unwrap_or_else(|| file_name(&run.path).to_owned())
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::workflow_display_name;
+    use crate::models::{RunInfo, WorkflowInfo};
+    use crate::time::DateTimeOffset;
+
+    /// 清單裡的這一筆才是 run 的 workflow（golden 資料的約定）。
+    const WORKFLOW_ID: i64 = 7;
+
+    fn run(name: Option<&str>, path: &str) -> RunInfo {
+        RunInfo {
+            id: 1,
+            repo_id: 100,
+            workflow_id: WORKFLOW_ID,
+            workflow_name: name.map(str::to_owned),
+            path: path.to_owned(),
+            run_number: 1,
+            run_attempt: 1,
+            display_title: String::new(),
+            event: "push".to_owned(),
+            status: None,
+            conclusion: None,
+            head_branch: None,
+            head_sha: String::new(),
+            head_repo_id: 100,
+            head_repo_full_name: None,
+            head_repo_html_url: None,
+            actor_id: None,
+            actor_login: None,
+            triggering_actor_login: None,
+            pull_request_numbers: Vec::new(),
+            run_started_at: None,
+            created_at: DateTimeOffset::MIN,
+            updated_at: DateTimeOffset::MIN,
+            html_url: String::new(),
+        }
+    }
+
+    fn workflow(entry: &Value) -> WorkflowInfo {
+        WorkflowInfo {
+            repo_id: 100,
+            id: entry["id"].as_i64().unwrap(),
+            name: entry["name"].as_str().unwrap().to_owned(),
+            path: String::new(),
+            state: "active".to_owned(),
+            html_url: String::new(),
+        }
+    }
+
+    /// 這個函式是私有的，所以比對放在這裡，不在 tests/engine/golden。資料由 `rust/tools/golden` 產生。
+    #[test]
+    fn workflow名稱的退回規則和csharp版相同() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/engine_workflow_names.jsonl");
+        let text = std::fs::read_to_string(path).expect("golden file");
+        let mut differences = Vec::new();
+        for line in text.lines() {
+            let expected: Value = serde_json::from_str(line).expect("golden line");
+            let workflows: Vec<_> = expected["workflows"].as_array().unwrap().iter().map(workflow).collect();
+            let run = run(expected["name"].as_str(), expected["path"].as_str().unwrap());
+            let actual = workflow_display_name(&run, &workflows);
+            if expected["expected"] != actual.as_str() {
+                differences.push(format!("{line}: got {actual:?}"));
+            }
+        }
+        assert!(!text.is_empty() && differences.is_empty(), "{}", differences.join("\n"));
+    }
+}
