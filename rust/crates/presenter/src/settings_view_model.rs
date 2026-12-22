@@ -816,7 +816,9 @@ impl SettingsViewModel {
     /// 寫 error.log。error.log 的遮罩只認得 GitHub token 的樣式，不認得還沒存的 PAT：
     /// 錯誤訊息裡夾著它時只寫種類名稱（spec §13.4）。
     fn log_error(&self, context: &str, error: &CoreError, secret: Option<&PatText>) {
-        let leaks = |error: &CoreError| secret.is_some_and(|secret| error.to_string().contains(secret.as_str()));
+        let leaks = |error: &CoreError| {
+            secret.is_some_and(|secret| PatText::new(error.to_string()).as_str().contains(secret.as_str()))
+        };
         if std::iter::successors(Some(error), |error| error.inner()).any(leaks) {
             self.deps.error_log.write_message(context, error.type_name());
         } else {
@@ -931,8 +933,8 @@ pub enum SettingsEffect {
 
 /// 一個開著的設定頁。同時只有一個；已經開著時再叫一次，只把開著的那一個叫到前景。
 ///
-/// 和 C# 版一樣，C# 的 `Clear()` 都是 UI 的輸入框自己清：這裡只說什麼時候清（[`SettingsEffect::ClearPatBox`]），
-/// 按下「儲存」與視窗關閉時也一定要清。
+/// PAT 的明文留在 UI 的輸入框裡，這裡只說什麼時候清空它：[`SettingsEffect::ClearPatBox`]、按下「儲存」時
+/// （[`Self::save`] 的 `take_pat`），以及視窗關閉時。
 pub struct SettingsWindow {
     view_model: SettingsViewModel,
     engine: Arc<EngineFeed>,

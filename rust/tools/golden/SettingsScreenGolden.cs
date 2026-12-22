@@ -15,7 +15,11 @@ using IsItGreenYet.Core.Tracking;
 
 namespace IsItGreenYet.Golden;
 
-/// <summary>畫面的比對共用：每一步只寫出和上一步不同的屬性，檔案才不會太大。</summary>
+/// <summary>
+/// 設定頁與 repo 管理頁的比對共用：每一步只寫出和上一步不同的屬性，檔案才不會太大。
+/// 資料在 presenter 的資料夾：<c>dotnet run --project rust/tools/golden -c Release -- rust/crates/presenter/tests/golden
+/// settings_screen repos_screen settings_digit_normalization</c>。
+/// </summary>
 internal static class ScreenDump
 {
     /// <summary>每一個公開的純值屬性；ViewModel 之後加了屬性，比對會因為多出來的名稱而失敗，不會漏掉。</summary>
