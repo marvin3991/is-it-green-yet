@@ -530,15 +530,29 @@ async fn 連線失敗回NetworkError() {
 
 #[tokio::test]
 async fn 讀取body時斷線回NetworkError() {
-    let reply = json(200, r#"[{"id":1}"#, &[("ETag", "\"x\"")]).then_fails("connection reset");
+    let reply = json(200, r#"[{"id":1}"#, &[("ETag", "\"x\"")]).then_fails("ResponseEnded");
     let setup = Setup::new(FakeHttp::new(move |_| Ok(reply.clone())));
 
     let result = get_items(&setup, RUNS_PATH).await;
 
     assert_eq!(ApiOutcome::NetworkError, result.outcome);
     assert_eq!(200, result.status_code);
+    assert_eq!(Some("連線失敗（ResponseEnded）"), result.message.as_deref());
     assert_eq!(None, result.cache_entry);
     assert_eq!(1, setup.api_log().len());
+}
+
+#[tokio::test]
+async fn log下載到一半斷線回NetworkError而且不回部分內容() {
+    let setup = Setup::new(job_log(Reply::status(200).body("a\nb\n").then_fails("ResponseEnded")));
+
+    let (result, lines) = log_tail(&setup, 200).await;
+
+    assert_eq!(ApiOutcome::NetworkError, result.outcome);
+    assert_eq!(200, result.status_code);
+    assert_eq!(Some("連線中斷"), result.message.as_deref());
+    assert!(lines.is_empty());
+    assert_eq!(2, setup.api_log().len());
 }
 
 #[tokio::test]

@@ -327,6 +327,36 @@
 {"endpoint":"release","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
 {"endpoint":"user","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"NotFound","statusCode":404,"message":"b"},"status":404}
 {"endpoint":"cancel","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"b","writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh/yJ9","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh/yJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh5LgifQ==","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh5LgifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh7aCAIn0=","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh7aCAIn0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iv8ifQ==","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iv8ifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6IuS4In0=","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6IuS4In0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iu2ggCJ9","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iu2ggCJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwiev8iOjF9","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwiev8iOjF9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieuS4IjoxfQ==","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieuS4IjoxfQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieu2ggCI6MX0=","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieu2ggCI6MX0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"/3siaWQiOjEsImxvZ2luIjoiYSJ9","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"/3siaWQiOjEsImxvZ2luIjoiYSJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"5Lh7ImlkIjoxLCJsb2dpbiI6ImEifQ==","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"5Lh7ImlkIjoxLCJsb2dpbiI6ImEifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"7aCAeyJpZCI6MSwibG9naW4iOiJhIn0=","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"7aCAeyJpZCI6MSwibG9naW4iOiJhIn0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibf8ifQ==","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibf8ifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibeS4In0=","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibeS4In0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibe2ggCJ9","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibe2ggCJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
 {"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
 {"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"}}
 {"endpoint":"log","body":"{}","result":{"outcome":"Ok"}}

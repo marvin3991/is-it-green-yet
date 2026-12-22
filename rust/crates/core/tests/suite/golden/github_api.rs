@@ -13,7 +13,7 @@ use iigy_core::time::DateTimeOffset;
 use iigy_test_support::{FakeHttp, ManualClock, Reply};
 use serde_json::{Map, Value, json};
 
-use super::{assert_same, lines};
+use super::{assert_same, decode_base64, lines};
 
 const DEFAULT_STATUS: u16 = 200;
 
@@ -48,23 +48,33 @@ async fn 時間的寫法和dotnet版的結果相同() {
 /// 解析時間的函式不公開，經過 job 的 started_at（格式不對時是 `None`）取得結果。
 async fn api_time(text: &str) -> Option<DateTimeOffset> {
     let body = json!({ "jobs": [{ "id": 1, "name": "n", "status": "s", "started_at": text }] }).to_string();
-    let api = api(DEFAULT_STATUS, &[], &body);
+    let api = api(DEFAULT_STATUS, &[], body.as_bytes());
     let jobs = api.get_jobs(None, &repo(), 1, &Cancel::none()).await.unwrap().value.unwrap();
     jobs[0].started_at
 }
 
-/// serde_json 把 `-0` 讀成小數，整數欄位因此不接受；.NET 當成 0。GitHub 的 id 與數量不會是 `-0`。
-const NEGATIVE_ZERO: &str = r#"{"id":-0,"login":"a"}"#;
+/// JSON 函式庫不同造成的差異，C# 版接受、Rust 版當成 JSON 格式錯誤；GitHub 的回應不會有這些內容。
+fn is_stricter_json(case: &Value) -> bool {
+    /// serde_json 把 `-0` 讀成小數，整數欄位因此不接受；.NET 當成 0。
+    const NEGATIVE_ZERO: &str = r#"{"id":-0,"login":"a"}"#;
+    /// 不認得的欄位，名稱不是合法的 UTF-8；.NET 照樣略過。
+    const INVALID_NAME_PREFIX: &[u8] = br#"{"id":1,"login":"a","z"#;
+
+    let invalid_name = |bytes: &str| {
+        decode_base64(bytes).strip_prefix(INVALID_NAME_PREFIX).is_some_and(|rest| rest.first() != Some(&b'"'))
+    };
+    case["endpoint"] == "user"
+        && case["status"].is_null()
+        && (case["body"] == NEGATIVE_ZERO || case["bytes"].as_str().is_some_and(invalid_name))
+}
 
 async fn compare(name: &str) {
     let mut differences = Vec::new();
     for case in lines(name) {
         let actual = Value::Object(run_case(&case).await);
-        let expected = match case["body"].as_str().unwrap() {
-            NEGATIVE_ZERO if case["endpoint"] == "user" && case["status"].is_null() => {
-                json!({ "outcome": "ParseError", "message": "JSON 格式錯誤" })
-            }
-            _ => case["result"].clone(),
+        let expected = match is_stricter_json(&case) {
+            true => json!({ "outcome": "ParseError", "message": "JSON 格式錯誤" }),
+            false => case["result"].clone(),
         };
         if actual != expected {
             differences.push(format!("{case}\n   Rust {actual}"));
@@ -81,7 +91,7 @@ impl HttpCacheStore for NoCache {
     }
 }
 
-fn api(status: u16, headers: &[(String, String)], body: &str) -> GitHubApi {
+fn api(status: u16, headers: &[(String, String)], body: &[u8]) -> GitHubApi {
     let reply = headers.iter().fold(Reply::status(status).body(body), |reply, (name, value)| reply.header(name, value));
     let clock = ManualClock::new(DateTimeOffset::from_unix_seconds(0).unwrap());
     let log = Arc::new(ApiLog::new("", Arc::new(SecretRedactor::new()), clock.clone()));
@@ -112,7 +122,11 @@ async fn run_case(case: &Value) -> Map<String, Value> {
     const TAIL_LINES: i32 = 5;
     let status = case["status"].as_u64().map_or(DEFAULT_STATUS, |status| u16::try_from(status).unwrap());
     let headers: Vec<(String, String)> = serde_json::from_value(case["headers"].clone()).unwrap_or_default();
-    let api = api(status, &headers, case["body"].as_str().unwrap());
+    let body = match case["body"].as_str() {
+        Some(body) => body.as_bytes().to_vec(),
+        None => decode_base64(case["bytes"].as_str().unwrap()),
+    };
+    let api = api(status, &headers, &body);
     let repo = repo();
     let none = Cancel::none();
     match case["endpoint"].as_str().unwrap() {
