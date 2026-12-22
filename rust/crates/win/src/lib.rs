@@ -10,6 +10,7 @@
 #![cfg(windows)]
 
 pub mod app_probe;
+pub mod clipboard;
 pub mod clock;
 pub mod credential_store;
 pub mod display;
@@ -17,8 +18,11 @@ pub mod display_language;
 pub mod folders;
 pub mod hidden_window;
 pub mod instance_names;
+pub mod message_box;
 pub mod os_error;
+pub mod popup_menu;
 pub mod process_runner;
+pub mod shell;
 pub mod single_instance;
 pub mod startup_manager;
 #[cfg(test)]
