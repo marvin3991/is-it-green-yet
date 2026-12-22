@@ -8,5 +8,6 @@ mod logging;
 mod notifications;
 mod polling;
 mod smoke;
+mod time;
 mod tracking;
 mod updates;
