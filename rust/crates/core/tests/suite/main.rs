@@ -1,4 +1,11 @@
+mod discovery;
+mod display;
+mod filtering;
 mod github;
 mod golden;
 mod logging;
+mod notifications;
+mod polling;
 mod smoke;
+mod tracking;
+mod updates;
