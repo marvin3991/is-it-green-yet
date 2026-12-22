@@ -174,7 +174,7 @@ public sealed class SingleInstanceTests : IDisposable
     public void Dispose() => _workspace.Dispose();
 
     [Fact]
-    public async Task 第二份拿不到鎖_通知第一份之後可以再通知一次()
+    public async Task 第二份拿不到鎖_可以連續通知第一份()
     {
         using var first = SingleInstance.TryAcquire(_workspace.Root);
         Assert.NotNull(first);
@@ -184,7 +184,10 @@ public sealed class SingleInstanceTests : IDisposable
         first.ActivationRequested += () => activated.Release();
         var errors = new List<Exception>();
         first.StartListening((_, ex) => errors.Add(ex));
-        for (var round = 0; round < 2; round++)
+
+        // 一個接一個、不等待：上一個連線還在關閉時也要通知得到。
+        const int Rounds = 10;
+        for (var round = 0; round < Rounds; round++)
         {
             Assert.True(await SingleInstance.RequestActivationAsync(_workspace.Root));
             Assert.True(await activated.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));

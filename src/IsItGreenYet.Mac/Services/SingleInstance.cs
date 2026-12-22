@@ -23,6 +23,9 @@ internal sealed class SingleInstance : IDisposable
     /// <summary>第二份等第一份回應的時間：第一份可能剛啟動、還沒開始聽。</summary>
     private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(3);
 
+    /// <summary>連線中斷後隔多久再連一次。</summary>
+    private static readonly TimeSpan ReconnectDelay = TimeSpan.FromMilliseconds(50);
+
     private static readonly byte[] Acknowledgement = [1];
 
     /// <summary>監聽出錯（例如暫存資料夾被清掉）時隔多久再試，不會一直空轉。</summary>
@@ -70,14 +73,34 @@ internal sealed class SingleInstance : IDisposable
         using var timeout = new CancellationTokenSource(ResponseTimeout);
         try
         {
+            while (!await TryRequestActivationAsync(rootDirectory, timeout.Token).ConfigureAwait(false))
+            {
+                await Task.Delay(ReconnectDelay, timeout.Token).ConfigureAwait(false);
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 連一次。沒收到回覆就斷線時回 false：對方剛回覆完上一個通知、正在換下一個連線，這時連上的是快關掉的那一個，要再連一次。
+    /// </summary>
+    private static async Task<bool> TryRequestActivationAsync(string rootDirectory, CancellationToken ct)
+    {
+        try
+        {
             await using var client = new NamedPipeClientStream(
                 ".", PipeName(rootDirectory), PipeDirection.In, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-            await client.ConnectAsync(timeout.Token).ConfigureAwait(false);
+            await client.ConnectAsync(ct).ConfigureAwait(false);
 
             // 等到回覆才斷線：對方接受連線時要查這一端的使用者，太早斷線會查不到。
-            return await client.ReadAsync(new byte[Acknowledgement.Length], timeout.Token).ConfigureAwait(false) > 0;
+            return await client.ReadAsync(new byte[Acknowledgement.Length], ct).ConfigureAwait(false) > 0;
         }
-        catch (Exception ex) when (ex is IOException or OperationCanceledException or UnauthorizedAccessException)
+        catch (IOException)
         {
             return false;
         }

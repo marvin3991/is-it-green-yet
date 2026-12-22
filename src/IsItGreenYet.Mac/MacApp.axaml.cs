@@ -48,7 +48,11 @@ public partial class MacApp : Application
         var time = TimeProvider.System;
         var startedAt = time.GetUtcNow();
         var displayCulture = CultureInfo.CurrentUICulture;
-        _paths = AppPaths.Default;
+
+        // 不檢查資料夾在不在：預設的檢查在 ~/Library/Application Support 不存在時回空字串，資料會寫到目前的資料夾。
+        _paths = new AppPaths(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+            AppPaths.FolderName));
         var settingsStore = new SettingsService(_paths.SettingsPath, displayCulture);
         Loc.Instance.Apply(settingsStore.PeekLanguage());
 
