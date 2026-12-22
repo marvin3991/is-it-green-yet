@@ -3,6 +3,7 @@
 mod action_rules;
 mod engine_text;
 mod poll_scheduler;
+mod snapshot;
 
 use serde_json::Value;
 
