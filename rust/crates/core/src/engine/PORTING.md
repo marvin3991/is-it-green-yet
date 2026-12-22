@@ -8,7 +8,7 @@
 | 在哪裡 | 內容 |
 |---|---|
 | `monitor_engine/mod.rs` | `new`、`start`、`run_once`、`dispose`、`run_loop`、`step`、`step_body`、`wait_for_wake`、`tick`、`post`、`raise`、`report_unexpected`、`remaining`、`recovery_waiting`、`is_stopping` |
-| `state.rs` | 87 個步驟專用欄位（`StepState`）、共用狀態（`SharedState`）、所有巢狀型別，以及只看記憶體的查詢（`is_monitored`、`state_of`、`is_held`、`retry_interval`、`post_action_run_ids`…） |
+| `state.rs` | 所有步驟專用的狀態（`StepState`，88 個欄位，含排程器、通知的規劃與佇列）、共用狀態（`SharedState`）、所有巢狀型別，以及只看記憶體的查詢（`is_monitored`、`state_of`、`is_held`、`retry_interval`、`post_action_run_ids`…） |
 | `monitor_engine/state.rs` | `data`（C# 的 `Data` 加 `TrackingInput`）、`evaluate_keys`、`publish_repo_lookup`、`runs_cache_key`、`repo_cache_prefixes` |
 | 送出請求的範例 | 輪詢：`targets.rs` 的 `startup_rate_limit`；使用者操作：`user_actions.rs` 的 `download_log` |
 | 接例外的範例 | `requests.rs` 的 `on_unauthorized`、`refuse_token` |
@@ -118,7 +118,7 @@ C# 用 `.ToList()` 的地方本來就是同一個原因。
 - `set_watched` 對每一個有這筆 run 的監看中 repo 都要跑 `ensure_run_details`。
 
 ### status.rs ← MonitorEngine.Status.cs（76–114、160–177、206–285、293–401）
-- 比較用的 `snapshot_at` 是 `DateTimeOffset::MIN`，不可以用現在的時間。
+- 序列化用 `status::status_json::serialize(&payload)`。比較用的 `snapshot_at` 是 `DateTimeOffset::MIN`，不可以用現在的時間。
 - `on_cli_refresh`、`start_cli_refresh` 失敗時也要讓 done 追上 started，錯誤照常往外傳。
 - `write_status` 損毀以外的錯誤只寫 error.log，不跳橫幅。
 
