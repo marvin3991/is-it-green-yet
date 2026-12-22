@@ -202,6 +202,17 @@ fn 關掉之後再顯示一律計時() {
 }
 
 #[test]
+fn 剛顯示時不管滑鼠在哪裡都計時() {
+    // 視窗還藏著，UI 層就說滑鼠在它上面（C# 版的 IsMouseOver 也可能是隱藏前的舊值）。
+    let mut h = Harness::new();
+    h.toast.pointer_entered();
+
+    h.toast.present(single(5));
+
+    assert_eq!(h.toast.next_tick(), Some(TimeSpan::from_secs(5)));
+}
+
+#[test]
 fn 單筆點空白處開那筆run_開起來才關掉() {
     let mut h = Harness::showing(single(12));
 
