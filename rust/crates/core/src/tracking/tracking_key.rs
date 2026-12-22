@@ -1,4 +1,4 @@
-//! Tracking/TrackingKey.cs.
+//! 追蹤鍵與判定的輸入、結果（Tracking/TrackingKey.cs）。
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -6,13 +6,14 @@ use std::sync::Arc;
 use crate::models::{PullRequestInfo, RepoInfo, RunAttemptRecord, RunCategory, RunInfo, WorkflowInfo};
 use crate::time::DateTimeOffset;
 
+/// 追蹤鍵的來源（spec §7.2 規則 1、2）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum KeyKind {
     DefaultBranch,
     PullRequestBranch,
 }
 
-/// Runs of the same workflow, source repo and branch share one key.
+/// 同一個 workflow、同一個來源 repo、同一個分支上的 run 共用一個鍵。
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TrackingKey {
     pub repo_id: i64,
@@ -21,7 +22,8 @@ pub struct TrackingKey {
     pub head_branch: String,
 }
 
-/// `last_decisive` is only ever Success, Failure or None.
+/// 一個追蹤鍵的判定結果。
+/// `pending` 是 spec 的 keyPending；`last_decisive` 只會是 `Success`、`Failure` 或 `None`。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyEvaluation {
     pub key: TrackingKey,
@@ -34,7 +36,8 @@ pub struct KeyEvaluation {
     pub failing: bool,
 }
 
-/// `open_pull_requests` is None when PR tracking is off (no permission).
+/// 判定一個 repo 的追蹤鍵所需的全部資料。
+/// `open_pull_requests` 是 `None` 代表 PR 追蹤停用（例如沒有 Pull requests 權限），只產生預設分支鍵。
 #[derive(Clone, Debug)]
 pub struct RepoTrackingInput {
     pub repo: RepoInfo,

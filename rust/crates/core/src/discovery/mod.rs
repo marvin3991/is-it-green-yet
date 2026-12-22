@@ -1,4 +1,11 @@
-//! 哪些 repo 要監看（Discovery/RepoDiscovery.cs；spec §5）。
+//! 哪些 repo 要監看（Discovery/RepoDiscovery.cs；spec §5）。這裡是共用的型別，規則在 [`repo_discovery`]。
+
+pub mod repo_discovery;
+
+pub use repo_discovery::{
+    ListingRoundResult, classify, evaluate_listing, merge, needs_collaborator_list, skip_reason_text,
+    skip_reason_text_in,
+};
 
 /// spec §5.2 的略過原因，順序即判斷順序。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
