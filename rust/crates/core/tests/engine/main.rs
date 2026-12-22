@@ -4,4 +4,5 @@ mod action_rules;
 mod engine_text;
 mod fakes;
 mod golden;
+mod harness;
 mod poll_scheduler;
