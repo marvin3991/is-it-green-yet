@@ -29,11 +29,11 @@ fn write(effect: Option<MainEffect>) -> ClipboardWrite {
 }
 
 fn copy_run_url(world: &mut World) -> ClipboardWrite {
-    write(world.main.run_command(&mut world.host, RunCommand::CopyRunUrl))
+    write(world.main.run_command(&world.host, RunCommand::CopyRunUrl))
 }
 
 fn copy_failed_log(world: &mut World) -> CopyFailedLogRequest {
-    match world.main.run_command(&mut world.host, RunCommand::CopyFailedLog) {
+    match world.main.run_command(&world.host, RunCommand::CopyFailedLog) {
         Some(MainEffect::CopyFailedLog(request)) => request,
         other => panic!("{other:?}"),
     }

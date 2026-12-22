@@ -36,9 +36,9 @@ fn 新的快照不會讓計時器重新起算() {
 #[test]
 fn 隱藏時沒有計時器() {
     let mut world = World::showing(snapshot(vec![in_progress(1)]));
-    world.main.set_visible(&mut world.host, false);
+    world.main.set_visible(&world.host, false);
     assert_eq!(world.main.next_tick(), None);
-    world.main.set_visible(&mut world.host, true);
+    world.main.set_visible(&world.host, true);
     assert_eq!(world.main.next_tick(), Some(tuning::ELAPSED_REFRESH));
 }
 
@@ -85,7 +85,7 @@ fn 新的訊息換掉舊的() {
 fn 隱藏期間訊息條照樣到期() {
     let mut world = World::new();
     world.main.show_message("hello");
-    world.main.set_visible(&mut world.host, false);
+    world.main.set_visible(&world.host, false);
     assert_eq!(world.main.next_tick(), Some(SNACKBAR_DURATION));
     world.advance(SNACKBAR_DURATION);
     assert_eq!(world.main.next_tick(), None);

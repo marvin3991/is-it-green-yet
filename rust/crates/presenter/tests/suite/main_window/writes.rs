@@ -19,7 +19,7 @@ fn retried() -> RunRow {
 fn click(world: &mut World, action: WriteAction) -> ConfirmText {
     world.main.open_run_menu(1);
     world.main.close_run_menu();
-    match world.main.run_command(&mut world.host, RunCommand::Write(action)) {
+    match world.main.run_command(&world.host, RunCommand::Write(action)) {
         Some(MainEffect::ShowConfirm(text)) => text,
         other => panic!("{other:?}"),
     }

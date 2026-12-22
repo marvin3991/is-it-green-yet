@@ -117,7 +117,7 @@ impl World {
         let (placement, _) = MainWindowPlacement::restore(&host.settings.window, &screens, 1.0);
         let main = MainWindow::new(&host.settings, None, placement, clock.clone());
         let mut world = Self { clock, host, main };
-        world.main.set_visible(&mut world.host, true);
+        world.main.set_visible(&world.host, true);
         world
     }
 
@@ -129,7 +129,7 @@ impl World {
     }
 
     pub fn apply(&mut self, snapshot: MonitorSnapshot) {
-        self.main.on_snapshot(&mut self.host, Arc::new(snapshot));
+        self.main.on_snapshot(&self.host, Arc::new(snapshot));
     }
 
     pub fn view(&self) -> MainView {

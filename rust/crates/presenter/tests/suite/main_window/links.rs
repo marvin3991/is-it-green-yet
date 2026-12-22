@@ -25,7 +25,7 @@ fn 列上的連結各開到自己的頁面() {
         (RowPart::Trigger, "https://github.com/octo-org/sample-app/commit/dcf27ad4e5f60718293a4b5c6d7e8f9012345678"),
         (RowPart::Branch, "https://github.com/octo-org/sample-app/tree/main"),
     ] {
-        assert_eq!(opened(world.main.open_row_link(&mut world.host, 1, part)), expected);
+        assert_eq!(opened(world.main.open_row_link(&world.host, 1, part)), expected);
     }
 }
 
@@ -34,7 +34,7 @@ fn 不可點的觸發說明沒有連結() {
     let scheduled = row(RunInfo { event: "schedule".into(), ..run(1, "completed", Some("success")) });
     let mut world = World::showing(snapshot(vec![scheduled]));
     assert_eq!((world.row(1).trigger_text.as_str(), world.row(1).trigger_link.is_none()), ("排程", true));
-    assert!(world.main.open_row_link(&mut world.host, 1, RowPart::Trigger).is_none());
+    assert!(world.main.open_row_link(&world.host, 1, RowPart::Trigger).is_none());
     assert_eq!(world.snackbar(), None);
 }
 
@@ -49,7 +49,7 @@ fn 不知道來源網址的fork分支不能點() {
     let mut world = World::showing(snapshot(vec![row(fork)]));
     let shown = world.row(1);
     assert_eq!((shown.branch_text.as_str(), shown.branch_link.is_none()), ("bob:main", true));
-    assert!(world.main.open_row_link(&mut world.host, 1, RowPart::Branch).is_none());
+    assert!(world.main.open_row_link(&world.host, 1, RowPart::Branch).is_none());
 }
 
 /// spec §10.7：API 資料不應被當成任意網址開啟。
@@ -64,7 +64,7 @@ fn 不是github的網址不開啟並寫記錄() {
     ] {
         let bad = row(RunInfo { html_url: url.into(), ..run(1, "completed", Some("success")) });
         let mut world = World::showing(snapshot(vec![bad]));
-        assert!(world.main.open_run(&mut world.host, 1).is_none(), "{url}");
+        assert!(world.main.open_run(&world.host, 1).is_none(), "{url}");
         assert_eq!(world.snackbar().as_deref(), Some("這個連結不是 https://github.com/ 的網址，沒有開啟。"));
         let log = world.host.error_log_text();
         assert!(log.contains("開啟連結") && log.contains(written), "{url}: {log}");
@@ -77,7 +77,7 @@ fn repo網址解析不了時連結還在但不會開啟() {
     let broken = Arc::new(RepoInfo { html_url: String::new(), ..repo() });
     let mut world = World::showing(snapshot(vec![RunRow { repo: broken, ..succeeded(1) }]));
     for part in [RowPart::Repo, RowPart::Trigger, RowPart::Branch] {
-        assert!(world.main.open_row_link(&mut world.host, 1, part).is_none());
+        assert!(world.main.open_row_link(&world.host, 1, part).is_none());
         assert!(world.snackbar().is_some(), "{part:?}");
     }
 }
@@ -103,7 +103,7 @@ fn 選單的開啟項目() {
         (RunCommand::OpenPullRequest, "pull/17"),
         (RunCommand::OpenCommit, "commit/dcf27ad4e5f60718293a4b5c6d7e8f9012345678"),
     ] {
-        let uri = opened(world.main.run_command(&mut world.host, command));
+        let uri = opened(world.main.run_command(&world.host, command));
         assert_eq!(uri, format!("https://github.com/octo-org/sample-app/{expected}"));
     }
 }
@@ -111,8 +111,8 @@ fn 選單的開啟項目() {
 #[test]
 fn 已經不在畫面上的列點了不做事() {
     let mut world = World::showing(snapshot(vec![succeeded(1)]));
-    assert!(world.main.open_run(&mut world.host, 9).is_none());
-    assert!(world.main.open_row_link(&mut world.host, 9, RowPart::Repo).is_none());
-    assert!(world.main.run_command(&mut world.host, RunCommand::OpenRun).is_none(), "選單沒有開過");
+    assert!(world.main.open_run(&world.host, 9).is_none());
+    assert!(world.main.open_row_link(&world.host, 9, RowPart::Repo).is_none());
+    assert!(world.main.run_command(&world.host, RunCommand::OpenRun).is_none(), "選單沒有開過");
     assert_eq!(world.snackbar(), None);
 }

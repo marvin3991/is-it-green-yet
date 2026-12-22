@@ -9,23 +9,23 @@ use super::support::{World, failed, in_progress, now, snapshot, succeeded};
 #[test]
 fn 隱藏期間的快照等顯示時才套用最新的一份() {
     let mut world = World::showing(snapshot(vec![succeeded(1)]));
-    world.main.set_visible(&mut world.host, false);
+    world.main.set_visible(&world.host, false);
     world.apply(snapshot(vec![succeeded(1), succeeded(2)]));
     world.apply(snapshot(vec![succeeded(3)]));
     assert_eq!(world.row_ids(), [1]);
 
-    world.main.set_visible(&mut world.host, true);
+    world.main.set_visible(&world.host, true);
     assert_eq!(world.row_ids(), [3]);
 }
 
 #[test]
 fn 重新顯示時時間文字補成現在() {
     let mut world = World::showing(snapshot(vec![in_progress(1)]));
-    world.main.set_visible(&mut world.host, false);
+    world.main.set_visible(&world.host, false);
     world.clock.advance(TimeSpan::from_mins(10));
     assert_eq!(world.row(1).duration_text, "已執行 5m 00s");
 
-    world.main.set_visible(&mut world.host, true);
+    world.main.set_visible(&world.host, true);
     let row = world.row(1);
     assert_eq!((row.start_text.as_str(), row.duration_text.as_str()), ("15 分鐘前", "已執行 15m 00s"));
 }

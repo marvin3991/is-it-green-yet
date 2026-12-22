@@ -58,13 +58,13 @@ fn 未完成的run可以標記完成時通知() {
     assert_eq!((before.checked, before.accessible_name), (false, "這筆完成時通知我"));
     assert!(menu(&world).has_check_column);
 
-    world.main.run_command(&mut world.host, RunCommand::ToggleWatch);
+    world.main.run_command(&world.host, RunCommand::ToggleWatch);
     // 選單開著的期間跟著快照更新；再點一次取消。
     world.apply(MonitorSnapshot { watched_run_ids: Arc::new([1].into()), ..snapshot(vec![in_progress(1)]) });
     let after = item(&menu(&world), RunCommand::ToggleWatch);
     assert_eq!((after.checked, after.text), (true, "這筆完成時通知我"));
     assert_eq!(after.accessible_name, "這筆完成時通知我，已標記");
-    world.main.run_command(&mut world.host, RunCommand::ToggleWatch);
+    world.main.run_command(&world.host, RunCommand::ToggleWatch);
     let watched = |watched| EngineCommand::SetWatched { run_id: 1, watched };
     assert_eq!(world.host.take_posted(), [watched(true), watched(false)]);
 }
@@ -114,7 +114,7 @@ fn 選單開著時那筆run消失也不會換成別筆() {
 
     // 選單先關掉，項目的動作才執行。
     world.main.close_run_menu();
-    world.main.run_command(&mut world.host, RunCommand::MuteRepo);
+    world.main.run_command(&world.host, RunCommand::MuteRepo);
     assert_eq!(world.host.take_posted().len(), 1);
     assert_eq!(world.view().run_menu, None);
 }
@@ -127,7 +127,7 @@ fn 正在移除的列也可以開選單() {
     world.apply(snapshot(vec![]));
     assert_eq!(world.row_ids(), [1]);
     assert!(world.main.open_run_menu(1));
-    world.main.run_command(&mut world.host, RunCommand::ToggleWatch);
+    world.main.run_command(&world.host, RunCommand::ToggleWatch);
     assert_eq!(world.host.take_posted(), [EngineCommand::SetWatched { run_id: 1, watched: true }]);
 }
 
@@ -156,7 +156,7 @@ fn 靜音repo保留強制納入的設定() {
     };
     world.apply(MonitorSnapshot { repos: Arc::new(vec![status]), ..snapshot(vec![succeeded(1)]) });
     world.main.open_run_menu(1);
-    world.main.run_command(&mut world.host, RunCommand::MuteRepo);
+    world.main.run_command(&world.host, RunCommand::MuteRepo);
     let value = RepoOverride { muted: true, force_included: true };
     assert_eq!(world.host.take_posted(), [EngineCommand::SetOverride { repo_id: 100, value }]);
     assert_eq!(world.snackbar().as_deref(), Some("已靜音 octo-org/sample-app，可到 repo 管理取消。"));

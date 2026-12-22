@@ -153,5 +153,5 @@ fn 同時只有一個下拉或選單開著() {
     assert_eq!(world.row_ids(), [2]);
     world.main.close_dropdown();
     assert_eq!(world.view().dropdown, None);
-    assert!(world.main.run_command(&mut world.host, RunCommand::OpenRun).is_some());
+    assert!(world.main.run_command(&world.host, RunCommand::OpenRun).is_some());
 }
