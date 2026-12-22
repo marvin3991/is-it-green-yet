@@ -1,0 +1,460 @@
+<Window
+    x:Class="IsItGreenYet.Mac.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:IsItGreenYet.Mac.Controls"
+    xmlns:l="using:IsItGreenYet.Mac.Localization"
+    xmlns:sys="using:System"
+    xmlns:vm="using:IsItGreenYet.App.ViewModels"
+    Title="IsItGreenYet"
+    x:DataType="vm:MainViewModel"
+    ExtendClientAreaTitleBarHeightHint="48"
+    ExtendClientAreaToDecorationsHint="True"
+    WindowStartupLocation="Manual">
+    <!--  主畫面：內容與行為同 Windows 版的 MainWindow.xaml，版面照 macOS 的習慣（系統的紅黃綠按鈕、工具列放搜尋與按鈕）  -->
+
+    <Window.Resources>
+        <!--
+            run 選單：⋯ 與右鍵共用。DataContext 在開啟前設成那一列（OpenRunMenu），開著的期間不變：
+            清單重排時，選單不會跟著換成別筆 run。
+        -->
+        <ContextMenu
+            x:Key="RunMenu"
+            x:DataType="vm:RunRowViewModel"
+            Closed="OnRunMenuClosed">
+            <MenuItem Click="OnOpenRunClick" Header="{l:T MenuOpenRun}" />
+            <MenuItem Click="OnOpenPullRequestClick" Header="{l:T MenuOpenPullRequest}" IsVisible="{Binding HasPullRequest}" />
+            <MenuItem Click="OnOpenCommitClick" Header="{l:T MenuOpenCommit}" />
+            <MenuItem Click="OnCopyRunUrlClick" Header="{l:T MenuCopyRunUrl}" />
+            <MenuItem Click="OnCopyFailedLogClick" Header="{l:T MenuCopyFailedLog}" IsVisible="{Binding CanCopyFailedLog}" />
+            <MenuItem
+                AutomationProperties.Name="{Binding WatchMenuAutomationName}"
+                Click="OnToggleWatchClick"
+                Header="{l:T MenuWatch}"
+                IsChecked="{Binding IsWatched, Mode=OneWay}"
+                IsVisible="{Binding CanWatch}"
+                ToggleType="CheckBox" />
+            <MenuItem Click="OnMuteRepoClick" Header="{l:T MenuMuteRepo}" />
+            <!--  寫入：功能開啟時才出現；停用的原因用 tooltip 說明  -->
+            <Separator IsVisible="{Binding ShowWriteActions}" />
+            <MenuItem
+                AutomationProperties.HelpText="{Binding RerunFailedReason}"
+                Click="OnRerunFailedJobsClick"
+                Header="{l:T MenuRerunFailedJobs}"
+                IsEnabled="{Binding CanRerunFailed}"
+                IsVisible="{Binding ShowWriteActions}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding RerunFailedReason}" />
+            <MenuItem
+                AutomationProperties.HelpText="{Binding RerunAllReason}"
+                Click="OnRerunAllClick"
+                Header="{l:T MenuRerunAll}"
+                IsEnabled="{Binding CanRerunAll}"
+                IsVisible="{Binding ShowWriteActions}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding RerunAllReason}" />
+            <MenuItem
+                AutomationProperties.HelpText="{Binding CancelReason}"
+                Click="OnCancelRunClick"
+                Header="{l:T MenuCancelRun}"
+                IsEnabled="{Binding CanCancel}"
+                IsVisible="{Binding ShowWriteActions}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding CancelReason}" />
+            <MenuItem
+                AutomationProperties.HelpText="{Binding ForceCancelReason}"
+                Click="OnForceCancelClick"
+                Header="{l:T MenuForceCancel}"
+                IsEnabled="{Binding CanForceCancel}"
+                IsVisible="{Binding ShowForceCancel}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding ForceCancelReason}" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <Panel>
+        <Grid RowDefinitions="48,Auto,Auto,Auto,*">
+            <!--  工具列：空白處可以拖曳視窗，雙擊縮放。左邊留給紅黃綠按鈕（全螢幕時沒有按鈕，由程式縮小）  -->
+            <Border
+                x:Name="TitleBar"
+                Background="Transparent"
+                BorderBrush="{DynamicResource Brush.Separator}"
+                BorderThickness="0,0,0,1"
+                PointerPressed="OnTitleBarPointerPressed">
+                <Grid x:Name="TitleBarContent" Margin="84,0,10,0" ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Classes="title"
+                        IsHitTestVisible="False"
+                        Text="IsItGreenYet" />
+                    <TextBox
+                        x:Name="SearchBox"
+                        Grid.Column="1"
+                        MaxWidth="260"
+                        Margin="16,0,8,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{l:T CommonSearch}"
+                        PlaceholderText="{l:T CommonSearchPlaceholder}"
+                        Text="{Binding Filter.SearchText}"
+                        Width="260" />
+                    <StackPanel
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                        <Button x:Name="PinButton" Classes="icon" Click="OnTogglePinClick">
+                            <Path Classes="icon" Data="{StaticResource Geometry.Pin}" />
+                        </Button>
+                        <Button
+                            x:Name="RepoManagerButton"
+                            AutomationProperties.Name="{l:T CommonRepoManager}"
+                            Classes="icon"
+                            Click="OnRepoManagerClick"
+                            ToolTip.Tip="{l:T CommonRepoManager}">
+                            <Path Classes="icon" Data="{StaticResource Geometry.Repos}" />
+                        </Button>
+                        <Button
+                            x:Name="SettingsButton"
+                            AutomationProperties.Name="{l:T CommonSettings}"
+                            Classes="icon"
+                            Click="OnSettingsClick"
+                            ToolTip.Tip="{l:T CommonSettings}">
+                            <Path Classes="icon" Data="{StaticResource Geometry.Settings}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  橫幅：依嚴重度只顯示一則  -->
+            <Border
+                x:Name="Banner"
+                Grid.Row="1"
+                Margin="14,10,14,0"
+                Classes="banner"
+                Classes.danger="{Binding BannerTone, Converter={x:Static controls:Converters.IsDanger}}"
+                IsVisible="{Binding HasBanner}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock
+                        x:Name="BannerText"
+                        VerticalAlignment="Center"
+                        Text="{Binding BannerText}"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="6">
+                        <Button Click="OnRecheckAuthClick" Content="{l:T CommonRecheck}" IsVisible="{Binding BannerShowRecheck}" />
+                        <Button Click="OnSettingsClick" Content="{l:T CommonOpenSettings}" IsVisible="{Binding BannerShowOpenSettings}" />
+                        <Button Click="OnRetryClick" Content="{l:T CommonRetryNow}" IsVisible="{Binding BannerShowRetry}" />
+                        <Button Click="OnRepoManagerClick" Content="{l:T CommonOpenRepoManager}" IsVisible="{Binding BannerShowOpenRepoManager}" />
+                        <Button Click="OnOpenFolderClick" Content="{l:T CommonOpenFolder}" IsVisible="{Binding BannerShowOpenFolder}" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{l:T CommonClose}"
+                        Classes="icon"
+                        Click="OnDismissBannerClick"
+                        IsVisible="{Binding BannerCanDismiss}"
+                        ToolTip.Tip="{l:T CommonClose}">
+                        <Path Classes="icon" Data="{StaticResource Geometry.Close}" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!--  摘要列與「自動更新」。摘要一段一段排，寬度不夠時整段換行  -->
+            <Grid Grid.Row="2" Margin="16,10,14,0" ColumnDefinitions="*,Auto">
+                <ItemsControl
+                    x:Name="Summary"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{Binding SummaryText}"
+                    ItemsSource="{Binding SummaryParts}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                            <TextBlock Classes="caption" Text="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="RefreshModeButton" Grid.Column="1" Classes="chip">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding RefreshModeText}" />
+                        <Path Classes="chevron" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!--  篩選列：窄的時候自動換行  -->
+            <!--  勾選框的高度固定是 32，篩選鈕上下各留 4 才會在同一條線上  -->
+            <WrapPanel Grid.Row="3" Margin="14,4,14,2">
+                <ItemsControl x:Name="FilterFields" ItemsSource="{Binding Filter.Fields}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterFieldViewModel">
+                            <Button
+                                Margin="0,4,6,4"
+                                AutomationProperties.AutomationId="{Binding AutomationId}"
+                                AutomationProperties.Name="{Binding Label}"
+                                Classes="chip"
+                                Classes.on="{Binding HasSelection}"
+                                IsEnabled="{Binding HasOptions}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Label}" />
+                                    <Path Classes="chevron" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <!--  勾選框：點了不關閉，才能一次勾好幾個  -->
+                                    <Flyout Placement="BottomEdgeAlignedLeft">
+                                        <ScrollViewer MaxHeight="360">
+                                            <ItemsControl ItemsSource="{Binding Options}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:FilterOptionViewModel">
+                                                        <CheckBox
+                                                            MaxWidth="320"
+                                                            AutomationProperties.Name="{Binding Text}"
+                                                            IsChecked="{Binding IsChecked}">
+                                                            <!--  放 TextBlock 而不是字串：字串裡的底線會被當成快速鍵吃掉（pull_request）  -->
+                                                            <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                                                        </CheckBox>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox
+                    x:Name="AttentionOnlyBox"
+                    Margin="4,0,10,0"
+                    Content="{l:T MainAttentionOnly}"
+                    IsChecked="{Binding Filter.AttentionOnly}" />
+                <Button
+                    x:Name="ClearFiltersButton"
+                    Margin="0,4"
+                    Classes="chip"
+                    Click="OnClearFiltersClick"
+                    Content="{l:T CommonClearFilters}"
+                    IsVisible="{Binding Filter.HasActiveFilter}" />
+            </WrapPanel>
+
+            <!--  run 清單與空狀態  -->
+            <Panel Grid.Row="4" Margin="6,0,6,8">
+                <ListBox
+                    x:Name="RunList"
+                    AutomationProperties.Name="{l:T MainRunList}"
+                    Classes="records"
+                    ContextRequested="OnRunListContextRequested"
+                    Grid.IsSharedSizeScope="True"
+                    ItemsSource="{Binding Rows}"
+                    PointerExited="OnRunListPointerExited"
+                    PointerMoved="OnRunListPointerMoved"
+                    SizeChanged="OnRunListSizeChanged">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem" x:DataType="vm:RunRowViewModel">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RunRowViewModel">
+                            <Grid RowDefinitions="Auto,Auto">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition SharedSizeGroup="RunTime" Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <controls:StatusIcon
+                                    Grid.RowSpan="2"
+                                    Margin="0,1,12,0"
+                                    VerticalAlignment="Top"
+                                    State="{Binding State}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding TitleTooltip}" />
+
+                                <Grid
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="0,3,0,0"
+                                    ColumnDefinitions="*,Auto">
+                                    <!--  repo · workflow #n · 觸發說明 · 觸發者  -->
+                                    <controls:MetaLinePanel VerticalAlignment="Center" ToolTip.Tip="{Binding MetaTooltip}">
+                                        <Button
+                                            AutomationProperties.Name="{Binding RepoFullName}"
+                                            Classes="link"
+                                            Click="OnRepoLinkClick"
+                                            ToolTip.Tip="{Binding RepoFullName}">
+                                            <TextBlock Text="{Binding RepoName}" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Classes="caption"
+                                            Text="{Binding WorkflowSegment}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Classes="caption"
+                                            Text="{Binding TriggerSeparator}" />
+                                        <Button
+                                            AutomationProperties.Name="{Binding TriggerLinkText}"
+                                            Classes="link plain"
+                                            Click="OnTriggerLinkClick"
+                                            IsVisible="{Binding HasTriggerLink}"
+                                            ToolTip.Tip="{Binding TriggerTooltip}">
+                                            <TextBlock Text="{Binding TriggerLinkText}" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Classes="caption"
+                                            IsVisible="{Binding !HasTriggerLink}"
+                                            Text="{Binding TriggerPlainText}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip.Tip="{Binding TriggerTooltip}" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Classes="caption"
+                                            Text="{Binding ActorSegment}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip.Tip="{Binding ActorTooltip}" />
+                                    </controls:MetaLinePanel>
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="6">
+                                        <Border Classes="badge" IsVisible="{Binding HasAttempt}">
+                                            <TextBlock Text="{Binding AttemptText}" />
+                                        </Border>
+                                        <Button
+                                            MaxWidth="220"
+                                            AutomationProperties.Name="{Binding BranchText}"
+                                            Classes="chip"
+                                            Click="OnBranchClick"
+                                            IsEnabled="{Binding CanOpenBranch}"
+                                            IsVisible="{Binding ShowBranchChip}">
+                                            <TextBlock Text="{Binding BranchText}" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <Path
+                                            VerticalAlignment="Center"
+                                            Classes="icon"
+                                            Data="{StaticResource Geometry.Bell}"
+                                            IsVisible="{Binding IsWatched}"
+                                            ToolTip.Tip="{l:T MainWatchedTooltip}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="12,0,0,0"
+                                    HorizontalAlignment="Right"
+                                    Classes="caption"
+                                    IsVisible="{Binding ShowStartTime}"
+                                    Text="{Binding StartText}"
+                                    ToolTip.Tip="{Binding StartTooltip}" />
+                                <StackPanel
+                                    Grid.Row="1"
+                                    Grid.Column="2"
+                                    Margin="12,3,0,0"
+                                    VerticalAlignment="Center"
+                                    Spacing="4">
+                                    <TextBlock
+                                        HorizontalAlignment="Right"
+                                        Classes="caption"
+                                        Text="{Binding DurationText}"
+                                        ToolTip.Tip="{Binding DurationTooltip}" />
+                                    <ProgressBar
+                                        Classes="thin"
+                                        Classes.overrun="{Binding ProgressTone, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        IsVisible="{Binding ShowProgress}"
+                                        Value="{Binding ProgressPercent, Mode=OneWay}" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.RowSpan="2"
+                                    Grid.Column="3"
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{l:T MainMoreActions}"
+                                    Classes="icon"
+                                    Click="OnMoreClick"
+                                    ToolTip.Tip="{l:T MainMoreActions}">
+                                    <Path
+                                        Classes="icon"
+                                        Data="{StaticResource Geometry.More}"
+                                        Fill="{Binding $self.(TextElement.Foreground)}"
+                                        StrokeThickness="0" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel
+                    x:Name="EmptyState"
+                    MaxWidth="420"
+                    Margin="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding HasEmptyState}"
+                    Spacing="8">
+                    <TextBlock
+                        x:Name="EmptyTitle"
+                        HorizontalAlignment="Center"
+                        Classes="title"
+                        Text="{Binding EmptyTitle}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Classes="caption"
+                        IsVisible="{Binding HasEmptyDetail}"
+                        Text="{Binding EmptyDetail}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="6">
+                        <Button Click="OnRecheckAuthClick" Content="{l:T CommonRecheck}" IsVisible="{Binding EmptyShowRecheck}" />
+                        <Button Click="OnSettingsClick" Content="{l:T CommonOpenSettings}" IsVisible="{Binding EmptyShowOpenSettings}" />
+                        <Button Click="OnRetryClick" Content="{l:T CommonRetryNow}" IsVisible="{Binding EmptyShowRetry}" />
+                        <Button Click="OnRepoManagerClick" Content="{l:T CommonOpenRepoManager}" IsVisible="{Binding EmptyShowOpenRepoManager}" />
+                        <Button Click="OnClearFiltersClick" Content="{l:T CommonClearFilters}" IsVisible="{Binding EmptyShowClearFilters}" />
+                    </StackPanel>
+                </StackPanel>
+            </Panel>
+        </Grid>
+
+        <!--  訊息條：疊在最上層，不影響版面  -->
+        <Border
+            x:Name="Snackbar"
+            Margin="24"
+            Padding="16,10"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1"
+            BoxShadow="0 4 16 0 #40000000"
+            CornerRadius="10"
+            IsVisible="False">
+            <TextBlock x:Name="SnackbarText" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+        </Border>
+    </Panel>
+</Window>

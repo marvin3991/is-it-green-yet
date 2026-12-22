@@ -1,0 +1,78 @@
+<Window
+    x:Class="IsItGreenYet.Mac.Views.ToastWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:IsItGreenYet.Mac.Localization"
+    xmlns:n="using:IsItGreenYet.Core.Notifications"
+    Title="IsItGreenYet"
+    Background="Transparent"
+    CanResize="False"
+    Focusable="False"
+    ShowActivated="False"
+    ShowInTaskbar="False"
+    SizeToContent="WidthAndHeight"
+    Topmost="True"
+    TransparencyLevelHint="Transparent"
+    WindowDecorations="None">
+    <!--
+        提示視窗：螢幕右上角（macOS 通知的位置），不搶焦點。框線色表示語氣（失敗、成功、其他）。
+        整個框可以點：單筆開啟該 run，彙總點空白處開主視窗；行與 ✕ 是按鈕，各自處理。
+    -->
+    <Border
+        x:Name="Frame"
+        MinWidth="260"
+        MaxWidth="400"
+        Margin="8"
+        Padding="14,10"
+        Background="{DynamicResource Brush.Surface}"
+        BorderThickness="1.5"
+        BoxShadow="0 4 8 0 #40000000"
+        CornerRadius="12"
+        Cursor="Hand"
+        PointerPressed="OnFramePointerPressed"
+        PointerReleased="OnFramePointerReleased">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+            <TextBlock VerticalAlignment="Center" Classes="muted" Text="IsItGreenYet" />
+            <Button
+                x:Name="CloseButton"
+                Grid.Column="1"
+                Width="22"
+                Height="22"
+                AutomationProperties.Name="{l:T CommonClose}"
+                Classes="icon"
+                Click="OnCloseClick"
+                Focusable="False"
+                ToolTip.Tip="{l:T CommonClose}">
+                <Path Classes="icon" Data="{StaticResource Geometry.Close}" />
+            </Button>
+            <TextBlock
+                x:Name="TitleText"
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                Margin="0,4,0,0"
+                Classes="section"
+                MaxLines="2"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="Wrap" />
+            <ItemsControl x:Name="LineList" Grid.Row="2" Grid.ColumnSpan="2">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:ToastLine">
+                        <Button
+                            Margin="0,4,0,0"
+                            Classes="link plain"
+                            Click="OnLineClick"
+                            Focusable="False">
+                            <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock
+                x:Name="MoreText"
+                Grid.Row="3"
+                Grid.ColumnSpan="2"
+                Margin="0,4,0,0"
+                Classes="muted" />
+        </Grid>
+    </Border>
+</Window>

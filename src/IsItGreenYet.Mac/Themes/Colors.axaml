@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        色彩 token：名稱同 Windows 版的 Themes/Design.xaml，深色的值也相同；macOS 版另外有淺色，跟著系統外觀切換。
+        文字與底色的對比由 Mac.Tests 的 PaletteTests 計算，兩種外觀都要至少 4.5:1（WCAG AA）。
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="Brush.Window.Background" Color="#12171C" />
+            <SolidColorBrush x:Key="Brush.Surface" Color="#1A2229" />
+            <SolidColorBrush x:Key="Brush.Surface.Hover" Color="#222D36" />
+            <SolidColorBrush x:Key="Brush.Border" Color="#5A6F7C" />
+            <SolidColorBrush x:Key="Brush.Separator" Color="#2A3640" />
+            <SolidColorBrush x:Key="Brush.Text.Primary" Color="#F2F5F7" />
+            <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#BCC6CD" />
+            <SolidColorBrush x:Key="Brush.Text.Muted" Color="#94A2AC" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#4FC3B6" />
+            <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#62D0C4" />
+            <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#36A99E" />
+            <SolidColorBrush x:Key="Brush.OnFill" Color="#071513" />
+            <SolidColorBrush x:Key="Brush.Danger" Color="#FF7B79" />
+            <SolidColorBrush x:Key="Brush.Danger.Hover" Color="#FF9694" />
+            <SolidColorBrush x:Key="Brush.Warning" Color="#F3C969" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="Brush.Window.Background" Color="#F4F6F7" />
+            <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Surface.Hover" Color="#E7ECEF" />
+            <SolidColorBrush x:Key="Brush.Border" Color="#7D8D98" />
+            <SolidColorBrush x:Key="Brush.Separator" Color="#D5DCE1" />
+            <SolidColorBrush x:Key="Brush.Text.Primary" Color="#12171C" />
+            <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#3E4B54" />
+            <SolidColorBrush x:Key="Brush.Text.Muted" Color="#55636E" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#0B7067" />
+            <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#095F57" />
+            <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#074D47" />
+            <SolidColorBrush x:Key="Brush.OnFill" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.Danger" Color="#B92B28" />
+            <SolidColorBrush x:Key="Brush.Danger.Hover" Color="#9E2320" />
+            <SolidColorBrush x:Key="Brush.Warning" Color="#7F5300" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

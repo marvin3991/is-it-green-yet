@@ -1,0 +1,26 @@
+<Application
+    x:Class="IsItGreenYet.Mac.MacApp"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Name="IsItGreenYet"
+    RequestedThemeVariant="Default">
+    <!--  Default：跟著系統的淺色與深色外觀  -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Themes/Colors.axaml" />
+                <ResourceInclude Source="/Themes/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <!--  勾選框、選取文字等 Fluent 自己畫的部分用同一個強調色（Colors.axaml 的 Brush.Accent）  -->
+                <ColorPaletteResources x:Key="Dark" Accent="#4FC3B6" RegionColor="#12171C" />
+                <ColorPaletteResources x:Key="Light" Accent="#0B7067" RegionColor="#F4F6F7" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="/Themes/Styles.axaml" />
+    </Application.Styles>
+</Application>

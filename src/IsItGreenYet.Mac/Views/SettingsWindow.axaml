@@ -1,0 +1,193 @@
+<Window
+    x:Class="IsItGreenYet.Mac.Views.SettingsWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:IsItGreenYet.Mac.Localization"
+    xmlns:vm="using:IsItGreenYet.App.ViewModels"
+    Title="{l:T CommonSettings}"
+    Width="600"
+    Height="640"
+    MinWidth="480"
+    MinHeight="360"
+    x:DataType="vm:SettingsViewModel">
+    <!--  設定：按「儲存」才生效，「取消」、關閉視窗或 Esc 保持原樣  -->
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer x:Name="Scroller">
+            <!--  驗證 PAT 期間停用內容：儲存用的是按下「儲存」那一刻的值  -->
+            <StackPanel Margin="16,16,16,4" IsEnabled="{Binding CanEdit}">
+
+                <!--  帳號  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsAccount}" />
+                        <TextBlock Classes="caption" Text="{l:T SettingsAuthMethod}" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <RadioButton x:Name="GhCliRadio" Content="gh CLI" GroupName="AuthMode" IsChecked="{Binding IsGhCliMode}" />
+                            <RadioButton x:Name="PatRadio" Content="PAT" GroupName="AuthMode" IsChecked="{Binding IsPatMode}" />
+                        </StackPanel>
+                        <TextBlock x:Name="AccountText" TextWrapping="Wrap"><Run Text="{l:T SettingsSignedInAs}" /><Run Text="{Binding AccountText}" /></TextBlock>
+                        <TextBlock x:Name="TokenSourceText" TextWrapping="Wrap"><Run Text="{l:T SettingsTokenSource}" /><Run Text="{Binding TokenSourceText}" /></TextBlock>
+                        <Button
+                            x:Name="CheckConnectionButton"
+                            Click="OnCheckConnectionClick"
+                            Content="{l:T SettingsCheckConnection}"
+                            IsEnabled="{Binding CanCheckConnection}" />
+                        <TextBlock x:Name="ConnectionText" Classes="caption" IsVisible="{Binding HasConnectionText}" Text="{Binding ConnectionText}" TextWrapping="Wrap" />
+                        <TextBlock Classes="caption" IsVisible="{Binding HasScopesText}" Text="{Binding ScopesText}" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,4,0,0" Classes="caption" Text="{l:T SettingsPat}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <!--  不留復原紀錄：貼上的 PAT 不會留在記憶體裡等人按 ⌘Z  -->
+                            <TextBox
+                                x:Name="PatBox"
+                                AutomationProperties.Name="{l:T SettingsPat}"
+                                IsEnabled="{Binding IsPatMode}"
+                                IsUndoEnabled="False"
+                                PasswordChar="•"
+                                TextChanged="OnPatChanged" />
+                            <Button Grid.Column="1" Margin="8,0,0,0" x:Name="ClearPatButton" Click="OnClearPatClick" Content="{l:T SettingsClear}" />
+                        </Grid>
+                        <TextBlock x:Name="PatHint" Classes="muted" Text="{Binding PatHint}" TextWrapping="Wrap" />
+                        <CheckBox x:Name="IgnoreEnvBox" AutomationProperties.Name="{l:T SettingsIgnoreEnv}" IsChecked="{Binding IgnoreGhTokenEnv}">
+                            <!--  放 TextBlock：字串裡的底線（GH_TOKEN）會被當成快速鍵吃掉  -->
+                            <TextBlock Text="{l:T SettingsIgnoreEnv}" TextWrapping="Wrap" />
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <!--  監看範圍  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsScope}" />
+                        <CheckBox x:Name="IncludeForksBox" Content="{l:T SettingsIncludeForks}" IsChecked="{Binding IncludeForks}" />
+                        <CheckBox x:Name="IncludeCollaboratorsBox" Content="{l:T SettingsIncludeCollaborators}" IsChecked="{Binding IncludeCollaboratorRepos}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  通知  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsNotifications}" />
+                        <CheckBox x:Name="NotifyFailureBox" Content="{l:T SettingsNotifyFailure}" IsChecked="{Binding NotifyTrackedFailure}" />
+                        <CheckBox x:Name="NotifySuccessBox" Content="{l:T SettingsNotifySuccess}" IsChecked="{Binding NotifyMyRunSuccess}" />
+                        <CheckBox x:Name="NotifyWatchedBox" Content="{l:T SettingsNotifyWatched}" IsChecked="{Binding NotifyWatchedRunDone}" />
+                        <TextBlock Classes="caption" Text="{Binding FailureToastLabel}" />
+                        <TextBox
+                            x:Name="FailureSecondsBox"
+                            Width="90"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="{Binding FailureToastLabel}"
+                            Text="{Binding FailureToastSecondsText}" />
+                        <TextBlock Classes="caption" Text="{Binding SuccessToastLabel}" />
+                        <TextBox
+                            x:Name="SuccessSecondsBox"
+                            Width="90"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="{Binding SuccessToastLabel}"
+                            Text="{Binding SuccessToastSecondsText}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  失敗 log  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsFailedLog}" />
+                        <TextBlock Classes="caption" Text="{Binding LogTailLinesLabel}" />
+                        <TextBox
+                            x:Name="LogLinesBox"
+                            Width="90"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="{Binding LogTailLinesLabel}"
+                            Text="{Binding LogTailLinesText}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  寫入操作：預設關閉  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsWrite}" />
+                        <CheckBox x:Name="AllowWriteActionsBox" Content="{l:T SettingsAllowWriteActions}" IsChecked="{Binding AllowWriteActions}" />
+                        <TextBlock Classes="muted" Text="{l:T SettingsAllowWriteActionsHint}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!--  一般  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsGeneral}" />
+                        <CheckBox x:Name="RunAtStartupBox" Content="{l:T SettingsRunAtStartup}" IsChecked="{Binding RunAtStartup}" />
+                        <CheckBox x:Name="MinimizeToTrayBox" Content="{l:T SettingsMinimizeToTray}" IsChecked="{Binding MinimizeToTray}" />
+                        <CheckBox x:Name="AlwaysOnTopBox" Content="{l:T SettingsAlwaysOnTop}" IsChecked="{Binding AlwaysOnTop}" />
+                        <CheckBox x:Name="CheckForUpdatesBox" Content="{Binding CheckForUpdatesLabel}" IsChecked="{Binding CheckForUpdates}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  語言：選項一律用自己的語言顯示，切錯語言時也找得到  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsLanguage}" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <RadioButton x:Name="EnglishRadio" Content="{l:T SettingsLanguageEnglish}" GroupName="Language" IsChecked="{Binding IsEnglish}" />
+                            <RadioButton
+                                x:Name="TraditionalChineseRadio"
+                                Content="{l:T SettingsLanguageTraditionalChinese}"
+                                GroupName="Language"
+                                IsChecked="{Binding IsTraditionalChinese}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!--  資料  -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="{l:T SettingsData}" />
+                        <SelectableTextBlock x:Name="DataPathText" FontSize="12" TextWrapping="Wrap" />
+                        <Button x:Name="OpenFolderButton" Click="OnOpenFolderClick" Content="{l:T CommonOpenFolder}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  專案連結、版本、授權聲明。只有文字連結，不放 GitHub 圖示（同 Windows 版）  -->
+                <StackPanel Margin="4,0,0,12" Spacing="6">
+                    <Button x:Name="ProjectLink" Classes="link" Click="OnProjectLinkClick">
+                        <TextBlock Text="{Binding ProjectRepoText}" />
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock x:Name="VersionText" VerticalAlignment="Center" Classes="caption" Text="{Binding VersionLabel}" />
+                        <Button x:Name="NoticesLink" Classes="link" Click="OnNoticesClick">
+                            <TextBlock Text="{l:T SettingsNotices}" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  底部：錯誤或進度說明、取消、儲存  -->
+        <Border
+            Grid.Row="1"
+            Padding="16,12"
+            BorderBrush="{DynamicResource Brush.Separator}"
+            BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <Panel VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="ErrorText"
+                        AutomationProperties.LiveSetting="Assertive"
+                        Classes="caption danger"
+                        IsVisible="{Binding HasError}"
+                        Text="{Binding ErrorText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" IsVisible="{Binding HasStatusText}" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="CancelButton" Click="OnCancelClick" Content="{l:T CommonCancel}" />
+                    <Button
+                        x:Name="SaveButton"
+                        Classes="accent"
+                        Click="OnSaveClick"
+                        Content="{l:T CommonSave}"
+                        IsDefault="True"
+                        IsEnabled="{Binding CanSave}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

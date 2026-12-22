@@ -1,0 +1,28 @@
+<Window
+    x:Class="IsItGreenYet.Mac.Views.MessageDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="IsItGreenYet"
+    Width="460"
+    CanMaximize="False"
+    CanMinimize="False"
+    CanResize="False"
+    SizeToContent="Height">
+    <!--  錯誤、寫入確認與授權聲明共用的對話框（建立方式見 MessageDialog.axaml.cs）  -->
+    <Grid Margin="20" RowDefinitions="Auto,*,Auto">
+        <TextBlock x:Name="TitleText" Classes="title" TextWrapping="Wrap" />
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" MaxHeight="320" Margin="0,12,0,0">
+            <SelectableTextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,20,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <!--  關閉：Esc 與 ⌘W 都等於它，開啟時焦點也在它上面  -->
+            <Button x:Name="CloseButton" MinWidth="80" Click="OnCloseClick" />
+            <Button x:Name="ConfirmButton" MinWidth="80" Click="OnConfirmClick" IsVisible="False" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IsItGreenYet.Core/IsItGreenYet.Core.csproj" />
+    <Project Path="src/IsItGreenYet.Mac/IsItGreenYet.Mac.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IsItGreenYet.Mac.Tests/IsItGreenYet.Mac.Tests.csproj" />
+  </Folder>
+</Solution>

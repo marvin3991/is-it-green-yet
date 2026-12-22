@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  線條圖示：16x16 座標系，造型同 Windows 版的 Geometry.*（Themes/Controls.xaml、Controls/StatusIcon.xaml）  -->
+    <StreamGeometry x:Key="Geometry.Pin">M 3,3 H 13 M 8,13 V 6 M 5,9 L 8,6 L 11,9</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Repos">M 3.5,12.5 V 3.5 A 1.5,1.5 0 0 1 5,2 H 12.5 V 11 H 5 A 1.5,1.5 0 0 0 3.5,12.5 A 1.5,1.5 0 0 0 5,14 H 12.5 M 6.5,5.5 H 9.5</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Settings">M 2,5.5 H 14 M 2,10.5 H 14 M 5.5,3.5 V 7.5 M 10.5,8.5 V 12.5</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Close">M 4,4 L 12,12 M 12,4 L 4,12</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Bell">M 4,10.5 V 7 A 4,4 0 0 1 12,7 V 10.5 Z M 2.5,10.5 H 13.5 M 6.8,13 H 9.2</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.More">M 2.5,8 A 1.4,1.4 0 1 1 5.3,8 A 1.4,1.4 0 1 1 2.5,8 Z M 6.6,8 A 1.4,1.4 0 1 1 9.4,8 A 1.4,1.4 0 1 1 6.6,8 Z M 10.7,8 A 1.4,1.4 0 1 1 13.5,8 A 1.4,1.4 0 1 1 10.7,8 Z</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Chevron">M 1,1 L 5,5 L 9,1</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Circle">M 8,2 A 6,6 0 1 1 8,14 A 6,6 0 1 1 8,2 Z</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Arc">M 8,2 A 6,6 0 1 1 2,8</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Check">M 5,8.3 L 7.1,10.4 L 11,6.2</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Cross">M 5.7,5.7 L 10.3,10.3 M 10.3,5.7 L 5.7,10.3</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.ClockHands">M 8,4.8 V 8 L 10.3,9.5</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Slash">M 4.8,11.2 L 11.2,4.8</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Dash">M 5,8 H 11</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.Question">M 6,6.5 C 6,4.5 10,4.5 10,6.5 C 10,8 8,8 8,9.6 M 7.99,11.6 H 8.01</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Status.CenterDot">M 7.6,8 H 8.4</StreamGeometry>
+</ResourceDictionary>
