@@ -4,6 +4,10 @@
 mod app_host;
 mod app_lifetime;
 mod app_startup;
+mod golden_errors;
+mod golden_toast;
+mod golden_tray;
+mod golden_window_placement;
 mod session_monitor;
 mod settings_token_provider;
 mod shell_support;

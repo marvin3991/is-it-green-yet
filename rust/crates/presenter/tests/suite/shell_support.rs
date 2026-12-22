@@ -295,3 +295,51 @@ impl Setup {
 fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
+
+// ── 和 C# 版比對 ──────────────────────────────────────────────────
+
+/// `rust/tools/golden-shell` 產生的一個比對檔，每一行一筆。
+pub fn golden_lines(name: &str) -> Vec<serde_json::Value> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden").join(format!("{name}.jsonl"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let lines: Vec<serde_json::Value> = text.lines().map(|line| serde_json::from_str(line).expect(line)).collect();
+    assert!(!lines.is_empty(), "{name} is empty");
+    lines
+}
+
+/// 所有不同的地方一次列出來，方便看出是哪一類的差異。
+#[track_caller]
+pub fn assert_no_differences(differences: &[String]) {
+    const SHOWN: usize = 15;
+    assert!(
+        differences.is_empty(),
+        "{} 筆不同\n{}",
+        differences.len(),
+        differences[..differences.len().min(SHOWN)].join("\n")
+    );
+}
+
+/// error.log 新增的紀錄：標題；被擋下的連結（不是例外）另外接上內容。
+#[derive(Default)]
+pub struct LogReader {
+    seen: usize,
+}
+
+impl LogReader {
+    pub fn new_entries(&mut self, path: &Path) -> Vec<String> {
+        let text = read(path);
+        let entries: Vec<String> = text
+            .trim_start_matches('\u{feff}')
+            .split("\r\n\r\n")
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| {
+                let (head, body) = entry.split_once("\r\n").expect("two lines");
+                let context = head.split_once("] ").expect("time").1;
+                if context == "開啟連結" { format!("{context}|{body}") } else { context.to_owned() }
+            })
+            .collect();
+        let added = entries[self.seen..].to_vec();
+        self.seen = entries.len();
+        added
+    }
+}

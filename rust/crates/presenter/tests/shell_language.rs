@@ -18,10 +18,11 @@ use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::time::TimeSpan;
 use iigy_presenter::app_startup::{LaunchOutcome, apply_language, launch, shut_down};
 use iigy_presenter::toast::ToastWindow;
-use iigy_presenter::tray::{TrayIconController, TrayMenuEntry};
-use iigy_test_support::{ManualClock, TempWorkspace};
+use iigy_presenter::tray::{TrayAction, TrayIconController, TrayMenuEntry, TrayUpdate};
+use iigy_test_support::{ManualClock, TAIPEI, TempWorkspace};
 use parking_lot::{Mutex, MutexGuard};
-use shell_support::{FakeShell, Setup};
+use serde_json::{Value, json};
+use shell_support::{FakeShell, Setup, assert_no_differences, golden_lines, start};
 use snapshots::{snapshot, summary, updated_at};
 
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
@@ -165,4 +166,77 @@ fn 錯誤訊息用輪到時的語言() {
     let english = localization::of(AppLanguage::English);
     assert!(message.starts_with(english.error_unexpected_with_log.split("{0}").next().unwrap()), "{message}");
     assert!(notice.starts_with(english.error_unrecoverable_with_log.split("{0}").next().unwrap()), "{notice}");
+}
+
+// ── 和 C# 版比對：系統匣的一連串操作（會換語言）─────────────────────
+
+#[test]
+fn 系統匣一連串操作之後的狀態相同() {
+    let _one = chinese();
+    let mut differences = Vec::new();
+    for (index, line) in golden_lines("tray_scripts").iter().enumerate() {
+        apply_language(AppLanguage::TraditionalChinese);
+        let mut tray = TrayIconController::new(ManualClock::with_offset(start(), TAIPEI));
+        for (at, step) in line["steps"].as_array().unwrap().iter().enumerate() {
+            let value = &step["value"];
+            let mut update = TrayUpdate::default();
+            let mut events: Vec<String> = Vec::new();
+            match step["op"].as_str().unwrap() {
+                // 加入系統匣：兩樣都設。
+                "create" => {
+                    update = TrayUpdate { badge: Some(tray.badge()), tooltip: Some(tray.tooltip().to_owned()) };
+                }
+                "snapshot" => update = tray.apply_snapshot(&golden_snapshot(value)),
+                "language" => {
+                    apply_language(match value.as_str().unwrap() {
+                        "English" => AppLanguage::English,
+                        _ => AppLanguage::TraditionalChinese,
+                    });
+                    update = tray.refresh_language();
+                }
+                "menu" => {
+                    let entries = TrayIconController::menu(value.as_bool().unwrap());
+                    let menu: Vec<&str> = entries
+                        .iter()
+                        .map(|entry| match entry {
+                            TrayMenuEntry::Item { text, .. } => *text,
+                            TrayMenuEntry::Separator => "-",
+                        })
+                        .collect();
+                    events.extend(entries.iter().filter_map(|entry| match entry {
+                        TrayMenuEntry::Item { action, .. } => Some(format!("{action:?}")),
+                        TrayMenuEntry::Separator => None,
+                    }));
+                    if step["menu"] != json!(menu) {
+                        differences.push(format!("第 {index} 段第 {at} 步的選單：{step} / Rust {menu:?}"));
+                    }
+                }
+                // 左鍵等同「開啟」。
+                "click" => events.push(format!("{:?}", TrayAction::Open)),
+                other => panic!("{other}"),
+            }
+
+            let actual = json!({
+                "tooltip": tray.tooltip(),
+                "badge": tray.badge(),
+                "tooltipChanged": update.tooltip.is_some(),
+                "badgeChanged": update.badge.is_some(),
+                "events": events,
+            });
+            let same = actual.as_object().unwrap().iter().all(|(key, value)| step[key.as_str()] == *value);
+            if !same {
+                differences.push(format!("第 {index} 段第 {at} 步：{step} / Rust {actual}"));
+            }
+        }
+    }
+    assert_no_differences(&differences);
+}
+
+fn golden_snapshot(value: &Value) -> iigy_core::engine::MonitorSnapshot {
+    let count = |key: &str| usize::try_from(value[key].as_u64().unwrap()).unwrap();
+    let issues = ConnectionIssue(u32::try_from(value["issues"].as_u64().unwrap()).unwrap());
+    let mut snapshot = snapshot(summary(count("pending"), count("failing"), issues), value["line"].as_str());
+    let minutes = value["minutes"].as_i64().unwrap();
+    snapshot.last_updated_utc = (minutes >= 0).then(|| start() + TimeSpan::from_mins(minutes));
+    snapshot
 }
