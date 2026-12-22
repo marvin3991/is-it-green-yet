@@ -8,6 +8,9 @@ mod settings_read;
 mod settings_write;
 mod status_read;
 mod status_write;
+mod text_table;
+mod ui_text;
+mod write_text;
 
 use std::path::Path;
 
