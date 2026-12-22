@@ -94,6 +94,20 @@ impl World {
         })
     }
 
+    /// 在引擎的執行緒上跑完 `work`；期間的其他事件照樣處理掉。
+    fn complete<T: Send + 'static>(&mut self, work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
+        let slot = Arc::new(Mutex::new(None));
+        let result = slot.clone();
+        self.host.run(work, move |finished| *result.lock() = Some(finished));
+        loop {
+            self.ui.run_next();
+            self.host.take_events();
+            if let Some(finished) = slot.lock().take() {
+                return finished;
+            }
+        }
+    }
+
     fn log(&self) -> String {
         std::fs::read_to_string(self.workspace.paths().error_log_path()).unwrap_or_default()
     }
@@ -143,15 +157,9 @@ fn 檢查連線的結果回到UI執行緒_不影響監看() {
     let mut world = World::new();
     world.host.start();
     world.wait_for_snapshot(|snapshot| !snapshot.rows.is_empty());
-    let result = Arc::new(Mutex::new(None));
-    let slot = result.clone();
 
-    world.host.run(world.host.check_connection(Cancel::none()), move |checked| *slot.lock() = Some(checked));
-    while result.lock().is_none() {
-        world.ui.run_next();
-    }
+    let checked = world.complete(world.host.check_connection(Cancel::none())).unwrap();
 
-    let checked = result.lock().take().unwrap().unwrap();
     assert!(checked.ok, "{}", checked.message);
     assert_eq!(checked.login.as_deref(), Some(fake_data::MY_LOGIN));
     assert_eq!(world.host.read_account().unwrap().unwrap().login, fake_data::MY_LOGIN);
@@ -178,10 +186,13 @@ fn 請求還在路上時結束_不必等到時限() {
     let mut world = World::new();
     let hold = world.github.hold_path(RUNS_PATH);
     world.host.start();
-    while !hold.is_seen() {
-        world.ui.run_next();
-        world.host.take_events();
-    }
+    let blocked = hold.clone();
+    world
+        .complete(async move {
+            blocked.seen().await;
+            Ok(())
+        })
+        .unwrap();
 
     world.host.shut_down();
 
