@@ -47,7 +47,7 @@ fn stale(id: i64, full_name: &str) -> RepoStatusRow {
 }
 
 fn open(world: &SettingsWorld) -> RepoManagerWindow {
-    RepoManagerWindow::open(world.feed.clone(), || {})
+    RepoManagerWindow::new(world.feed.clone(), || {})
 }
 
 fn row(window: &RepoManagerWindow, id: i64) -> Rc<RepoRowView> {
@@ -64,7 +64,7 @@ fn publish(world: &SettingsWorld, window: &mut RepoManagerWindow, repos: Vec<Rep
 }
 
 #[test]
-fn 一打開就有最新的清單_並請引擎抓一次清單b() {
+fn 一打開就有最新的清單() {
     let world = SettingsWorld::new();
     world.feed.publish(&repo_snapshot(vec![repo(1, "octo-org/a"), stale(2, "octo-org/b")], true));
 
@@ -72,7 +72,8 @@ fn 一打開就有最新的清單_並請引擎抓一次清單b() {
 
     assert_eq!(ids(&window), [1, 2]);
     assert_eq!(window.view().count_text, "共 2 個 repo · 監看中 1 · 略過 1");
-    assert_eq!(world.take_calls(), ["post RepoManagerOpened"]);
+    // 請引擎抓清單 B 的指令由開啟視窗的那一層送。
+    assert!(world.take_calls().is_empty());
 }
 
 #[test]
@@ -99,7 +100,7 @@ fn 開著的期間收到快照通知_套用後內容沒變的列沿用同一份(
     let world = SettingsWorld::new();
     let woken = Arc::new(AtomicUsize::new(0));
     let count = woken.clone();
-    let mut window = RepoManagerWindow::open(world.feed.clone(), move || {
+    let mut window = RepoManagerWindow::new(world.feed.clone(), move || {
         count.fetch_add(1, Ordering::SeqCst);
     });
     publish(&world, &mut window, vec![repo(1, "octo-org/a"), repo(2, "octo-org/b")]);
@@ -119,7 +120,7 @@ fn 視窗關閉之後不再收到通知() {
     let world = SettingsWorld::new();
     let woken = Arc::new(AtomicUsize::new(0));
     let count = woken.clone();
-    let window = RepoManagerWindow::open(world.feed.clone(), move || {
+    let window = RepoManagerWindow::new(world.feed.clone(), move || {
         count.fetch_add(1, Ordering::SeqCst);
     });
 
@@ -166,6 +167,27 @@ fn 只反映了前一個指令的快照不蓋掉送出中的值_全部反映之�
     // 之後別的地方（主清單的「靜音此 repo」）改了，照快照。
     publish(&world, &mut window, vec![stale(1, "octo-org/a")]);
     assert_eq!(row(&window, 1).mute_button_text, "靜音");
+}
+
+/// 連按兩次等於沒變：送出中的值和快照相同，換語言時就視為已經反映，之後一律以快照為準（同 C# 版）。
+#[test]
+fn 反悔之後換語言_以之後的快照為準() {
+    let world = SettingsWorld::new();
+    let mut window = open(&world);
+    publish(&world, &mut window, vec![repo(1, "octo-org/a")]);
+    let muted = || vec![RepoStatusRow { override_: MUTED, ..repo(1, "octo-org/a") }];
+
+    window.toggle_mute(1);
+    window.toggle_mute(1);
+    publish(&world, &mut window, muted());
+    assert_eq!(row(&window, 1).mute_button_text, "靜音");
+
+    publish(&world, &mut window, vec![repo(1, "octo-org/a")]);
+    window.toggle_mute(1);
+    window.toggle_mute(1);
+    window.refresh_language();
+    publish(&world, &mut window, muted());
+    assert_eq!(row(&window, 1).mute_button_text, "取消靜音");
 }
 
 #[test]

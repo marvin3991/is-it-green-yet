@@ -387,7 +387,9 @@ pub struct RepoManagerWindow {
 
 impl RepoManagerWindow {
     /// `wake` 見 [`EngineFeed::subscribe`]：把 [`Self::apply_incoming_snapshot`] 排到 UI 執行緒。
-    pub fn open(engine: Arc<EngineFeed>, wake: impl Fn() + Send + Sync + 'static) -> Self {
+    /// 建立之後，開啟它的那一層（`WindowNavigator`）要送一次 `RepoManagerOpened`：引擎抓一次清單 B，才列得出所有看得到的
+    /// repo（spec §5.1、§11.1）；抓回來後由快照更新清單。
+    pub fn new(engine: Arc<EngineFeed>, wake: impl Fn() + Send + Sync + 'static) -> Self {
         // 先訂閱再讀最新的一份：兩者之間發布的快照會在之後套用，不會漏掉。
         let snapshots = engine.subscribe(wake);
         let latest = engine.latest_snapshot();
@@ -401,9 +403,6 @@ impl RepoManagerWindow {
         if let Some(snapshot) = latest {
             window.apply_snapshot(snapshot);
         }
-
-        // 開啟時抓一次清單 B，才列得出所有看得到的 repo（spec §5.1、§11.1）；抓回來後由快照更新清單。
-        window.engine.post(EngineCommand::RepoManagerOpened);
         window
     }
 

@@ -38,7 +38,7 @@ fn 設定頁開著時換語言() {
 fn repo管理頁開著時換語言() {
     let language = Language::exclusive();
     let world = SettingsWorld::new();
-    let mut window = RepoManagerWindow::open(world.feed.clone(), || {});
+    let mut window = RepoManagerWindow::new(world.feed.clone(), || {});
     world.feed.publish(&repo_snapshot(Vec::new(), true));
     window.apply_incoming_snapshot();
     let columns = column_labels();

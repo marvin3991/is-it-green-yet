@@ -83,6 +83,13 @@ internal sealed class ReposScreenGolden : IGolden
                 case < 12 when model.Rows.Count > 0:
                     var muted = model.Rows[random.Next(model.Rows.Count)];
                     Record(new { op = "mute", id = muted.RepoId }, Text(muted.ToggleMute()));
+
+                    // 馬上反悔：送出中的值和快照相同，之後的快照可能只反映了前一個指令。
+                    if (random.Chance(0.4))
+                    {
+                        Record(new { op = "mute", id = muted.RepoId }, Text(muted.ToggleMute()));
+                    }
+
                     break;
 
                 case < 14 when model.Rows.Count > 0:
