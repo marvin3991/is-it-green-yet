@@ -1,8 +1,10 @@
 mod discovery;
 mod display;
 mod filtering;
+mod golden;
 mod notifications;
 mod polling;
 mod smoke;
+mod time;
 mod tracking;
 mod updates;
