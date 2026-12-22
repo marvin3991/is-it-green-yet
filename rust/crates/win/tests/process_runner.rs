@@ -80,8 +80,12 @@ fn open(process_id: u32) -> Option<OwnedHandle> {
 }
 
 fn has_exited(process: &OwnedHandle) -> bool {
+    exits_within(process, 0)
+}
+
+fn exits_within(process: &OwnedHandle, milliseconds: u32) -> bool {
     // SAFETY: 控制代碼有效，而且有 SYNCHRONIZE 權限；時間是 0 表示只看目前的狀態。
-    unsafe { WaitForSingleObject(process.as_raw_handle(), 0) == WAIT_OBJECT_0 }
+    unsafe { WaitForSingleObject(process.as_raw_handle(), milliseconds) == WAIT_OBJECT_0 }
 }
 
 /// 父行程是 `parent` 的行程。
@@ -245,7 +249,9 @@ fn 逾時會結束整個行程樹() {
         let grandchildren = watcher.join().unwrap();
         if !grandchildren.is_empty() {
             assert!(started.has_exited());
-            assert!(grandchildren.iter().all(has_exited));
+            // 回傳時一定結束的是直接啟動的那一個（同 C# 版）；它的子行程同時被結束，收尾可能晚一點點。
+            const TEARDOWN_MS: u32 = 5000;
+            assert!(grandchildren.iter().all(|process| exits_within(process, TEARDOWN_MS)));
             return;
         }
     }
