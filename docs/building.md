@@ -34,10 +34,11 @@ pwsh -File tools/publish.ps1 -SelfContained
 ```
 
 - The file names stay the same; the sizes become about 152 MiB (app) and 73 MiB (command line). Memory use while running is about the same as the regular build.
+- At startup the app also extracts WPF's native DLLs: about 10 MiB per build in total, in the same place as `e_sqlite3.dll` in the [next section](#running-the-executables). Old ones aren't cleaned up automatically.
 - .NET security updates don't reach an exe that's already built: update the .NET SDK, build again, and replace the exe.
 - For your own use only; don't distribute it. The exes then contain the .NET and WPF runtimes, which [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) doesn't cover.
 - The app's new-version notification refers to the regular build on the Releases page, which needs the runtime.
-- It has only been run on a computer with .NET installed, where it didn't load the installed runtime; it hasn't been tried on a computer without .NET.
+- It has only been run on a computer with .NET installed, where the app didn't load the installed runtime; it hasn't been tried on a computer without .NET.
 
 ## Running the executables
 

@@ -15,7 +15,7 @@
 
     兩者都設 PublishSingleFile 與 IncludeNativeLibrariesForSelfExtract：需要的原生 DLL（SQLite 的
     e_sqlite3.dll）會包進 exe，只複製 exe 就能執行
-    （spec §18、第二階段 spec §10.7）。每一個先發行到各自的暫存資料夾，確認只產生一個 exe 後才複製進 dist\；
+    （spec §18、第二階段 spec §10.7）；自封式的 App 另外包進 WPF 的原生 DLL。每一個先發行到各自的暫存資料夾，確認只產生一個 exe 後才複製進 dist\；
     暫存資料夾用完就刪掉。
 
     -OutputDirectory 指定的資料夾會整個刪掉重建（不經過資源回收桶），所以它不能是磁碟根目錄、repo 根目錄或 repo 的上層資料夾；
@@ -23,7 +23,7 @@
     跑測試之前就中止，什麼都不刪。
 
 .PARAMETER SelfContained
-    輸出自封式。不壓縮：壓縮之後 exe 比較小，但執行時多占約 85～90 MiB 記憶體（2026-12-22 實測）。
+    輸出自封式。不壓縮：壓縮之後 exe 比較小，但執行時多占約 85～90 MiB 記憶體（2026-12-22 實測，條件見 docs/development.md）。
     .NET 的安全性更新不會套用到已經建好的 exe，要更新 SDK 之後重新執行這個腳本。
 
 .EXAMPLE

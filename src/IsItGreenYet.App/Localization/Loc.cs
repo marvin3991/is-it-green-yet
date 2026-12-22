@@ -18,8 +18,8 @@ namespace IsItGreenYet.App.Localization;
 /// <para>
 /// WPF 內建的輸入框右鍵選單（剪下／複製／貼上）的文字由 WPF 第一次用到時依 CurrentUICulture 載入、之後沿用，
 /// 執行中切換不保證跟著換，重新啟動後一定是設定的語言（design-notes 的「語言」一節）。
-/// 繁體中文的這些文字在 WPF 的 zh-Hant 衛星資源。目前只發相依框架版，所以來自目標電腦的 .NET Desktop Runtime
-/// （只裝 Runtime 時在不在還沒驗證，見手動測試 M27）。
+/// 繁體中文的這些文字在 WPF 的 zh-Hant 衛星資源。release 只發相依框架版，所以來自目標電腦的 .NET Desktop Runtime
+/// （只裝 Runtime 時在不在還沒驗證，見手動測試 M27）；自己建的自封式則來自 exe。
 /// </para>
 /// </remarks>
 internal sealed class Loc : INotifyPropertyChanged

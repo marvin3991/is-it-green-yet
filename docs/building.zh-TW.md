@@ -34,10 +34,11 @@ pwsh -File tools/publish.ps1 -SelfContained
 ```
 
 - 兩個檔名不變，大小變成約 152 MiB（App）與 73 MiB（命令列）。執行時的記憶體和一般版本差不多。
+- App 啟動時還會解壓 WPF 的原生 DLL：每次建置合計約 10 MiB，位置同[下一節](#執行檔的注意事項)的 `e_sqlite3.dll`，舊的不會自動清除。
 - .NET 的安全性更新不會套用到已經建好的 exe：要更新 .NET SDK，再重新建置、換掉 exe。
 - 只給自己用，不要散布：exe 裡多了 .NET 與 WPF 的執行階段，[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 沒有涵蓋。
 - App 的新版本通知指的是 release 的一般版本，那個版本要安裝 Runtime。
-- 只在有安裝 .NET 的電腦上執行過，確認沒有載入安裝的 Runtime；還沒在沒有 .NET 的電腦上試過。
+- 只在有安裝 .NET 的電腦上執行過，確認 App 沒有載入安裝的 Runtime；還沒在沒有 .NET 的電腦上試過。
 
 ## 執行檔的注意事項
 
