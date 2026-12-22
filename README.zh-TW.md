@@ -4,11 +4,13 @@
 [![最新 release](https://img.shields.io/github/v/release/marvin3991/is-it-green-yet)](https://github.com/marvin3991/is-it-green-yet/releases/latest)
 [![授權](https://img.shields.io/github/license/marvin3991/is-it-green-yet)](LICENSE)
 ![.NET 10](https://img.shields.io/badge/.NET-10-blue)
-![平台：Windows](https://img.shields.io/badge/platform-Windows-blue)
+![平台：Windows 與 macOS](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
 
 [English](README.md) | 繁體中文
 
 常駐 Windows 系統匣的工具，一眼看到自己與所屬組織 repo 的 GitHub Actions 執行狀況，不必開視窗就知道 CI 綠燈了沒。
+
+也有 macOS 選單列版本，目前要自己建置，見 [macOS 版](docs/macos.zh-TW.md)；以下說明以 Windows 版為主。
 
 ![主畫面（假資料、繁體中文介面、預設寬度 1000）](docs/images/main-window.png)
 
@@ -142,7 +144,7 @@ pwsh -File tools/publish.ps1
 
 會跑單元測試，再把兩個執行檔輸出到 `dist\`。細節見[自行建置](docs/building.zh-TW.md)。
 
-發版：改兩個 csproj 的版本 → 開 PR、合併 → 打 tag 並推送 → 確認 draft 內容、親手驗 exe、手寫 release notes → 按 Publish。細節見[發版流程](docs/building.zh-TW.md#發版流程)。
+發版：改三個 csproj 的版本（App、命令列、macOS 版）→ 開 PR、合併 → 打 tag 並推送 → 確認 draft 內容、親手驗 exe、手寫 release notes → 按 Publish。細節見[發版流程](docs/building.zh-TW.md#發版流程)。
 
 ## 技術棧
 
@@ -156,6 +158,7 @@ pwsh -File tools/publish.ps1
 | 文件 | 內容 |
 |---|---|
 | [使用說明](docs/usage.zh-TW.md) | 所有操作、鍵盤快速鍵、外觀與語言 |
+| [macOS 版](docs/macos.zh-TW.md) | 建置、和 Windows 版不同的地方、已知限制 |
 | [命令列](docs/cli.zh-TW.md) | 參數、JSON 輸出、退出碼、`--refresh` |
 | [認證與權限](docs/authentication.zh-TW.md) | gh CLI、fine-grained PAT、寫入功能需要的權限 |
 | [自行建置](docs/building.zh-TW.md) | 建置步驟、`publish.ps1` 的參數、兩個執行檔、發版流程 |
