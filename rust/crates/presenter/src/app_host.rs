@@ -435,7 +435,8 @@ impl AppHost {
         let cancel = Cancel::from(self.shutdown.clone());
         thread.runtime.spawn(async move {
             let ticking = CancellationToken::new();
-            tokio::spawn(tick_periodically(engine.clone(), time, errors.clone(), cancel.link(&ticking)));
+            let ticked = engine.clone();
+            tokio::spawn(tick_periodically(move || ticked.tick(), time, errors.clone(), cancel.link(&ticking)));
             if let Err(error) = attempt_async(engine.start(&cancel)).await {
                 ticking.cancel();
                 // 程式正在結束時的取消不是錯誤。
@@ -566,15 +567,10 @@ impl Drop for AppHost {
     }
 }
 
-async fn tick_periodically(
-    engine: Arc<MonitorEngine>,
-    time: Arc<dyn TimeProvider>,
-    errors: BackgroundErrors,
-    cancel: Cancel,
-) {
+async fn tick_periodically(tick: impl Fn(), time: Arc<dyn TimeProvider>, errors: BackgroundErrors, cancel: Cancel) {
     while race(time.delay(tuning::ENGINE_TICK), &cancel, pending()).await == Raced::Done(()) {
         let ticked = attempt(|| {
-            engine.tick();
+            tick();
             Ok(())
         });
         if let Err(error) = ticked {
@@ -663,3 +659,6 @@ impl EngineThread {
         Stopped::Finished(result)
     }
 }
+
+#[cfg(test)]
+mod tests;
