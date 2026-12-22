@@ -18,7 +18,7 @@ use crate::{CoreError, Result};
 /// Microsoft.Data.Sqlite 的 DefaultTimeout：別的連線佔著鎖時重試這麼久才回 SQLITE_BUSY（rusqlite 的預設是 5 秒）。
 const BUSY_TIMEOUT: TimeSpan = TimeSpan::from_secs(30);
 
-/// 閒置這麼久的連線在下一次歸還時關掉；Microsoft.Data.Sqlite 的連線池也是隔幾分鐘清一次。
+/// 閒置這麼久的連線在下一次歸還時關掉（Microsoft.Data.Sqlite 的連線池用計時器清，這裡不另外開計時器）。
 /// 平常只有一條，兩條工作剛好同時讀寫時才會多出來，不留著佔記憶體。
 /// 這裡用 `Instant` 沒有關係：時間相減停在 0 時是「還沒到」，只會晚一點關。
 const IDLE_LIMIT: Duration = Duration::from_secs(4 * 60);

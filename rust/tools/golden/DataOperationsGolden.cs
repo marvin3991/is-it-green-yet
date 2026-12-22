@@ -197,8 +197,8 @@ internal sealed class DataOperationsGolden : IGolden
                     {
                         for (var index = 0; index < count; index++)
                         {
-                            // 完成時間三筆一組相同，順序由 run_id、attempt 決定。
-                            repository.AddDurationSample(first + index / 2, index % 2, sampleRepo, WorkflowIds[0], duration, completedAt.AddTicks(index / 3));
+                            // 完成時間三筆一組相同，順序由 run_id、attempt 決定；attempt 大的先加，才看得出不是照加入的先後。
+                            repository.AddDurationSample(first + index / 2, 1 - index % 2, sampleRepo, WorkflowIds[0], duration, completedAt.AddTicks(index / 3));
                         }
                     }), sampleRepo, first, count, duration, completedAt);
                 case 20 or 21:
