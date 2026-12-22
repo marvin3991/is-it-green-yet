@@ -1,0 +1,1014 @@
+{"zone":"Taipei Standard Time","at":632557728000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":632873088000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":633188448000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":633504672000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":633820032000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":634135392000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":634450752000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":634766976000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":635082336000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":635397696000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":635713056000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":636029280000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":636344640000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":636660000000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":636975360000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":637291584000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":637606944000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":637922304000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":638237664000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":638553888000000000,"minutes":480}
+{"zone":"Taipei Standard Time","at":638869248000000000,"minutes":480}
+{"zone":"UTC","at":632557728000000000,"minutes":0}
+{"zone":"UTC","at":632873088000000000,"minutes":0}
+{"zone":"UTC","at":633188448000000000,"minutes":0}
+{"zone":"UTC","at":633504672000000000,"minutes":0}
+{"zone":"UTC","at":633820032000000000,"minutes":0}
+{"zone":"UTC","at":634135392000000000,"minutes":0}
+{"zone":"UTC","at":634450752000000000,"minutes":0}
+{"zone":"UTC","at":634766976000000000,"minutes":0}
+{"zone":"UTC","at":635082336000000000,"minutes":0}
+{"zone":"UTC","at":635397696000000000,"minutes":0}
+{"zone":"UTC","at":635713056000000000,"minutes":0}
+{"zone":"UTC","at":636029280000000000,"minutes":0}
+{"zone":"UTC","at":636344640000000000,"minutes":0}
+{"zone":"UTC","at":636660000000000000,"minutes":0}
+{"zone":"UTC","at":636975360000000000,"minutes":0}
+{"zone":"UTC","at":637291584000000000,"minutes":0}
+{"zone":"UTC","at":637606944000000000,"minutes":0}
+{"zone":"UTC","at":637922304000000000,"minutes":0}
+{"zone":"UTC","at":638237664000000000,"minutes":0}
+{"zone":"UTC","at":638553888000000000,"minutes":0}
+{"zone":"UTC","at":638869248000000000,"minutes":0}
+{"zone":"Pacific Standard Time","at":632481191990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":632481192000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632557728000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632662595990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632662596000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":632795687990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":632795688000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632873088000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632977091990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":632977092000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633092039990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633092040000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633188448000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633297635990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633297636000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633406535990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633406536000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633504672000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633612131990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633612132000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633721031990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":633721032000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633820032000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633926627990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":633926628000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634041575990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634041576000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634135392000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634247171990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634247172000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634356071990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634356072000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634450752000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634561667990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634561668000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634670567990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634670568000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634766976000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634876163990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":634876164000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634985063990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":634985064000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635082336000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635190659990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635190660000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635299559990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635299560000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635397696000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635505155990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635505156000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635614055990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635614056000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635713056000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635819651990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":635819652000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635934599990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":635934600000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636029280000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636140195990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636140196000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636249095990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636249096000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636344640000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636454691990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636454692000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636563591990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636563592000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636660000000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636769187990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636769188000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636878087990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":636878088000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":636975360000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637083683990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637083684000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637192583990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637192584000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637291584000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637398179990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637398180000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637513127990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637513128000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637606944000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637718723990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637718724000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637827623990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":637827624000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":637922304000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638033219990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638033220000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638142119990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638142120000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638237664000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638347715990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638347716000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638456615990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638456616000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638553888000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638662211990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638662212000000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638771111990000000,"minutes":-480}
+{"zone":"Pacific Standard Time","at":638771112000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638869248000000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638976707990000000,"minutes":-420}
+{"zone":"Pacific Standard Time","at":638976708000000000,"minutes":-480}
+{"zone":"Eastern Standard Time","at":632481083990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":632481084000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632557728000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632662487990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632662488000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":632795579990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":632795580000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632873088000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632976983990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":632976984000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633091931990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633091932000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633188448000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633297527990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633297528000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633406427990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633406428000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633504672000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633612023990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633612024000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633720923990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":633720924000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633820032000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633926519990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":633926520000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634041467990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634041468000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634135392000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634247063990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634247064000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634355963990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634355964000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634450752000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634561559990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634561560000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634670459990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634670460000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634766976000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634876055990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":634876056000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634984955990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":634984956000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635082336000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635190551990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635190552000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635299451990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635299452000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635397696000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635505047990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635505048000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635613947990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635613948000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635713056000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635819543990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":635819544000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635934491990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":635934492000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636029280000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636140087990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636140088000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636248987990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636248988000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636344640000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636454583990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636454584000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636563483990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636563484000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636660000000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636769079990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636769080000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636877979990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":636877980000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":636975360000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637083575990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637083576000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637192475990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637192476000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637291584000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637398071990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637398072000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637513019990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637513020000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637606944000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637718615990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637718616000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637827515990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":637827516000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":637922304000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638033111990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638033112000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638142011990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638142012000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638237664000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638347607990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638347608000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638456507990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638456508000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638553888000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638662103990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638662104000000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638771003990000000,"minutes":-300}
+{"zone":"Eastern Standard Time","at":638771004000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638869248000000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638976599990000000,"minutes":-240}
+{"zone":"Eastern Standard Time","at":638976600000000000,"minutes":-300}
+{"zone":"Newfoundland Standard Time","at":632480958590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":632480958600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632557728000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632662362590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632662362600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":632795454590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":632795454600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632873088000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632976858590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":632976858600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633091806590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633091806600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633188448000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633297402590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633297402600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633406302590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633406302600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633504672000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633611898590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633611898600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633720798590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":633720798600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633820032000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633926394590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":633926394600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634041342590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634041342600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634135392000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634246938590000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634246938600000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634355838590000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634355838600000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634450752000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634561505990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634561506000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634670405990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634670406000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634766976000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634876001990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":634876002000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634984901990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":634984902000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635082336000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635190497990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635190498000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635299397990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635299398000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635397696000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635504993990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635504994000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635613893990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635613894000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635713056000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635819489990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":635819490000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635934437990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":635934438000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636029280000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636140033990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636140034000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636248933990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636248934000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636344640000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636454529990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636454530000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636563429990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636563430000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636660000000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636769025990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636769026000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636877925990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":636877926000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":636975360000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637083521990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637083522000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637192421990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637192422000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637291584000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637398017990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637398018000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637512965990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637512966000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637606944000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637718561990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637718562000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637827461990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":637827462000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":637922304000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638033057990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638033058000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638141957990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638141958000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638237664000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638347553990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638347554000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638456453990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638456454000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638553888000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638662049990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638662050000000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638770949990000000,"minutes":-210}
+{"zone":"Newfoundland Standard Time","at":638770950000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638869248000000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638976545990000000,"minutes":-150}
+{"zone":"Newfoundland Standard Time","at":638976546000000000,"minutes":-210}
+{"zone":"W. Europe Standard Time","at":632474819990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":632474820000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632557728000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632662307990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632662308000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":632789315990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":632789316000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632873088000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632976803990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":632976804000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633103811990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633103812000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633188448000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633291299990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633291300000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633424355990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633424356000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633504672000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633605795990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633605796000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633738851990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":633738852000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633820032000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633920291990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":633920292000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634053347990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634053348000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634135392000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634240835990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634240836000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634367843990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634367844000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634450752000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634555331990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634555332000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634682339990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":634682340000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634766976000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634869827990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":634869828000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635002883990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635002884000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635082336000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635184323990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635184324000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635317379990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635317380000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635397696000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635498819990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635498820000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635631875990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635631876000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635713056000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635813315990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":635813316000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635946371990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":635946372000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636029280000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636133859990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636133860000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636260867990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636260868000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636344640000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636448355990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636448356000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636575363990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636575364000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636660000000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636762851990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636762852000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636895907990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":636895908000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":636975360000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637077347990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637077348000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637210403990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637210404000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637291584000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637391843990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637391844000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637524899990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637524900000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637606944000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637712387990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637712388000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637839395990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":637839396000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":637922304000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638026883990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638026884000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638153891990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638153892000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638237664000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638341379990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638341380000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638474435990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638474436000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638553888000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638655875990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638655876000000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638788931990000000,"minutes":60}
+{"zone":"W. Europe Standard Time","at":638788932000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638869248000000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638970371990000000,"minutes":120}
+{"zone":"W. Europe Standard Time","at":638970372000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632474819990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":632474820000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632557728000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632662307990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632662308000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":632789315990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":632789316000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632873088000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632976803990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":632976804000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633103811990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633103812000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633188448000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633291299990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633291300000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633424355990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633424356000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633504672000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633605795990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633605796000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633738851990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":633738852000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633820032000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633920291990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":633920292000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634053347990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634053348000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634135392000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634240835990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634240836000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634367843990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634367844000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634450752000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634555331990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634555332000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634682339990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":634682340000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634766976000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634869827990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":634869828000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635002883990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635002884000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635082336000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635184323990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635184324000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635317379990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635317380000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635397696000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635498819990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635498820000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635631875990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635631876000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635713056000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635813315990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":635813316000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635946371990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":635946372000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636029280000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636133859990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636133860000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636260867990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636260868000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636344640000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636448355990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636448356000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636575363990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636575364000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636660000000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636762851990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636762852000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636895907990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":636895908000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":636975360000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637077347990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637077348000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637210403990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637210404000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637291584000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637391843990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637391844000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637524899990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637524900000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637606944000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637712387990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637712388000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637839395990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":637839396000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":637922304000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638026883990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638026884000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638153891990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638153892000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638237664000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638341379990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638341380000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638474435990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638474436000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638553888000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638655875990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638655876000000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638788931990000000,"minutes":0}
+{"zone":"GMT Standard Time","at":638788932000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638869248000000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638970371990000000,"minutes":60}
+{"zone":"GMT Standard Time","at":638970372000000000,"minutes":0}
+{"zone":"AUS Eastern Standard Time","at":632474495990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":632474496000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632557728000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632661983990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632661984000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":632788991990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":632788992000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632873088000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632976479990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":632976480000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633103487990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633103488000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633188448000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633290975990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633290976000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633430079990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633430080000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633504672000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633587327990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633587328000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633744575990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":633744576000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633820032000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633901823990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":633901824000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634059071990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634059072000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634135392000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634216319990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634216320000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634373567990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634373568000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634450752000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634530815990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634530816000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634688063990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":634688064000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634766976000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634851359990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":634851360000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635008607990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635008608000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635082336000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635165855990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635165856000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635323103990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635323104000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635397696000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635480351990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635480352000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635637599990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635637600000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635713056000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635794847990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":635794848000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635952095990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":635952096000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636029280000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636109343990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636109344000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636266591990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636266592000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636344640000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636423839990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636423840000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636581087990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636581088000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636660000000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636744383990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636744384000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636901631990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":636901632000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":636975360000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637058879990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637058880000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637216127990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637216128000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637291584000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637373375990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637373376000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637530623990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637530624000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637606944000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637687871990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637687872000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637845119990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":637845120000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":637922304000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638002367990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638002368000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638159615990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638159616000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638237664000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638316863990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638316864000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638480159990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638480160000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638553888000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638637407990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638637408000000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638794655990000000,"minutes":660}
+{"zone":"AUS Eastern Standard Time","at":638794656000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638869248000000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638951903990000000,"minutes":600}
+{"zone":"AUS Eastern Standard Time","at":638951904000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":632474459990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":632474460000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632557728000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632661965990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632661966000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":632795003990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":632795004000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632873088000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632976461990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":632976462000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633103451990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633103452000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633188448000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633290957990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633290958000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633430043990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633430044000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633504672000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633587309990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633587310000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633744539990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":633744540000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633820032000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633901805990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":633901806000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634059035990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634059036000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634135392000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634216301990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634216302000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634373531990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634373532000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634450752000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634530797990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634530798000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634688027990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":634688028000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634766976000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634851341990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":634851342000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635008571990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635008572000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635082336000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635165837990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635165838000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635323067990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635323068000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635397696000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635480333990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635480334000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635637563990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635637564000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635713056000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635794829990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":635794830000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635952059990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":635952060000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636029280000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636109325990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636109326000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636266555990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636266556000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636344640000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636423821990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636423822000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636581051990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636581052000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636660000000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636744365990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636744366000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636901595990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":636901596000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":636975360000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637058861990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637058862000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637216091990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637216092000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637291584000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637373357990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637373358000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637530587990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637530588000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637606944000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637687853990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637687854000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637845083990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":637845084000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":637922304000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638002349990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638002350000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638159579990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638159580000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638237664000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638316845990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638316846000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638480123990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638480124000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638553888000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638637389990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638637390000000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638794619990000000,"minutes":660}
+{"zone":"Lord Howe Standard Time","at":638794620000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638869248000000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638951885990000000,"minutes":630}
+{"zone":"Lord Howe Standard Time","at":638951886000000000,"minutes":660}
+{"zone":"Nepal Standard Time","at":632557728000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":632873088000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":633188448000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":633504672000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":633820032000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":634135392000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":634450752000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":634766976000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":635082336000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":635397696000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":635713056000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":636029280000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":636344640000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":636660000000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":636975360000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":637291584000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":637606944000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":637922304000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":638237664000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":638553888000000000,"minutes":345}
+{"zone":"Nepal Standard Time","at":638869248000000000,"minutes":345}
+{"zone":"India Standard Time","at":632557728000000000,"minutes":330}
+{"zone":"India Standard Time","at":632873088000000000,"minutes":330}
+{"zone":"India Standard Time","at":633188448000000000,"minutes":330}
+{"zone":"India Standard Time","at":633504672000000000,"minutes":330}
+{"zone":"India Standard Time","at":633820032000000000,"minutes":330}
+{"zone":"India Standard Time","at":634135392000000000,"minutes":330}
+{"zone":"India Standard Time","at":634450752000000000,"minutes":330}
+{"zone":"India Standard Time","at":634766976000000000,"minutes":330}
+{"zone":"India Standard Time","at":635082336000000000,"minutes":330}
+{"zone":"India Standard Time","at":635397696000000000,"minutes":330}
+{"zone":"India Standard Time","at":635713056000000000,"minutes":330}
+{"zone":"India Standard Time","at":636029280000000000,"minutes":330}
+{"zone":"India Standard Time","at":636344640000000000,"minutes":330}
+{"zone":"India Standard Time","at":636660000000000000,"minutes":330}
+{"zone":"India Standard Time","at":636975360000000000,"minutes":330}
+{"zone":"India Standard Time","at":637291584000000000,"minutes":330}
+{"zone":"India Standard Time","at":637606944000000000,"minutes":330}
+{"zone":"India Standard Time","at":637922304000000000,"minutes":330}
+{"zone":"India Standard Time","at":638237664000000000,"minutes":330}
+{"zone":"India Standard Time","at":638553888000000000,"minutes":330}
+{"zone":"India Standard Time","at":638869248000000000,"minutes":330}
+{"zone":"Russian Standard Time","at":632474747990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":632474748000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632557728000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632662235990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632662236000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":632789243990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":632789244000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632873088000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632976731990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":632976732000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633103739990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633103740000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633188448000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633291227990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633291228000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633424283990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633424284000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633504672000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633605723990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633605724000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633738779990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":633738780000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633820032000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633920219990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":633920220000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":634053275990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":634053276000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":634135392000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":634240763990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":634240764000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":634367771990000000,"minutes":180}
+{"zone":"Russian Standard Time","at":634367772000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":634450752000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":634766976000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":635082336000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":635397696000000000,"minutes":240}
+{"zone":"Russian Standard Time","at":635498711990000000,"minutes":240}
+{"zone":"Russian Standard Time","at":635498712000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":635713056000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":636029280000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":636344640000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":636660000000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":636975360000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":637291584000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":637606944000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":637922304000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":638237664000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":638553888000000000,"minutes":180}
+{"zone":"Russian Standard Time","at":638869248000000000,"minutes":180}
+{"zone":"E. South America Standard Time","at":632444615990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":632444616000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632557728000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632650283990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632650284000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":632759111990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":632759112000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632873088000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632982923990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":632982924000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633079655990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633079656000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633188448000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633279275990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633279276000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633388103990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633388104000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633504672000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633599819990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633599820000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633702599990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":633702600000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633820032000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633914315990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":633914316000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634023143990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634023144000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634135392000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634228811990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634228812000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634337639990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634337640000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634450752000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634543307990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634543308000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634658183990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634658184000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634766976000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634863851990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":634863852000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634966631990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":634966632000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635082336000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635178347990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635178348000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635281127990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635281128000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635397696000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635492843990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635492844000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635601671990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635601672000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635713056000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635807339990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":635807340000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635916167990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":635916168000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636029280000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636121835990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636121836000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636230663990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636230664000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636344640000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636436331990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636436332000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636545159990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636545160000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636660000000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636768971990000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636768972000000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636859655990000000,"minutes":-120}
+{"zone":"E. South America Standard Time","at":636859656000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":636975360000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":637291584000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":637606944000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":637922304000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":638237664000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":638553888000000000,"minutes":-180}
+{"zone":"E. South America Standard Time","at":638869248000000000,"minutes":-180}
+{"zone":"Turkey Standard Time","at":632474819990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":632474820000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632557728000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632662307990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632662308000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":632789315990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":632789316000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632873088000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632976803990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":632976804000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633103811990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633103812000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633188448000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633291299990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633291300000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633424355990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633424356000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633504672000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633605795990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633605796000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633738851990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":633738852000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633820032000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633920291990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":633920292000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634053347990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634053348000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634135392000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634240835990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634240836000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634368707990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634368708000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634450752000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634555331990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634555332000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634682339990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":634682340000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634766976000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634869827990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":634869828000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635002883990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635002884000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635082336000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635184323990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635184324000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635318243990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635318244000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635397696000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635498819990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635498820000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635631875990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635631876000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635713056000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635825411990000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":635825412000000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635946371990000000,"minutes":120}
+{"zone":"Turkey Standard Time","at":635946372000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":636029280000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":636344640000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":636660000000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":636975360000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":637291584000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":637606944000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":637922304000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":638237664000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":638553888000000000,"minutes":180}
+{"zone":"Turkey Standard Time","at":638869248000000000,"minutes":180}

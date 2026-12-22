@@ -1,6 +1,12 @@
 //! 通知（Notifications/*.cs；spec §9）。這裡是共用的型別。
 
+mod notification_planner;
+pub(crate) mod notification_queue;
+
 use std::sync::Arc;
+
+pub use notification_planner::NotificationPlanner;
+pub use notification_queue::NotificationQueue;
 
 use crate::Result;
 use crate::models::{RunInfo, RunState};

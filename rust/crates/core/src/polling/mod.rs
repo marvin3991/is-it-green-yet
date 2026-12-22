@@ -1,5 +1,7 @@
+//! 輪詢間隔、節流與連線狀況的偵測（Polling/*.cs；spec §6）。C# 的靜態類別在這裡是同名模組，函式也直接從這裡取用。
+
 mod detectors;
-mod interval_policy;
+pub mod interval_policy;
 mod request_throttle;
 
 pub use detectors::{ForbiddenBurstDetector, OfflineDetector, SecondaryBackoff, ServerErrorDetector};

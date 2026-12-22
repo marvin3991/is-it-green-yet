@@ -12,6 +12,7 @@ publish = false
 
 [workspace.dependencies]
 iigy-core = { path = "crates/core" }
+iigy-version = { path = "crates/version" }
 iigy-win = { path = "crates/win" }
 iigy-presenter = { path = "crates/presenter" }
 iigy-test-support = { path = "crates/test-support" }

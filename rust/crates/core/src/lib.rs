@@ -16,6 +16,7 @@ pub mod filtering;
 pub mod github;
 pub mod hooks;
 pub mod http;
+pub mod json;
 pub mod localization;
 pub mod logging;
 pub mod models;
@@ -33,6 +34,9 @@ pub use error::{CoreError, Result};
 
 /// 會被放進 trait 物件的非同步結果。
 pub type BoxFuture<'a, T> = std::pin::Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+/// 這個平台的換行（`Environment.NewLine`）。寫進檔案與主控台的多行文字都用它，和 C# 版相同。
+pub const NEW_LINE: &str = if cfg!(windows) { "\r\n" } else { "\n" };
 
 /// C# 的 `string.IsNullOrWhiteSpace`（字串本身不是 null）。
 pub(crate) fn is_blank(text: &str) -> bool {

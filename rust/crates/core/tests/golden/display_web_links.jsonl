@@ -1,0 +1,114 @@
+{"url":"https://github.com/octo-org/sample-app","parsed":"https://github.com/octo-org/sample-app","parsedAllowed":true,"actions":"https://github.com/octo-org/sample-app/actions","pull":"https://github.com/octo-org/sample-app/pull/17","allowed":true}
+{"url":"https://github.com/octo-org/sample-app/","parsed":"https://github.com/octo-org/sample-app/","parsedAllowed":true,"actions":"https://github.com/octo-org/sample-app/actions","pull":"https://github.com/octo-org/sample-app/pull/17","allowed":true}
+{"url":"https://github.com/octo-org/sample-app///","parsed":"https://github.com/octo-org/sample-app///","parsedAllowed":true,"actions":"https://github.com/octo-org/sample-app/actions","pull":"https://github.com/octo-org/sample-app/pull/17","allowed":true}
+{"url":"https://github.com","parsed":"https://github.com/","parsedAllowed":true,"actions":"https://github.com/actions","pull":"https://github.com/pull/17","allowed":true}
+{"url":"HTTPS://GitHub.COM/Octo-Org/Sample_App","parsed":"https://github.com/Octo-Org/Sample_App","parsedAllowed":true,"actions":"https://github.com/Octo-Org/Sample_App/actions","pull":"https://github.com/Octo-Org/Sample_App/pull/17","allowed":true}
+{"url":"https://github.com:443/o/r","parsed":"https://github.com/o/r","parsedAllowed":true,"actions":"https://github.com/o/r/actions","pull":"https://github.com/o/r/pull/17","allowed":true}
+{"url":"http://github.com/o/r","parsed":"http://github.com/o/r","parsedAllowed":false,"actions":"http://github.com/o/r/actions","pull":"http://github.com/o/r/pull/17","allowed":false}
+{"url":"https://github.com:8443/o/r","parsed":"https://github.com:8443/o/r","parsedAllowed":false,"actions":"https://github.com:8443/o/r/actions","pull":"https://github.com:8443/o/r/pull/17","allowed":false}
+{"url":"https://github.com:80/o/r","parsed":"https://github.com:80/o/r","parsedAllowed":false,"actions":"https://github.com:80/o/r/actions","pull":"https://github.com:80/o/r/pull/17","allowed":false}
+{"url":"http://github.com:80/o/r","parsed":"http://github.com/o/r","parsedAllowed":false,"actions":"http://github.com/o/r/actions","pull":"http://github.com/o/r/pull/17","allowed":false}
+{"url":"https://github.com/o/r/../x","parsed":"https://github.com/o/x","parsedAllowed":true,"actions":"https://github.com/o/x/actions","pull":"https://github.com/o/x/pull/17","allowed":true}
+{"url":"https://github.com/o/./r","parsed":"https://github.com/o/r","parsedAllowed":true,"actions":"https://github.com/o/r/actions","pull":"https://github.com/o/r/pull/17","allowed":true}
+{"url":"https://github.com/o/%7Euser","parsed":"https://github.com/o/~user","parsedAllowed":true,"actions":"https://github.com/o/~user/actions","pull":"https://github.com/o/~user/pull/17","allowed":true}
+{"url":"https://github.com/o/%2e%2e/x","parsed":"https://github.com/x","parsedAllowed":true,"actions":"https://github.com/x/actions","pull":"https://github.com/x/pull/17","allowed":true}
+{"url":"https://github.com/o/%2F","parsed":"https://github.com/o/%2F","parsedAllowed":true,"actions":"https://github.com/o/%2F/actions","pull":"https://github.com/o/%2F/pull/17","allowed":true}
+{"url":"https://github.com/o/中文","parsed":"https://github.com/o/%E4%B8%AD%E6%96%87","parsedAllowed":true,"actions":"https://github.com/o/%E4%B8%AD%E6%96%87/actions","pull":"https://github.com/o/%E4%B8%AD%E6%96%87/pull/17","allowed":true}
+{"url":"https://github.com/o/r?tab=x","parsed":"https://github.com/o/r?tab=x","parsedAllowed":true,"actions":"https://github.com/o/r?tab=x/actions","pull":"https://github.com/o/r?tab=x/pull/17","allowed":true}
+{"url":"https://github.com/o/r?q=中 文","parsed":"https://github.com/o/r?q=%E4%B8%AD%20%E6%96%87","parsedAllowed":true,"actions":"https://github.com/o/r?q=%E4%B8%AD%20%E6%96%87/actions","pull":"https://github.com/o/r?q=%E4%B8%AD%20%E6%96%87/pull/17","allowed":true}
+{"url":"https://github.com/o/r b","parsed":"https://github.com/o/r%20b","parsedAllowed":true,"actions":"https://github.com/o/r%20b/actions","pull":"https://github.com/o/r%20b/pull/17","allowed":true}
+{"url":"https://github.com/o/r%","parsed":"https://github.com/o/r%25","parsedAllowed":true,"actions":"https://github.com/o/r%25/actions","pull":"https://github.com/o/r%25/pull/17","allowed":true}
+{"url":"https://github.com/o/a'b(c)!*","parsed":"https://github.com/o/a'b(c)!*","parsedAllowed":true,"actions":"https://github.com/o/a'b(c)!*/actions","pull":"https://github.com/o/a'b(c)!*/pull/17","allowed":true}
+{"url":"https://github.com/o/a[b]","parsed":"https://github.com/o/a[b]","parsedAllowed":true,"actions":"https://github.com/o/a[b]/actions","pull":"https://github.com/o/a[b]/pull/17","allowed":true}
+{"url":"https://github.com/o/{x}|^`\"<>","parsed":"https://github.com/o/%7Bx%7D%7C%5E%60%22%3C%3E","parsedAllowed":true,"actions":"https://github.com/o/%7Bx%7D%7C%5E%60%22%3C%3E/actions","pull":"https://github.com/o/%7Bx%7D%7C%5E%60%22%3C%3E/pull/17","allowed":true}
+{"url":"https://api.github.com/repos/o/r","parsed":"https://api.github.com/repos/o/r","parsedAllowed":false,"actions":"https://api.github.com/repos/o/r/actions","pull":"https://api.github.com/repos/o/r/pull/17","allowed":false}
+{"url":"https://gist.github.com/o","parsed":"https://gist.github.com/o","parsedAllowed":false,"actions":"https://gist.github.com/o/actions","pull":"https://gist.github.com/o/pull/17","allowed":false}
+{"url":"https://github.com.evil.example/o","parsed":"https://github.com.evil.example/o","parsedAllowed":false,"actions":"https://github.com.evil.example/o/actions","pull":"https://github.com.evil.example/o/pull/17","allowed":false}
+{"url":"https://github.com./o/r","parsed":"https://github.com./o/r","parsedAllowed":false,"actions":"https://github.com./o/r/actions","pull":"https://github.com./o/r/pull/17","allowed":false}
+{"url":"","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":" ","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"not a url","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"/o/r","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"//github.com/o/r","parsed":"file://github.com/o/r","parsedAllowed":false,"actions":"file://github.com/o/r/actions","pull":"file://github.com/o/r/pull/17","allowed":false}
+{"url":"github.com/o/r","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https:","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https://","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https:///o/r","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https://github.com:/o/r","parsed":"https://github.com/o/r","parsedAllowed":true,"actions":"https://github.com/o/r/actions","pull":"https://github.com/o/r/pull/17","allowed":true}
+{"url":"https://github.com:99999/o/r","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https://-x.com/o","parsed":"https://-x.com/o","parsedAllowed":false,"actions":"https://-x.com/o/actions","pull":"https://-x.com/o/pull/17","allowed":false}
+{"url":"https://a_b.com/o","parsed":"https://a_b.com/o","parsedAllowed":false,"actions":"https://a_b.com/o/actions","pull":"https://a_b.com/o/pull/17","allowed":false}
+{"url":"https://1.2.3.4/o","parsed":"https://1.2.3.4/o","parsedAllowed":false,"actions":"https://1.2.3.4/o/actions","pull":"https://1.2.3.4/o/pull/17","allowed":false}
+{"url":"ftp://github.com/o/r","parsed":"ftp://github.com/o/r","parsedAllowed":false,"actions":"ftp://github.com/o/r/actions","pull":"ftp://github.com/o/r/pull/17","allowed":false}
+{"url":"file:///C:/Windows","parsed":"file:///C:/Windows","parsedAllowed":false,"actions":"file:///C:/Windows/actions","pull":"file:///C:/Windows/pull/17","allowed":false}
+{"url":"javascript:alert(1)","parsed":"javascript:alert(1)","parsedAllowed":false,"actions":"javascript:alert(1)/actions","pull":"javascript:alert(1)/pull/17","allowed":false}
+{"url":"https://user@github.com/o/r","parsed":"https://user@github.com/o/r","parsedAllowed":false,"actions":"https://user@github.com/o/r/actions","pull":"https://user@github.com/o/r/pull/17","allowed":false}
+{"url":"https://github.com@evil.example/o","parsed":"https://github.com@evil.example/o","parsedAllowed":false,"actions":"https://github.com@evil.example/o/actions","pull":"https://github.com@evil.example/o/pull/17","allowed":false}
+{"url":"https://github.com\\@evil.example/o","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":"https:\\\\github.com\\o\\r","parsed":null,"parsedAllowed":false,"actions":null,"pull":null,"allowed":false}
+{"url":" https://github.com/o/r","parsed":"https://github.com/o/r","parsedAllowed":true,"actions":"https://github.com/o/r/actions","pull":"https://github.com/o/r/pull/17","allowed":true}
+{"url":"https://github.com/o/r ","parsed":"https://github.com/o/r","parsedAllowed":true,"actions":"https://github.com/o/r%20/actions","pull":"https://github.com/o/r%20/pull/17","allowed":true}
+{"url":"https://ｇithub.com/o/r","parsed":"https://ｇithub.com/o/r","parsedAllowed":false,"actions":"https://ｇithub.com/o/r/actions","pull":"https://ｇithub.com/o/r/pull/17","allowed":false}
+{"url":"https://例え.jp/o","parsed":"https://例え.jp/o","parsedAllowed":false,"actions":"https://例え.jp/o/actions","pull":"https://例え.jp/o/pull/17","allowed":false}
+{"url":"https://github.com/o\tr","parsed":"https://github.com/o%09r","parsedAllowed":true,"actions":"https://github.com/o%09r/actions","pull":"https://github.com/o%09r/pull/17","allowed":true}
+{"url":"https://github.com/o\nr","parsed":"https://github.com/o%0Ar","parsedAllowed":true,"actions":"https://github.com/o%0Ar/actions","pull":"https://github.com/o%0Ar/pull/17","allowed":true}
+{"name":"main","branch":"https://github.com/octo-org/sample-app/tree/main","commit":"https://github.com/octo-org/sample-app/commit/main"}
+{"name":"feature/a#1","branch":"https://github.com/octo-org/sample-app/tree/feature/a%231","commit":"https://github.com/octo-org/sample-app/commit/feature%2Fa%231"}
+{"name":"100%","branch":"https://github.com/octo-org/sample-app/tree/100%25","commit":"https://github.com/octo-org/sample-app/commit/100%25"}
+{"name":"fix login","branch":"https://github.com/octo-org/sample-app/tree/fix%20login","commit":"https://github.com/octo-org/sample-app/commit/fix%20login"}
+{"name":"功能/登入","branch":"https://github.com/octo-org/sample-app/tree/%E5%8A%9F%E8%83%BD/%E7%99%BB%E5%85%A5","commit":"https://github.com/octo-org/sample-app/commit/%E5%8A%9F%E8%83%BD%2F%E7%99%BB%E5%85%A5"}
+{"name":"a?b","branch":"https://github.com/octo-org/sample-app/tree/a%3Fb","commit":"https://github.com/octo-org/sample-app/commit/a%3Fb"}
+{"name":"a+b","branch":"https://github.com/octo-org/sample-app/tree/a%2Bb","commit":"https://github.com/octo-org/sample-app/commit/a%2Bb"}
+{"name":"a&b=c","branch":"https://github.com/octo-org/sample-app/tree/a%26b%3Dc","commit":"https://github.com/octo-org/sample-app/commit/a%26b%3Dc"}
+{"name":"release/v1.2","branch":"https://github.com/octo-org/sample-app/tree/release/v1.2","commit":"https://github.com/octo-org/sample-app/commit/release%2Fv1.2"}
+{"name":"user/feature/%20 #中","branch":"https://github.com/octo-org/sample-app/tree/user/feature/%2520%20%23%E4%B8%AD","commit":"https://github.com/octo-org/sample-app/commit/user%2Ffeature%2F%2520%20%23%E4%B8%AD"}
+{"name":"\uD83D\uDE80/launch","branch":"https://github.com/octo-org/sample-app/tree/%F0%9F%9A%80/launch","commit":"https://github.com/octo-org/sample-app/commit/%F0%9F%9A%80%2Flaunch"}
+{"name":"a//b","branch":"https://github.com/octo-org/sample-app/tree/a//b","commit":"https://github.com/octo-org/sample-app/commit/a%2F%2Fb"}
+{"name":"/a","branch":"https://github.com/octo-org/sample-app/tree//a","commit":"https://github.com/octo-org/sample-app/commit/%2Fa"}
+{"name":"a/","branch":"https://github.com/octo-org/sample-app/tree/a/","commit":"https://github.com/octo-org/sample-app/commit/a%2F"}
+{"name":".","branch":"https://github.com/octo-org/sample-app/tree/","commit":"https://github.com/octo-org/sample-app/commit/"}
+{"name":"..","branch":"https://github.com/octo-org/sample-app/","commit":"https://github.com/octo-org/sample-app/"}
+{"name":"a/../b","branch":"https://github.com/octo-org/sample-app/tree/b","commit":"https://github.com/octo-org/sample-app/commit/a%2F..%2Fb"}
+{"name":"a/./b","branch":"https://github.com/octo-org/sample-app/tree/a/b","commit":"https://github.com/octo-org/sample-app/commit/a%2F.%2Fb"}
+{"name":"...","branch":"https://github.com/octo-org/sample-app/tree/...","commit":"https://github.com/octo-org/sample-app/commit/..."}
+{"name":"~x_y-z.","branch":"https://github.com/octo-org/sample-app/tree/~x_y-z.","commit":"https://github.com/octo-org/sample-app/commit/~x_y-z."}
+{"name":"!*'()","branch":"https://github.com/octo-org/sample-app/tree/%21%2A%27%28%29","commit":"https://github.com/octo-org/sample-app/commit/%21%2A%27%28%29"}
+{"name":"a\\b","branch":"https://github.com/octo-org/sample-app/tree/a%5Cb","commit":"https://github.com/octo-org/sample-app/commit/a%5Cb"}
+{"name":"a:b@c","branch":"https://github.com/octo-org/sample-app/tree/a%3Ab%40c","commit":"https://github.com/octo-org/sample-app/commit/a%3Ab%40c"}
+{"name":"[x]{y}|^`\"<>","branch":"https://github.com/octo-org/sample-app/tree/%5Bx%5D%7By%7D%7C%5E%60%22%3C%3E","commit":"https://github.com/octo-org/sample-app/commit/%5Bx%5D%7By%7D%7C%5E%60%22%3C%3E"}
+{"name":"\u3000","branch":"https://github.com/octo-org/sample-app/tree/%E3%80%80","commit":"https://github.com/octo-org/sample-app/commit/%E3%80%80"}
+{"name":" ","branch":"https://github.com/octo-org/sample-app/tree/%20","commit":"https://github.com/octo-org/sample-app/commit/%20"}
+{"name":"é","branch":"https://github.com/octo-org/sample-app/tree/e%CC%81","commit":"https://github.com/octo-org/sample-app/commit/e%CC%81"}
+{"name":"%2e%2e","branch":"https://github.com/octo-org/sample-app/tree/%252e%252e","commit":"https://github.com/octo-org/sample-app/commit/%252e%252e"}
+{"name":"a\u0000b","branch":"https://github.com/octo-org/sample-app/tree/a%00b","commit":"https://github.com/octo-org/sample-app/commit/a%00b"}
+{"name":"tab\tx","branch":"https://github.com/octo-org/sample-app/tree/tab%09x","commit":"https://github.com/octo-org/sample-app/commit/tab%09x"}
+{"head":null,"headRepoId":100,"name":null,"from":null}
+{"head":null,"headRepoId":100,"name":"","from":null}
+{"head":null,"headRepoId":100,"name":"main","from":"https://github.com/octo-org/sample-app/tree/main"}
+{"head":null,"headRepoId":200,"name":null,"from":null}
+{"head":null,"headRepoId":200,"name":"","from":null}
+{"head":null,"headRepoId":200,"name":"main","from":null}
+{"head":"","headRepoId":100,"name":null,"from":null}
+{"head":"","headRepoId":100,"name":"","from":null}
+{"head":"","headRepoId":100,"name":"main","from":"https://github.com/octo-org/sample-app/tree/main"}
+{"head":"","headRepoId":200,"name":null,"from":null}
+{"head":"","headRepoId":200,"name":"","from":null}
+{"head":"","headRepoId":200,"name":"main","from":null}
+{"head":" ","headRepoId":100,"name":null,"from":null}
+{"head":" ","headRepoId":100,"name":"","from":null}
+{"head":" ","headRepoId":100,"name":"main","from":"https://github.com/octo-org/sample-app/tree/main"}
+{"head":" ","headRepoId":200,"name":null,"from":null}
+{"head":" ","headRepoId":200,"name":"","from":null}
+{"head":" ","headRepoId":200,"name":"main","from":null}
+{"head":"https://github.com/fork/r","headRepoId":100,"name":null,"from":null}
+{"head":"https://github.com/fork/r","headRepoId":100,"name":"","from":null}
+{"head":"https://github.com/fork/r","headRepoId":100,"name":"main","from":"https://github.com/fork/r/tree/main"}
+{"head":"https://github.com/fork/r","headRepoId":200,"name":null,"from":null}
+{"head":"https://github.com/fork/r","headRepoId":200,"name":"","from":null}
+{"head":"https://github.com/fork/r","headRepoId":200,"name":"main","from":"https://github.com/fork/r/tree/main"}
+{"head":"bad","headRepoId":100,"name":null,"from":null}
+{"head":"bad","headRepoId":100,"name":"","from":null}
+{"head":"bad","headRepoId":100,"name":"main","from":null}
+{"head":"bad","headRepoId":200,"name":null,"from":null}
+{"head":"bad","headRepoId":200,"name":"","from":null}
+{"head":"bad","headRepoId":200,"name":"main","from":null}

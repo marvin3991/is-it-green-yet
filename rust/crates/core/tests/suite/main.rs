@@ -1,1 +1,17 @@
+mod data;
+mod discovery;
+mod display;
+mod filtering;
+mod github;
+mod golden;
+mod localization;
+mod logging;
+mod notifications;
+mod polling;
+mod repository;
+mod settings;
 mod smoke;
+mod status;
+mod time;
+mod tracking;
+mod updates;
