@@ -1,0 +1,338 @@
+{"name":"CommonClose","chinese":"關閉","english":"Close"}
+{"name":"CommonCancel","chinese":"取消","english":"Cancel"}
+{"name":"CommonSave","chinese":"儲存","english":"Save"}
+{"name":"CommonOk","chinese":"確定","english":"OK"}
+{"name":"CommonSearch","chinese":"搜尋","english":"Search"}
+{"name":"CommonSearchPlaceholder","chinese":"搜尋（Ctrl+F）","english":"Search (Ctrl+F)"}
+{"name":"CommonSettings","chinese":"設定","english":"Settings"}
+{"name":"CommonRepoManager","chinese":"repo 管理","english":"Repo manager"}
+{"name":"CommonOpenFolder","chinese":"開啟資料夾","english":"Open folder"}
+{"name":"CommonOpenSettings","chinese":"開啟設定","english":"Open settings"}
+{"name":"CommonOpenRepoManager","chinese":"開啟 repo 管理","english":"Open repo manager"}
+{"name":"CommonRecheck","chinese":"重新檢查","english":"Check again"}
+{"name":"CommonRetryNow","chinese":"立即重試","english":"Retry now"}
+{"name":"CommonClearFilters","chinese":"清除篩選","english":"Clear filters"}
+{"name":"CommonLoading","chinese":"正在載入","english":"Loading"}
+{"name":"CommonNeverUpdated","chinese":"尚未更新","english":"Not updated yet"}
+{"name":"CommonLastUpdated","chinese":"最後更新 {0}","english":"Last updated {0}"}
+{"name":"CommonStatusCode","chinese":"狀態碼 {0}","english":"HTTP {0}"}
+{"name":"CommonConnectionFailed","chinese":"連線失敗","english":"connection failed"}
+{"name":"CommonErrorCode","chinese":"{0}（錯誤碼 {1}）","english":"{0} (error code {1})"}
+{"name":"CommonSpeechSeparator","chinese":"，","english":", "}
+{"name":"CommonListSeparator","chinese":"、","english":", "}
+{"name":"CommonUnexpectedError","chinese":"發生未預期的錯誤，已記錄到 error.log。","english":"An unexpected error occurred. Details were saved to error.log."}
+{"name":"CommonFolderFailed","chinese":"無法開啟資料夾，詳細內容已記錄到 error.log。","english":"Couldn't open the folder. Details were saved to error.log."}
+{"name":"CommonUnauthorizedFromEnvironment","chinese":"token 來自環境變數 GH_TOKEN／GITHUB_TOKEN，更新後要重新啟動 IsItGreenYet。","english":"The token comes from the GH_TOKEN/GITHUB_TOKEN environment variable. Restart IsItGreenYet after you update it."}
+{"name":"RunQueued","chinese":"排隊","english":"Queued"}
+{"name":"RunInProgress","chinese":"進行中","english":"In progress"}
+{"name":"RunWaiting","chinese":"等待核准","english":"Waiting for approval"}
+{"name":"RunSucceeded","chinese":"成功","english":"Succeeded"}
+{"name":"RunFailed","chinese":"失敗","english":"Failed"}
+{"name":"RunTimedOut","chinese":"失敗（逾時）","english":"Failed (timed out)"}
+{"name":"RunStartupFailure","chinese":"失敗（啟動失敗）","english":"Failed (startup failure)"}
+{"name":"RunCancelled","chinese":"取消","english":"Cancelled"}
+{"name":"RunSkipped","chinese":"略過","english":"Skipped"}
+{"name":"RunNeutral","chinese":"略過（neutral）","english":"Skipped (neutral)"}
+{"name":"RunStale","chinese":"略過（stale）","english":"Skipped (stale)"}
+{"name":"RunUnknown","chinese":"未知","english":"Unknown"}
+{"name":"RunUnknownValue","chinese":"未知（{0}）","english":"Unknown ({0})"}
+{"name":"TimeJustNow","chinese":"剛剛","english":"Just now"}
+{"name":"TimeMinutesAgo","chinese":"{0} 分鐘前","english":"{0} min ago"}
+{"name":"TimeToday","chinese":"今天 {0}","english":"Today {0}"}
+{"name":"TimeThisYearFormat","chinese":"M/d HH:mm","english":"MMM d HH:mm"}
+{"name":"TimeOlderFormat","chinese":"yyyy/M/d","english":"MMM d, yyyy"}
+{"name":"DurationLessThanMinute","chinese":"不到 1m","english":"< 1m"}
+{"name":"DurationApprox","chinese":"約 {0}m","english":"~{0}m"}
+{"name":"DurationElapsed","chinese":"已執行 {0}","english":"Elapsed {0}"}
+{"name":"DurationRemaining","chinese":"約剩 {0}m","english":"~{0}m left"}
+{"name":"DurationRemainingUnderMinute","chinese":"剩不到 1m","english":"< 1m left"}
+{"name":"DurationOverrun","chinese":"超過預估{0}","english":"{0} over estimate"}
+{"name":"DurationQueued","chinese":"排隊 {0}","english":"Queued {0}"}
+{"name":"TriggerSchedule","chinese":"排程","english":"Scheduled"}
+{"name":"TriggerManual","chinese":"手動觸發","english":"Manual"}
+{"name":"TrayCounts","chinese":"{0} 進行中 · {1} 失敗 · {2}","english":"{0} in progress · {1} failed · {2}"}
+{"name":"TrayUpdatedAt","chinese":"更新於 {0}","english":"Updated {0}"}
+{"name":"TrayIssueUnauthorized","chinese":"需要重新登入","english":"Not signed in"}
+{"name":"TrayIssueOffline","chinese":"離線","english":"Offline"}
+{"name":"TrayIssueServerErrors","chinese":"GitHub 回應異常","english":"GitHub errors"}
+{"name":"TrayIssueVersionError","chinese":"需要更新程式","english":"App outdated"}
+{"name":"TrayIssueRateLimited","chinese":"被限流，預定 {0} 再試","english":"Rate limited, retry {0}"}
+{"name":"StaleReposOne","chinese":"{0} 個 repo 無法更新","english":"{0} repo can't be updated"}
+{"name":"StaleReposOther","chinese":"{0} 個 repo 無法更新","english":"{0} repos can't be updated"}
+{"name":"TrayOpen","chinese":"開啟","english":"Open"}
+{"name":"TrayRefresh","chinese":"立即刷新","english":"Refresh now"}
+{"name":"TrayPause","chinese":"暫停自動更新","english":"Pause auto-refresh"}
+{"name":"TrayResume","chinese":"恢復自動更新","english":"Resume auto-refresh"}
+{"name":"TrayExit","chinese":"結束","english":"Exit"}
+{"name":"ToastHeading","chinese":"{0}：{1} · {2}","english":"{0}: {1} · {2}"}
+{"name":"ToastSummary","chinese":"{0} 筆執行有變化（{1}）","english":"{0} runs changed ({1})"}
+{"name":"ToastLocked","chinese":"鎖定期間的變化（{0}）","english":"Changes while locked ({0})"}
+{"name":"ToastMore","chinese":"還有 {0} 筆","english":"{0} more"}
+{"name":"ToastCountFailed","chinese":"{0} 失敗","english":"{0} failed"}
+{"name":"ToastCountSucceeded","chinese":"{0} 成功","english":"{0} succeeded"}
+{"name":"ToastCountOthers","chinese":"{0} 其他","english":"{0} other"}
+{"name":"ToastAppIcon","chinese":"IsItGreenYet 圖示","english":"IsItGreenYet icon"}
+{"name":"ToastUpdateAvailable","chinese":"有新版本：{0}","english":"New version available: {0}"}
+{"name":"ToastUpdateOpen","chinese":"點這裡開啟 release 頁面","english":"Click to open the release page"}
+{"name":"ToastUpdateLine","chinese":"有新版本：{0}（點這裡開啟）","english":"New version: {0} (click to open)"}
+{"name":"SkipMuted","chinese":"已靜音","english":"Muted"}
+{"name":"SkipArchived","chinese":"已封存","english":"Archived"}
+{"name":"SkipDisabled","chinese":"已停用","english":"Disabled"}
+{"name":"SkipFork","chinese":"fork","english":"Fork"}
+{"name":"SkipCollaborator","chinese":"協作 repo","english":"Collaborator repo"}
+{"name":"SkipStale","chinese":"超過 {0} 天沒有活動","english":"No activity for over {0} days"}
+{"name":"SkipNoWorkflows","chinese":"沒有 workflow（或 Actions 已停用，無法分辨）","english":"No workflows, or Actions is disabled (can't tell which)"}
+{"name":"SkipAllWorkflowsDisabled","chinese":"workflow 都已停用","english":"All workflows are disabled"}
+{"name":"ProblemActionsNotFound","chinese":"Actions 端點回 404：可能是 token 對這個 repo 沒有 Actions 權限（fine-grained PAT 沒選這個 repo、待組織核准、效期不符、SSO 未授權）","english":"The Actions endpoint returned 404: the token may not have Actions access to this repo (the fine-grained PAT doesn't include it, organization approval is pending, the expiration doesn't match, or SSO isn't authorized)"}
+{"name":"ProblemPullRequestsUnavailable","chinese":"缺少 Pull requests 權限或無法存取","english":"Missing the Pull requests permission, or not accessible"}
+{"name":"ProblemInsufficientPermission","chinese":"權限不足","english":"Insufficient permissions"}
+{"name":"ProblemInsufficientPermissionNeeds","chinese":"權限不足，需要 {0}","english":"Insufficient permissions (requires {0})"}
+{"name":"ProblemAccessDenied","chinese":"存取被拒","english":"Access denied"}
+{"name":"ProblemAccessDeniedMessage","chinese":"存取被拒：{0}","english":"Access denied: {0}"}
+{"name":"ProblemSeparator","chinese":"；","english":". "}
+{"name":"BannerUnauthorized","chinese":"尚未登入 GitHub。請在終端機執行 gh auth login，或到設定貼上 PAT。","english":"Not signed in to GitHub. Run gh auth login in a terminal, or paste a PAT in Settings."}
+{"name":"BannerVersionError","chinese":"GitHub API 版本已經停止支援，請更新程式。","english":"This GitHub API version is no longer supported. Please update the app."}
+{"name":"BannerDeprecated","chinese":"GitHub API 版本即將停止支援，請留意程式更新。","english":"This GitHub API version will soon stop being supported. Watch for an app update."}
+{"name":"BannerPrimaryLimit","chinese":"主額度用完，預計 {0} 恢復。","english":"API rate limit used up. Expected to reset at {0}."}
+{"name":"BannerSecondaryRetryAfter","chinese":"被 GitHub 限流，{0} 恢復。","english":"Rate limited by GitHub until {0}."}
+{"name":"BannerSecondary","chinese":"被 GitHub 限流（第 {0} 次），程式預定 {1} 再試；GitHub 沒有提供恢復時間。","english":"Rate limited by GitHub (backoff level {0}). Retrying at {1}; GitHub didn't say when the limit resets."}
+{"name":"BannerSecondaryPersistent","chinese":"持續被限流（第 {0} 次），程式預定 {1} 再試；GitHub 沒有提供恢復時間。","english":"Still rate limited (backoff level {0}). Retrying at {1}; GitHub didn't say when the limit resets."}
+{"name":"BannerForbiddenBurst","chinese":"被 GitHub 限流，程式預定 {0} 再試；GitHub 沒有提供恢復時間。","english":"Rate limited by GitHub. Retrying at {0}; GitHub didn't say when the limit resets."}
+{"name":"BannerDatabaseRecovered","chinese":"快取資料庫無法讀取，已改名保留為 {0} 並重建；repo 的靜音與強制納入設定已遺失，請到 repo 管理重新設定。","english":"The cache database couldn't be read, so it was renamed to {0} and rebuilt. Repo mute and force-include settings were lost; set them again in Repo manager."}
+{"name":"BannerDatabaseRebuiltNoBackup","chinese":"快取資料庫無法讀取，已重建，這次沒有留下備份；repo 的靜音與強制納入設定可能已遺失，請到 repo 管理確認。","english":"The cache database couldn't be read, so it was rebuilt without keeping a backup. Repo mute and force-include settings may have been lost; check them in Repo manager."}
+{"name":"BannerSettingsRecovered","chinese":"設定檔損毀，已改名保留並回復成預設值。","english":"The settings file was corrupted. It was renamed and the defaults were restored."}
+{"name":"BannerSettingsLoadFailed","chinese":"讀不到設定檔（可能被其他程式佔用）：這次用預設值，不會寫回，原本的設定還在。重新啟動 IsItGreenYet 即可；還是一樣的話，先關掉佔用檔案的程式。","english":"Couldn't read the settings file (another program may be using it). This session uses the defaults and won't write to the file, so your settings are still there. Restart IsItGreenYet to get them back; if that doesn't help, close the program using the file first."}
+{"name":"BannerOffline","chinese":"離線 · {0}","english":"Offline · {0}"}
+{"name":"BannerServerErrors","chinese":"GitHub 回應異常 · {0}","english":"GitHub is returning errors · {0}"}
+{"name":"ActionNoFailedJobs","chinese":"這次 run 沒有失敗的 job log 可複製","english":"This run has no failed job logs to copy."}
+{"name":"ActionNotLoggedIn","chinese":"尚未登入 GitHub。","english":"Not signed in to GitHub."}
+{"name":"ActionRepoUnknown","chinese":"找不到這個 repo。","english":"Repo not found."}
+{"name":"ActionScopesWithoutRepo","chinese":"這個 token 可能看不到私有 repo","english":"This token may not be able to see private repos"}
+{"name":"ActionJobHeader","chinese":"=== {0}（{1}）===","english":"=== {0} ({1}) ==="}
+{"name":"ActionLogUnavailable","chinese":"拿不到這個 job 的 log（{0}）","english":"Couldn't get this job's log ({0})."}
+{"name":"ActionJobsUnavailable","chinese":"拿不到這次 run 的 job 清單（{0}）","english":"Couldn't get this run's job list ({0})."}
+{"name":"ActionCopiedOne","chinese":"已複製 {0} 個失敗 job 的 log","english":"Copied the log of {0} failed job."}
+{"name":"ActionCopiedOther","chinese":"已複製 {0} 個失敗 job 的 log","english":"Copied the logs of {0} failed jobs."}
+{"name":"ActionCopiedMissing","chinese":"；{0} 個拿不到","english":" {0} couldn't be fetched."}
+{"name":"ActionPaused","chinese":"目前被 GitHub 限流，所有請求暫停到 {0}，請稍後再試。","english":"Rate limited by GitHub. All requests are paused until {0}; try again later."}
+{"name":"ActionVisibleReposOne","chinese":"看得到 {0} 個 repo（其中私有 {1} 個）","english":"{0} repo visible ({1} private)"}
+{"name":"ActionVisibleReposOther","chinese":"看得到 {0} 個 repo（其中私有 {1} 個）","english":"{0} repos visible ({1} private)"}
+{"name":"ActionConnectionFailed","chinese":"無法驗證 token（{0}）","english":"Couldn't verify the token ({0})"}
+{"name":"ActionReposUnavailable","chinese":"拿不到 repo 清單（{0}）","english":"Couldn't get the repo list ({0})"}
+{"name":"AuthGhNotInstalled","chinese":"沒有安裝 gh","english":"gh isn't installed"}
+{"name":"AuthGhNotLoggedIn","chinese":"gh 沒有登入","english":"gh isn't signed in"}
+{"name":"AuthGhTimedOut","chinese":"執行 gh 逾時","english":"gh timed out"}
+{"name":"AuthPatNotConfigured","chinese":"尚未設定 PAT","english":"No PAT saved"}
+{"name":"AuthCredentialReadFailed","chinese":"讀取 Windows 認證管理員失敗：{0}","english":"Couldn't read Windows Credential Manager: {0}"}
+{"name":"StartupFolderFailed","chinese":"無法建立資料夾「{0}」，程式無法儲存資料。原因：{1}","english":"Couldn't create the folder \"{0}\", so the app can't save data. Reason: {1}"}
+{"name":"StartupFailed","chinese":"IsItGreenYet 無法啟動，詳細內容已記錄到：\n{0}\n\n{1}","english":"IsItGreenYet couldn't start. Details were saved to:\n{0}\n\n{1}"}
+{"name":"StartupDatabaseFailed","chinese":"無法建立或開啟快取資料庫：\n{0}\n\n{1}","english":"Couldn't create or open the cache database:\n{0}\n\n{1}"}
+{"name":"ErrorUnexpectedWithLog","chinese":"發生未預期的錯誤，詳細內容已記錄到：\n{0}\n\n{1}","english":"An unexpected error occurred. Details were saved to:\n{0}\n\n{1}"}
+{"name":"ErrorUnrecoverableWithLog","chinese":"IsItGreenYet 發生無法復原的錯誤（畫面引擎失效或記憶體不足），程式將會關閉。\n\n詳細內容已記錄到：\n{0}\n\n請稍後重新開啟 IsItGreenYet。","english":"IsItGreenYet hit an error it can't recover from (the rendering engine failed or memory ran out), so it will close.\n\nDetails were saved to:\n{0}\n\nPlease start IsItGreenYet again later."}
+{"name":"StartupAutoStartNoPath","chinese":"取不到程式的執行檔路徑，無法設定開機自動啟動。","english":"Couldn't find the app's executable path, so Start with Windows couldn't be set."}
+{"name":"StartupAutoStartKeyFailed","chinese":"無法開啟開機啟動的登錄檔機碼。","english":"Couldn't open the startup registry key."}
+{"name":"StartupAutoStartFailed","chinese":"設定開機自動啟動失敗：{0}","english":"Couldn't set Start with Windows: {0}"}
+{"name":"DialogErrorMessage","chinese":"錯誤訊息","english":"Error message"}
+{"name":"MainPin","chinese":"視窗置頂","english":"Keep on top"}
+{"name":"MainUnpin","chinese":"取消視窗置頂","english":"Don't keep on top"}
+{"name":"MainCloseToTray","chinese":"收到系統匣","english":"Close to tray"}
+{"name":"MainExit","chinese":"結束","english":"Exit"}
+{"name":"MainMoreActions","chinese":"更多動作","english":"More actions"}
+{"name":"MainWatchedTooltip","chinese":"這筆完成時會通知你","english":"You'll be notified when this finishes"}
+{"name":"MainRunList","chinese":"執行清單","english":"Runs"}
+{"name":"MainAttentionOnly","chinese":"只看需要注意","english":"Needs attention only"}
+{"name":"MainRefreshButton","chinese":"自動更新：{0}","english":"Auto-refresh: {0}"}
+{"name":"RefreshAuto","chinese":"自動","english":"Auto"}
+{"name":"RefreshSeconds30","chinese":"30 秒","english":"30 sec"}
+{"name":"RefreshMinute1","chinese":"1 分","english":"1 min"}
+{"name":"RefreshMinutes5","chinese":"5 分","english":"5 min"}
+{"name":"RefreshPaused","chinese":"暫停","english":"Paused"}
+{"name":"SummaryRunsOne","chinese":"{0} 筆執行","english":"{0} run"}
+{"name":"SummaryRunsOther","chinese":"{0} 筆執行","english":"{0} runs"}
+{"name":"SummaryInProgress","chinese":"{0} 進行中","english":"{0} in progress"}
+{"name":"SummaryFailed","chinese":"{0} 失敗","english":"{0} failed"}
+{"name":"SummaryApiRemaining","chinese":"API 剩餘 {0}/{1}","english":"API {0}/{1} left"}
+{"name":"FilterRepo","chinese":"Repo","english":"Repo"}
+{"name":"FilterWorkflow","chinese":"Workflow","english":"Workflow"}
+{"name":"FilterEvent","chinese":"Event","english":"Event"}
+{"name":"FilterStatus","chinese":"Status","english":"Status"}
+{"name":"FilterBranch","chinese":"Branch","english":"Branch"}
+{"name":"FilterActor","chinese":"Actor","english":"Actor"}
+{"name":"FilterWithCount","chinese":"{0}（{1}）","english":"{0} ({1})"}
+{"name":"EmptyNotLoggedIn","chinese":"尚未登入 GitHub","english":"Not signed in to GitHub"}
+{"name":"EmptyUnauthorizedHint","chinese":"請在終端機執行 gh auth login，或到設定貼上 PAT。","english":"Run gh auth login in a terminal, or paste a PAT in Settings."}
+{"name":"EmptyOffline","chinese":"目前離線，還沒有任何資料。","english":"You're offline, and there's no data yet."}
+{"name":"EmptyLoadingProgress","chinese":"正在載入（已完成 {0}／{1} 個 repo）","english":"Loading repos ({0} of {1} done)"}
+{"name":"EmptyNoData","chinese":"目前沒有 workflow 執行紀錄。","english":"No workflow runs yet."}
+{"name":"EmptyNoDataHint","chinese":"到 repo 管理看看哪些被略過","english":"Check Repo manager to see which repos were skipped"}
+{"name":"EmptyFilteredOut","chinese":"目前的篩選條件沒有符合的執行。","english":"No runs match the current filters."}
+{"name":"MenuOpenRun","chinese":"開啟 run","english":"Open run"}
+{"name":"MenuOpenPullRequest","chinese":"開啟 PR","english":"Open pull request"}
+{"name":"MenuOpenCommit","chinese":"開啟 commit","english":"Open commit"}
+{"name":"MenuCopyRunUrl","chinese":"複製 run 網址","english":"Copy run URL"}
+{"name":"MenuCopyFailedLog","chinese":"複製失敗 log","english":"Copy failed logs"}
+{"name":"MenuWatch","chinese":"這筆完成時通知我","english":"Notify me"}
+{"name":"MenuWatchChecked","chinese":"這筆完成時通知我，已標記","english":"Notify me (on)"}
+{"name":"MenuMuteRepo","chinese":"靜音此 repo","english":"Mute this repo"}
+{"name":"MenuRerunFailedJobs","chinese":"重跑失敗的 job","english":"Re-run failed jobs"}
+{"name":"MenuRerunAll","chinese":"整個 run 重跑","english":"Re-run all jobs"}
+{"name":"MenuCancelRun","chinese":"取消這次執行","english":"Cancel run"}
+{"name":"MenuForceCancel","chinese":"強制取消","english":"Force cancel"}
+{"name":"RowAttempt","chinese":"第 {0} 次嘗試","english":"Attempt {0}"}
+{"name":"RowRerunBy","chinese":"重跑者：{0}","english":"Re-run by {0}"}
+{"name":"RowStartedFromCreated","chinese":"run_started_at 缺值，改從 created_at 起算","english":"run_started_at is missing; timed from created_at"}
+{"name":"RowWatched","chinese":"完成時通知我","english":"Notify when finished"}
+{"name":"RowPullRequests","chinese":"Pull request {0}","english":"Pull requests {0}"}
+{"name":"RowCancelling","chinese":"取消中","english":"Cancelling"}
+{"name":"MessageClipboardBusy","chinese":"剪貼簿被其他程式佔用，沒有複製成功，請稍後再試。","english":"Another app is using the clipboard, so nothing was copied. Try again later."}
+{"name":"MessageLinkBlocked","chinese":"這個連結不是 https://github.com/ 的網址，沒有開啟。","english":"This link isn't an https://github.com/ URL, so it wasn't opened."}
+{"name":"MessageBrowserFailed","chinese":"無法開啟瀏覽器，詳細內容已記錄到 error.log。","english":"Couldn't open the browser. Details were saved to error.log."}
+{"name":"MessageSettingsSaveFailed","chinese":"設定儲存失敗，這次的變更可能不會保留。","english":"Couldn't save settings; this change may not be kept."}
+{"name":"MessageRunUrlCopied","chinese":"已複製 run 網址。","english":"Run URL copied."}
+{"name":"MessageFetchingLogs","chinese":"正在取得失敗的 job log…","english":"Getting failed job logs…"}
+{"name":"MessageRepoMuted","chinese":"已靜音 {0}，可到 repo 管理取消。","english":"Muted {0}. You can undo this in Repo manager."}
+{"name":"ConfirmRerunFailedJobsTitle","chinese":"要重跑失敗的 job 嗎？","english":"Re-run failed jobs?"}
+{"name":"ConfirmRerunFailedJobsBody","chinese":"會重跑失敗的 job 與它下游的 job。重跑會消耗 Actions 分鐘數；一個 run 最多重跑 {0} 次。","english":"Failed jobs and the jobs that depend on them will run again. Re-runs use Actions minutes, and a run can be re-run at most {0} times."}
+{"name":"ConfirmRerunFailedJobsButton","chinese":"重跑失敗的 job","english":"Re-run failed jobs"}
+{"name":"ConfirmRerunAllTitle","chinese":"要整個 run 重跑嗎？","english":"Re-run all jobs?"}
+{"name":"ConfirmRerunAllBody","chinese":"所有 job 都會重跑。重跑會消耗 Actions 分鐘數；一個 run 最多重跑 {0} 次。","english":"Every job will run again. Re-runs use Actions minutes, and a run can be re-run at most {0} times."}
+{"name":"ConfirmRerunAllButton","chinese":"整個 run 重跑","english":"Re-run all jobs"}
+{"name":"ConfirmCancelRunTitle","chinese":"要取消這次執行嗎？","english":"Cancel this run?"}
+{"name":"ConfirmCancelRunBody","chinese":"帶 if: always() 這類條件的 job 會繼續跑完。","english":"Jobs with conditions like if: always() will keep running until they finish."}
+{"name":"ConfirmCancelRunButton","chinese":"取消這次執行","english":"Cancel run"}
+{"name":"ConfirmForceCancelTitle","chinese":"要強制取消嗎？","english":"Force cancel this run?"}
+{"name":"ConfirmForceCancelBody","chinese":"會略過 always() 這類條件，清理用的 job 可能不會執行。","english":"Conditions like always() are skipped, so cleanup jobs may not run."}
+{"name":"ConfirmForceCancelButton","chinese":"強制取消","english":"Force cancel"}
+{"name":"ConfirmNo","chinese":"不要","english":"No"}
+{"name":"ConfirmTarget","chinese":"{0} · {1} #{2}","english":"{0} · {1} #{2}"}
+{"name":"ConfirmAttemptBranch","chinese":"第 {0} 次嘗試 · 分支 {1}","english":"Attempt {0} · Branch {1}"}
+{"name":"WriteSending","chinese":"正在送出…","english":"Sending…"}
+{"name":"WriteAcceptedRerun","chinese":"已送出重跑。","english":"Re-run requested."}
+{"name":"WriteAcceptedCancel","chinese":"已送出取消。","english":"Cancellation requested."}
+{"name":"WriteUncertain","chinese":"沒有收到 GitHub 的回應，可能已經生效。App 會自動確認這筆 run 的狀態。","english":"No response from GitHub, so it may already have taken effect. The app will check this run's status automatically."}
+{"name":"WriteUncertainServerError","chinese":"GitHub 回報伺服器錯誤（{0}），可能已經生效。App 會自動確認這筆 run 的狀態。","english":"GitHub returned a server error ({0}), so it may already have taken effect. The app will check this run's status automatically."}
+{"name":"WriteRejectedRateLimited","chinese":"被 GitHub 限流，沒有執行。所有請求暫停中，請稍後再試。","english":"Rate limited by GitHub, so nothing was done. All requests are paused; try again later."}
+{"name":"WriteRejectedUnauthorized","chinese":"token 無效或已過期，沒有執行；請重新登入。","english":"The token is invalid or expired, so nothing was done. Sign in again."}
+{"name":"WriteRejectedInsufficientPermission","chinese":"權限不足，沒有執行：缺少 Actions write（需要 {0}）。這個 repo 的寫入已停用。","english":"Insufficient permissions, so nothing was done: Actions write is missing (requires {0}). Writes to this repo are now disabled."}
+{"name":"WriteRejectedForbidden","chinese":"存取被拒，沒有執行。","english":"Access denied, so nothing was done."}
+{"name":"WriteRejectedNotFound","chinese":"找不到這筆 run，或缺少寫入權限。","english":"Run not found, or missing write permission."}
+{"name":"WriteRejectedConflict","chinese":"GitHub 回報狀態衝突，沒有執行。","english":"GitHub reported a conflict, so nothing was done."}
+{"name":"WriteRejectedUnprocessable","chinese":"GitHub 無法處理這個請求，沒有執行。","english":"GitHub couldn't process the request, so nothing was done."}
+{"name":"WriteRejectedMoved","chinese":"repo 的位置已經改變（轉址），寫入不跟著轉過去，沒有執行。等清單更新成新名稱後再試一次。","english":"The repo has moved (redirect). Writes don't follow redirects, so nothing was done. Try again after the list updates to the new name."}
+{"name":"WriteRejectedGeneric","chinese":"GitHub 沒有執行（{0}）。","english":"GitHub didn't carry out the request ({0})."}
+{"name":"WriteServerMessage","chinese":"GitHub 的訊息：{0}","english":"Message from GitHub: {0}"}
+{"name":"WriteNotSentWritesDisabled","chinese":"寫入功能已關閉，沒有送出。","english":"Writes are turned off, so nothing was sent."}
+{"name":"WriteNotSentNotLoggedIn","chinese":"尚未登入 GitHub，沒有送出。","english":"Not signed in to GitHub, so nothing was sent."}
+{"name":"WriteNotSentVersionError","chinese":"GitHub API 版本已經停止支援，沒有送出；請更新程式。","english":"This GitHub API version is no longer supported, so nothing was sent. Please update the app."}
+{"name":"WriteNotSentRateLimitPaused","chinese":"目前被 GitHub 限流，所有請求暫停中，沒有送出。","english":"Rate limited by GitHub. All requests are paused, so nothing was sent."}
+{"name":"WriteNotSentOffline","chinese":"目前離線，沒有送出。","english":"You're offline, so nothing was sent."}
+{"name":"WriteNotSentMissingPermission","chinese":"缺少權限，沒有送出。到設定頁按「檢查連線」可以重新檢查。","english":"Missing permission, so nothing was sent. Click \"Check connection\" in Settings to check again."}
+{"name":"WriteNotSentUnavailable","chinese":"沒有送出：{0}。","english":"Not sent: {0}."}
+{"name":"WriteNotSentAttemptChanged","chinese":"這筆 run 已經有新的嘗試，沒有送出；請確認最新狀態後再操作。","english":"This run has a newer attempt, so nothing was sent. Check its latest status and try again."}
+{"name":"WriteNotSentInFlight","chinese":"這筆 run 已經有操作在送出中，沒有再送一次。","english":"Another action for this run is already being sent, so nothing was sent."}
+{"name":"WriteNotSentNotFound","chinese":"找不到這個 repo 或 run，沒有送出。","english":"Couldn't find this repo or run, so nothing was sent."}
+{"name":"WriteNotSentQueueTimeout","chinese":"等太久還沒輪到送出，已經放棄；請稍後再試。","english":"Waited too long for a turn to send, so it was dropped. Try again later."}
+{"name":"WriteNotSentUnexpected","chinese":"發生未預期的錯誤，沒有送出。","english":"An unexpected error occurred, so nothing was sent."}
+{"name":"ActionBlockInFlight","chinese":"送出中","english":"Sending"}
+{"name":"ActionBlockMissingPermission","chinese":"缺少權限","english":"Missing permission"}
+{"name":"ActionBlockCheckConnectionHint","chinese":"。到設定頁按「檢查連線」可以重新檢查","english":". Click \"Check connection\" in Settings to check again"}
+{"name":"ActionBlockNotLoggedIn","chinese":"尚未登入 GitHub","english":"Not signed in to GitHub"}
+{"name":"ActionBlockVersionError","chinese":"GitHub API 版本已經停止支援","english":"This GitHub API version is no longer supported"}
+{"name":"ActionBlockOffline","chinese":"目前離線","english":"Offline"}
+{"name":"ActionBlockRateLimitPaused","chinese":"被 GitHub 限流，所有請求暫停中","english":"Rate limited by GitHub; all requests are paused"}
+{"name":"ActionBlockNotCompleted","chinese":"還沒完成","english":"Not finished yet"}
+{"name":"ActionBlockCompleted","chinese":"已完成","english":"Already finished"}
+{"name":"ActionBlockNoRerunnableJobs","chinese":"沒有可重跑的 job","english":"No jobs to re-run"}
+{"name":"ActionBlockNoFailedJobs","chinese":"沒有失敗的 job","english":"No failed jobs"}
+{"name":"ActionBlockAwaitingApproval","chinese":"等待核准","english":"Waiting for approval"}
+{"name":"ActionBlockRerunPending","chinese":"已送出重跑，等待 GitHub 更新","english":"Re-run requested; waiting for GitHub to update"}
+{"name":"ActionBlockWorkflowDisabled","chinese":"workflow 已停用","english":"The workflow is disabled"}
+{"name":"ActionBlockTooOld","chinese":"超過 {0} 天","english":"More than {0} days old"}
+{"name":"ActionBlockRerunLimit","chinese":"可能已達重跑上限","english":"May have reached the re-run limit"}
+{"name":"ActionBlockCancelPending","chinese":"已送出取消","english":"Cancellation requested"}
+{"name":"ActionBlockForceNotYet","chinese":"取消受理超過 {0} 分鐘還沒完成時才能強制取消","english":"Available only if the run hasn't finished {0} minutes after the cancellation was accepted"}
+{"name":"SettingsAccount","chinese":"帳號","english":"Account"}
+{"name":"SettingsAuthMethod","chinese":"認證方式","english":"Sign-in method"}
+{"name":"SettingsSignedInAs","chinese":"目前登入：","english":"Current account: "}
+{"name":"SettingsTokenSource","chinese":"token 來源：","english":"Token source: "}
+{"name":"SettingsCheckConnection","chinese":"檢查連線","english":"Check connection"}
+{"name":"SettingsPat","chinese":"PAT","english":"PAT"}
+{"name":"SettingsClear","chinese":"清除","english":"Clear"}
+{"name":"SettingsIgnoreEnv","chinese":"執行 gh 時忽略 GH_TOKEN／GITHUB_TOKEN 環境變數","english":"Ignore GH_TOKEN/GITHUB_TOKEN when running gh"}
+{"name":"SettingsScope","chinese":"監看範圍","english":"Monitoring scope"}
+{"name":"SettingsIncludeForks","chinese":"包含 fork","english":"Include forks"}
+{"name":"SettingsIncludeCollaborators","chinese":"包含協作 repo","english":"Include collaborator repos"}
+{"name":"SettingsNotifications","chinese":"通知","english":"Notifications"}
+{"name":"SettingsNotifyFailure","chinese":"追蹤中的 run 失敗時通知","english":"Notify when a tracked run fails"}
+{"name":"SettingsNotifySuccess","chinese":"我觸發的 run 成功時通知","english":"Notify when a run I triggered succeeds"}
+{"name":"SettingsNotifyWatched","chinese":"標記「這筆完成時通知我」的 run 完成時通知","english":"Notify when a run marked \"Notify me\" finishes"}
+{"name":"SettingsFailureToastName","chinese":"失敗提示停留秒數","english":"Seconds to show failure notifications"}
+{"name":"SettingsSuccessToastName","chinese":"成功提示停留秒數","english":"Seconds to show success notifications"}
+{"name":"SettingsRangeLabel","chinese":"{0}（{1}–{2}）","english":"{0} ({1}–{2})"}
+{"name":"SettingsRangeError","chinese":"{0}必須是 {1} 到 {2} 之間的整數。","english":"{0} must be a whole number from {1} to {2}."}
+{"name":"SettingsFailedLog","chinese":"失敗 log","english":"Failed logs"}
+{"name":"SettingsLogTailLinesName","chinese":"每個 job 保留的行數","english":"Lines to keep per job"}
+{"name":"SettingsWrite","chinese":"寫入操作","english":"Write actions"}
+{"name":"SettingsAllowWriteActions","chinese":"允許在 App 內重跑與取消 run","english":"Allow re-running and cancelling runs"}
+{"name":"SettingsAllowWriteActionsHint","chinese":"開啟後，run 選單會出現「重跑失敗的 job」、「整個 run 重跑」與「取消這次執行」；取消後過一段時間仍未完成時，還會出現「強制取消」。每次都會先確認。用 fine-grained PAT 時要另外開 Actions: Read and write。","english":"When on, the run menu shows \"Re-run failed jobs\", \"Re-run all jobs\", and \"Cancel run\"; if a cancelled run still hasn't finished after a while, \"Force cancel\" also appears. You'll be asked to confirm each time. A fine-grained PAT also needs Actions: Read and write."}
+{"name":"SettingsGeneral","chinese":"一般","english":"General"}
+{"name":"SettingsRunAtStartup","chinese":"開機自動啟動（開機時只出現在系統匣）","english":"Start with Windows (in the tray only)"}
+{"name":"SettingsMinimizeToTray","chinese":"關閉時收到系統匣","english":"Close to tray"}
+{"name":"SettingsAlwaysOnTop","chinese":"視窗置頂","english":"Keep the window on top"}
+{"name":"SettingsCheckForUpdates","chinese":"定期檢查新版本（每 {0} 天）","english":"Check for new versions every {0} days"}
+{"name":"SettingsLanguage","chinese":"語言／Language","english":"Language / 語言"}
+{"name":"SettingsLanguageEnglish","chinese":"English","english":"English"}
+{"name":"SettingsLanguageTraditionalChinese","chinese":"繁體中文","english":"繁體中文"}
+{"name":"SettingsData","chinese":"資料","english":"Data"}
+{"name":"SettingsVersionLabel","chinese":"版本 {0}","english":"Version {0}"}
+{"name":"SettingsNotices","chinese":"授權與第三方聲明","english":"License and third-party notices"}
+{"name":"SettingsNoticesFullText","chinese":"授權與第三方聲明全文","english":"Full text of the license and third-party notices"}
+{"name":"SettingsNoticesFailed","chinese":"無法顯示授權與第三方聲明，詳細內容已記錄到 error.log。","english":"Couldn't show the license and third-party notices. Details were saved to error.log."}
+{"name":"SettingsSignedIn","chinese":"已登入","english":"Signed in"}
+{"name":"SettingsNotSignedIn","chinese":"尚未登入","english":"Not signed in"}
+{"name":"SettingsVerifying","chinese":"正在驗證","english":"Verifying"}
+{"name":"SettingsSourceGhStored","chinese":"gh 儲存的憑證","english":"gh's stored credentials"}
+{"name":"SettingsSourceGhEnvironment","chinese":"環境變數 GH_TOKEN／GITHUB_TOKEN","english":"GH_TOKEN/GITHUB_TOKEN environment variable"}
+{"name":"SettingsSourcePat","chinese":"PAT（Windows 認證管理員）","english":"PAT (Windows Credential Manager)"}
+{"name":"SettingsSourceNone","chinese":"沒有可用的 token","english":"No usable token"}
+{"name":"SettingsChecking","chinese":"正在檢查連線…","english":"Checking connection…"}
+{"name":"SettingsScopes","chinese":"X-OAuth-Scopes 判讀：{0}","english":"X-OAuth-Scopes check: {0}"}
+{"name":"SettingsNoScopeIssue","chinese":"沒有需要提示的問題","english":"No issues found"}
+{"name":"SettingsPatHintDefault","chinese":"儲存前會先用 GitHub 驗證（GET /user），失敗就不儲存；PAT 只存在 Windows 認證管理員。要用寫入功能，fine-grained PAT 要另外開 Actions: Read and write。","english":"Before saving, the PAT is verified with GitHub (GET /user) and isn't saved if that fails. The PAT is stored only in Windows Credential Manager. To use write actions, a fine-grained PAT also needs Actions: Read and write."}
+{"name":"SettingsPatHintClear","chinese":"按「儲存」後會從 Windows 認證管理員刪除已存的 PAT。","english":"The saved PAT will be deleted from Windows Credential Manager when you click Save."}
+{"name":"SettingsPatHintClearNeedsGhCli","chinese":"認證方式改回 gh CLI 後按「儲存」，才會從 Windows 認證管理員刪除已存的 PAT。","english":"To delete the saved PAT from Windows Credential Manager, switch the sign-in method back to gh CLI and click Save."}
+{"name":"SettingsVerifyingPat","chinese":"正在驗證 PAT…","english":"Verifying PAT…"}
+{"name":"SettingsPatRequired","chinese":"選擇 PAT 時要先貼上 PAT。","english":"Paste a PAT first when PAT is selected."}
+{"name":"SettingsPatClearNeedsGhCli","chinese":"要刪除已存的 PAT，請先把認證方式改回 gh CLI；或貼上新的 PAT 取代。","english":"To delete the saved PAT, switch the sign-in method back to gh CLI first, or paste a new PAT to replace it."}
+{"name":"SettingsPatVersionError","chinese":"GitHub API 版本已經停止支援，無法驗證 PAT，沒有儲存；請更新程式。","english":"This GitHub API version is no longer supported, so the PAT couldn't be verified and wasn't saved. Please update the app."}
+{"name":"SettingsPatFormat","chinese":"PAT 格式不正確（含空白、換行或非 ASCII 字元），請重新貼上。","english":"The PAT format is invalid (it contains spaces, line breaks, or non-ASCII characters). Paste it again."}
+{"name":"SettingsPatTooLong","chinese":"PAT 太長，超過 Windows 認證管理員的上限，沒有儲存。","english":"The PAT is too long for Windows Credential Manager, so it wasn't saved."}
+{"name":"SettingsPatRejectedAgain","chinese":"這個 PAT 剛才驗證失敗（401），請貼上另一個 PAT。","english":"This PAT just failed verification (401). Paste a different PAT."}
+{"name":"SettingsPatUnauthorized","chinese":"PAT 無效或已過期（狀態碼 401），沒有儲存。","english":"The PAT is invalid or expired (HTTP 401), so it wasn't saved."}
+{"name":"SettingsPatRateLimited","chinese":"目前被 GitHub 限流，無法驗證 PAT，沒有儲存；請稍後再試。","english":"Rate limited by GitHub, so the PAT couldn't be verified and wasn't saved. Try again later."}
+{"name":"SettingsPatVerifyFailed","chinese":"無法驗證 PAT（{0}），沒有儲存。","english":"Couldn't verify the PAT ({0}), so it wasn't saved."}
+{"name":"SettingsCredentialWriteFailed","chinese":"無法存進 Windows 認證管理員：{0}","english":"Couldn't save to Windows Credential Manager: {0}"}
+{"name":"SettingsCredentialDeleteFailed","chinese":"無法從 Windows 認證管理員刪除 PAT：{0}","english":"Couldn't delete the PAT from Windows Credential Manager: {0}"}
+{"name":"SettingsSaveFailed","chinese":"設定儲存失敗：{0}","english":"Couldn't save settings: {0}"}
+{"name":"SettingsSaveRefusedFileKept","chinese":"這次啟動時讀不到設定檔，所以不會寫回，免得蓋掉原本的設定。重新啟動 IsItGreenYet 即可。","english":"the settings file couldn't be read when the app started, so it won't be written to, to avoid overwriting your settings. Restart IsItGreenYet to fix this."}
+{"name":"ReposSkippedOnly","chinese":"只看略過","english":"Skipped only"}
+{"name":"ReposList","chinese":"repo 清單","english":"Repos"}
+{"name":"ReposCountTotalOne","chinese":"共 {0} 個 repo","english":"{0} repo"}
+{"name":"ReposCountTotalOther","chinese":"共 {0} 個 repo","english":"{0} repos"}
+{"name":"ReposCountMonitored","chinese":"監看中 {0}","english":"{0} monitored"}
+{"name":"ReposCountSkipped","chinese":"略過 {0}","english":"{0} skipped"}
+{"name":"ReposCategoryOwn","chinese":"自己的","english":"Mine"}
+{"name":"ReposCategoryOrganization","chinese":"組織","english":"Org"}
+{"name":"ReposCategoryCollaborator","chinese":"協作","english":"Collaborator"}
+{"name":"ReposCategoryFork","chinese":"fork","english":"Fork"}
+{"name":"ReposMonitored","chinese":"監看中","english":"Monitored"}
+{"name":"ReposSkipped","chinese":"略過","english":"Skipped"}
+{"name":"ReposMute","chinese":"靜音","english":"Mute"}
+{"name":"ReposUnmute","chinese":"取消靜音","english":"Unmute"}
+{"name":"ReposForce","chinese":"強制納入","english":"Force include"}
+{"name":"ReposUnforce","chinese":"取消強制納入","english":"Stop forcing"}
+{"name":"ReposMutedForceTooltip","chinese":"已靜音：取消靜音即可，不需要強制納入","english":"Muted: just unmute it; no need to force include"}
+{"name":"ReposMonitoredForceTooltip","chinese":"已在監看中，不需要強制納入","english":"Already monitored; no need to force include"}
+{"name":"ReposNotForcible","chinese":"{0}，不能強制納入","english":"Can't be force included: {0}"}
+{"name":"ReposNoRepos","chinese":"沒有看得到的 repo。","english":"No visible repos."}
+{"name":"ReposNoMatch","chinese":"沒有符合條件的 repo。","english":"No repos match."}

@@ -105,7 +105,9 @@ version = "0.4.1"
 dependencies = [
  "iigy-core",
  "iigy-test-support",
+ "iigy-version",
  "iigy-win",
+ "rusqlite",
  "serde_json",
 ]
 
@@ -143,6 +145,10 @@ dependencies = [
  "tokio",
  "tokio-util",
 ]
+
+[[package]]
+name = "iigy-version"
+version = "0.4.1"
 
 [[package]]
 name = "iigy-win"
