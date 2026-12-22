@@ -1,0 +1,621 @@
+{"stored":null,"parse":"Disabled","evaluate":"Disabled","missing":false,"command":"\"\" --tray"}
+{"stored":"","parse":"Disabled","evaluate":"Disabled","missing":false,"command":"\"\" --tray"}
+{"stored":" ","parse":"Disabled","evaluate":"Disabled","missing":false,"command":"\" \" --tray"}
+{"stored":"\u3000\u00A0","parse":"Disabled","evaluate":"Disabled","missing":false,"command":"\"\u3000\u00A0\" --tray"}
+{"stored":"\u0000","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\u0000\" --tray"}
+{"stored":"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"--tray\" --tray"}
+{"stored":" --tray ","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\" --tray \" --tray"}
+{"stored":"\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" --tray"}
+{"stored":"\"\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\"\" --tray"}
+{"stored":"\"\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\" --tray\" --tray"}
+{"stored":"\"--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"--tray\" --tray"}
+{"stored":"\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\" --tray\"\" --tray"}
+{"stored":"\" --tray\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\" --tray\" --tray\" --tray"}
+{"stored":"C:\\Program Files\\App\\app.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Program Files\\App\\app.exe --tray\" --tray"}
+{"stored":"C:\\app.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\app.exe\" --tray"}
+{"stored":"app.exe\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"app.exe\u3000--tray\" --tray"}
+{"stored":"'C:\\app.exe' --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"'C:\\app.exe' --tray\" --tray"}
+{"stored":"“C:\\app.exe” --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"“C:\\app.exe” --tray\" --tray"}
+{"stored":"  \"C:\\Windows\\explorer.exe\" --tray  ","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"  \"C:\\Windows\\explorer.exe\" --tray  \" --tray"}
+{"stored":"\u3000\"C:\\no-such-folder\\a.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\u3000\"C:\\no-such-folder\\a.exe\" --tray\" --tray"}
+{"stored":"\uFEFF\"C:\\no-such-folder\\a.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\uFEFF\"C:\\no-such-folder\\a.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\System32\\cmd.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\System32\\cmd.exe\" x--tray y\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\"\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\" --tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" --trayed\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" -tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\"​--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"c:/windows/explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" --trаy\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"c:/windows/explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"c:/windows/explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\" --tray"}
+{"stored":"\"C:\\Windows\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe\\\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\explorer.exe\\\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe \" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe \" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\explorer.exe.\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\\Windows\\explorer.exe.\" x--tray y\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" -tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\no-such-folder-7f3a\\app.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\no-such-folder-7f3a\\app.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" -tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\Program Files\\no such app\\應用程式.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Program Files\\no such app\\應用程式.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" -tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\Windows\\no-such-program-7f3a.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\Windows\\no-such-program-7f3a.exe\" x--tray y\" --tray"}
+{"stored":"\"C:explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\"\" --tray"}
+{"stored":"\"C:explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\" --tray\" --tray"}
+{"stored":"\"C:explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"--tray\" --tray"}
+{"stored":"\"C:explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"C:explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" --trayed\" --tray"}
+{"stored":"\"C:explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" -tray\" --tray"}
+{"stored":"\"C:explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"C:explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\"​--tray\" --tray"}
+{"stored":"\"C:explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" --trаy\" --tray"}
+{"stored":"\"C:explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"C:explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\"\" --tray"}
+{"stored":"\"explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\" --tray\" --tray"}
+{"stored":"\"explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"--tray\" --tray"}
+{"stored":"\"explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" --trayed\" --tray"}
+{"stored":"\"explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" -tray\" --tray"}
+{"stored":"\"explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\"​--tray\" --tray"}
+{"stored":"\"explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" --trаy\" --tray"}
+{"stored":"\"explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\Windows\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"\\Windows\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\Windows\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\"\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\" --tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" --trayed\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" -tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\"​--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"/Windows/explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" --trаy\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"/Windows/explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"/Windows/explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"..\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\"\" --tray"}
+{"stored":"\"..\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"..\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"..\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"..\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"..\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"..\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"..\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"..\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"..\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"..\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"..\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"..\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"..\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\"\" --tray"}
+{"stored":"\"C:\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\" --tray\" --tray"}
+{"stored":"\"C:\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"--tray\" --tray"}
+{"stored":"\"C:\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\" --Tray --other\" --tray"}
+{"stored":"\"C:\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\" --other --tray\" --tray"}
+{"stored":"\"C:\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" --trayed\" --tray"}
+{"stored":"\"C:\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" -tray\" --tray"}
+{"stored":"\"C:\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" \"--tray\"\" --tray"}
+{"stored":"\"C:\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" --tray\"\" --tray"}
+{"stored":"\"C:\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"\u3000--tray\" --tray"}
+{"stored":"\"C:\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\"​--tray\" --tray"}
+{"stored":"\"C:\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"\u2028--tray\" --tray"}
+{"stored":"\"C:\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C:\"\u0085--tray\" --tray"}
+{"stored":"\"C:\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" --trаy\" --tray"}
+{"stored":"\"C:\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" --ſtray\" --tray"}
+{"stored":"\"C:\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C:\" x--tray y\" --tray"}
+{"stored":"\"C:\\\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\" --tray"}
+{"stored":"\"C:\\\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --tray\" --tray"}
+{"stored":"\"C:\\\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"--tray\" --tray"}
+{"stored":"\"C:\\\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --Tray --other\" --tray"}
+{"stored":"\"C:\\\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --other --tray\" --tray"}
+{"stored":"\"C:\\\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --trayed\" --tray"}
+{"stored":"\"C:\\\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" -tray\" --tray"}
+{"stored":"\"C:\\\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --tray\"\" --tray"}
+{"stored":"\"C:\\\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"​--tray\" --tray"}
+{"stored":"\"C:\\\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --trаy\" --tray"}
+{"stored":"\"C:\\\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" --ſtray\" --tray"}
+{"stored":"\"C:\\\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\\" x--tray y\" --tray"}
+{"stored":"\"C\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\"\" --tray"}
+{"stored":"\"C\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\" --tray\" --tray"}
+{"stored":"\"C\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"--tray\" --tray"}
+{"stored":"\"C\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"\t--TRAY\t\" --tray"}
+{"stored":"\"C\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\" --Tray --other\" --tray"}
+{"stored":"\"C\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\" --other --tray\" --tray"}
+{"stored":"\"C\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" --trayed\" --tray"}
+{"stored":"\"C\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" -tray\" --tray"}
+{"stored":"\"C\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" \"--tray\"\" --tray"}
+{"stored":"\"C\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" --tray\"\" --tray"}
+{"stored":"\"C\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"\u3000--tray\" --tray"}
+{"stored":"\"C\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"\u00A0--tray\" --tray"}
+{"stored":"\"C\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\"​--tray\" --tray"}
+{"stored":"\"C\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"\u2028--tray\" --tray"}
+{"stored":"\"C\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"C\"\u0085--tray\" --tray"}
+{"stored":"\"C\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" --trаy\" --tray"}
+{"stored":"\"C\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" --ſtray\" --tray"}
+{"stored":"\"C\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"C\" x--tray y\" --tray"}
+{"stored":"\"\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\"\" --tray"}
+{"stored":"\"\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\" --tray\" --tray"}
+{"stored":"\"\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"--tray\" --tray"}
+{"stored":"\"\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"\t--TRAY\t\" --tray"}
+{"stored":"\"\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\" --Tray --other\" --tray"}
+{"stored":"\"\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\" --other --tray\" --tray"}
+{"stored":"\"\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" --trayed\" --tray"}
+{"stored":"\"\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" -tray\" --tray"}
+{"stored":"\"\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" \"--tray\"\" --tray"}
+{"stored":"\"\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" --tray\"\" --tray"}
+{"stored":"\"\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"\u3000--tray\" --tray"}
+{"stored":"\"\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"\u00A0--tray\" --tray"}
+{"stored":"\"\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\"​--tray\" --tray"}
+{"stored":"\"\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"\u2028--tray\" --tray"}
+{"stored":"\"\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\"\u0085--tray\" --tray"}
+{"stored":"\"\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" --trаy\" --tray"}
+{"stored":"\"\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" --ſtray\" --tray"}
+{"stored":"\"\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\" x--tray y\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"\\\\?\\C:\\Windows\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\Windows\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --Tray --other\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --other --tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --trayed\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" -tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" \"--tray\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --tray\"\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\u3000--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"​--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\u2028--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\"\u0085--tray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --trаy\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" --ſtray\" --tray"}
+{"stored":"\"\\\\?\\C:\\no-such.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\?\\C:\\no-such.exe\" x--tray y\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --Tray --other\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --other --tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --trayed\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" -tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" \"--tray\"\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --tray\"\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\u3000--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"​--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\u2028--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\"\u0085--tray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --trаy\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" --ſtray\" --tray"}
+{"stored":"\"\\??\\C:\\no-such.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"\\??\\C:\\no-such.exe\" x--tray y\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --Tray --other\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --other --tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --trayed\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" -tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" \"--tray\"\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --tray\"\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\u3000--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"​--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\u2028--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\"\u0085--tray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --trаy\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" --ſtray\" --tray"}
+{"stored":"\"\\\\.\\C:\\no-such.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"\\\\.\\C:\\no-such.exe\" x--tray y\" --tray"}
+{"stored":"\"1:\\no-such.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\"\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\" --tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\" --Tray --other\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\" --other --tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" --trayed\" --tray"}
+{"stored":"\"1:\\no-such.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" -tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" \"--tray\"\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" --tray\"\" --tray"}
+{"stored":"\"1:\\no-such.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"\u3000--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\"​--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"\u2028--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"1:\\no-such.exe\"\u0085--tray\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" --trаy\" --tray"}
+{"stored":"\"1:\\no-such.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" --ſtray\" --tray"}
+{"stored":"\"1:\\no-such.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"1:\\no-such.exe\" x--tray y\" --tray"}
+{"stored":"\"é:\\no-such.exe\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\"\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\" --tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --Tray --other","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\" --Tray --other\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --other --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\" --other --tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" --trayed\" --tray"}
+{"stored":"\"é:\\no-such.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" -tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" \"--tray\"\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" --tray\"\" --tray"}
+{"stored":"\"é:\\no-such.exe\"\u3000--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"\u3000--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\"​--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"\u2028--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"\u2028--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\"\u0085--tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\"é:\\no-such.exe\"\u0085--tray\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" --trаy\" --tray"}
+{"stored":"\"é:\\no-such.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" --ſtray\" --tray"}
+{"stored":"\"é:\\no-such.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\"é:\\no-such.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\a|b.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\a|b.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" -tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\a|b.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\a|b.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\a|b.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a|b.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" -tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\a\u0000b.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\a\u0000b.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" -tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\測試\uD83D\uDE00.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\測試\uD83D\uDE00.exe\" x--tray y\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"\t--TRAY\t","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\t--TRAY\t\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --Tray --other","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --Tray --other\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --other --tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --other --tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --trayed","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --trayed\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" -tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" -tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" \"--tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" \"--tray\"\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --tray\"","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --tray\"\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"\u3000--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\u3000--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"\u00A0--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\u00A0--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"​--tray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"​--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"\u2028--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\u2028--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\"\u0085--tray","parse":"Enabled","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\"\u0085--tray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --trаy","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --trаy\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" --ſtray","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" --ſtray\" --tray"}
+{"stored":"\"C:\\%SystemRoot%\\explorer.exe\" x--tray y","parse":"EnabledLegacyFormat","evaluate":"Disabled","missing":true,"command":"\"\"C:\\%SystemRoot%\\explorer.exe\" x--tray y\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\explorer.exe --tray\" --tray"}
+{"stored":"C:\\Windows\\System32\\cmd.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\System32\\cmd.exe --tray\" --tray"}
+{"stored":"c:/windows/explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"c:/windows/explorer.exe --tray\" --tray"}
+{"stored":"C:\\Windows\\.\\System32\\..\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\.\\System32\\..\\explorer.exe --tray\" --tray"}
+{"stored":"C:\\Windows --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows --tray\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe\\ --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\explorer.exe\\ --tray\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe  --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\explorer.exe  --tray\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe. --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\explorer.exe. --tray\" --tray"}
+{"stored":"C:\\no-such-folder-7f3a\\app.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\no-such-folder-7f3a\\app.exe --tray\" --tray"}
+{"stored":"C:\\Program Files\\no such app\\應用程式.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Program Files\\no such app\\應用程式.exe --tray\" --tray"}
+{"stored":"C:\\Windows\\no-such-program-7f3a.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\Windows\\no-such-program-7f3a.exe --tray\" --tray"}
+{"stored":"C:explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:explorer.exe --tray\" --tray"}
+{"stored":"explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"explorer.exe --tray\" --tray"}
+{"stored":"\\Windows\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\\Windows\\explorer.exe --tray\" --tray"}
+{"stored":"/Windows/explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"/Windows/explorer.exe --tray\" --tray"}
+{"stored":"..\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"..\\explorer.exe --tray\" --tray"}
+{"stored":"C: --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C: --tray\" --tray"}
+{"stored":"C:\\ --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\ --tray\" --tray"}
+{"stored":"C --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C --tray\" --tray"}
+{"stored":" --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\" --tray\" --tray"}
+{"stored":"\\\\?\\C:\\Windows\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\\\\?\\C:\\Windows\\explorer.exe --tray\" --tray"}
+{"stored":"\\\\?\\C:\\no-such.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\\\\?\\C:\\no-such.exe --tray\" --tray"}
+{"stored":"\\??\\C:\\no-such.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\\??\\C:\\no-such.exe --tray\" --tray"}
+{"stored":"\\\\.\\C:\\no-such.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"\\\\.\\C:\\no-such.exe --tray\" --tray"}
+{"stored":"1:\\no-such.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"1:\\no-such.exe --tray\" --tray"}
+{"stored":"é:\\no-such.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"é:\\no-such.exe --tray\" --tray"}
+{"stored":"C:\\a|b.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\a|b.exe --tray\" --tray"}
+{"stored":"C:\\a\u0000b.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\a\u0000b.exe --tray\" --tray"}
+{"stored":"C:\\測試\uD83D\uDE00.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\測試\uD83D\uDE00.exe --tray\" --tray"}
+{"stored":"C:\\%SystemRoot%\\explorer.exe --tray","parse":"Enabled","evaluate":"Enabled","missing":false,"command":"\"C:\\%SystemRoot%\\explorer.exe --tray\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\explorer.exe\" --tray"}
+{"stored":"C:\\Windows\\System32\\cmd.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\System32\\cmd.exe\" --tray"}
+{"stored":"c:/windows/explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"c:/windows/explorer.exe\" --tray"}
+{"stored":"C:\\Windows\\.\\System32\\..\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\.\\System32\\..\\explorer.exe\" --tray"}
+{"stored":"C:\\Windows","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe\\","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\explorer.exe\\\" --tray"}
+{"stored":"C:\\Windows\\explorer.exe ","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\explorer.exe \" --tray"}
+{"stored":"C:\\Windows\\explorer.exe.","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\explorer.exe.\" --tray"}
+{"stored":"C:\\no-such-folder-7f3a\\app.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\no-such-folder-7f3a\\app.exe\" --tray"}
+{"stored":"C:\\Program Files\\no such app\\應用程式.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Program Files\\no such app\\應用程式.exe\" --tray"}
+{"stored":"C:\\Windows\\no-such-program-7f3a.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\Windows\\no-such-program-7f3a.exe\" --tray"}
+{"stored":"C:explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:explorer.exe\" --tray"}
+{"stored":"explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"explorer.exe\" --tray"}
+{"stored":"\\Windows\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\\Windows\\explorer.exe\" --tray"}
+{"stored":"/Windows/explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"/Windows/explorer.exe\" --tray"}
+{"stored":"..\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"..\\explorer.exe\" --tray"}
+{"stored":"C:","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\" --tray"}
+{"stored":"C:\\","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\\" --tray"}
+{"stored":"C","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C\" --tray"}
+{"stored":"","parse":"Disabled","evaluate":"Disabled","missing":false,"command":"\"\" --tray"}
+{"stored":"\\\\?\\C:\\Windows\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\\\\?\\C:\\Windows\\explorer.exe\" --tray"}
+{"stored":"\\\\?\\C:\\no-such.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\\\\?\\C:\\no-such.exe\" --tray"}
+{"stored":"\\??\\C:\\no-such.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\\??\\C:\\no-such.exe\" --tray"}
+{"stored":"\\\\.\\C:\\no-such.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"\\\\.\\C:\\no-such.exe\" --tray"}
+{"stored":"1:\\no-such.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"1:\\no-such.exe\" --tray"}
+{"stored":"é:\\no-such.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"é:\\no-such.exe\" --tray"}
+{"stored":"C:\\a|b.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\a|b.exe\" --tray"}
+{"stored":"C:\\a\u0000b.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\a\u0000b.exe\" --tray"}
+{"stored":"C:\\測試\uD83D\uDE00.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\測試\uD83D\uDE00.exe\" --tray"}
+{"stored":"C:\\%SystemRoot%\\explorer.exe","parse":"EnabledLegacyFormat","evaluate":"EnabledLegacyFormat","missing":false,"command":"\"C:\\%SystemRoot%\\explorer.exe\" --tray"}

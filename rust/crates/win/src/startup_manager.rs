@@ -16,7 +16,7 @@ use windows_sys::Win32::System::Registry::{
 };
 
 use crate::os_error;
-use crate::wide::wide;
+use crate::wide::{until_nul, wide};
 
 /// App 啟動時看到這個參數就不顯示主視窗（spec §3.3、Q15）。
 pub const TRAY_ARGUMENT: &str = "--tray";
@@ -120,15 +120,12 @@ impl StartupManager {
                     &mut bytes,
                 )
             };
-            let units = bytes as usize / size_of::<u16>();
             match result {
-                ERROR_SUCCESS if !buffer.is_empty() => {
-                    // 系統保證以 0 結尾，只去掉那一個。
-                    return Some(String::from_utf16_lossy(&buffer[..units.saturating_sub(1).min(buffer.len())]));
-                }
+                // 系統保證以 0 結尾。展開後變短時回報的仍是原本的長度，後面是垃圾，所以以 0 為準。
+                ERROR_SUCCESS if !buffer.is_empty() => return Some(until_nul(&buffer)),
                 // 第一次只問長度；問完之後值又變長，或展開後比較長，就用新的長度再讀一次。
                 ERROR_SUCCESS | ERROR_MORE_DATA => {
-                    let needed = units.max(buffer.len() + 1);
+                    let needed = (bytes as usize / size_of::<u16>()).max(buffer.len() + 1);
                     buffer.clear();
                     buffer.resize(needed, 0);
                 }
