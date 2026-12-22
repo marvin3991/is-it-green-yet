@@ -668,7 +668,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            _deps.ErrorLog.Write("讀取 Windows 認證管理員", ex);
+            _deps.ErrorLog.Write("讀取已存的 PAT 失敗", ex);
             ErrorText = Loc.Format(Loc.Texts.AuthCredentialReadFailed, Describe(ex));
             return null;
         }
@@ -834,7 +834,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _deps.ErrorLog.Write(candidate is not null ? "寫入 Windows 認證管理員" : "刪除 Windows 認證管理員的 PAT", ex);
+            _deps.ErrorLog.Write(candidate is not null ? "儲存 PAT 失敗" : "刪除已存的 PAT 失敗", ex);
             ErrorText = Loc.Format(candidate is not null ? Loc.Texts.SettingsCredentialWriteFailed : Loc.Texts.SettingsCredentialDeleteFailed, Describe(ex));
             return false;
         }
