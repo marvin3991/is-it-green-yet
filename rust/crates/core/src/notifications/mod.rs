@@ -1,7 +1,7 @@
 //! 通知（Notifications/*.cs；spec §9）。這裡是共用的型別。
 
 mod notification_planner;
-mod notification_queue;
+pub(crate) mod notification_queue;
 
 use std::sync::Arc;
 
