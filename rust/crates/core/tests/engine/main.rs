@@ -5,4 +5,5 @@ mod engine_text;
 mod fakes;
 mod golden;
 mod harness;
+mod monitor_engine;
 mod poll_scheduler;
