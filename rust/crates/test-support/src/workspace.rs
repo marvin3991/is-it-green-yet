@@ -46,6 +46,8 @@ impl Default for TempWorkspace {
 
 impl Drop for TempWorkspace {
     fn drop(&mut self) {
+        // SQLite 的連線池會抓住檔案握柄，不釋放就刪不掉。
+        iigy_core::data::clear_all_pools();
         // 防毒軟體可能還開著檔案；刪不掉就留給系統的暫存清理。
         let _ = std::fs::remove_dir_all(self.root());
     }
