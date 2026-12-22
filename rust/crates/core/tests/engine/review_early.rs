@@ -1595,7 +1595,7 @@ async fn create_with_forbidden_run_detail() -> EngineHarness {
 }
 
 /// 第三把假 token：由 [`FAKE_TOKEN`] 改幾個字元而來，格式相同。
-fn third_fake_token() -> String {
+pub(super) fn third_fake_token() -> String {
     FAKE_TOKEN.replace('0', "2")
 }
 
@@ -1668,7 +1668,7 @@ fn forbid_pulls(github: &FakeGitHub, times: usize) {
 }
 
 /// 從第 `first` 個 api.github.com 請求起回 401，最多 `times` 個；回傳有沒有發生過。
-fn reject_from_request(h: &EngineHarness, first: usize, times: usize) -> Arc<AtomicBool> {
+pub(super) fn reject_from_request(h: &EngineHarness, first: usize, times: usize) -> Arc<AtomicBool> {
     let rejected = Arc::new(AtomicBool::new(false));
     let (flag, github) = (rejected.clone(), Arc::downgrade(&h.github));
     let last = first.saturating_add(times);
@@ -1742,7 +1742,7 @@ fn sent(h: &EngineHarness, path: &str) -> bool {
 }
 
 /// 最後一個請求的 Authorization。
-fn last_authorization(h: &EngineHarness) -> String {
+pub(super) fn last_authorization(h: &EngineHarness) -> String {
     let requests = h.github.requests();
     requests.last().and_then(|request| request.header("Authorization")).unwrap_or_default().to_owned()
 }
