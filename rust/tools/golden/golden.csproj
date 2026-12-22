@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 用 C# 版的 Core 產生 Rust 測試要比對的資料。不屬於任何方案，只在改了 C# 版的規則時手動執行。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IsItGreenYet.Golden</RootNamespace>
+    <!-- Core 只讓這個名稱的組件看到 internal；借用它，不必為了比對去改 C# 版。 -->
+    <AssemblyName>IsItGreenYet.Core.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\IsItGreenYet.Core\IsItGreenYet.Core.csproj" />
+  </ItemGroup>
+
+</Project>

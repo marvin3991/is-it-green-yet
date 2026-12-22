@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.4.1"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/marvin3991/is-it-green-yet"
+publish = false
+
+[workspace.dependencies]
+iigy-core = { path = "crates/core" }
+iigy-win = { path = "crates/win" }
+iigy-presenter = { path = "crates/presenter" }
+iigy-test-support = { path = "crates/test-support" }
+
+chrono = { version = "=0.4.46", default-features = false, features = ["std"] }
+indexmap = "2"
+parking_lot = "0.13"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55", default-features = false, features = ["rt", "sync", "time", "macros"] }
+tokio-util = { version = "0.7.20", default-features = false }
+windows-sys = "0.101"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# 鎖不可以跨 await：引擎跑在單一執行緒的 tokio 上，跨 await 會讓另一條工作鎖死。
+await_holding_lock = "deny"
+# C# 版的建構子與方法參數照搬，不為了這條規則另外包一層。
+too_many_arguments = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+# 一定要 unwind：引擎靠 catch_unwind 攔住單一步的 panic，迴圈才不會停（spec §15）。
+panic = "unwind"

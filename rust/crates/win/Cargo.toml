@@ -1,0 +1,35 @@
+[package]
+name = "iigy-win"
+description = "Windows 專屬的實作：WinHTTP、認證管理員、執行 gh、時鐘、具名核心物件"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+iigy-core = { workspace = true }
+
+parking_lot.workspace = true
+tokio.workspace = true
+
+[target."cfg(windows)".dependencies.windows-sys]
+workspace = true
+features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Networking_WinHttp",
+    "Win32_Security_Credentials",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_Performance",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_Shell",
+]
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "iigy-cli"
+description = "IsItGreenYet 的命令列"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "IsItGreenYet-cli"
+path = "src/main.rs"
+
+[dependencies]
+iigy-core.workspace = true
+iigy-win.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+iigy-test-support.workspace = true
+
+[lints]
+workspace = true
