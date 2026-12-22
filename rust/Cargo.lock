@@ -132,6 +132,7 @@ version = "0.4.1"
 dependencies = [
  "iigy-core",
  "iigy-test-support",
+ "serde_json",
 ]
 
 [[package]]

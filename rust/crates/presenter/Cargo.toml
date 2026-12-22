@@ -15,4 +15,5 @@ iigy-core = { workspace = true }
 workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
 iigy-test-support.workspace = true
