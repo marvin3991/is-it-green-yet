@@ -10,7 +10,7 @@ use iigy_presenter::settings_view_model::{
 };
 use serde_json::{Value, json};
 
-use super::settings_world::{SettingsWorld, auth_snapshot, expand, fault, settings_text, shorten};
+use super::settings_world::{LONG_NAMES, SettingsWorld, auth_snapshot, fault, settings_text, shorten};
 use super::{Language, Properties, differences, flag, lines, list, merge, text};
 
 /// 固定種子的 260 組操作裡的一部分；每一步比對所有屬性、對外部資源的每一次呼叫與回傳值，最後比對設定與 error.log 的標題。
@@ -132,6 +132,10 @@ impl Screen {
         }
         None
     }
+}
+
+fn expand(pat: &str) -> String {
+    LONG_NAMES.iter().fold(pat.to_owned(), |text, (name, length)| text.replace(name, &"x".repeat(*length)))
 }
 
 fn maybe(value: &Value) -> Option<String> {

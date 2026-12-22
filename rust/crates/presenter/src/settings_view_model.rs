@@ -1277,7 +1277,50 @@ fn normalize_digits(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+
+    use serde_json::Value;
+
     use super::*;
+
+    /// C# 版 NFKC 之後只剩數字、正負號與空白的每一個字元（由 `rust/tools/golden` 產生）。
+    const NORMALIZED: &str = include_str!("../tests/golden/settings_digit_normalization.jsonl");
+
+    /// .NET 的 `Normalize` 對它丟例外（C# 版顯示「未預期的錯誤」），輸入框打不出來；這裡當成一般的錯字。
+    const NOT_NORMALIZABLE: char = '\u{FFFE}';
+
+    /// 每一個 Unicode 字元接上「7」之後的結果都和 C# 版相同：會變成數字、正號或空白的照樣解析，其他的一律看不懂。
+    #[test]
+    fn 每一個字元當成數字的結果和csharp版相同() {
+        let line = |line| {
+            let line: Value = serde_json::from_str(line).expect("json");
+            let code = line["code"].as_u64().expect("code") as u32;
+            (char::from_u32(code).expect("scalar"), line["text"].as_str().expect("text").to_owned())
+        };
+        let normalized: HashMap<char, String> = NORMALIZED.lines().map(line).collect();
+
+        let mut differences = Vec::new();
+        for c in ('\0'..=char::MAX).filter(|c| *c != NOT_NORMALIZABLE) {
+            // 正規化之後是空的：前後的空白不算。負數一律超出範圍，兩邊都不接受。
+            let expected = normalized.get(&c).and_then(|text| format!("{text}7").parse::<i32>().ok());
+            let actual = parse_number(&format!("{c}7"));
+            if expected.filter(|value| *value > 0) != actual.filter(|value| *value > 0) {
+                differences.push(format!("U+{:04X}：{expected:?} → {actual:?}", u32::from(c)));
+            }
+        }
+        assert!(differences.is_empty(), "{}", differences.join("\n"));
+    }
+
+    #[test]
+    fn 結尾的nul與它前面的空白不算_同csharp版() {
+        assert_eq!(parse_number("45\0\0"), Some(45));
+        assert_eq!(parse_number("45 \0"), Some(45));
+        assert_eq!(parse_number("45\0 5"), None);
+        assert_eq!(parse_number("\u{0}45"), None);
+        assert_eq!(parse_number("2147483647"), Some(i32::MAX));
+        assert_eq!(parse_number("2147483648"), None);
+        assert_eq!(parse_number(""), None);
+    }
 
     #[test]
     fn 清掉整個緩衝區() {

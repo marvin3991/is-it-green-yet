@@ -3,6 +3,7 @@
 
 mod golden_repos_screen;
 mod golden_settings_screen;
+mod language;
 #[path = "../suite/settings_world.rs"]
 #[allow(dead_code)]
 mod settings_world;

@@ -21,11 +21,7 @@ use parking_lot::Mutex;
 pub const LONGEST_PAT: usize = 1280;
 
 /// 比對檔與呼叫紀錄裡，太長的 PAT 只寫名稱。
-const LONG_NAMES: [(&str, usize); 2] = [("<too long>", LONGEST_PAT + 1), ("<longest>", LONGEST_PAT)];
-
-pub fn expand(pat: &str) -> String {
-    LONG_NAMES.iter().fold(pat.to_owned(), |text, (name, length)| text.replace(name, &"x".repeat(*length)))
-}
+pub const LONG_NAMES: [(&str, usize); 2] = [("<too long>", LONGEST_PAT + 1), ("<longest>", LONGEST_PAT)];
 
 pub fn shorten(pat: &str) -> &str {
     LONG_NAMES.iter().find(|(_, length)| pat.len() == *length).map_or(pat, |(name, _)| name)
