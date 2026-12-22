@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using IsItGreenYet.App.Localization;
 using IsItGreenYet.App.Services;
@@ -65,6 +66,12 @@ public partial class App : Application
 
     /// <summary>發生無法復原的錯誤，結束時（<see cref="OnExit"/> 收尾之後）要用系統訊息框通知使用者。</summary>
     private bool _unrecoverableNoticePending;
+
+    /// <summary>
+    /// 視窗一律用 CPU 繪圖：WPF 用顯示卡繪圖時多占的記憶體，對常駐系統匣的程式不划算（數字見 docs/testing/acceptance.md 的「軟體繪圖的記憶體」）。
+    /// 放在靜態建構式：要早於第一個視窗，包括啟動失敗的錯誤對話框。
+    /// </summary>
+    static App() => RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
     public App()
     {
