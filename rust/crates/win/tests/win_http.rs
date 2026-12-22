@@ -393,6 +393,26 @@ fn 寫入在重複使用的連線上中斷時不自動重送() {
 }
 
 #[test]
+fn 讀取沒有收到回應就斷線時換一條連線重送() {
+    // 次數同 .NET：正常關閉時 1＋3 次，連線被重設時不重送。
+    assert_eq!(count_after_disconnect(Method::Get, false), 4);
+    assert_eq!(count_after_disconnect(Method::Get, true), 1);
+
+    // 閒置的連線剛好在送出請求時被對方關掉：每條連線只回第一個請求，收到第二個才關閉。
+    let server = TestServer::start(|mut connection| {
+        connection.read_request();
+        connection.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
+        connection.read_request();
+    });
+    let transport = transport();
+    block_on(within(GENEROUS, async {
+        for _ in 0..3 {
+            assert_eq!(fetch(&transport, get(server.url("/"))).await, Ok((200, b"ok".to_vec())));
+        }
+    }));
+}
+
+#[test]
 fn 閒置時被對方關掉的連線不影響下一個請求() {
     // 伺服器回完一個就關；下一個請求（含寫入）要換一條新的連線。
     let server = TestServer::start(|mut connection| {
