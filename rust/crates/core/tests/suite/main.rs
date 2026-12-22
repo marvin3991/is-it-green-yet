@@ -1,3 +1,4 @@
+mod data;
 mod golden;
 mod localization;
 mod repository;

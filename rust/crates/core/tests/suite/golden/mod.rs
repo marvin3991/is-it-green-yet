@@ -1,6 +1,13 @@
 //! 和 C# 版逐行比對。資料由 `rust/tools/golden` 產生（`rust/ARCHITECTURE.md`「和 C# 版比對」）。
 #![allow(non_snake_case)]
 
+mod data_backups;
+mod data_odd_rows;
+mod data_operations;
+mod data_schema;
+mod data_show;
+mod data_status_reader;
+mod data_times;
 mod json_escape;
 mod json_number;
 mod settings_encoding;
@@ -12,13 +19,17 @@ mod text_table;
 mod ui_text;
 mod write_text;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+fn golden_directory() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden")
+}
+
 /// 一個比對檔的每一行。
 fn lines(name: &str) -> Vec<Value> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden").join(format!("{name}.jsonl"));
+    let path = golden_directory().join(format!("{name}.jsonl"));
     let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
     let lines: Vec<Value> = text.lines().map(|line| serde_json::from_str(line).expect(line)).collect();
     assert!(!lines.is_empty(), "{name} is empty");
