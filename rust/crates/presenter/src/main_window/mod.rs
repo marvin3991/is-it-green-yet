@@ -336,7 +336,7 @@ impl MainWindow {
     // ── 快照（spec §10.8、§10.10）────────────────────────────────────
 
     /// 引擎發布的最新快照（`HostEvent::Snapshot`：已經轉到 UI 執行緒，連續好幾份只留最新的一份）。
-    pub fn on_snapshot(&mut self, host: &mut dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
+    pub fn on_snapshot(&mut self, host: &dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
         if self.is_detached {
             return;
         }
@@ -349,7 +349,7 @@ impl MainWindow {
     }
 
     /// 視窗顯示或隱藏（最小化仍算看得到，照常更新）。
-    pub fn set_visible(&mut self, host: &mut dyn MainWindowHost, is_visible: bool) {
+    pub fn set_visible(&mut self, host: &dyn MainWindowHost, is_visible: bool) {
         if self.is_visible == is_visible {
             return;
         }
@@ -368,7 +368,7 @@ impl MainWindow {
 
     /// 套用一份快照。這裡每秒都會跑，失敗時不能交給未預期錯誤的對話框（每次都跳）：
     /// 改成寫 error.log，同一種錯誤 10 分鐘內只用橫幅提示一次（spec §15）。
-    fn apply_snapshot(&mut self, host: &mut dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
+    fn apply_snapshot(&mut self, host: &dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
         let applied = attempt(|| {
             self.view_model.apply(snapshot);
             Ok(())
@@ -482,12 +482,12 @@ impl MainWindow {
     }
 
     /// 在選取的列上按 Enter。
-    pub fn open_run(&mut self, host: &mut dyn MainWindowHost, run_id: i64) -> Option<MainEffect> {
+    pub fn open_run(&mut self, host: &dyn MainWindowHost, run_id: i64) -> Option<MainEffect> {
         let link = self.view_model.row(run_id)?.run_link.clone();
         self.open_link(host, &link)
     }
 
-    pub fn open_row_link(&mut self, host: &mut dyn MainWindowHost, run_id: i64, part: RowPart) -> Option<MainEffect> {
+    pub fn open_row_link(&mut self, host: &dyn MainWindowHost, run_id: i64, part: RowPart) -> Option<MainEffect> {
         let row = self.view_model.row(run_id)?;
         let link = match part {
             RowPart::Repo => row.repo_actions_link.clone(),
@@ -523,7 +523,7 @@ impl MainWindow {
     }
 
     /// 按下 run 選單的一個項目，作用在選單開著的那一筆；在 [`Self::close_run_menu`] 之前或之後呼叫都可以。
-    pub fn run_command(&mut self, host: &mut dyn MainWindowHost, command: RunCommand) -> Option<MainEffect> {
+    pub fn run_command(&mut self, host: &dyn MainWindowHost, command: RunCommand) -> Option<MainEffect> {
         let row = self.view_model.menu_row()?.clone();
         match command {
             RunCommand::OpenRun => self.open_link(host, &row.run_link),

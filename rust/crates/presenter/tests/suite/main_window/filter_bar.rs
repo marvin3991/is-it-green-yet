@@ -90,13 +90,13 @@ fn 已勾選的值消失時仍保留() {
 #[test]
 fn 啟動時載入偏好而認不得的狀態存檔時保留() {
     let mut world = World::with_settings(|settings| {
-        settings.filters.statuses = vec!["Failure".into(), "FutureState".into()];
+        settings.filters.statuses = ["Failure", "FutureState", " Queued", "+1"].map(Into::into).into();
         settings.filters.branches = vec!["gone".into()];
     });
     assert_eq!(world.view().filter_bar.fields[3].label, "Status（1）");
     assert_eq!(texts(&world, Dropdown::Filter(FilterField::Branch)), [("gone".into(), true)]);
     world.main.set_attention_only(&mut world.host, true);
-    assert_eq!(world.host.settings.filters.statuses, ["Failure", "FutureState"]);
+    assert_eq!(world.host.settings.filters.statuses, ["Failure", "FutureState", " Queued", "+1"]);
 }
 
 #[test]

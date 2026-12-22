@@ -328,6 +328,9 @@ fn status_text(name: &str) -> String {
 }
 
 /// 只認 `DisplayState` 的名稱（分大小寫，同設定檔的列舉規則）。
+///
+/// C# 版的 `Enum.TryParse` 還會接受「 Queued」「+1」「Queued, InProgress」這類寫法，只有手改設定檔才會出現；
+/// 這裡當成認不得的名稱：不篩選，存檔時原樣保留。
 fn parse_status(name: &str) -> Option<DisplayState> {
     DisplayState::ALL.into_iter().find(|state| state.name() == name)
 }

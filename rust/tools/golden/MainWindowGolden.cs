@@ -484,11 +484,10 @@ internal sealed class MainFilterGolden : IGolden
 /// <summary>整個主畫面：快照、延後重排、送出中、橫幅、空狀態、摘要、篩選、寬度、換語言。</summary>
 internal sealed class MainViewModelGolden : IGolden
 {
-    private const int Ids = 6;
-
     private static readonly long[] Advances =
     [
-        0, TimeSpan.TicksPerSecond, 10 * TimeSpan.TicksPerSecond, (30 * TimeSpan.TicksPerSecond) - 1, 30 * TimeSpan.TicksPerSecond, 61 * TimeSpan.TicksPerSecond, TimeSpan.TicksPerHour,
+        1, TimeSpan.TicksPerSecond, 10 * TimeSpan.TicksPerSecond, (30 * TimeSpan.TicksPerSecond) - 1, (30 * TimeSpan.TicksPerSecond) - 1, 30 * TimeSpan.TicksPerSecond, 30 * TimeSpan.TicksPerSecond,
+        61 * TimeSpan.TicksPerSecond, TimeSpan.TicksPerHour,
     ];
 
     /// <summary>前三個在斷點兩邊各一個，其餘是不能用的值。</summary>
@@ -500,7 +499,7 @@ internal sealed class MainViewModelGolden : IGolden
 
     private static IEnumerable<object> Scenarios()
     {
-        for (var seed = 0; seed < 28; seed++)
+        for (var seed = 0; seed < 38; seed++)
         {
             yield return new Scenario(new Random(5000 + seed)).Run();
         }
@@ -510,15 +509,22 @@ internal sealed class MainViewModelGolden : IGolden
     {
         private readonly PresenterClock _clock = new();
         private readonly List<RunRow> _pool = [];
+
+        /// <summary>
+        /// 只有兩三筆 run 時，同一筆 run 消失又出現、快照和寫入回傳時同一份、剛好延後 30 秒這些情況才常常遇到。
+        /// 這種腳本的選單也大多開著。
+        /// </summary>
+        private readonly int _ids = random.Pick([2, 2, 3, 6]);
         private long _sequence;
+        private long _sending = 1;
         private MainViewModel _main = null!;
 
         public object Run()
         {
-            for (var index = 0; index < Ids * 2; index++)
+            for (var index = 0; index < _ids * 2; index++)
             {
                 // 每筆 run 兩個版本，repo 相同。
-                var id = (index % Ids) + 1;
+                var id = (index % _ids) + 1;
                 _pool.Add(random.Row(id, PresenterSamples.Repos[id % PresenterSamples.Repos.Length], AppLanguage.TraditionalChinese));
             }
 
@@ -542,7 +548,7 @@ internal sealed class MainViewModelGolden : IGolden
 
         private object Next(int step)
         {
-            var id = (long)random.Next(1, Ids + 1);
+            var id = (long)random.Next(1, _ids + 1);
             switch (step == 1 ? 0 : random.Next(34))
             {
                 case <= 10:
@@ -563,12 +569,12 @@ internal sealed class MainViewModelGolden : IGolden
                     return new object[] { "relative", minutes };
 
                 case <= 17:
-                    var open = random.Chance(0.6);
+                    var open = random.Chance(_ids < 6 ? 0.8 : 0.5);
                     _main.SetMenuOpen(open);
                     return new object[] { "menu", open };
 
                 case 18 or 19:
-                    var over = random.Chance(0.5);
+                    var over = random.Chance(_ids < 6 ? 0.7 : 0.5);
                     _main.SetPointerOverButton(over);
                     return new object[] { "pointer", over };
 
@@ -579,12 +585,15 @@ internal sealed class MainViewModelGolden : IGolden
 
                 case 21 or 22:
                     _main.BeginSending(id);
+                    _sending = id;
                     return new object[] { "begin", id };
 
                 case 23 or 24:
-                    var returned = _sequence - random.Next(3);
-                    _main.EndSending(id, returned);
-                    return new object[] { "end", id, returned };
+                    // 大多是真的在送出中的那一筆。
+                    var ended = random.Chance(0.8) ? _sending : id;
+                    var returned = _sequence + random.Pick([0, 0, 1, -1, -1, -2]);
+                    _main.EndSending(ended, returned);
+                    return new object[] { "end", ended, returned };
 
                 case 25:
                     _main.CancelSending(id);
@@ -648,7 +657,7 @@ internal sealed class MainViewModelGolden : IGolden
             }
 
             Dictionary<long, T> Some<T>(double probability, Func<T> next) =>
-                Enumerable.Range(1, Ids).Where(_ => random.Chance(probability)).ToDictionary(key => (long)key, _ => next());
+                Enumerable.Range(1, _ids).Where(_ => random.Chance(probability)).ToDictionary(key => (long)key, _ => next());
 
             var summary = new StatusSummary(OverallState.NoData, random.Next(3), random.Next(3), random.Next(3), ConnectionIssue.None);
             DateTimeOffset? updated = random.Chance(0.2) ? null : _clock.GetUtcNow();
