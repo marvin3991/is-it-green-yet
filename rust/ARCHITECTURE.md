@@ -10,6 +10,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 |---|---|---|
 | `crates/core`（`iigy-core`） | 監看引擎、GitHub API、`cache.db`、設定、通知、文字。不含任何作業系統專屬的呼叫 | `IsItGreenYet.Core` |
 | `crates/win`（`iigy-win`） | Windows 的實作：WinHTTP、時鐘、認證管理員、執行 `gh`、具名核心物件、自動啟動 | App 的 `Services`、`Interop` 的一部分 |
+| `crates/version`（`iigy-version`） | 版本字串（版本號加上 commit），App 與命令列共用 | 組件的 `InformationalVersion` |
 | `crates/cli`（`iigy-cli`） | `IsItGreenYet-cli.exe` | `IsItGreenYet.Cli` |
 | `crates/presenter`（`iigy-presenter`） | 畫面的邏輯，不含 UI 套件 | App 的 `ViewModels` |
 | `crates/app`（`iigy-app`） | `IsItGreenYet.exe`：視窗、系統匣、提示 | App 的 `Views`、`Themes` |

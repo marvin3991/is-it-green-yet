@@ -145,6 +145,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "iigy-version"
+version = "0.4.1"
+
+[[package]]
 name = "iigy-win"
 version = "0.4.1"
 dependencies = [
