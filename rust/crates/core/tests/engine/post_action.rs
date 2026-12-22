@@ -13,7 +13,7 @@ use iigy_core::hooks::called_from;
 use iigy_core::http::{Method, TransportError};
 use iigy_core::models::{RefreshMode, RepoOverride};
 use iigy_core::notifications::NotificationKind;
-use iigy_core::time::{DateTimeOffset, TimeSpan};
+use iigy_core::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use iigy_core::tuning;
 use iigy_test_support::EngineHarness;
 use iigy_test_support::engine_harness::{LIST_A_PATH, PROBE_A_PATH, start};
@@ -85,6 +85,9 @@ const INTERVAL: TimeSpan = tuning::ACTIVE_REPO_INTERVAL;
 
 const ONE_MINUTE: TimeSpan = TimeSpan::from_mins(1);
 
+/// 離下一次寫入 repos 表還有多久時送出寫入：短於 `HTTP_TIMEOUT`，重建會發生在 POST 還在等回應的時候。
+const SOON: TimeSpan = TimeSpan::from_secs(10);
+
 /// 重跑的第 2 次嘗試跑了多久（耗時的期望值）。
 const RERUN_DURATION: TimeSpan = TimeSpan::from_mins(3);
 
@@ -153,6 +156,9 @@ async fn unmute(h: &EngineHarness) {
 
 /// 寫入的 POST 還在等回應時（寫入不經過步驟的閘門）做 `while_in_flight`，做完才放行。
 /// 回傳時寫入路徑已經跑完，結果還沒套用：下一步才套用（`user_effects`）。
+///
+/// `while_in_flight` 推進的時間要短於 `HTTP_TIMEOUT`，否則 POST 會逾時。C# 的假 GitHub 不理會取消，擋再久都還是受理；
+/// 要等更久的情境在送出之前先推進到只差一點（[`SOON`]）。
 async fn answer_after(
     h: &EngineHarness,
     action: WriteAction,
@@ -162,7 +168,9 @@ async fn answer_after(
     let post = h.github.hold(|request| request.method == Method::Post);
     let write = start_send(h, action, run_id).await;
     guarded(post.seen()).await;
+    let sent_at = h.clock.timestamp();
     while_in_flight.await;
+    assert!(h.clock.elapsed_since(sent_at) < tuning::HTTP_TIMEOUT, "POST 已經逾時，測不到回應晚到的情境");
     post.release();
     let result = finished(write).await;
     h.github.clear_on_request();
@@ -1073,6 +1081,8 @@ async fn 已追蹤的重跑在重建後repo連續兩輪沒有列出就清除() {
 async fn 重跑的回應跨過重建而且repo不再列出時連續兩輪沒有列出就清除() {
     let h = create(|_| {});
     h.drain().await;
+    // 不在清單上的 repo 只有 E4（安靜間隔）會寫 repos 表。
+    h.advance(tuning::QUIET_MAX - SOON).await;
     h.main.set_listed(false);
 
     // POST 還在等回應時重建：清單還沒抓回來，不知道 repo 還在不在，這時套用的結果照常追蹤。
@@ -1238,6 +1248,8 @@ async fn 重跑的回應跨過重建而且repo暫時算過舊時仍然追蹤() {
     let h = create(push_long_ago);
     h.drain().await;
     assert!(h.repo_row(REPO_ID).monitored);
+    // 下一次探測會寫 repos 表。
+    h.advance_clock(tuning::PROBE_INTERVAL - SOON).await;
 
     // 重建後本地沒有 run：清單抓回來時第 6 條算過舊，E4 的首次檢查回來才轉回監看。在這之間套用重跑的結果。
     let result = answer_after(&h, WriteAction::RerunFailedJobs, FAILED_RUN_ID, async {
