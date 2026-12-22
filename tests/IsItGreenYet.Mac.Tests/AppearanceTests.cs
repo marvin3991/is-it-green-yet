@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -61,8 +62,8 @@ public class PaletteTests
     }
 }
 
-/// <summary>.axaml 的畫面文字一律從字串表來（同 Core.Tests 的 AppXamlTextTests，掃描的是 macOS 版的畫面）。</summary>
-public class AxamlTextTests
+/// <summary>讀 repo 裡的原始檔檢查：.axaml 的畫面文字一律從字串表來（同 Core.Tests 的 AppXamlTextTests），版本號和 Windows 版一致。</summary>
+public class SourceTests
 {
     private const int MinimumUsages = 60;
 
@@ -84,6 +85,17 @@ public class AxamlTextTests
         }
 
         Assert.True(used >= MinimumUsages, $"只找到 {used} 個，掃描的路徑可能不對");
+    }
+
+    [Fact]
+    public void 版本和Windows版相同()
+    {
+        static string VersionOf(string path) => XDocument.Load(path).Descendants("Version").Single().Value;
+
+        var source = SourceFolder();
+        Assert.Equal(
+            VersionOf(Path.Combine(source, "..", "IsItGreenYet.App", "IsItGreenYet.App.csproj")),
+            VersionOf(Path.Combine(source, "IsItGreenYet.Mac.csproj")));
     }
 
     private static string SourceFolder()

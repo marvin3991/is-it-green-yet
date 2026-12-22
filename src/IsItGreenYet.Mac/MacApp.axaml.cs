@@ -22,7 +22,13 @@ public partial class MacApp : Application
     private MacShell? _shell;
     private AppPaths? _paths;
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        var menu = new ApplicationMenu(() => _shell);
+        NativeMenu.SetMenu(this, menu.Menu);
+        Loc.Instance.LanguageChanged += menu.RefreshLanguage;
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -117,9 +123,6 @@ public partial class MacApp : Application
 
         instance.ActivationRequested += () => Dispatcher.UIThread.Post(shell.MainWindow.BringToFront);
         instance.StartListening(shell.Host.ReportBackgroundError);
-
-        NativeMenu.SetMenu(this, shell.CreateApplicationMenu());
-        Loc.Instance.LanguageChanged += () => NativeMenu.SetMenu(this, shell.CreateApplicationMenu());
     }
 
     /// <summary>UI 執行緒的未預期例外：寫 error.log、跳對話框、程式繼續執行。</summary>

@@ -11,7 +11,6 @@ using IsItGreenYet.Core.Logging;
 using IsItGreenYet.Core.Models;
 using IsItGreenYet.Core.Notifications;
 using IsItGreenYet.Core.Services;
-using IsItGreenYet.Mac.Interop;
 using IsItGreenYet.Mac.Localization;
 using IsItGreenYet.Mac.Services;
 using IsItGreenYet.Mac.Views;
@@ -46,7 +45,7 @@ internal sealed class MacShell
         MainWindow = new MainWindow(host, Navigator, services.ReduceMotion);
         dock.Track(MainWindow);
         MainWindow.ErrorRaised += message => _ = ShowErrorAsync(message);
-        MainWindow.ExitRequested += () => ExitRequested?.Invoke();
+        MainWindow.ExitRequested += RequestExit;
 
         MenuBar = new MenuBarController(() => host.Settings.RefreshMode == RefreshMode.Paused, host.ReportBackgroundError, time);
         MenuBar.OpenRequested += MainWindow.BringToFront;
@@ -55,7 +54,7 @@ internal sealed class MacShell
         MenuBar.RepoManagerRequested += OpenRepoManager;
         MenuBar.SettingsRequested += OpenSettings;
         MenuBar.OpenFolderRequested += OpenDataFolder;
-        MenuBar.ExitRequested += () => ExitRequested?.Invoke();
+        MenuBar.ExitRequested += RequestExit;
         MainWindow.RefreshModeChanged += MenuBar.RefreshPauseItem;
         host.Engine.SnapshotPublished += MenuBar.PostSnapshot;
 
@@ -180,24 +179,12 @@ internal sealed class MacShell
         }
     }
 
-    /// <summary>螢幕最上方的程式選單（第一個選單，名稱固定是程式名稱）。</summary>
-    internal NativeMenu CreateApplicationMenu()
-    {
-        var text = MenuText.Current;
-        return
-        [
-            Item(text.About, AppKit.ShowAboutPanel),
-            new NativeMenuItemSeparator(),
-            Item(text.Settings, OpenSettings, new KeyGesture(Key.OemComma, KeyModifiers.Meta)),
-            Item(text.RepoManager, OpenRepoManager),
-            new NativeMenuItemSeparator(),
-            Item(text.HideApp, AppKit.Hide, new KeyGesture(Key.H, KeyModifiers.Meta)),
-            Item(text.HideOthers, AppKit.HideOthers, new KeyGesture(Key.H, KeyModifiers.Meta | KeyModifiers.Alt)),
-            Item(text.ShowAll, AppKit.ShowAll),
-            new NativeMenuItemSeparator(),
-            Item(text.Quit, () => ExitRequested?.Invoke(), new KeyGesture(Key.Q, KeyModifiers.Meta)),
-        ];
-    }
+    /// <summary>使用者要求結束：選單列與程式選單的「結束」。</summary>
+    internal void RequestExit() => ExitRequested?.Invoke();
+
+    internal void OpenRepoManager() => _ = Navigator.OpenRepoManagerAsync(MainWindow);
+
+    internal void OpenSettings() => _ = Navigator.OpenSettingsAsync(MainWindow);
 
     private static NativeMenuItem Item(string header, Action action, KeyGesture? gesture = null)
     {
@@ -266,10 +253,6 @@ internal sealed class MacShell
             },
         ]);
     }
-
-    private void OpenRepoManager() => _ = Navigator.OpenRepoManagerAsync(MainWindow);
-
-    private void OpenSettings() => _ = Navigator.OpenSettingsAsync(MainWindow);
 
     private void OpenDataFolder()
     {

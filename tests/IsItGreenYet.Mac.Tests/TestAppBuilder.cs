@@ -21,6 +21,7 @@ public static class TestAppBuilder
         return AppBuilder.Configure<MacApp>()
             .UseSkia()
             .UseHarfBuzz()
+            .With(Program.SystemFonts())
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
     }
 

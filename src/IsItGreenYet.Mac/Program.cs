@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using Avalonia;
+using Avalonia.Media;
 using IsItGreenYet.Core.Localization;
 
 [assembly: SupportedOSPlatform("macos")]
@@ -19,6 +20,7 @@ internal static class Program
             .UseAvaloniaNative()
             .UseSkia()
             .UseHarfBuzz()
+            .With(SystemFonts())
             .With(new MacOSPlatformOptions
             {
                 // 啟動時不出現在 Dock；有視窗時才由 DockPresence 打開。
@@ -28,4 +30,11 @@ internal static class Program
                 DisableDefaultApplicationMenuItems = true,
             });
     }
+
+    /// <summary>系統字型：英數是 SF，中文是蘋方繁體。不指定的話 Skia 會選 Helvetica，中文字形跟著系統語言，不一定是繁體。</summary>
+    internal static FontManagerOptions SystemFonts() => new()
+    {
+        DefaultFamilyName = ".AppleSystemUIFont",
+        FontFallbacks = [new FontFallback { FontFamily = new FontFamily("PingFang TC") }],
+    };
 }

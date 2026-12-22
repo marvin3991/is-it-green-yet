@@ -18,6 +18,7 @@ using IsItGreenYet.Core.GitHub;
 using IsItGreenYet.Core.Localization;
 using IsItGreenYet.Core.Models;
 using IsItGreenYet.Mac.Controls;
+using IsItGreenYet.Mac.Interop;
 using IsItGreenYet.Mac.Services;
 
 namespace IsItGreenYet.Mac.Views;
@@ -186,6 +187,17 @@ public partial class MainWindow : Window
         Snackbar.IsVisible = true;
         _snackbarTimer.Stop();
         _snackbarTimer.Start();
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+
+        // 測試用的無畫面視窗沒有 NSWindow。
+        if (TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } window)
+        {
+            AppKit.UseUnifiedTitleBar(window.Handle);
+        }
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)

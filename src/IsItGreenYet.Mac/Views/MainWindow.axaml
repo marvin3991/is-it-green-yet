@@ -8,7 +8,7 @@
     xmlns:vm="using:IsItGreenYet.App.ViewModels"
     Title="IsItGreenYet"
     x:DataType="vm:MainViewModel"
-    ExtendClientAreaTitleBarHeightHint="48"
+    ExtendClientAreaTitleBarHeightHint="52"
     ExtendClientAreaToDecorationsHint="True"
     WindowStartupLocation="Manual">
     <!--  主畫面：內容與行為同 Windows 版的 MainWindow.xaml，版面照 macOS 的習慣（系統的紅黃綠按鈕、工具列放搜尋與按鈕）  -->
@@ -73,7 +73,7 @@
     </Window.Resources>
 
     <Panel>
-        <Grid RowDefinitions="48,Auto,Auto,Auto,*">
+        <Grid RowDefinitions="52,Auto,Auto,Auto,*">
             <!--  工具列：空白處可以拖曳視窗，雙擊縮放。左邊留給紅黃綠按鈕（全螢幕時沒有按鈕，由程式縮小）  -->
             <Border
                 x:Name="TitleBar"

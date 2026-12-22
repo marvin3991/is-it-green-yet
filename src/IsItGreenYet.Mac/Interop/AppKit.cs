@@ -11,6 +11,8 @@ internal static partial class AppKit
     private const nint PolicyRegular = 0;
     private const nint PolicyAccessory = 1;
 
+    private const nint ToolbarStyleUnified = 3; // NSWindowToolbarStyleUnified（NSWindow.h）
+
     /// <summary>
     /// 有視窗時是一般程式（Dock 有圖示、螢幕上方有自己的選單），沒有視窗時只留選單列圖示。
     /// 換成一般程式之後要再 activate 一次，選單列才會換成這個程式的選單。
@@ -31,6 +33,20 @@ internal static partial class AppKit
     internal static void HideOthers() => SendPointer(Application(), Selector("hideOtherApplications:"), 0);
 
     internal static void ShowAll() => SendPointer(Application(), Selector("unhideAllApplications:"), 0);
+
+    /// <summary>
+    /// 讓標題列變高（52 點），紅黃綠按鈕跟著上下置中：macOS 只在視窗有工具列時才這樣排，所以掛一個空的工具列。
+    /// </summary>
+    /// <param name="window">NSWindow。</param>
+    internal static void UseUnifiedTitleBar(nint window)
+    {
+        var toolbar = Send(Send(Class("NSToolbar"), Selector("alloc")), Selector("init"));
+        SendPointer(window, Selector("setToolbar:"), toolbar);
+        SendPointer(window, Selector("setToolbarStyle:"), ToolbarStyleUnified);
+
+        // 視窗已經保留它，釋放 alloc 拿到的這一份。
+        Send(toolbar, Selector("release"));
+    }
 
     /// <summary>系統內建的「關於」面板：名稱、圖示、版本與著作權取自 Info.plist。</summary>
     internal static void ShowAboutPanel() => SendPointer(Application(), Selector("orderFrontStandardAboutPanel:"), 0);

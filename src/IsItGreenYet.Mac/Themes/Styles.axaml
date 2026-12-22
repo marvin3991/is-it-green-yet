@@ -222,6 +222,18 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
     </Style>
 
+    <!--  選單與下拉：底色與圓角同其他容器  -->
+    <Style Selector="ContextMenu, MenuFlyoutPresenter, FlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,5" />
+    </Style>
+
     <!--  輸入  -->
     <Style Selector="TextBox">
         <Setter Property="FontSize" Value="13" />
