@@ -16,6 +16,7 @@ namespace IsItGreenYet.Core.Localization;
 public static class UiText
 {
     private static int s_current = (int)AppLanguages.Default;
+    private static bool s_macOS;
 
     /// <summary>共用的目前語言；可以從任何執行緒讀寫。不認得的值當成預設值。</summary>
     public static AppLanguage Current
@@ -24,9 +25,26 @@ public static class UiText
         set => Volatile.Write(ref s_current, (int)AppLanguages.Normalize(value));
     }
 
+    /// <summary>
+    /// 平台用語（系統匣／選單列、認證管理員／鑰匙圈、Ctrl／⌘）用 macOS 的說法，其他文字相同。
+    /// 預設是 Windows 的說法；macOS 的 App 在顯示任何文字之前設成 true。不自己看作業系統：Core 的測試在 macOS 上也驗證 Windows 的文字。
+    /// </summary>
+    public static bool UseMacOSWording
+    {
+        get => Volatile.Read(ref s_macOS);
+        set => Volatile.Write(ref s_macOS, value);
+    }
+
     /// <summary>這個語言的字串表。</summary>
-    public static TextTable Of(AppLanguage language) =>
-        AppLanguages.Normalize(language) == AppLanguage.English ? TextTables.English : TextTables.TraditionalChinese;
+    public static TextTable Of(AppLanguage language) => Of(language, UseMacOSWording);
+
+    internal static TextTable Of(AppLanguage language, bool macOS) => (AppLanguages.Normalize(language), macOS) switch
+    {
+        (AppLanguage.English, true) => MacOSTextTables.English,
+        (AppLanguage.English, false) => TextTables.English,
+        (_, true) => MacOSTextTables.TraditionalChinese,
+        _ => TextTables.TraditionalChinese,
+    };
 
     /// <summary>字串表裡的格式字串（<c>{0}</c>…）填入參數；數字用 InvariantCulture。</summary>
     public static string Format(string format, params object?[] args) =>

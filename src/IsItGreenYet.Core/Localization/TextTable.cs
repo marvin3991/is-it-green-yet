@@ -9,7 +9,7 @@ namespace IsItGreenYet.Core.Localization;
 /// <para>XAML 用 <c>{l:T 名稱}</c> 繫結（App 的 Localization/TExtension.cs），換語言時即時更新；名稱寫錯時單元測試會失敗。</para>
 /// <para>繁體中文是 spec 與既有程式的原文，不改寫；只有 api.log／error.log 的內容（除錯用）不在這裡，維持中文。</para>
 /// </remarks>
-public sealed class TextTable
+public sealed record TextTable
 {
     // ── 共用 ──────────────────────────────────────────────────────────
     public required string CommonClose { get; init; }
