@@ -1,6 +1,19 @@
 //! GitHub API（GitHub/*.cs）。這裡是各部分共用的型別。
 
+mod actions_writer;
+pub(crate) mod dto;
+pub mod error_classifier;
+mod github_api;
+mod github_client;
+pub mod link_header;
+pub mod log_tail;
+mod numbers;
+
 use std::fmt;
+
+pub use actions_writer::ActionsWriter;
+pub use github_api::GitHubApi;
+pub use github_client::{GitHubClient, ItemIds, ResponseBody};
 
 use crate::models::RepoInfo;
 use crate::time::{DateTimeOffset, TimeSpan};
@@ -127,9 +140,14 @@ impl<T> ApiResult<T> {
 
     /// 換掉內容，其他欄位照舊。引擎處理額度、限流與 401 時不看內容，用 `map(drop)` 就能共用同一個函式。
     pub fn map<U>(self, change: impl FnOnce(T) -> U) -> ApiResult<U> {
+        self.and_then(|value| Some(change(value)))
+    }
+
+    /// 同 [`Self::map`]，但 `change` 可以回 `None`（內容不能用）。
+    pub fn and_then<U>(self, change: impl FnOnce(T) -> Option<U>) -> ApiResult<U> {
         ApiResult {
             outcome: self.outcome,
-            value: self.value.map(change),
+            value: self.value.and_then(change),
             status_code: self.status_code,
             rate_limit: self.rate_limit,
             cache_entry: self.cache_entry,
