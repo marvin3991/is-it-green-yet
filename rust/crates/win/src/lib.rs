@@ -31,6 +31,7 @@ pub mod tray_icon;
 pub mod tray_image;
 mod wide;
 pub mod win_http;
+pub mod window_frame;
 pub mod window_handle;
 
 pub use app_probe::{AppProbe, RefreshSignal, SignalOpen};
