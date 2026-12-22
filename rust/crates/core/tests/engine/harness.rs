@@ -42,3 +42,16 @@ fn 測試環境建好引擎但還沒發布任何東西() {
     assert_eq!(harness.api_log_text(), "");
     assert_eq!(harness.cache.get_repos().unwrap(), []);
 }
+
+#[test]
+fn 弄壞的資料表讀寫時回報損毀而其他資料表照常() {
+    let harness = EngineHarness::new();
+    harness
+        .execute("INSERT INTO watched_runs (run_id, created_at) VALUES (9001, '2026-10-24T02:00:00.0000000+00:00');");
+    assert!(harness.cache.get_watched().unwrap().contains(&9001));
+
+    harness.corrupt_table("repos");
+
+    assert!(harness.cache.get_repos().unwrap_err().is_database_corruption());
+    assert!(harness.cache.get_watched().unwrap().contains(&9001));
+}

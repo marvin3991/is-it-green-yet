@@ -1,11 +1,14 @@
 //! 引擎整合測試的共用環境（EngineHarness.cs）：暫存資料夾裡的 cache.db、假 GitHub、假 token、可手動推進的時間。
 
+use std::fs::OpenOptions;
+use std::io::{Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
 use iigy_core::cancel::Cancel;
-use iigy_core::data::{CacheRepository, database_initializer};
+use iigy_core::data::{CacheRepository, clear_all_pools, database_initializer};
 use iigy_core::engine::{
     EngineCommand, EngineDependencies, MonitorEngine, MonitorSnapshot, RepoStatusRow, UpdateCheckRecord,
 };
@@ -13,7 +16,9 @@ use iigy_core::logging::{ApiLog, ErrorLog, SecretRedactor};
 use iigy_core::models::AppSettings;
 use iigy_core::notifications::ToastContent;
 use iigy_core::time::{DateTimeOffset, TimeProvider, TimeSpan};
+use iigy_core::tuning;
 use parking_lot::Mutex;
+use rusqlite::Connection;
 
 use crate::clock::{ManualClock, TAIPEI};
 use crate::fake_data;
@@ -239,6 +244,53 @@ impl EngineHarness {
         sent
     }
 
+    /// 同一刻反覆全量刷新，直到節流器擋住為止（時間不前進，所有請求都在同一個 60 秒視窗內）。
+    pub async fn fill_request_window(&self) {
+        for _ in 0..tuning::MAX_REQUESTS_PER_MINUTE {
+            if self.post_and_drain(EngineCommand::RefreshAll).await == 0 {
+                return;
+            }
+        }
+    }
+
+    // ── 對 cache.db 動手腳 ────────────────────────────────────────
+
+    /// 用另一條連線執行 SQL（模擬另一個程式，或準備測試要的內容）。
+    pub fn execute(&self, sql: &str) {
+        self.connect().execute_batch(sql).expect(sql);
+    }
+
+    /// 把某個資料表（或索引）的根頁蓋成垃圾：檔頭與其他資料表都還能讀，讀寫它時才回 SQLITE_CORRUPT。
+    pub fn corrupt_table(&self, table: &str) {
+        let (root_page, page_size) = {
+            let connection = self.connect();
+            // 先把 WAL 寫回主檔：之後蓋掉的頁面才是 SQLite 真正會讀的那一份。
+            connection.query_row("PRAGMA wal_checkpoint(TRUNCATE);", [], |_| Ok(())).expect("checkpoint");
+            let root_page: i64 = connection
+                .query_row(
+                    "SELECT rootpage FROM sqlite_master WHERE type IN ('table', 'index') AND name = ?1;",
+                    [table],
+                    |row| row.get(0),
+                )
+                .expect("table");
+            let page_size: i64 = connection.query_row("PRAGMA page_size;", [], |row| row.get(0)).expect("page size");
+            (root_page, page_size)
+        };
+        clear_all_pools();
+
+        let mut file = OpenOptions::new().write(true).open(self.database_path()).expect("cache.db");
+        file.seek(SeekFrom::Start(((root_page - 1) * page_size) as u64)).expect("seek");
+        file.write_all(&vec![0xFF; page_size as usize]).expect("garbage");
+    }
+
+    pub fn database_path(&self) -> PathBuf {
+        self.workspace.paths().cache_db_path()
+    }
+
+    fn connect(&self) -> Connection {
+        Connection::open(self.database_path()).expect("cache.db")
+    }
+
     // ── 看結果 ────────────────────────────────────────────────────
 
     /// 發布過的所有快照（含重新啟動之前的）。
@@ -275,7 +327,7 @@ impl Default for EngineHarness {
 }
 
 /// 還沒寫過任何一行時是空字串。
-fn read_log(path: &std::path::Path) -> String {
+fn read_log(path: &Path) -> String {
     for _ in 1..READ_LOG_ATTEMPTS {
         match std::fs::read_to_string(path) {
             Ok(text) => return text.trim_start_matches('\u{feff}').to_owned(),
