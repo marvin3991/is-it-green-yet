@@ -149,7 +149,9 @@ name = "iigy-win"
 version = "0.4.1"
 dependencies = [
  "iigy-core",
+ "iigy-test-support",
  "parking_lot",
+ "serde_json",
  "tokio",
  "windows-sys",
 ]
