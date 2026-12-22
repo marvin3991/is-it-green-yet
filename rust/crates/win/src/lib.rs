@@ -21,6 +21,7 @@ pub mod instance_names;
 pub mod message_box;
 pub mod os_error;
 pub mod popup_menu;
+pub mod process_info;
 pub mod process_runner;
 pub mod session_monitor;
 pub mod shell;
