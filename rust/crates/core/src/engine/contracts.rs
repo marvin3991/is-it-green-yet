@@ -5,12 +5,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use super::{CancellingInfo, RunActions};
-use crate::auth::{AuthStatus, TokenSource};
+use crate::app_paths::AppPaths;
+use crate::auth::{AuthStatus, TokenProvider, TokenSource};
+use crate::data::CacheRepository;
 use crate::discovery::SkipReason;
 use crate::filtering::RunRow;
 use crate::github::RateLimitSnapshot;
+use crate::http::HttpTransport;
+use crate::logging::{ApiLog, ErrorLog, SecretRedactor};
 use crate::models::{AppSettings, RefreshMode, RepoInfo, RepoOverride};
-use crate::time::{DateTimeOffset, TimeSpan};
+use crate::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use crate::tracking::{EtaInfo, StatusSummary};
 
 /// App 交給引擎的指令；引擎迴圈每醒來一次會先處理完所有排隊的指令（spec §3.1）。
@@ -194,4 +198,24 @@ pub struct ConnectionCheckResult {
     pub private_repos: i32,
     pub scopes_note: Option<String>,
     pub message: String,
+}
+
+/// 建立引擎需要的東西；由 App 或測試準備。
+#[derive(Clone)]
+pub struct EngineDependencies {
+    pub time: Arc<dyn TimeProvider>,
+    /// HTTP 傳輸層（C# 的 `HttpMessageHandler`）。
+    pub transport: Arc<dyn HttpTransport>,
+    pub paths: AppPaths,
+    pub cache: Arc<CacheRepository>,
+    /// 啟動時的設定；之後的改變由 [`EngineCommand::SettingsChanged`] 送來。
+    pub settings: AppSettings,
+    pub token_provider: Arc<dyn TokenProvider>,
+    pub api_log: Arc<ApiLog>,
+    pub error_log: Arc<ErrorLog>,
+    pub redactor: Arc<SecretRedactor>,
+    pub user_agent: String,
+    pub started_at_utc: DateTimeOffset,
+    /// App 的完整版本（版本號接 `+` 與 commit），寫進狀態表給命令列讀（第二階段 spec §2、§10.3）。
+    pub app_version: String,
 }
