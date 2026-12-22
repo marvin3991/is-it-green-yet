@@ -4,6 +4,7 @@
 #![allow(non_snake_case)]
 
 mod contract;
+mod golden;
 mod harness;
 mod output;
 mod real_exe;
