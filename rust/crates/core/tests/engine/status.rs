@@ -947,7 +947,7 @@ pub(super) async fn assert_loop_is_idle(h: &EngineHarness) {
 }
 
 /// 只有 `rows` 的快照；其他欄位是空的或預設值。
-fn snapshot(rows: Vec<RunRow>) -> MonitorSnapshot {
+pub(super) fn snapshot(rows: Vec<RunRow>) -> MonitorSnapshot {
     MonitorSnapshot {
         rows: Arc::new(rows),
         summary: StatusSummary {
@@ -980,7 +980,7 @@ fn snapshot(rows: Vec<RunRow>) -> MonitorSnapshot {
 }
 
 /// 主清單上預設 repo 的一列；`tracked_failure` 是主清單判斷的「追蹤中的失敗」。
-fn main_list_row(id: i64, status: &str, conclusion: Option<&str>, tracked_failure: bool) -> RunRow {
+pub(super) fn main_list_row(id: i64, status: &str, conclusion: Option<&str>, tracked_failure: bool) -> RunRow {
     let repo = RepoInfo {
         id: REPO_ID,
         full_name: REPO_NAME.to_owned(),
