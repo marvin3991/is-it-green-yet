@@ -5,6 +5,7 @@
 use std::collections::{BTreeSet, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use iigy_core::auth::{CredentialStore, ProcessResult, ProcessRunner};
 use iigy_core::cancel::Cancel;
@@ -43,11 +44,13 @@ impl FakeUi {
 
     /// 等到有工作為止，在目前的執行緒執行一個。
     pub fn run_next(&self) {
+        /// 只有程式真的寫錯時才會等滿；有上限，測試才不會一直卡著。
+        const LIMIT: Duration = Duration::from_secs(120);
+
         let task = {
             let mut tasks = self.tasks.lock();
-            while tasks.is_empty() {
-                self.arrived.wait(&mut tasks);
-            }
+            let waited = self.arrived.wait_while_for(&mut tasks, |tasks| tasks.is_empty(), LIMIT);
+            assert!(!waited.timed_out(), "沒有等到 UI 執行緒的工作");
             tasks.pop_front().expect("a task")
         };
         task();

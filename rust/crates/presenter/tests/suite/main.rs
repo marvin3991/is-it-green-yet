@@ -2,6 +2,7 @@
 #![allow(non_snake_case)]
 
 mod app_host;
+mod app_host_engine;
 mod app_lifetime;
 mod app_startup;
 mod golden_errors;

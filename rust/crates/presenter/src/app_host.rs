@@ -9,7 +9,7 @@
 //! - C# 在 UI 執行緒 `await` 的操作（檢查連線、複製 log、寫入、驗證 PAT）是回傳 future 的方法，用 [`AppHost::run`] 在引擎的
 //!   執行緒上跑，結果回 UI 執行緒。
 //! - 其他執行緒要用的（單一實例的監聽、網路變化）拿可以搬走的把手：[`AppHost::refresh_signal`]、[`AppHost::activation_signal`]、
-//!   [`AppHost::background_errors`]。
+//!   [`AppHost::command_poster`]、[`AppHost::background_errors`]。
 //!
 //! 和 C# 版不同的地方：每秒一次的 `Tick` 由引擎的執行緒自己計時，不經過 UI 執行緒，程式閒置時 UI 執行緒就不會每秒醒來。
 
@@ -423,6 +423,12 @@ impl AppHost {
 
     pub fn post(&self, command: EngineCommand) {
         self.engine.post(command);
+    }
+
+    /// 同 [`Self::post`]，可以搬到別的執行緒、比 [`AppHost`] 的借用活得久（repo 管理頁與設定頁的 `EngineFeed` 用）。
+    pub fn command_poster(&self) -> impl Fn(EngineCommand) + Send + Sync + use<> {
+        let engine = self.engine.clone();
+        move |command| engine.post(command)
     }
 
     /// 開始監看，並每 `ENGINE_TICK` 呼叫一次引擎的 `tick`（spec §3.1：睡眠偵測與喚醒迴圈都靠它）。
