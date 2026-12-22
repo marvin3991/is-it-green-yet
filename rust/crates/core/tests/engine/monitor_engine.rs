@@ -389,10 +389,12 @@ async fn 複製log進行中遇到異常大的暫停時等到上限再繼續() {
     h.github.override_times(PROBE_A_PATH, 1, |github, _| Ok(primary_limit(github, github.reset_epoch(days(60)))));
 
     // 複製 log 的 E8 卡在回應裡，這時輪詢收到異常大的 reset；E8 回來之後，E9 要等暫停結束才送。
+    // 探測快到期才開始複製：探測間隔和請求的逾時一樣長，E8 卡滿一個間隔就會逾時（C# 的假 GitHub 不理會逾時）。
+    h.advance(tuning::PROBE_INTERVAL - SECOND).await;
     let copy = copy_in_background(&h);
     settle().await;
     assert!(hold.is_seen());
-    h.advance(tuning::PROBE_INTERVAL).await;
+    h.advance(SECOND).await;
     assert_eq!(banner_kind(&h), Some(BannerKind::PrimaryLimit));
     hold.release();
 
