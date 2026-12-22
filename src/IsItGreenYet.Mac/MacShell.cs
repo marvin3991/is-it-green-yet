@@ -31,6 +31,8 @@ internal sealed class MacShell
     private readonly CancellationTokenSource _shutdown = new();
     private readonly DispatcherTimer _tickTimer = new() { Interval = Tuning.EngineTick };
     private readonly SystemEventsMonitor? _systemEvents;
+    private readonly LocalizedMenuItems _windowMenuText = new();
+    private readonly Queue<string> _errors = new();
     private bool _errorOpen;
     private bool _stopped;
 
@@ -63,7 +65,10 @@ internal sealed class MacShell
         host.Engine.ToastReady += OnToastReady;
 
         Loc.Instance.LanguageChanged += OnLanguageChanged;
-        SetWindowMenu();
+        NativeMenu.SetMenu(MainWindow, CreateWindowMenu());
+
+        // 換語言時主視窗的選單可能還沒回到螢幕上方（設定視窗剛關），所以主視窗變成使用中時再同步一次。
+        MainWindow.Activated += (_, _) => SyncMenuTitles();
         if (services.UseSystemEvents)
         {
             _systemEvents = new SystemEventsMonitor(host.Engine.Post, host.ReportBackgroundError);
@@ -160,10 +165,11 @@ internal sealed class MacShell
         }
     }
 
-    /// <summary>錯誤對話框。已經開著一個時不再疊上去，只留下面那一個（內容都在 error.log 或訊息條）。</summary>
+    /// <summary>錯誤對話框。已經開著一個時排在後面，關掉之後接著顯示：寫入被拒的說明只出現在這裡，不能丟掉。</summary>
     public async Task ShowErrorAsync(string message)
     {
-        if (_errorOpen || _stopped)
+        _errors.Enqueue(message);
+        if (_errorOpen)
         {
             return;
         }
@@ -171,7 +177,10 @@ internal sealed class MacShell
         _errorOpen = true;
         try
         {
-            await Dialogs.ShowAsync(MessageDialog.Error(message), MainWindow);
+            while (!_stopped && _errors.TryDequeue(out var next))
+            {
+                await Dialogs.ShowAsync(MessageDialog.Error(next), MainWindow);
+            }
         }
         finally
         {
@@ -185,13 +194,6 @@ internal sealed class MacShell
     internal void OpenRepoManager() => _ = Navigator.OpenRepoManagerAsync(MainWindow);
 
     internal void OpenSettings() => _ = Navigator.OpenSettingsAsync(MainWindow);
-
-    private static NativeMenuItem Item(string header, Action action, KeyGesture? gesture = null)
-    {
-        var item = new NativeMenuItem(header) { Gesture = gesture };
-        item.Click += (_, _) => action();
-        return item;
-    }
 
     private static void TrySaveInitialSettings(SettingsService settingsStore, AppSettings settings, ErrorLog errorLog)
     {
@@ -230,29 +232,23 @@ internal sealed class MacShell
         return language => new BannerInfo(found.Kind, found.Text(language), Until: null) { NoticeId = id };
     }
 
-    private void SetWindowMenu()
-    {
-        var text = MenuText.Current;
-        NativeMenu.SetMenu(MainWindow,
+    /// <summary>主視窗在程式選單右邊的「顯示方式」與「視窗」。</summary>
+    private NativeMenu CreateWindowMenu() =>
+    [
+        _windowMenuText.Submenu(text => text.View,
         [
-            new NativeMenuItem(text.View)
-            {
-                Menu =
-                [
-                    Item(text.Refresh, MainWindow.RefreshNow, new KeyGesture(Key.R, KeyModifiers.Meta)),
-                    Item(text.Find, MainWindow.FocusSearch, new KeyGesture(Key.F, KeyModifiers.Meta)),
-                ],
-            },
-            new NativeMenuItem(text.Window)
-            {
-                Menu =
-                [
-                    Item(text.Minimize, () => MainWindow.WindowState = WindowState.Minimized, new KeyGesture(Key.M, KeyModifiers.Meta)),
-                    Item(text.CloseWindow, MainWindow.Close, new KeyGesture(Key.W, KeyModifiers.Meta)),
-                ],
-            },
-        ]);
-    }
+            _windowMenuText.Item(text => text.Refresh, MainWindow.RefreshNow, new KeyGesture(Key.R, KeyModifiers.Meta)),
+            _windowMenuText.Item(text => text.Find, MainWindow.FocusSearch, new KeyGesture(Key.F, KeyModifiers.Meta)),
+        ]),
+        _windowMenuText.Submenu(text => text.Window,
+        [
+            _windowMenuText.Item(text => text.Minimize, () => MainWindow.WindowState = WindowState.Minimized, new KeyGesture(Key.M, KeyModifiers.Meta)),
+            _windowMenuText.Item(text => text.CloseWindow, MainWindow.Close, new KeyGesture(Key.W, KeyModifiers.Meta)),
+        ]),
+    ];
+
+    /// <summary>等 Avalonia 把新的文字交給系統之後才同步。</summary>
+    private void SyncMenuTitles() => Dispatcher.UIThread.Post(_services.SyncMenuTitles, DispatcherPriority.Background);
 
     private void OpenDataFolder()
     {
@@ -265,7 +261,8 @@ internal sealed class MacShell
     private void OnLanguageChanged()
     {
         MenuBar.RefreshLanguage();
-        SetWindowMenu();
+        _windowMenuText.Refresh();
+        SyncMenuTitles();
     }
 
     /// <summary>Engine 在背景執行緒觸發。提示失敗不跳對話框：通知可能接連進來。</summary>

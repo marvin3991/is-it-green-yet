@@ -194,6 +194,19 @@ public sealed class SingleInstanceTests : IDisposable
     }
 
     [Fact]
+    public void 不是被占用而是寫不進去時_說得出原因()
+    {
+        // 同名的資料夾擋住鎖檔。
+        Directory.CreateDirectory(_workspace.PathTo("instance.lock"));
+
+        Assert.ThrowsAny<Exception>(() => SingleInstance.Acquire(_workspace.Root));
+    }
+
+    [Fact]
+    public void 開不起來時丟例外_不當成已開啟() =>
+        Assert.Throws<InvalidOperationException>(() => MacServices.OpenWithSystem(_workspace.PathTo("missing")));
+
+    [Fact]
     public void 第一份結束後可以重新取得()
     {
         SingleInstance.TryAcquire(_workspace.Root)!.Dispose();

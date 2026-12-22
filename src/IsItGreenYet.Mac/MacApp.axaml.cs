@@ -56,15 +56,20 @@ public partial class MacApp : Application
         try
         {
             _paths.EnsureCreated();
+            _errorLog = new ErrorLog(_paths.RootDirectory, _redactor, time);
             _instance = SingleInstance.TryAcquire(_paths.RootDirectory);
             if (_instance is null)
             {
-                await SingleInstance.RequestActivationAsync(_paths.RootDirectory);
-                desktop.Shutdown();
-                return;
+                if (await SingleInstance.RequestActivationAsync(_paths.RootDirectory))
+                {
+                    desktop.Shutdown();
+                    return;
+                }
+
+                // 沒有人回應：另一份剛好結束，或根本不是被占用（例如磁碟滿了）。再試一次，還是不行就說明原因，不能默默結束。
+                _instance = SingleInstance.Acquire(_paths.RootDirectory);
             }
 
-            _errorLog = new ErrorLog(_paths.RootDirectory, _redactor, time);
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 

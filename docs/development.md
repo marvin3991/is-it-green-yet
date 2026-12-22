@@ -19,7 +19,7 @@ src/IsItGreenYet.Mac           macOS 版介面（Avalonia）：選單列圖示�
 src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式）：讀狀態表、輸出 JSON 與退出碼；只參考 Core
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,432 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
 tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機、繪圖方式的設定，45 個（2026-12-22 全部跑過、全部通過）
-tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，45 個（見「macOS 版」）
+tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，49 個（見「macOS 版」）
 packaging/macos/               Info.plist 與 AppIcon.icns
 tools/build-macos-app.sh       建 dist/IsItGreenYet.app（含 .NET、ad-hoc 簽署）
 tools/generate-mac-icons.swift 由同一份向量路徑產生 AppIcon.icns 與選單列的模板圖

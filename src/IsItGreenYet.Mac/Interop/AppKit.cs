@@ -35,6 +35,28 @@ internal static partial class AppKit
     internal static void ShowAll() => SendPointer(Application(), Selector("unhideAllApplications:"), 0);
 
     /// <summary>
+    /// 螢幕上方選單列顯示的是子選單自己的標題，在建立時就記下來；換語言時 Avalonia 只改了項目的標題，這裡把它抄過去。
+    /// 第一個是程式選單，標題由系統決定，不動它。
+    /// </summary>
+    internal static void SyncMenuTitles()
+    {
+        var menu = Send(Application(), Selector("mainMenu"));
+        if (menu == 0)
+        {
+            return;
+        }
+
+        for (nint index = 1, count = Send(menu, Selector("numberOfItems")); index < count; index++)
+        {
+            var item = SendIndex(menu, Selector("itemAtIndex:"), index);
+            if (Send(item, Selector("submenu")) is var submenu and not 0)
+            {
+                SendPointer(submenu, Selector("setTitle:"), Send(item, Selector("title")));
+            }
+        }
+    }
+
+    /// <summary>
     /// 讓標題列變高（52 點），紅黃綠按鈕跟著上下置中：macOS 只在視窗有工具列時才這樣排，所以掛一個空的工具列。
     /// </summary>
     /// <param name="window">NSWindow。</param>
@@ -66,6 +88,9 @@ internal static partial class AppKit
     // objc_msgSend 要用和實際方法相同的參數型別呼叫，所以每一種各宣告一個。
     [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
     private static partial nint Send(nint receiver, nint selector);
+
+    [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
+    private static partial nint SendIndex(nint receiver, nint selector, nint index);
 
     [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
     private static partial void SendPointer(nint receiver, nint selector, nint argument);

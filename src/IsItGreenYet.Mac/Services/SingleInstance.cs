@@ -47,13 +47,21 @@ internal sealed class SingleInstance : IDisposable
     {
         try
         {
-            var stream = new FileStream(Path.Combine(rootDirectory, LockFileName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-            return new SingleInstance(stream, PipeName(rootDirectory));
+            return Acquire(rootDirectory);
         }
         catch (IOException)
         {
             return null;
         }
+    }
+
+    /// <summary>取得鎖，失敗時丟出原因：鎖被占用，或其他寫不進去的情況（例如磁碟滿了），兩者都是 IOException。</summary>
+    /// <exception cref="IOException">拿不到鎖。</exception>
+    /// <exception cref="UnauthorizedAccessException">資料夾不能寫。</exception>
+    public static SingleInstance Acquire(string rootDirectory)
+    {
+        var stream = new FileStream(Path.Combine(rootDirectory, LockFileName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        return new SingleInstance(stream, PipeName(rootDirectory));
     }
 
     /// <summary>請已經在跑的那一份把視窗叫出來。對方沒有回應時回 false。</summary>

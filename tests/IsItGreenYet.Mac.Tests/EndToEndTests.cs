@@ -209,6 +209,7 @@ public class EndToEndTests
         Assert.Equal(AppLanguage.English, test.SavedSettings.Language);
         Assert.Equal("Search (⌘F)", test.Main.FindControl<TextBox>("SearchBox")!.PlaceholderText);
         Assert.Contains("Quit", test.MenuBarHeaders());
+        Assert.Equal(["View", "Window"], NativeMenu.GetMenu(test.Main)!.Items.OfType<NativeMenuItem>().Select(item => item.Header));
         Assert.Contains("1 failed", test.MenuBarHeaders()[0], StringComparison.Ordinal);
     }
 
@@ -303,8 +304,9 @@ public class EndToEndTests
         await test.WaitForRowsAsync(3);
 
         test.Main.Close();
+        Assert.False(test.ExitRequested);
 
-        Assert.True(test.ExitRequested);
+        await test.WaitUntilAsync(() => test.ExitRequested, "關閉處理完之後要求結束");
     }
 
     [AvaloniaFact]
@@ -398,6 +400,50 @@ public class EndToEndTests
         Assert.Contains("SQLitePCLRaw", text, StringComparison.Ordinal);
         TestShell.Press(notices, Key.Escape);
         Assert.False(notices.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task 主視窗縮到Dock時_設定是獨立視窗_叫回來時維持最大化()
+    {
+        using var test = WithThreeRuns();
+        test.Start();
+        await test.WaitForRowsAsync(3);
+        test.Main.WindowState = WindowState.Maximized;
+        test.Main.WindowState = WindowState.Minimized;
+
+        // 附在縮小的視窗上會一起看不到。
+        var dialog = MessageDialog.Error("x");
+        var closed = Dialogs.ShowAsync(dialog, test.Main);
+        Assert.True(dialog.IsVisible);
+        Assert.Empty(test.Main.OwnedWindows);
+        dialog.Close();
+        await closed;
+
+        test.ClickMenuBar(Loc.Texts.TrayOpen);
+        Assert.Equal(WindowState.Maximized, test.Main.WindowState);
+
+        test.Main.WindowState = WindowState.Minimized;
+        test.Restart();
+        Assert.True(test.SavedSettings.Window.Maximized);
+        Assert.Equal(WindowState.Maximized, test.Main.WindowState);
+    }
+
+    [AvaloniaFact]
+    public async Task 錯誤對話框開著時又有錯誤_關掉後接著顯示()
+    {
+        using var test = WithThreeRuns();
+        test.Start();
+        await test.WaitForRowsAsync(3);
+
+        var shown = Task.WhenAll(test.Shell.ShowErrorAsync("第一個"), test.Shell.ShowErrorAsync("第二個"));
+        foreach (var expected in new[] { "第一個", "第二個" })
+        {
+            var dialog = await test.WaitForWindowAsync<MessageDialog>();
+            Assert.Equal(expected, dialog.FindControl<SelectableTextBlock>("MessageText")!.Text);
+            dialog.Close();
+        }
+
+        await shown;
     }
 
     private const string EngineRunsPath = "/repos/octo-org/sample-app/actions/runs?per_page=30";

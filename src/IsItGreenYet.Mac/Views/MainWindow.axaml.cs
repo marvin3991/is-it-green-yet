@@ -60,6 +60,9 @@ public partial class MainWindow : Window
     private PixelPoint _normalPosition;
     private Size _normalSize;
 
+    /// <summary>最大化，或縮到 Dock 之前是最大化：叫回來與結束時都要照這個。</summary>
+    private bool _zoomed;
+
     private bool _exiting;
     private bool _shown;
 
@@ -122,7 +125,7 @@ public partial class MainWindow : Window
         Show();
         if (WindowState == WindowState.Minimized)
         {
-            WindowState = WindowState.Normal;
+            WindowState = _zoomed ? WindowState.Maximized : WindowState.Normal;
         }
 
         Activate();
@@ -218,7 +221,8 @@ public partial class MainWindow : Window
         }
         else
         {
-            ExitRequested?.Invoke();
+            // 等這次關閉處理完才結束程式：結束時會再關一次這個視窗，不能在它自己的 Closing 裡做。
+            Dispatcher.UIThread.Post(() => ExitRequested?.Invoke());
         }
     }
 
@@ -232,6 +236,10 @@ public partial class MainWindow : Window
         else if (change.Property == WindowStateProperty && TitleBarContent is not null)
         {
             TitleBarContent.Margin = WindowState == WindowState.FullScreen ? FullScreenTitleBarMargin : TitleBarMargin;
+            if (WindowState != WindowState.Minimized)
+            {
+                _zoomed = WindowState == WindowState.Maximized;
+            }
         }
     }
 
@@ -725,7 +733,7 @@ public partial class MainWindow : Window
         placement.Top = _normalPosition.Y;
         placement.Width = Math.Max(_normalSize.Width, Tuning.WindowMinWidth);
         placement.Height = Math.Max(_normalSize.Height, Tuning.WindowMinHeight);
-        placement.Maximized = WindowState == WindowState.Maximized;
+        placement.Maximized = _zoomed;
         TrySaveSettings();
     }
 }

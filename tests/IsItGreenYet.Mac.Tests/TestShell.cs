@@ -81,7 +81,7 @@ internal sealed class TestShell : IDisposable
 
         var redactor = new SecretRedactor();
         var services = new MacServices(
-            Credentials, Gh, LoginItems, Opened.Add, DockChanges.Add, () => false, UseSystemEvents: false, GitHub.Handler);
+            Credentials, Gh, LoginItems, Opened.Add, DockChanges.Add, () => { }, () => false, UseSystemEvents: false, GitHub.Handler);
         Shell = MacShell.Start(
             _workspace.Paths, store, services, new ErrorLog(_workspace.Paths.RootDirectory, redactor, TimeProvider.System),
             redactor, TimeProvider.System, Now, startInMenuBar);

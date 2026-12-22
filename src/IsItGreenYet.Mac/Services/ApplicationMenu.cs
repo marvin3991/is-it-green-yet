@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using IsItGreenYet.Mac.Interop;
-using IsItGreenYet.Mac.Localization;
 
 namespace IsItGreenYet.Mac.Services;
 
@@ -14,42 +13,27 @@ namespace IsItGreenYet.Mac.Services;
 /// </remarks>
 internal sealed class ApplicationMenu
 {
-    private readonly List<(NativeMenuItem Item, Func<MenuText, string> Text)> _items = [];
+    private readonly LocalizedMenuItems _items = new();
 
     /// <param name="shell">啟動完成之前是 null，這時按了沒有作用。</param>
     public ApplicationMenu(Func<MacShell?> shell)
     {
         Menu =
         [
-            Item(text => text.About, AppKit.ShowAboutPanel),
+            _items.Item(text => text.About, AppKit.ShowAboutPanel),
             new NativeMenuItemSeparator(),
-            Item(text => text.Settings, () => shell()?.OpenSettings(), new KeyGesture(Key.OemComma, KeyModifiers.Meta)),
-            Item(text => text.RepoManager, () => shell()?.OpenRepoManager()),
+            _items.Item(text => text.Settings, () => shell()?.OpenSettings(), new KeyGesture(Key.OemComma, KeyModifiers.Meta)),
+            _items.Item(text => text.RepoManager, () => shell()?.OpenRepoManager()),
             new NativeMenuItemSeparator(),
-            Item(text => text.HideApp, AppKit.Hide, new KeyGesture(Key.H, KeyModifiers.Meta)),
-            Item(text => text.HideOthers, AppKit.HideOthers, new KeyGesture(Key.H, KeyModifiers.Meta | KeyModifiers.Alt)),
-            Item(text => text.ShowAll, AppKit.ShowAll),
+            _items.Item(text => text.HideApp, AppKit.Hide, new KeyGesture(Key.H, KeyModifiers.Meta)),
+            _items.Item(text => text.HideOthers, AppKit.HideOthers, new KeyGesture(Key.H, KeyModifiers.Meta | KeyModifiers.Alt)),
+            _items.Item(text => text.ShowAll, AppKit.ShowAll),
             new NativeMenuItemSeparator(),
-            Item(text => text.Quit, () => shell()?.RequestExit(), new KeyGesture(Key.Q, KeyModifiers.Meta)),
+            _items.Item(text => text.Quit, () => shell()?.RequestExit(), new KeyGesture(Key.Q, KeyModifiers.Meta)),
         ];
-        RefreshLanguage();
     }
 
     public NativeMenu Menu { get; }
 
-    public void RefreshLanguage()
-    {
-        foreach (var (item, text) in _items)
-        {
-            item.Header = text(MenuText.Current);
-        }
-    }
-
-    private NativeMenuItem Item(Func<MenuText, string> text, Action action, KeyGesture? gesture = null)
-    {
-        var item = new NativeMenuItem { Gesture = gesture };
-        item.Click += (_, _) => action();
-        _items.Add((item, text));
-        return item;
-    }
+    public void RefreshLanguage() => _items.Refresh();
 }
