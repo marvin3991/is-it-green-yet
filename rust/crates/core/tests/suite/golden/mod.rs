@@ -1,5 +1,6 @@
 //! 和 C# 版逐行比對。資料由 `rust/tools/golden` 產生（`rust/ARCHITECTURE.md`「和 C# 版比對」）。
 
+mod auth_manager;
 mod describe_redirect;
 mod error_classifier;
 mod github_api;
@@ -8,6 +9,8 @@ mod log_files;
 mod log_tail;
 mod repo_path;
 mod secret_redactor;
+mod token_providers;
+mod token_text;
 
 use std::path::Path;
 
