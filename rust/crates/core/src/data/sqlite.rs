@@ -25,6 +25,9 @@ const IDLE_LIMIT: Duration = Duration::from_secs(4 * 60);
 
 static POOLS: Mutex<Pools> = Mutex::new(Pools { generation: 0, idle: BTreeMap::new() });
 
+/// 一次只有一條工作在關閒置的連線，見 [`clear_all_pools`]。
+static CLEARING: Mutex<()> = Mutex::new(());
+
 struct Pools {
     /// 每清空一次加 1。連線記得自己是哪一代的，歸還時已經換代就直接關掉。
     generation: u64,
@@ -41,6 +44,9 @@ struct IdleConnection {
 ///
 /// 改名、刪除資料庫檔之前一定要呼叫。程式結束前也要呼叫一次：最後一條連線關閉時 SQLite 才會把 WAL 寫回主檔並刪掉附屬檔。
 pub fn clear_all_pools() {
+    // 別條工作可能剛把我們要的連線拿走、還在關：等它關好才返回，否則呼叫端接著改名會因為檔案還開著而失敗
+    // （同時跑的測試各用自己的資料庫，但是連線池是共用的）。
+    let _clearing = CLEARING.lock();
     let idle = {
         let mut pools = POOLS.lock();
         pools.generation += 1;
