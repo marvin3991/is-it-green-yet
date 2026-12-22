@@ -1,7 +1,5 @@
 using System.Net.Http;
 using System.Reflection;
-using System.Windows.Threading;
-using IsItGreenYet.App.Services;
 using IsItGreenYet.Core;
 using IsItGreenYet.Core.Auth;
 using IsItGreenYet.Core.Data;
@@ -13,6 +11,17 @@ using IsItGreenYet.Core.Models;
 using IsItGreenYet.Core.Services;
 
 namespace IsItGreenYet.App;
+
+/// <summary>AppHost 用到、每個平台自己提供的東西（Windows：App.xaml.cs；macOS：IsItGreenYet.Mac 的 App.axaml.cs）。</summary>
+/// <param name="PostToUi">排到 UI 執行緒執行；UI 執行緒已經結束（程式正在結束）時不丟例外，直接放棄。</param>
+/// <param name="Credentials">存放 PAT 的地方。</param>
+/// <param name="Processes">執行 gh。</param>
+/// <param name="Handler">HTTP handler，AppHost 收尾時釋放；null 時用正式的 <see cref="SocketsHttpHandler"/>。測試換成假的 GitHub。</param>
+internal sealed record AppHostPlatform(
+    Action<Action> PostToUi,
+    ICredentialStore Credentials,
+    IProcessRunner Processes,
+    HttpMessageHandler? Handler = null);
 
 /// <summary>
 /// 各視窗共用的物件（同 SAM 的 AppServices），並負責組裝 Engine 的相依物件（spec §3.3）。
@@ -29,8 +38,8 @@ internal sealed class AppHost : IAsyncDisposable
     private const int NotDisposed = 0;
     private const int Disposed = 1;
 
-    private readonly SocketsHttpHandler _handler;
-    private readonly Dispatcher _dispatcher;
+    private readonly HttpMessageHandler _handler;
+    private readonly Action<Action> _postToUi;
 
     // 設定頁驗證 PAT 時也要用（VerifyTokenAsync）：和 Engine 共用同一個 handler、api.log 與 User-Agent。
     private readonly TimeProvider _time;
@@ -42,7 +51,7 @@ internal sealed class AppHost : IAsyncDisposable
     /// <param name="startupWarning">
     /// DB 或設定檔損毀復原時給主畫面顯示的橫幅（依語言產生，換語言時用同一個方法重新產生、保留 NoticeId）；沒有則為 null。
     /// </param>
-    /// <param name="dispatcher">UI 執行緒的 Dispatcher；背景錯誤的橫幅事件在這裡觸發。</param>
+    /// <param name="platform">平台自己的部分；背景錯誤的橫幅事件經 <see cref="AppHostPlatform.PostToUi"/> 在 UI 執行緒觸發。</param>
     public AppHost(
         AppPaths paths,
         SettingsService settingsStore,
@@ -52,7 +61,7 @@ internal sealed class AppHost : IAsyncDisposable
         TimeProvider time,
         DateTimeOffset startedAtUtc,
         Func<AppLanguage, BannerInfo>? startupWarning,
-        Dispatcher dispatcher)
+        AppHostPlatform platform)
     {
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(settingsStore);
@@ -60,20 +69,20 @@ internal sealed class AppHost : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(errorLog);
         ArgumentNullException.ThrowIfNull(redactor);
         ArgumentNullException.ThrowIfNull(time);
-        ArgumentNullException.ThrowIfNull(dispatcher);
+        ArgumentNullException.ThrowIfNull(platform);
 
         Paths = paths;
         SettingsStore = settingsStore;
         Settings = settings;
         ErrorLog = errorLog;
         StartupWarning = startupWarning;
-        _dispatcher = dispatcher;
+        _postToUi = platform.PostToUi;
         _time = time;
         _apiLog = new ApiLog(paths.LogsDirectory, redactor, time);
         _userAgent = BuildUserAgent();
 
         // 轉址由 GitHubClient 自己處理：.NET 自動轉址時一律清掉 Authorization（spec §4.1）。
-        _handler = new SocketsHttpHandler { AllowAutoRedirect = false };
+        _handler = platform.Handler ?? new SocketsHttpHandler { AllowAutoRedirect = false };
         try
         {
             var dependencies = new EngineDependencies(
@@ -83,7 +92,7 @@ internal sealed class AppHost : IAsyncDisposable
                 Cache: new CacheRepository(paths.CacheDbPath, time),
                 Settings: settings,
                 // 取不到 token 的原因跟著設定的語言（每次取 token 時才讀）。
-                TokenProvider: new SettingsTokenProvider(() => Settings, new ProcessRunner(), new WindowsCredentialStore()),
+                TokenProvider: new SettingsTokenProvider(() => Settings, platform.Processes, platform.Credentials),
                 ApiLog: _apiLog,
                 ErrorLog: errorLog,
                 Redactor: redactor,
@@ -150,7 +159,7 @@ internal sealed class AppHost : IAsyncDisposable
         };
 
         // Dispatcher 已經關閉（程式正在結束）時不會丟例外，操作直接被放棄。
-        _dispatcher.InvokeAsync(() => BackgroundErrorRaised?.Invoke(banner));
+        _postToUi(() => BackgroundErrorRaised?.Invoke(banner));
     }
 
     /// <summary>
@@ -193,7 +202,7 @@ internal sealed class AppHost : IAsyncDisposable
     /// Dispatcher 已經關閉（程式正在結束）時不會丟例外，操作直接被放棄，下次啟動最多多查一次。
     /// </summary>
     private void OnUpdateCheckRecorded(UpdateCheckRecord record) =>
-        _dispatcher.InvokeAsync(() =>
+        _postToUi(() =>
         {
             try
             {
