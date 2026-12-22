@@ -453,6 +453,21 @@ async fn 排隊超過15秒回排隊太久() {
     assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
 }
 
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 視窗剛好在截止時間空出一格時算排隊太久() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.fill_request_window().await;
+    h.advance_clock(tuning::REQUEST_WINDOW - tuning::MUTATIVE_MAX_QUEUE_WAIT).await;
+
+    let write = start_rerun(&h).await;
+    h.advance_clock(tuning::MUTATIVE_MAX_QUEUE_WAIT).await;
+
+    assert_not_sent(&finished(write).await, NotSentReason::QueueTimeout);
+    assert!(h.github.posts().is_empty());
+}
+
 #[tokio::test]
 async fn post在第14秒才送出而回應較慢時不是結果不確定() {
     // 「POST 在第 14 秒才送出」：截止時間前 1 秒才放行。

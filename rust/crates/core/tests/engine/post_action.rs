@@ -508,6 +508,21 @@ async fn 鎖定中重跑仍每15秒查一次() {
     assert_eq!(h.github.count(FAILED_DETAIL_PATH), 4);
 }
 
+/// 只有重跑的確認不套用鎖定下限（spec §6.2）。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 鎖定中追蹤取消套用鎖定下限() {
+    let h = create(add_running);
+    h.drain().await;
+    assert_eq!(cancel_running(&h).await.outcome, WriteOutcome::Accepted);
+    h.engine().post(EngineCommand::SetLocked(true));
+    h.step().await;
+
+    h.advance_in_steps(tuning::LOCKED_MIN_INTERVAL - INTERVAL, INTERVAL).await;
+    assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 0);
+    h.advance(INTERVAL).await;
+    assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 1);
+}
+
 #[tokio::test]
 async fn 離線期間不算回應次數() {
     let h = create(|_| {});
