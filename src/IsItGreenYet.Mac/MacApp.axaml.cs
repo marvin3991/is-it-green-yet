@@ -8,6 +8,7 @@ using IsItGreenYet.App.Localization;
 using IsItGreenYet.Core;
 using IsItGreenYet.Core.Logging;
 using IsItGreenYet.Core.Services;
+using IsItGreenYet.Mac.Interop;
 using IsItGreenYet.Mac.Services;
 using IsItGreenYet.Mac.Views;
 
@@ -45,7 +46,7 @@ public partial class MacApp : Application
     private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop)
     {
         // 通知的時間界線是程式啟動時間，在任何耗時的初始化之前記下來。
-        var time = TimeProvider.System;
+        var time = new SleepAwareTimeProvider();
         var startedAt = time.GetUtcNow();
         var displayCulture = CultureInfo.CurrentUICulture;
 
@@ -97,9 +98,17 @@ public partial class MacApp : Application
             failure = Loc.Format(Loc.Texts.StartupFailed, _paths.ErrorLogPath, _redactor.Redact(ex.Message));
         }
 
-        await Dialogs.ShowAsync(MessageDialog.Error(failure), owner: null);
-        _instance?.Dispose();
-        desktop.Shutdown();
+        try
+        {
+            // 這時沒有其他視窗：出現在 Dock 與 ⌘Tab，被別的程式蓋住時才找得到。
+            AppKit.SetShownInDock(true);
+            await Dialogs.ShowAsync(MessageDialog.Error(failure), owner: null);
+        }
+        finally
+        {
+            _instance?.Dispose();
+            desktop.Shutdown();
+        }
     }
 
     private void Connect(IClassicDesktopStyleApplicationLifetime desktop, MacShell shell, SingleInstance instance)
@@ -134,14 +143,18 @@ public partial class MacApp : Application
         instance.StartListening(shell.Host.ReportBackgroundError);
     }
 
-    /// <summary>UI 執行緒的未預期例外：寫 error.log、跳對話框、程式繼續執行。</summary>
+    /// <summary>UI 執行緒的未預期例外：寫 error.log、跳對話框、程式繼續執行；記憶體不足時結束程式（同 Windows 版）。</summary>
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _errorLog?.Write("未處理的例外", e.Exception);
-        if (_shell is { } shell)
+        if (_shell is { } shell && e.Exception is OutOfMemoryException)
+        {
+            Dispatcher.UIThread.Post(shell.RequestExit);
+        }
+        else if (_shell is not null)
         {
             var message = Loc.Format(Loc.Texts.ErrorUnexpectedWithLog, _paths!.ErrorLogPath, _redactor.Redact(e.Exception.Message));
-            Dispatcher.UIThread.Post(() => _ = shell.ShowErrorAsync(message));
+            Dispatcher.UIThread.Post(() => _ = _shell.ShowUnexpectedErrorAsync(message));
         }
 
         e.Handled = true;
@@ -151,6 +164,14 @@ public partial class MacApp : Application
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
         e.SetObserved();
-        _shell?.Host.ReportBackgroundError("背景工作發生未處理的例外", e.Exception);
+        const string Context = "背景工作發生未處理的例外";
+        if (_shell is { } shell)
+        {
+            shell.Host.ReportBackgroundError(Context, e.Exception);
+        }
+        else
+        {
+            _errorLog?.Write(Context, e.Exception);
+        }
     }
 }

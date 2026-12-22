@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using IsItGreenYet.Core;
 using IsItGreenYet.Core.Notifications;
+using IsItGreenYet.Mac.Interop;
 using IsItGreenYet.Mac.Services;
 
 namespace IsItGreenYet.Mac.Views;
@@ -30,6 +31,10 @@ public partial class ToastWindow : Window
     private TimeSpan _remaining;
     private long _countdownStartedAt;
     private bool _framePressed;
+
+    /// <summary>滑鼠停在上面。不用 IsPointerOver：視窗隱藏時它不會清掉（見 <see cref="IsMouseInside"/>）。</summary>
+    private bool _hovering;
+
     private bool _shuttingDown;
 
     internal ToastWindow(MacNavigator navigator, Action openMainWindow, TimeProvider time)
@@ -39,18 +44,35 @@ public partial class ToastWindow : Window
         _time = time;
         InitializeComponent();
 
+        // 要在第一次顯示之前設好。測試用的無畫面視窗沒有 NSWindow。
+        if (TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } window)
+        {
+            AppKit.UseNotificationBehavior(window.Handle);
+            IsMouseInside = () => AppKit.IsMouseInside(window.Handle, ClientSize);
+        }
+
         _hideTimer.Tick += (_, _) => Dismiss();
         SizeChanged += (_, _) => MoveToCorner();
+
+        // 也看 PointerMoved：Avalonia 以為滑鼠一直在上面時，真的移進來不會再有 PointerEntered。
         PointerEntered += (_, _) => PauseCountdown();
+        PointerMoved += (_, _) => PauseCountdown();
         PointerExited += (_, _) =>
         {
             _framePressed = false;
+            _hovering = false;
             ResumeCountdown();
         };
     }
 
     /// <summary>提示關掉了（時間到、按 ✕、點了開啟）。</summary>
     internal event Action? Dismissed;
+
+    /// <summary>
+    /// 滑鼠真的在視窗裡。在滑鼠底下關掉之後，下一次顯示時 Avalonia 會用當時的位置補送 PointerEntered，
+    /// 只看事件的話倒數會停住，提示一直留在最上層。
+    /// </summary>
+    internal Func<bool> IsMouseInside { get; set; } = () => true;
 
     internal void Present(ToastContent content)
     {
@@ -77,7 +99,7 @@ public partial class ToastWindow : Window
         MoveToCorner();
 
         // 剛顯示時一律開始計時：游標剛好在那裡、還沒移動時不會有 PointerEntered。
-        if (!wasVisible || !IsPointerOver)
+        if (!wasVisible || !_hovering)
         {
             StartCountdown();
         }
@@ -128,6 +150,12 @@ public partial class ToastWindow : Window
 
     private void PauseCountdown()
     {
+        if (!IsMouseInside())
+        {
+            return;
+        }
+
+        _hovering = true;
         if (_hideTimer.IsEnabled)
         {
             _hideTimer.Stop();
@@ -148,6 +176,7 @@ public partial class ToastWindow : Window
     {
         _hideTimer.Stop();
         _framePressed = false;
+        _hovering = false;
         if (IsVisible)
         {
             Hide();
@@ -166,7 +195,8 @@ public partial class ToastWindow : Window
         }
     }
 
-    private void OnFramePointerPressed(object? sender, PointerPressedEventArgs e) => _framePressed = true;
+    private void OnFramePointerPressed(object? sender, PointerPressedEventArgs e) =>
+        _framePressed = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
 
     private void OnFramePointerReleased(object? sender, PointerReleasedEventArgs e)
     {

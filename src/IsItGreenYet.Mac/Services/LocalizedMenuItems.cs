@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using IsItGreenYet.Mac.Localization;
 
 namespace IsItGreenYet.Mac.Services;
@@ -12,7 +13,9 @@ internal sealed class LocalizedMenuItems
     public NativeMenuItem Item(Func<MenuText, string> text, Action action, KeyGesture? gesture = null)
     {
         var item = new NativeMenuItem { Gesture = gesture };
-        item.Click += (_, _) => action();
+
+        // 排到 Dispatcher 執行：在原生的回呼裡丟例外會直接結束程式，不會經過未預期例外的處理。
+        item.Click += (_, _) => Dispatcher.UIThread.Post(action);
         return Add(item, text);
     }
 

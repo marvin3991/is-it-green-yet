@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Threading;
 
 namespace IsItGreenYet.Mac.Interop;
 
 /// <summary>Avalonia 沒有提供、要直接呼叫 AppKit 的幾件事。只能在主執行緒呼叫。</summary>
-internal static partial class AppKit
+internal static unsafe partial class AppKit
 {
     private const string ObjectiveC = "/usr/lib/libobjc.A.dylib";
 
@@ -12,6 +14,13 @@ internal static partial class AppKit
     private const nint PolicyAccessory = 1;
 
     private const nint ToolbarStyleUnified = 3; // NSWindowToolbarStyleUnified（NSWindow.h）
+
+    // NSWindowCollectionBehavior（NSWindow.h）
+    private const nint CanJoinAllSpaces = 1 << 0;
+    private const nint FullScreenAuxiliary = 1 << 8;
+
+    private const nint StyleMaskFullScreen = 1 << 14; // NSWindowStyleMaskFullScreen（NSWindow.h）
+    private const nint DeliverImmediately = 4;        // CFNotificationSuspensionBehaviorDeliverImmediately
 
     /// <summary>
     /// 有視窗時是一般程式（Dock 有圖示、螢幕上方有自己的選單），沒有視窗時只留選單列圖示。
@@ -70,6 +79,57 @@ internal static partial class AppKit
         Send(toolbar, Selector("release"));
     }
 
+    /// <summary>滑鼠現在的位置在不在視窗裡（直接問系統，不靠事件）。</summary>
+    internal static bool IsMouseInside(nint window, Size windowSize)
+    {
+        // 以視窗左下角為原點的點座標。
+        var mouse = SendReturningPoint(window, Selector("mouseLocationOutsideOfEventStream"));
+        return new Rect(windowSize).Contains(new Point(mouse.X, mouse.Y));
+    }
+
+    /// <summary>視窗是不是全螢幕。進入全螢幕的動畫期間 Avalonia 的 WindowState 還沒變，這裡已經是 true。</summary>
+    internal static bool IsFullScreen(nint window) => (Send(window, Selector("styleMask")) & StyleMaskFullScreen) != 0;
+
+    /// <summary>這個視窗下一次離開全螢幕、動畫也結束之後，在 UI 執行緒執行一次 <paramref name="action"/>。</summary>
+    /// <param name="window">NSWindow。</param>
+    internal static void OnceFullScreenExited(nint window, Action action)
+    {
+        var name = CoreFoundation.CreateString("NSWindowDidExitFullScreenNotification");
+        try
+        {
+            CoreFoundation.CFNotificationCenterAddObserver(
+                CoreFoundation.CFNotificationCenterGetLocalCenter(), GCHandle.ToIntPtr(GCHandle.Alloc(action)), &OnFullScreenExited,
+                name, window, DeliverImmediately);
+        }
+        finally
+        {
+            CoreFoundation.Release(name);
+        }
+    }
+
+    [UnmanagedCallersOnly]
+    private static void OnFullScreenExited(nint center, nint observer, nint name, nint window, nint userInfo)
+    {
+        CoreFoundation.CFNotificationCenterRemoveEveryObserver(center, observer);
+        var handle = GCHandle.FromIntPtr(observer);
+        var action = (Action)handle.Target!;
+        handle.Free();
+
+        // 不在原生的回呼裡執行：在這裡丟例外會直接結束程式。
+        Dispatcher.UIThread.Post(action);
+    }
+
+    /// <summary>
+    /// 提示視窗：在每一個桌面都看得到，包括別的程式全螢幕時；用 ⌘H 隱藏程式時不跟著隱藏，
+    /// 否則顯示提示會讓整個程式取消隱藏，把主視窗也帶出來。
+    /// </summary>
+    /// <param name="window">NSWindow。</param>
+    internal static void UseNotificationBehavior(nint window)
+    {
+        SendByte(window, Selector("setCanHide:"), 0);
+        SendPointer(window, Selector("setCollectionBehavior:"), CanJoinAllSpaces | FullScreenAuxiliary);
+    }
+
     /// <summary>系統內建的「關於」面板：名稱、圖示、版本與著作權取自 Info.plist。</summary>
     internal static void ShowAboutPanel() => SendPointer(Application(), Selector("orderFrontStandardAboutPanel:"), 0);
 
@@ -100,4 +160,15 @@ internal static partial class AppKit
 
     [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
     private static partial byte SendReturningBool(nint receiver, nint selector);
+
+    [LibraryImport(ObjectiveC, EntryPoint = "objc_msgSend")]
+    private static partial NativePoint SendReturningPoint(nint receiver, nint selector);
+
+    /// <summary>NSPoint。</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly struct NativePoint
+    {
+        public readonly double X;
+        public readonly double Y;
+    }
 }

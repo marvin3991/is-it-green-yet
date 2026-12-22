@@ -32,8 +32,13 @@ internal sealed class MacShell
     private readonly DispatcherTimer _tickTimer = new() { Interval = Tuning.EngineTick };
     private readonly SystemEventsMonitor? _systemEvents;
     private readonly LocalizedMenuItems _windowMenuText = new();
-    private readonly Queue<string> _errors = new();
+    private readonly DockPresence _dock;
+    private readonly Queue<(string Message, bool Unexpected)> _errors = new();
     private bool _errorOpen;
+
+    /// <summary>未預期錯誤的對話框排著或正開著。</summary>
+    private bool _unexpectedErrorPending;
+
     private bool _stopped;
 
     private MacShell(AppHost host, MacServices services, ErrorLog errorLog, TimeProvider time)
@@ -42,10 +47,10 @@ internal sealed class MacShell
         _services = services;
         _errorLog = errorLog;
 
-        var dock = new DockPresence(services.SetShownInDock);
-        Navigator = new MacNavigator(host, services, dock);
+        _dock = new DockPresence(services.SetShownInDock);
+        Navigator = new MacNavigator(host, services, _dock);
         MainWindow = new MainWindow(host, Navigator, services.ReduceMotion);
-        dock.Track(MainWindow);
+        _dock.Track(MainWindow);
         MainWindow.ErrorRaised += message => _ = ShowErrorAsync(message);
         MainWindow.ExitRequested += RequestExit;
 
@@ -166,9 +171,30 @@ internal sealed class MacShell
     }
 
     /// <summary>錯誤對話框。已經開著一個時排在後面，關掉之後接著顯示：寫入被拒的說明只出現在這裡，不能丟掉。</summary>
-    public async Task ShowErrorAsync(string message)
+    public Task ShowErrorAsync(string message) => ShowErrorAsync(message, unexpected: false);
+
+    /// <summary>未預期例外的對話框。前一個還沒關掉時不再加：連續出錯時才關得完，原因都在 error.log（同 Windows 版）。</summary>
+    public Task ShowUnexpectedErrorAsync(string message)
     {
-        _errors.Enqueue(message);
+        if (_unexpectedErrorPending)
+        {
+            return Task.CompletedTask;
+        }
+
+        _unexpectedErrorPending = true;
+        return ShowErrorAsync(message, unexpected: true);
+    }
+
+    /// <summary>使用者要求結束：選單列與程式選單的「結束」。</summary>
+    internal void RequestExit() => ExitRequested?.Invoke();
+
+    internal async void OpenRepoManager() => await Navigator.OpenRepoManagerAsync(MainWindow);
+
+    internal async void OpenSettings() => await Navigator.OpenSettingsAsync(MainWindow);
+
+    private async Task ShowErrorAsync(string message, bool unexpected)
+    {
+        _errors.Enqueue((message, unexpected));
         if (_errorOpen)
         {
             return;
@@ -179,7 +205,11 @@ internal sealed class MacShell
         {
             while (!_stopped && _errors.TryDequeue(out var next))
             {
-                await Dialogs.ShowAsync(MessageDialog.Error(next), MainWindow);
+                await ShowErrorDialogAsync(next.Message);
+                if (next.Unexpected)
+                {
+                    _unexpectedErrorPending = false;
+                }
             }
         }
         finally
@@ -188,12 +218,22 @@ internal sealed class MacShell
         }
     }
 
-    /// <summary>使用者要求結束：選單列與程式選單的「結束」。</summary>
-    internal void RequestExit() => ExitRequested?.Invoke();
+    private async Task ShowErrorDialogAsync(string message)
+    {
+        try
+        {
+            var dialog = MessageDialog.Error(message);
 
-    internal void OpenRepoManager() => _ = Navigator.OpenRepoManagerAsync(MainWindow);
-
-    internal void OpenSettings() => _ = Navigator.OpenSettingsAsync(MainWindow);
+            // 主視窗收起來時它是唯一的視窗：要出現在 Dock 與 ⌘Tab，被別的程式蓋住時才找得到。
+            _dock.Track(dialog);
+            await Dialogs.ShowAsync(dialog, MainWindow);
+        }
+        catch (Exception ex)
+        {
+            // 對話框本身失敗時只留記錄，不再開一個。
+            _errorLog.Write("顯示錯誤對話框失敗", ex);
+        }
+    }
 
     private static void TrySaveInitialSettings(SettingsService settingsStore, AppSettings settings, ErrorLog errorLog)
     {

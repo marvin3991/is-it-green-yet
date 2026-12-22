@@ -28,18 +28,19 @@ internal sealed class SingleInstance : IDisposable
 
     private static readonly byte[] Acknowledgement = [1];
 
-    /// <summary>監聽出錯（例如暫存資料夾被清掉）時隔多久再試，不會一直空轉。</summary>
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
-
     private readonly FileStream _lock;
-    private readonly string _pipeName;
     private readonly CancellationTokenSource _stop = new();
 
     private SingleInstance(FileStream fileLock, string pipeName)
     {
         _lock = fileLock;
-        _pipeName = pipeName;
+        PipeName = pipeName;
     }
+
+    internal string PipeName { get; }
+
+    /// <summary>監聽出錯（例如暫存資料夾被清掉）時隔多久再試，不會一直空轉。</summary>
+    internal TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(5);
 
     /// <summary>另一份要求把視窗叫出來（在背景執行緒上觸發）。</summary>
     public event Action? ActivationRequested;
@@ -64,7 +65,7 @@ internal sealed class SingleInstance : IDisposable
     public static SingleInstance Acquire(string rootDirectory)
     {
         var stream = new FileStream(Path.Combine(rootDirectory, LockFileName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        return new SingleInstance(stream, PipeName(rootDirectory));
+        return new SingleInstance(stream, PipeNameOf(rootDirectory));
     }
 
     /// <summary>請已經在跑的那一份把視窗叫出來。對方沒有回應時回 false。</summary>
@@ -94,7 +95,7 @@ internal sealed class SingleInstance : IDisposable
         try
         {
             await using var client = new NamedPipeClientStream(
-                ".", PipeName(rootDirectory), PipeDirection.In, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                ".", PipeNameOf(rootDirectory), PipeDirection.In, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             await client.ConnectAsync(ct).ConfigureAwait(false);
 
             // 等到回覆才斷線：對方接受連線時要查這一端的使用者，太早斷線會查不到。
@@ -106,7 +107,7 @@ internal sealed class SingleInstance : IDisposable
         }
     }
 
-    /// <param name="reportError">監聽失敗時呼叫；只影響「喚回既有視窗」，程式照常執行。</param>
+    /// <param name="reportError">監聽失敗時呼叫，連續失敗只報第一次；只影響「喚回既有視窗」，程式照常執行。</param>
     public void StartListening(Action<string, Exception> reportError) => _ = Task.Run(() => ListenAsync(reportError));
 
     public void Dispose()
@@ -117,16 +118,18 @@ internal sealed class SingleInstance : IDisposable
 
     private async Task ListenAsync(Action<string, Exception> reportError)
     {
+        var failing = false;
         while (!_stop.IsCancellationRequested)
         {
             try
             {
                 // CurrentUserOnly：同一台電腦的其他使用者連不進來。連上就是要求喚回，沒有其他內容。
                 await using var server = new NamedPipeServerStream(
-                    _pipeName, PipeDirection.Out, maxNumberOfServerInstances: 1, PipeTransmissionMode.Byte,
+                    PipeName, PipeDirection.Out, maxNumberOfServerInstances: 1, PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                 await server.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
                 await server.WriteAsync(Acknowledgement, _stop.Token).ConfigureAwait(false);
+                failing = false;
                 ActivationRequested?.Invoke();
             }
             catch (OperationCanceledException)
@@ -135,12 +138,17 @@ internal sealed class SingleInstance : IDisposable
             }
             catch (Exception ex)
             {
-                reportError("等待重複啟動的通知失敗", ex);
+                if (!failing)
+                {
+                    failing = true;
+                    reportError("等待重複啟動的通知失敗", ex);
+                }
+
                 await Task.Delay(RetryDelay, _stop.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             }
         }
     }
 
-    private static string PipeName(string rootDirectory) =>
+    private static string PipeNameOf(string rootDirectory) =>
         PipePrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(rootDirectory))))[..PipeHashLength];
 }

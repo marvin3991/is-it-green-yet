@@ -114,15 +114,20 @@ public sealed class LoginItemManagerTests : IDisposable
         Assert.False(Manager.IsEnabled());
     }
 
-    [Fact]
-    public void 登記的是另一份程式時要改寫()
+    /// <summary>不能登記或只是開發時的版本：維持原本登記的，儲存其他設定才不會失敗或把登入項目改到別處。</summary>
+    [Theory]
+    [InlineData("/Applications/IsItGreenYet.app/Contents/MacOS/IsItGreenYet", true)]
+    [InlineData("/private/var/folders/x/T/AppTranslocation/ID/d/IsItGreenYet.app/Contents/MacOS/IsItGreenYet", false)]
+    [InlineData("/repo/src/IsItGreenYet.Mac/bin/Debug/net10.0/osx-arm64/IsItGreenYet", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void 登記的是另一份程式時_目前這份是打包好的才改寫(string? current, bool expected)
     {
         Manager.SetEnabled(true);
-        _executable = _workspace.PathTo("other");
-        File.WriteAllText(_executable, string.Empty);
+        _executable = current;
 
         Assert.True(Manager.IsEnabled());
-        Assert.True(Manager.NeedsRewrite());
+        Assert.Equal(expected, Manager.NeedsRewrite());
     }
 
     [Theory]
@@ -194,6 +199,28 @@ public sealed class SingleInstanceTests : IDisposable
         }
 
         Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task 監聽一直失敗時只回報一次()
+    {
+        // 名稱被一般檔案占住：每次建立都失敗。
+        using var first = SingleInstance.Acquire(_workspace.Root);
+        first.RetryDelay = TimeSpan.FromMilliseconds(10);
+        var pipe = Path.Combine(Path.GetTempPath(), "CoreFxPipe_" + first.PipeName);
+        Directory.CreateDirectory(pipe);
+        try
+        {
+            var errors = 0;
+            first.StartListening((_, _) => Interlocked.Increment(ref errors));
+            await Task.Delay(TimeSpan.FromMilliseconds(500), TestContext.Current.CancellationToken);
+
+            Assert.Equal(1, errors);
+        }
+        finally
+        {
+            Directory.Delete(pipe);
+        }
     }
 
     [Fact]
@@ -269,5 +296,28 @@ public sealed class SystemEventsMonitorTests : IDisposable
         _monitor.HandleNotification(SystemEventsMonitor.ScreenLocked);
 
         Assert.Empty(_posted);
+    }
+}
+
+public sealed class SleepAwareTimeProviderTests
+{
+    [Fact]
+    public async Task 單調時鐘照實際時間前進_包含開機後睡眠的時間()
+    {
+        // 前後各讀一次系統時鐘夾住：電腦忙的時候也不會誤判。
+        var time = new SleepAwareTimeProvider();
+        var system = TimeProvider.System;
+        var outerStart = system.GetTimestamp();
+        var started = time.GetTimestamp();
+        var innerStart = system.GetTimestamp();
+        await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
+        var inner = system.GetElapsedTime(innerStart);
+        var elapsed = time.GetElapsedTime(started);
+        var outer = system.GetElapsedTime(outerStart);
+
+        Assert.InRange(elapsed, inner - TimeSpan.FromMilliseconds(1), outer + TimeSpan.FromMilliseconds(1));
+
+        // 系統的單調時鐘不含睡眠，所以這個時鐘從開機算起不會比它少。
+        Assert.True(time.GetElapsedTime(0) >= system.GetElapsedTime(0) - TimeSpan.FromSeconds(1));
     }
 }

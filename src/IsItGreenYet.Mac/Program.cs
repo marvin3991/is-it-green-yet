@@ -26,7 +26,7 @@ internal static class Program
                 // 啟動時不出現在 Dock；有視窗時才由 DockPresence 打開。
                 ShowInDock = false,
 
-                // 「隱藏」「結束」等項目自己放（MacShell.CreateApplicationMenu），文字才會跟著介面語言。
+                // 「隱藏」「結束」等項目自己放（ApplicationMenu），文字才會跟著介面語言。
                 DisableDefaultApplicationMenuItems = true,
             });
     }

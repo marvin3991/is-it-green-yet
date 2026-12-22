@@ -57,11 +57,20 @@ public partial class MainWindow : Window
     private MonitorSnapshot? _hiddenSnapshot;
 
     /// <summary>最近一次「一般」狀態的位置與大小：最大化或全螢幕時結束，存的是這個。</summary>
+    /// <summary>位置與大小維持這麼久沒變才算數：縮放動畫會送出一連串中間的大小（約每 16 毫秒一次），最後才變成最大化。</summary>
+    private static readonly TimeSpan BoundsSettleTime = TimeSpan.FromMilliseconds(250);
+
     private PixelPoint _normalPosition;
     private Size _normalSize;
 
+    /// <summary>最近一次的位置與大小，還不確定是不是動畫的中間值。</summary>
+    private (PixelPoint Position, Size Size, long At)? _latestBounds;
+
     /// <summary>最大化，或縮到 Dock 之前是最大化：叫回來與結束時都要照這個。</summary>
     private bool _zoomed;
+
+    /// <summary>已經要求關閉，等離開全螢幕之後隱藏。</summary>
+    private bool _hideAfterFullScreen;
 
     private bool _exiting;
     private bool _shown;
@@ -104,8 +113,8 @@ public partial class MainWindow : Window
         _host.BackgroundErrorRaised += _viewModel.SetBackgroundError;
         _host.Engine.SnapshotPublished += OnSnapshotPublished;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
-        PositionChanged += (_, _) => RememberNormalBounds();
-        Resized += (_, _) => RememberNormalBounds();
+        PositionChanged += (_, _) => TrackBounds();
+        Resized += (_, _) => TrackBounds();
     }
 
     /// <summary>使用者關掉視窗、而且設定是「關閉就結束」：由 MacShell 結束程式。</summary>
@@ -119,9 +128,13 @@ public partial class MainWindow : Window
 
     internal MainViewModel ViewModel => _viewModel;
 
+    /// <summary>NSWindow；測試用的無畫面視窗沒有，回 null。</summary>
+    private nint? NativeWindow => TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } window ? window.Handle : null;
+
     /// <summary>把視窗叫到前景：選單列的「開啟」、點 Dock 圖示、重複啟動。</summary>
     internal void BringToFront()
     {
+        _hideAfterFullScreen = false;
         Show();
         if (WindowState == WindowState.Minimized)
         {
@@ -129,6 +142,18 @@ public partial class MainWindow : Window
         }
 
         Activate();
+
+        // 有對話框開著時主視窗不能操作：把最上層的那一個叫回前面，不讓主視窗蓋住它。
+        Window front = this;
+        while (front.OwnedWindows.FirstOrDefault(window => window.IsVisible) is { } dialog)
+        {
+            front = dialog;
+        }
+
+        if (front != this)
+        {
+            front.Activate();
+        }
     }
 
     internal void RefreshNow() => _host.Engine.Post(new EngineCommand.RefreshAll());
@@ -196,10 +221,9 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
 
-        // 測試用的無畫面視窗沒有 NSWindow。
-        if (TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } window)
+        if (NativeWindow is { } window)
         {
-            AppKit.UseUnifiedTitleBar(window.Handle);
+            AppKit.UseUnifiedTitleBar(window);
         }
     }
 
@@ -217,13 +241,40 @@ public partial class MainWindow : Window
         SavePlacement();
         if (_host.Settings.MinimizeToTray)
         {
-            Hide();
+            HideToMenuBar();
         }
         else
         {
             // 等這次關閉處理完才結束程式：結束時會再關一次這個視窗，不能在它自己的 Closing 裡做。
             Dispatcher.UIThread.Post(() => ExitRequested?.Invoke());
         }
+    }
+
+    /// <summary>全螢幕的視窗直接隱藏的話，叫回來時會變成蓋住整個桌面的假全螢幕，所以先離開全螢幕，動畫結束才隱藏。</summary>
+    private void HideToMenuBar()
+    {
+        if (_hideAfterFullScreen)
+        {
+            return;
+        }
+
+        if (WindowState != WindowState.FullScreen || NativeWindow is not { } window)
+        {
+            Hide();
+            return;
+        }
+
+        _hideAfterFullScreen = true;
+        AppKit.OnceFullScreenExited(window, () =>
+        {
+            // 這段時間又被叫回來時就不隱藏。
+            if (_hideAfterFullScreen)
+            {
+                _hideAfterFullScreen = false;
+                Hide();
+            }
+        });
+        WindowState = WindowState.Normal;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -240,6 +291,10 @@ public partial class MainWindow : Window
             {
                 _zoomed = WindowState == WindowState.Maximized;
             }
+
+            // 還沒穩定的是動畫的中間值，不要了。
+            SettleBounds();
+            _latestBounds = null;
         }
     }
 
@@ -301,6 +356,11 @@ public partial class MainWindow : Window
             // 收起來期間計時器停著，回來時先補成現在的時間文字。
             _viewModel.OnRelativeTick();
             _viewModel.OnElapsedTick();
+        }
+        else
+        {
+            // 用鍵盤關掉時滑鼠可能還停在連結上，不會有離開的事件；不清掉的話，叫回來時清單會先停著不更新。
+            _viewModel.SetPointerOverButton(false);
         }
 
         SpinClock.Enabled = IsVisible && !_reduceMotion();
@@ -389,6 +449,12 @@ public partial class MainWindow : Window
             OpenLink(row.RunUri);
             e.Handled = true;
         }
+        else if (e is { Key: Key.F10, KeyModifiers: KeyModifiers.Shift, Source: ListBoxItem { DataContext: RunRowViewModel selected } item })
+        {
+            // Avalonia 在 macOS 上只認選單鍵（Mac 鍵盤沒有），這裡補上和 Windows 版相同的按鍵。
+            OpenRunMenu(selected, item, PlacementMode.Bottom);
+            e.Handled = true;
+        }
     }
 
     // ── 標題列 ──────────────────────────────────────────────────────────
@@ -416,9 +482,9 @@ public partial class MainWindow : Window
         TrySaveSettings();
     }
 
-    private void OnRepoManagerClick(object? sender, RoutedEventArgs e) => _ = _navigator.OpenRepoManagerAsync(this);
+    private async void OnRepoManagerClick(object? sender, RoutedEventArgs e) => await _navigator.OpenRepoManagerAsync(this);
 
-    private void OnSettingsClick(object? sender, RoutedEventArgs e) => _ = _navigator.OpenSettingsAsync(this);
+    private async void OnSettingsClick(object? sender, RoutedEventArgs e) => await _navigator.OpenSettingsAsync(this);
 
     // ── 清單的寬度斷點與延後重排 ────────────────────────────────────────
 
@@ -710,12 +776,25 @@ public partial class MainWindow : Window
         }
     }
 
-    private void RememberNormalBounds()
+    private bool HasNormalBounds =>
+        _shown && IsVisible && WindowState == WindowState.Normal && !(NativeWindow is { } window && AppKit.IsFullScreen(window));
+
+    private void TrackBounds()
     {
-        if (_shown && IsVisible && WindowState == WindowState.Normal)
+        SettleBounds();
+        if (HasNormalBounds)
         {
-            _normalPosition = Position;
-            _normalSize = ClientSize;
+            _latestBounds = (Position, ClientSize, TimeProvider.System.GetTimestamp());
+        }
+    }
+
+    /// <summary>上一次的位置與大小已經維持夠久：記成一般大小。</summary>
+    private void SettleBounds()
+    {
+        if (_latestBounds is { } latest && TimeProvider.System.GetElapsedTime(latest.At) >= BoundsSettleTime)
+        {
+            (_normalPosition, _normalSize) = (latest.Position, latest.Size);
+            _latestBounds = null;
         }
     }
 
@@ -727,7 +806,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        RememberNormalBounds();
+        SettleBounds();
+        if (HasNormalBounds)
+        {
+            (_normalPosition, _normalSize) = (Position, ClientSize);
+        }
+
         var placement = _host.Settings.Window;
         placement.Left = _normalPosition.X;
         placement.Top = _normalPosition.Y;

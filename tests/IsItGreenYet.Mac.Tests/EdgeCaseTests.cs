@@ -7,11 +7,13 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using IsItGreenYet.App.Localization;
 using IsItGreenYet.App.ViewModels;
 using IsItGreenYet.Core;
 using IsItGreenYet.Core.Models;
+using IsItGreenYet.Core.Notifications;
 using IsItGreenYet.Core.Tests.Engine;
 using IsItGreenYet.Mac.Controls;
 using IsItGreenYet.Mac.Views;
@@ -300,6 +302,144 @@ public class EdgeCaseTests
             () => test.Main.FindControl<TextBlock>("SnackbarText")!.Text?.Contains("新的嘗試", StringComparison.Ordinal) == true, "沒有送出的說明");
 
         Assert.Empty(test.GitHub.Posts);
+    }
+
+    [AvaloniaFact]
+    public async Task 提示在滑鼠底下關掉之後_下一則照常倒數()
+    {
+        using var test = WithRuns();
+        test.Start();
+        var toast = test.Shell.Toast;
+        toast.Present(ShortToast("第一則"));
+        TestShell.Click(toast.FindControl<Button>("CloseButton")!);
+        Assert.False(toast.IsVisible);
+
+        // 之後滑鼠移開了，但隱藏的視窗收不到離開的事件；顯示中又換上新內容時要重新倒數。
+        toast.IsMouseInside = () => false;
+        toast.Present(ShortToast("第二則"));
+        toast.Present(ShortToast("第二則的更新"));
+        await test.WaitUntilAsync(() => !toast.IsVisible, "提示自己消失");
+    }
+
+    [AvaloniaFact]
+    public void 在提示上按右鍵沒有動作()
+    {
+        using var test = WithRuns();
+        test.Start();
+        var toast = test.Shell.Toast;
+        toast.Present(ShortToast("失敗", new Uri("https://github.com/octo-org/sample-app/actions/runs/1")));
+
+        TestShell.Click(toast.FindControl<TextBlock>("TitleText")!, MouseButton.Right);
+        TestShell.Click(toast.FindControl<Button>("CloseButton")!, MouseButton.Right);
+
+        Assert.Empty(test.Opened);
+        Assert.True(toast.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void 主視窗收起來時_錯誤對話框出現在Dock()
+    {
+        using var test = WithRuns();
+        MessageDialog? dialog = null;
+        using var opened = Window.WindowOpenedEvent.AddClassHandler<MessageDialog>((window, _) => dialog = window);
+        test.Start();
+        test.Main.Close();
+        Assert.False(test.DockChanges[^1]);
+
+        _ = test.Shell.ShowErrorAsync("GitHub 拒絕了這個要求");
+        Assert.NotNull(dialog);
+        Assert.True(test.DockChanges[^1]);
+
+        dialog.Close();
+        Assert.False(test.DockChanges[^1]);
+    }
+
+    [AvaloniaFact]
+    public async Task 未預期的錯誤連續發生時只開一個對話框_其他錯誤照樣顯示()
+    {
+        using var test = WithRuns();
+        test.Start();
+        foreach (var message in new[] { "未預期 1", "未預期 2", "未預期 3" })
+        {
+            _ = test.Shell.ShowUnexpectedErrorAsync(message);
+        }
+
+        _ = test.Shell.ShowErrorAsync("寫入被拒");
+        foreach (var expected in new[] { "未預期 1", "寫入被拒" })
+        {
+            await CloseErrorAsync(test, expected);
+        }
+
+        await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+        Assert.Empty(test.Main.OwnedWindows);
+
+        // 關掉之後再發生的會再顯示。
+        _ = test.Shell.ShowUnexpectedErrorAsync("未預期 4");
+        await CloseErrorAsync(test, "未預期 4");
+    }
+
+    [AvaloniaFact]
+    public async Task 設定頁開著時叫回主視窗_最前面的還是設定頁()
+    {
+        using var test = WithRuns();
+        test.Start();
+        var settings = await OpenSettingsAsync(test);
+        var activated = new List<Window>();
+        test.Main.Activated += (_, _) => activated.Add(test.Main);
+        settings.Activated += (_, _) => activated.Add(settings);
+
+        test.ClickMenuBar(Loc.Texts.TrayOpen);
+
+        Assert.Same(settings, activated[^1]);
+    }
+
+    [AvaloniaFact]
+    public async Task 只用鍵盤也打得開執行的選單()
+    {
+        using var test = WithRuns(Failed(1, 5));
+        test.Start();
+        await test.WaitForRowsAsync(1);
+        test.RunItems().Single().Focus();
+
+        TestShell.Press(test.Main, Key.F10, RawInputModifiers.Shift);
+        var menu = (ContextMenu)test.Main.Resources["RunMenu"]!;
+        Assert.True(menu.IsOpen);
+        Assert.Same(test.Main.ViewModel.Rows[0], menu.DataContext);
+    }
+
+    [AvaloniaFact]
+    public async Task 驗證PAT時移到取消_失敗後焦點不會被搶回來()
+    {
+        using var test = WithRuns();
+        test.Start();
+        var settings = await OpenSettingsAsync(test);
+        var cancel = settings.FindControl<Button>("CancelButton")!;
+        TestShell.Click(settings.FindControl<RadioButton>("PatRadio")!);
+        test.GitHub.Override("/user", _ =>
+        {
+            Dispatcher.UIThread.Invoke(() => cancel.Focus(NavigationMethod.Tab));
+            return test.GitHub.Error(HttpStatusCode.Unauthorized, "Bad credentials");
+        });
+
+        settings.FindControl<TextBox>("PatBox")!.Focus();
+        settings.KeyTextInput("github_pat_REJECTED");
+        TestShell.Press(settings, Key.Enter);
+        await test.WaitUntilAsync(() => settings.FindControl<TextBlock>("ErrorText")!.IsVisible, "401 的錯誤");
+        await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+        Assert.Same(cancel, settings.FocusManager!.GetFocusedElement());
+
+        TestShell.Press(settings, Key.Enter);
+        Assert.False(settings.IsVisible);
+    }
+
+    private static ToastContent ShortToast(string title, Uri? url = null) =>
+        new(title, [], null, ToastTone.Success, TimeSpan.FromSeconds(Tuning.SuccessToastMinSeconds), url);
+
+    private static async Task CloseErrorAsync(TestShell test, string expected)
+    {
+        var dialog = await test.WaitForWindowAsync<MessageDialog>();
+        Assert.Equal(expected, dialog.FindControl<SelectableTextBlock>("MessageText")!.Text);
+        dialog.Close();
     }
 
     private static async Task<SettingsWindow> OpenSettingsAsync(TestShell test)

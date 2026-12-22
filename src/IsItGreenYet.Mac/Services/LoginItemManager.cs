@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using System.Xml.Linq;
 using IsItGreenYet.App.Localization;
@@ -24,6 +25,8 @@ internal sealed class LoginItemManager(string launchAgentsDirectory, Func<string
     /// </summary>
     private const string TranslocationFolder = "/AppTranslocation/";
 
+    private const string BundleExecutableFolder = ".app/Contents/MacOS/";
+
     public static LoginItemManager CreateDefault() => new(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "LaunchAgents"),
         () => Environment.ProcessPath);
@@ -32,8 +35,15 @@ internal sealed class LoginItemManager(string launchAgentsDirectory, Func<string
 
     public bool IsEnabled() => RegisteredExecutable() is { } path && File.Exists(path);
 
-    /// <summary>已啟用，但指向另一份程式（例如移到「應用程式」之前的位置）：儲存設定時改成目前這一份。</summary>
-    public bool NeedsRewrite() => IsEnabled() && RegisteredExecutable() != executablePath();
+    /// <summary>
+    /// 已啟用，但指向另一份程式（例如移到「應用程式」之前的位置）：儲存設定時改成目前這一份。
+    /// 目前這一份不能登記（被系統搬到隨機位置），或不是打包好的 .app（開發時的 bin/Debug）時維持原本登記的。
+    /// </summary>
+    public bool NeedsRewrite() =>
+        IsEnabled()
+        && CanRegister(executablePath(), out var executable)
+        && executable.Contains(BundleExecutableFolder, StringComparison.Ordinal)
+        && RegisteredExecutable() != executable;
 
     /// <exception cref="InvalidOperationException">寫入失敗；訊息（目前的語言）可以直接顯示給使用者。</exception>
     public void SetEnabled(bool enabled)
@@ -46,7 +56,7 @@ internal sealed class LoginItemManager(string launchAgentsDirectory, Func<string
                 return;
             }
 
-            if (executablePath() is not { Length: > 0 } executable || executable.Contains(TranslocationFolder, StringComparison.Ordinal))
+            if (!CanRegister(executablePath(), out var executable))
             {
                 throw new InvalidOperationException(Loc.Texts.StartupAutoStartNoPath);
             }
@@ -82,6 +92,12 @@ internal sealed class LoginItemManager(string launchAgentsDirectory, Func<string
                     // 沒寫的話 launchd 當成背景工作，會壓低 CPU 與磁碟的優先順序。
                     new XElement("key", "ProcessType"), new XElement("string", "Interactive"))));
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + document + "\n";
+    }
+
+    private static bool CanRegister([NotNullWhen(true)] string? path, [NotNullWhen(true)] out string? executable)
+    {
+        executable = path;
+        return !string.IsNullOrEmpty(path) && !path.Contains(TranslocationFolder, StringComparison.Ordinal);
     }
 
     /// <summary>plist 裡登記的執行檔；沒有檔案、讀不到或看不懂時回 null（設定頁顯示沒有勾選，不讓它開不起來）。</summary>

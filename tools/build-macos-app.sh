@@ -19,7 +19,8 @@ command -v dotnet >/dev/null || { echo "找不到 dotnet：先安裝 .NET 10 SDK
 
 # 在暫存資料夾組好、簽好才換掉舊的：中途失敗時，原本的 App 還在。
 stage="$(mktemp -d)"
-trap 'rm -rf "$stage"' EXIT
+incoming="$output/.IsItGreenYet.app.new"
+trap 'rm -rf "$stage" "$incoming"' EXIT
 bundle="$stage/IsItGreenYet.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/Licenses"
 
@@ -51,7 +52,10 @@ copy_license microsoft.netcore.app.runtime.osx-arm64 "$runtime" LICENSE.TXT THIR
 codesign --force --deep --sign - "$bundle"
 codesign --verify --deep --strict "$bundle"
 
+# 暫存資料夾可能在另一個磁碟，搬過去其實是複製：先放在旁邊，複製完才換掉舊的。
 mkdir -p "$output"
+rm -rf "$incoming"
+mv "$bundle" "$incoming"
 rm -rf "$app"
-mv "$bundle" "$app"
+mv "$incoming" "$app"
 echo "完成：$app（版本 $version，$(du -sh "$app" | cut -f1 | tr -d ' ')）"

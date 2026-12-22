@@ -117,7 +117,10 @@ public partial class SettingsWindow : Window
             _viewModel.ShowError(Loc.Texts.CommonUnexpectedError);
         }
 
-        if (!_closed && IsActive && focusedBefore is { IsEffectivelyEnabled: true, IsEffectivelyVisible: true })
+        // 使用者在驗證期間自己移到「取消」等可用的元素時不搶回來，免得按 Return 觸發的是「儲存」。
+        var movedByUser = FocusManager?.GetFocusedElement() is Control { IsEffectivelyEnabled: true } current and not Window
+            && current != focusedBefore;
+        if (!_closed && IsActive && !movedByUser && focusedBefore is { IsEffectivelyEnabled: true, IsEffectivelyVisible: true })
         {
             focusedBefore.Focus();
         }
