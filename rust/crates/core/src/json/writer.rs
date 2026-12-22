@@ -210,8 +210,20 @@ impl<T: WriteJson> WriteJson for Option<T> {
     }
 }
 
+impl<T: WriteJson> WriteJson for [T] {
+    fn write_json(&self, writer: &mut JsonWriter) {
+        writer.array(self);
+    }
+}
+
 impl<T: WriteJson> WriteJson for Vec<T> {
     fn write_json(&self, writer: &mut JsonWriter) {
         writer.array(self);
+    }
+}
+
+impl<T: WriteJson + ?Sized> WriteJson for &T {
+    fn write_json(&self, writer: &mut JsonWriter) {
+        (**self).write_json(writer);
     }
 }
