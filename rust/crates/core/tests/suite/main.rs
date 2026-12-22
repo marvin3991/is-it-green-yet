@@ -1,1 +1,2 @@
+mod logging;
 mod smoke;
