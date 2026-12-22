@@ -8,7 +8,12 @@ mod data_show;
 mod data_status_reader;
 mod data_times;
 mod describe_redirect;
+mod error_classifier;
+mod github_api;
+mod link_header;
 mod log_files;
+mod log_tail;
+mod repo_path;
 mod secret_redactor;
 
 use std::path::{Path, PathBuf};

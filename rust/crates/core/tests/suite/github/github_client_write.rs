@@ -69,6 +69,16 @@ async fn 各種2xx都算受理() {
     }
 }
 
+/// 只有轉址的 Location 才是「位置改變」；201 也可以帶 Location。
+#[tokio::test]
+async fn 受理的回應帶Location時api_log不寫箭頭() {
+    let setup = Setup::new(FakeHttp::new(|_| Ok(super::redirect(201, "https://api.github.com/x"))));
+
+    post(&setup, RERUN_PATH).await;
+
+    assert!(!setup.api_log()[0].contains('→'));
+}
+
 #[tokio::test]
 async fn 任何3xx都不跟隨() {
     for code in [301, 302, 307, 308] {

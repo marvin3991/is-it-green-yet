@@ -170,16 +170,19 @@ pub fn parse_time(text: &str) -> Option<DateTimeOffset> {
     DateTimeOffset::parse(&format!("{whole}.{fraction:0<1}{}", normalized_zone(zone)?)).map(DateTimeOffset::to_utc)
 }
 
-/// 沒有時區或 `Z`，或 `±hh:mm`（冒號可以省略）。
+/// 沒有時區或 `Z`，或 `±hh:mm`（冒號可以省略，小時可以只有一位）。
 fn normalized_zone(zone: &str) -> Option<String> {
-    const HOURS: usize = "+hh".len();
+    const MAX_HOUR_DIGITS: usize = "hh".len();
 
     if zone.is_empty() || zone == "Z" {
         return Some("+00:00".to_owned());
     }
-    let (hours, minutes) = zone.split_at_checked(HOURS)?;
-    let minutes = minutes.strip_prefix(':').unwrap_or(minutes);
-    (hours.starts_with(['+', '-']) && minutes.len() == 2).then(|| format!("{hours}:{minutes}"))
+    let digits = zone.strip_prefix(['+', '-'])?;
+    let hour_digits = digits.bytes().take(MAX_HOUR_DIGITS).take_while(u8::is_ascii_digit).count();
+    let (hours, rest) = digits.split_at(hour_digits);
+    let minutes = rest.strip_prefix(':').unwrap_or(rest);
+    let sign = &zone[..1];
+    (hour_digits > 0 && minutes.len() == "mm".len()).then(|| format!("{sign}{hours:0>2}:{minutes}"))
 }
 
 fn optional_time(text: &Option<String>) -> Option<DateTimeOffset> {

@@ -1,4 +1,8 @@
-//! 認證（Auth/*.cs）。這裡是和外面的介面。
+//! 認證（Auth/*.cs）。這裡是和外面的介面（AuthContracts.cs）；ProcessRunner.cs 的實作在 `iigy-win`。
+
+mod auth_manager;
+mod token_providers;
+pub mod token_text;
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -6,6 +10,9 @@ use std::fmt;
 use crate::cancel::Cancel;
 use crate::time::TimeSpan;
 use crate::{BoxFuture, Result};
+
+pub use auth_manager::AuthManager;
+pub use token_providers::{EnvironmentReader, GhCliTokenProvider, LanguageSource, PatTokenProvider};
 
 /// 執行外部程式的結果。沒有啟動或沒有結束碼時 `exit_code` 是 -1。
 #[derive(Clone, PartialEq, Eq)]
