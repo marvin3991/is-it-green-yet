@@ -9,6 +9,7 @@ mod data_schema;
 mod data_show;
 mod data_status_reader;
 mod data_times;
+mod auth_manager;
 mod describe_redirect;
 mod discovery_classify;
 mod discovery_listing;
@@ -48,6 +49,8 @@ mod tracking_summary;
 mod ui_text;
 mod update_rules;
 mod write_text;
+mod token_providers;
+mod token_text;
 
 use std::path::{Path, PathBuf};
 
@@ -75,4 +78,20 @@ fn assert_same(name: &str, differences: &[String]) {
         differences.len(),
         differences[..differences.len().min(SHOWN)].join("\n")
     );
+}
+
+fn decode_base64(text: &str) -> Vec<u8> {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut bytes = Vec::new();
+    let mut bits = 0u32;
+    let mut count = 0;
+    for byte in text.bytes().filter(|byte| *byte != b'=') {
+        bits = bits << 6 | ALPHABET.iter().position(|known| *known == byte).unwrap() as u32;
+        count += 6;
+        if count >= 8 {
+            count -= 8;
+            bytes.push((bits >> count) as u8);
+        }
+    }
+    bytes
 }

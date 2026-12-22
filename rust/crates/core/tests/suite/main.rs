@@ -2,6 +2,7 @@ mod data;
 mod discovery;
 mod display;
 mod filtering;
+mod auth;
 mod github;
 mod golden;
 mod localization;

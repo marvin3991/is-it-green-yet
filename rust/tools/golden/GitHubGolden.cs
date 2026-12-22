@@ -355,6 +355,17 @@ internal sealed class GitHubResponsesGolden : IGolden
             yield return ApiCase.Of("cancel", 422, [], body);
         }
 
+        // 不合法的 UTF-8：用到的字串、沒用到的字串、欄位名稱、錯誤訊息。
+        foreach (var (before, after) in ((string, string)[])[("{\"id\":1,\"login\":\"a", "\"}"), ("{\"id\":1,\"login\":\"a\",\"z\":\"", "\"}"), ("{\"id\":1,\"login\":\"a\",\"z", "\":1}"), ("", "{\"id\":1,\"login\":\"a\"}"), ("{\"message\":\"m", "\"}")])
+        {
+            foreach (var invalid in (byte[][])[[0xFF], [0xE4, 0xB8], [0xED, 0xA0, 0x80]])
+            {
+                byte[] body = [.. Encoding.UTF8.GetBytes(before), .. invalid, .. Encoding.UTF8.GetBytes(after)];
+                yield return ApiCase.Of("user", 200, [], body);
+                yield return ApiCase.Of("user", 404, [], body);
+            }
+        }
+
         foreach (var headers in HeaderSets)
         {
             foreach (var status in (int[])[200, 403])
@@ -387,9 +398,18 @@ internal static class ApiCase
 
     public static object Of(string endpoint, int status, (string Name, string Value)[] headers, string body)
     {
+        var line = Of(endpoint, status, headers, Encoding.UTF8.GetBytes(body));
+        line.Remove("bytes");
+        line["body"] = body;
+        return line;
+    }
+
+    /// <summary>不是合法 UTF-8 的 body 寫成 base64。</summary>
+    public static Dictionary<string, object> Of(string endpoint, int status, (string Name, string Value)[] headers, byte[] body)
+    {
         var handler = new Handler(() =>
         {
-            var response = new HttpResponseMessage((HttpStatusCode)status) { Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body)) };
+            var response = new HttpResponseMessage((HttpStatusCode)status) { Content = new ByteArrayContent(body) };
             foreach (var header in headers.GroupBy(header => header.Name, header => header.Value, StringComparer.OrdinalIgnoreCase))
             {
                 response.Headers.TryAddWithoutValidation(header.Key, header);
@@ -422,7 +442,7 @@ internal static class ApiCase
             "cancel" => Result(api.CancelRunAsync(Repo, 1, none).Result, _ => new { }),
             _ => Result(api.GetJobLogTailAsync(Repo, 1, 5, none).Result.Result, _ => new { }),
         };
-        var line = new Dictionary<string, object> { ["endpoint"] = endpoint, ["body"] = body, ["result"] = result };
+        var line = new Dictionary<string, object> { ["endpoint"] = endpoint, ["bytes"] = Convert.ToBase64String(body), ["result"] = result };
         if (status != DefaultStatus)
         {
             line["status"] = status;

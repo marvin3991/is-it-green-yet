@@ -1,7 +1,7 @@
 //! HTTP 傳輸層：非同步的 WinHTTP（C# 版的 `SocketsHttpHandler { AllowAutoRedirect = false }`）。
 //!
-//! TLS、憑證驗證與代理伺服器（含 PAC）用 Windows 的設定。轉址、cookie、自動驗證都關掉，不要求壓縮、不重試：
-//! 轉址與逾時由 `github::client` 處理，寫入重送一次就可能生效兩次。
+//! TLS、憑證驗證與代理伺服器（含 PAC）用 Windows 的設定。轉址、cookie、自動驗證都關掉，不要求壓縮：
+//! 轉址與逾時由 `github::client` 處理。寫入絕不重送，重送一次就可能生效兩次；讀取只有一種情況會重送（[`MAX_GET_RETRIES`]）。
 //!
 //! # 一個請求的生命週期
 //!
@@ -18,7 +18,7 @@ use std::ptr::{self, NonNull};
 use std::sync::Arc;
 use std::task::{Poll, Waker};
 
-use iigy_core::http::{Headers, HttpBody, HttpRequest, HttpResponse, HttpTransport, TransportError};
+use iigy_core::http::{Headers, HttpBody, HttpRequest, HttpResponse, HttpTransport, Method, TransportError};
 use iigy_core::time::TimeSpan;
 use iigy_core::{BoxFuture, tuning};
 use parking_lot::Mutex;
@@ -36,6 +36,10 @@ const NO_TIMEOUT: i32 = 0;
 
 /// 設計選擇：一次最多讀這麼多；下載大的 log 時記憶體才有上限。WinHTTP 內部的緩衝區是 8 KB，不要比它小（WinHttpReadData 文件）。
 const MAX_CHUNK_BYTES: u32 = 64 * 1024;
+
+/// GET 送出後對方沒有回應就正常關閉連線時，換一條連線重送的次數。閒置的連線剛好在這時被對方關掉就會這樣，
+/// `SocketsHttpHandler` 也自己重送 3 次（實測：同一個伺服器收到 1＋3 次；POST 與連線被重設時都不重送）。
+const MAX_GET_RETRIES: usize = 3;
 
 /// 不會有內容的狀態碼：就算標頭寫了 Content-Length 也一樣（RFC 9110 §8.6）。
 const STATUS_NO_CONTENT: u16 = 204;
@@ -102,6 +106,17 @@ impl HttpTransport for WinHttpTransport {
 }
 
 async fn exchange(session: Arc<Handle>, request: &HttpRequest) -> Result<HttpResponse, TransportError> {
+    let retries = if request.method == Method::Get { MAX_GET_RETRIES } else { 0 };
+    for _ in 0..retries {
+        match exchange_once(session.clone(), request).await {
+            Err(error) if error.message == RESPONSE_ENDED => {}
+            result => return result,
+        }
+    }
+    exchange_once(session, request).await
+}
+
+async fn exchange_once(session: Arc<Handle>, request: &HttpRequest) -> Result<HttpResponse, TransportError> {
     let exchange = Exchange::open(session, request)?;
     exchange.send()?;
     exchange.expect(|event| matches!(event, Event::RequestSent)).await?;

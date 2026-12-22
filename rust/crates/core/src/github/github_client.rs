@@ -394,10 +394,10 @@ impl Body {
 enum Interruption {
     Cancelled,
     TimedOut,
-    /// 連線層錯誤（DNS、連線被拒、TLS、連線中斷），還沒有回應。
+    /// 連線層錯誤：DNS、連線被拒、TLS、連線中斷。
     Connection(TransportError),
-    /// 讀內容時斷線。
-    Body,
+    /// 邊下載邊讀 log 時斷線；.NET 在這裡沒有分類可以寫（`IOException`）。
+    LogDownload,
 }
 
 impl ReadBody {
@@ -422,8 +422,12 @@ impl ReadBody {
         if let Self::LogTail(mut tail) = self
             && is_success(status)
         {
-            read_chunks(body, cancel, deadline, |chunk| tail.feed(chunk)).await?;
-            return Ok(Body::Lines(tail.finish()));
+            let read = read_chunks(body, cancel, deadline, |chunk| tail.feed(chunk)).await;
+            return match read {
+                Ok(()) => Ok(Body::Lines(tail.finish())),
+                Err(Interruption::Connection(_)) => Err(Interruption::LogDownload),
+                Err(interruption) => Err(interruption),
+            };
         }
 
         let mut bytes = Vec::new();
@@ -446,7 +450,7 @@ async fn read_chunks(
         match race(body.chunk(), cancel, &mut *deadline).await {
             Raced::Done(Ok(Some(chunk))) => sink(&chunk),
             Raced::Done(Ok(None)) => return Ok(()),
-            Raced::Done(Err(_)) => return Err(Interruption::Body),
+            Raced::Done(Err(error)) => return Err(Interruption::Connection(error)),
             Raced::Cancelled => return Err(Interruption::Cancelled),
             Raced::TimedOut => return Err(Interruption::TimedOut),
         }
@@ -520,7 +524,7 @@ impl Exchange {
             Interruption::Cancelled => "送出後被取消".to_owned(),
             Interruption::TimedOut => format!("逾時（{} 秒）", timeout.total_seconds()),
             Interruption::Connection(error) => format!("連線失敗（{}）", connection_error_name(&error)),
-            Interruption::Body => "連線中斷".to_owned(),
+            Interruption::LogDownload => "連線中斷".to_owned(),
         };
         self.final_uri = uri;
         Ok(self.fail(ApiOutcome::NetworkError, status, message))
@@ -564,7 +568,8 @@ impl Exchange {
     }
 }
 
-/// 傳輸層的訊息可能帶任何東西（網址、token），結果裡只放像分類名稱的一個英文字（例如 `NameResolutionError`）。
+/// 傳輸層的訊息可能帶任何東西（網址、token），結果裡只放像分類名稱的一個英文字。
+/// `iigy-win` 用的是 .NET `HttpRequestError` 的名稱（例如 `NameResolutionError`），寫出來的訊息和 C# 版一樣。
 fn connection_error_name(error: &TransportError) -> &str {
     const LONGEST_NAME: usize = 40;
     let name = error.message.as_str();

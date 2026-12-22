@@ -120,9 +120,13 @@ fn error_text(error: &CoreError) -> String {
 }
 
 fn describe(error: &CoreError) -> String {
-    match error {
-        // 系統的說明文字不含錯誤碼，查問題要用（`Win32Exception` 也會寫）。
-        CoreError::Os { code, message } => format!("{} ({code}): {message}", error.type_name()),
-        _ => format!("{}: {error}", error.type_name()),
+    // 系統與 SQLite 的說明文字不含錯誤碼，查問題要用（.NET 的 Win32Exception、SqliteException 也會寫）。
+    let code = match error {
+        CoreError::Os { code, .. } => Some(*code),
+        _ => error.sqlite_code(),
+    };
+    match code {
+        Some(code) => format!("{} ({code}): {error}", error.type_name()),
+        None => format!("{}: {error}", error.type_name()),
     }
 }
