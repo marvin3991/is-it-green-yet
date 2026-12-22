@@ -1,9 +1,14 @@
-//! 主清單的篩選（Filtering/RunFilter.cs；spec §10.4）。
+//! 主清單的篩選（Filtering/RunFilter.cs；spec §10.4）。這裡是共用的型別，篩選在 [`run_filter`]。
+
+pub mod ordinal_ignore_case;
+pub mod run_filter;
 
 use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::models::{DisplayState, RepoInfo, RunInfo, RunState};
+
+pub use run_filter::apply;
 
 /// 主清單的一列。`is_tracked_failure`：屬於某追蹤鍵最後結論那一組、而且是失敗。
 /// run 與 repo 用 `Arc` 共用：快照每秒可能發布一次，不逐份複製。
@@ -27,4 +32,11 @@ pub struct RunFilterCriteria {
     pub actors: HashSet<String>,
     pub search_text: Option<String>,
     pub attention_only: bool,
+}
+
+impl RunFilterCriteria {
+    /// 沒有任何條件。
+    pub fn empty() -> Self {
+        Self::default()
+    }
 }
