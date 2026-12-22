@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -73,7 +74,8 @@ internal sealed class TestShell : IDisposable
     /// <param name="configure">啟動之前改設定；檢查新版本預設關閉。</param>
     public void Start(Action<AppSettings>? configure = null, bool startInMenuBar = false)
     {
-        var store = new SettingsService(_workspace.Paths.SettingsPath);
+        // 第一次執行的語言跟著系統；固定成中文，在英文的電腦（例如 CI）上結果才一樣。
+        var store = new SettingsService(_workspace.Paths.SettingsPath, CultureInfo.GetCultureInfo("zh-TW"));
         var settings = store.Load();
         settings.CheckForUpdates = false;
         configure?.Invoke(settings);
