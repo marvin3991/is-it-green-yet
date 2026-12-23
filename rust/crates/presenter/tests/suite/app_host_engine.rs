@@ -100,7 +100,6 @@ impl World {
 }
 
 #[test]
-#[ignore = "等監看引擎的主體全部填好（現在是 todo!），合併後拿掉"]
 fn 啟動後收到有資料的快照_結束時標示已停止並關好資料庫() {
     let mut world = World::new();
 
@@ -124,7 +123,6 @@ fn 啟動後收到有資料的快照_結束時標示已停止並關好資料庫(
 }
 
 #[test]
-#[ignore = "等監看引擎的主體全部填好（現在是 todo!），合併後拿掉"]
 fn 命令列的刷新訊號讓引擎重新抓() {
     let mut world = World::new();
     world.host.start();
@@ -140,7 +138,6 @@ fn 命令列的刷新訊號讓引擎重新抓() {
 }
 
 #[test]
-#[ignore = "等監看引擎的主體全部填好（現在是 todo!），合併後拿掉"]
 fn 檢查連線的結果回到UI執行緒_不影響監看() {
     let mut world = World::new();
     world.host.start();
@@ -158,7 +155,6 @@ fn 檢查連線的結果回到UI執行緒_不影響監看() {
 }
 
 #[test]
-#[ignore = "等監看引擎的主體全部填好（現在是 todo!），合併後拿掉"]
 fn 檢查新版本之後的時間存進設定檔() {
     let mut world = World::new();
     world.host.start();
@@ -173,7 +169,6 @@ fn 檢查新版本之後的時間存進設定檔() {
 }
 
 #[test]
-#[ignore = "等監看引擎的主體全部填好（現在是 todo!），合併後拿掉"]
 fn 請求還在路上時結束_不必等到時限() {
     let mut world = World::new();
     let hold = world.github.hold_path(RUNS_PATH);
