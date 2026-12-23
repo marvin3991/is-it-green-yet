@@ -1277,7 +1277,7 @@ async fn 呼叫端取消時依有沒有送出回未送出或結果不確定() {
     let cancel = CancellationToken::new();
     let write = start_cancellable_rerun(&h, &cancel);
     settle().await;
-    // 同一刻也到了截止時間：先算取消。
+    // 同一刻也到了截止時間：先算取消，同 C# 的 catch 順序（C# 的計時器回呼是同步的，排不出同一刻，這一點沒有問過）。
     h.clock.advance(tuning::MUTATIVE_MAX_QUEUE_WAIT);
     cancel.cancel();
     assert_not_sent(&finished(write).await, NotSentReason::ShuttingDown);
