@@ -38,6 +38,25 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
     正式建置沒有這段程式。
 13. **相依套件**越少越好；新增之前先看 Windows 或標準函式庫有沒有。版本鎖在 `Cargo.lock`。
 
+### 監看引擎裡容易弄錯的地方
+
+改 `crates/core/src/engine` 之前先看；有些地方改錯了，一般的測試抓不到。
+
+- **先後順序是規格的一部分**：已通知、靜音與強制納入、「完成時通知我」先寫 DB 再改記憶體；帳號、重跑、`save_state` 先改記憶體再寫 DB。看起來可以整理的都不要動。
+- **`finally`**：先存結果、做收尾、再往外傳，收尾之前不可以用 `?`。停止中的取消用 `is_stopping` 分辨，照原樣往外傳，其他錯誤才回報。
+- **同分**：`MaxBy` 取第一筆，Rust 的 `max_by_key` 取最後一筆，要寫 `.iter().rev().max_by_key(…)`；`min_by_key` 兩邊都取第一筆。
+- **順序**：`GroupBy`、`Distinct` 保留第一次出現的順序，用 `IndexMap`／`IndexSet`，移除用 `shift_remove`。
+  `StringComparer.OrdinalIgnoreCase` 比的是轉成大寫的碼位，不是 UTF-16，用 `filtering::ordinal_ignore_case`。
+- **還沒到的時間點**，`elapsed_since` 是負的，直接比 `< TimeSpan::ZERO`，不要先取 0。
+- **看起來只是計算的也會讀 DB**（`runs_priority`、`schedule`、`normal_interval`），所以會失敗，要照 C# 的位置接錯誤。
+- **鎖的暫存值活得比想像久**：`while let Some(x) = queue.lock().pop_front() { … }` 整個迴圈主體都拿著鎖，裡面再排進新的就鎖死；
+  `if let`、`match` 也一樣，先用 `let` 取出來。拿著 `banners` 時不可以呼叫 `set_notice`、`report_unexpected`。
+- **送請求**寫成 `async |token: Token| …`，要標 `Token` 型別。改成借用 `&str` 會讓整個引擎的 future 不能 `Send`，編譯器的訊息指不到原因；
+  `tests/engine/harness.rs` 檢查公開方法都能 `Send`。
+- **有期限的等待**用 `cancel_after`：到期時取消，讓等待自己收尾。用 `race` 包住整段會丟掉 future，後面的收尾就不會執行。
+- **測試**：C# 的 async 方法一呼叫就開始跑，Rust 的 future 要 poll 才跑，先呼叫、再推進時間的要 `tokio::spawn` 再 `settle().await`。
+  `HTTP_TIMEOUT` 與 `PROBE_INTERVAL` 都是 30 秒，卡住請求的期間推進的時間要少於 30 秒。用過 `start` 的測試結束前呼叫 `dispose().await`。
+
 ## 執行緒
 
 - 引擎跑在自己的執行緒上，用 tokio 的單一執行緒執行環境。`MonitorEngine` 是 `Send + Sync`，UI 執行緒可以直接呼叫

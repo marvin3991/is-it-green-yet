@@ -49,7 +49,7 @@ use crate::data::{CacheRepository, database_initializer};
 use crate::error::{attempt, attempt_async};
 use crate::github::{GitHubApi, GitHubClient};
 use crate::localization::{self, AppLanguage};
-use crate::models::{AuthMode, RepoInfo};
+use crate::models::AuthMode;
 use crate::notifications::ToastContent;
 use crate::polling::{
     ForbiddenBurstDetector, OfflineDetector, RequestThrottle, SecondaryBackoff, ServerErrorDetector, error_backoff,
@@ -858,16 +858,4 @@ impl MonitorEngine {
             _ => Ok(()),
         }
     }
-}
-
-/// 編譯期檢查：每個步驟的 future 都要能跨執行緒搬移（`tokio::spawn` 的要求）。tests/engine/harness.rs 已經檢查公開方法，
-/// 但是錯誤訊息指不到是哪一個內部方法；改動 async 方法而不能 `Send` 時加在這裡找。移植完成後移除。
-#[allow(dead_code)]
-fn async_methods_are_send(engine: &MonitorEngine, st: &mut StepState, repo: &Arc<RepoInfo>, cancel: &Cancel) {
-    fn check(_: impl Send) {}
-    check(engine.ensure_initialized(st, cancel));
-    check(engine.on_unauthorized(None, cancel));
-    check(engine.refuse_token(None, cancel));
-    check(engine.startup_rate_limit(st, cancel));
-    check(engine.download_log(repo, 1, 1, cancel));
 }
