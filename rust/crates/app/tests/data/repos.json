@@ -1,0 +1,29 @@
+{
+"rows": [],
+"summary": {"state":"NoData","pendingCount":0,"failingCount":0,"staleRepoCount":0,"issues":"None"},
+"repos": [
+  {"repo":{"id":10,"fullName":"octo-org/a-very-long-repository-name-for-layout-testing","name":"a-very-long-repository-name-for-layout-testing","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/a-very-long-repository-name-for-layout-testing","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"monitored":true,"reason":"None","canForceInclude":false,"override":{"muted":false,"forceIncluded":false},"problemNote":"Actions 端點回 404：可能是 token 對這個 repo 沒有 Actions 權限（fine-grained PAT 沒選這個 repo、待組織核准、效期不符、SSO 未授權）"},
+  {"repo":{"id":1,"fullName":"octo-org/sample-app","name":"sample-app","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/sample-app","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"monitored":true,"reason":"None","canForceInclude":false,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":3,"fullName":"octocat/api-server","name":"api-server","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/api-server","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"monitored":true,"reason":"None","canForceInclude":false,"override":{"muted":false,"forceIncluded":false},"problemNote":"缺少 Pull requests 權限或無法存取"},
+  {"repo":{"id":11,"fullName":"someone/collab-tool","name":"collab-tool","ownerId":1,"ownerLogin":"someone","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/someone/collab-tool","pushedAt":"2026-10-29T01:22:49+08:00","category":"Collaborator"},"monitored":false,"reason":"Collaborator","canForceInclude":true,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":12,"fullName":"octocat/forked-lib","name":"forked-lib","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":true,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/forked-lib","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"monitored":true,"reason":"None","canForceInclude":true,"override":{"muted":false,"forceIncluded":true}},
+  {"repo":{"id":13,"fullName":"octo-org/docs_site","name":"docs_site","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/docs_site","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"monitored":false,"reason":"NoWorkflows","canForceInclude":false,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":14,"fullName":"octo-org/legacy","name":"legacy","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":true,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/legacy","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"monitored":false,"reason":"Archived","canForceInclude":false,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":15,"fullName":"octocat/old-project","name":"old-project","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/old-project","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"monitored":false,"reason":"Stale","canForceInclude":true,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":16,"fullName":"octocat/muted-repo","name":"muted-repo","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/muted-repo","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"monitored":false,"reason":"Muted","canForceInclude":false,"override":{"muted":true,"forceIncluded":false}}
+],
+"loading": {"completed":0,"total":0},
+"auth": "Ok",
+"tokenSource": "GhStored",
+"offline": false,
+"refreshMode": "Auto",
+"watchedRunIds": [],
+"eta": {},
+"completedDurations": {},
+"pullRequestNumbers": {},
+"repoListFetched": true,
+"actions": {},
+"cancelling": {},
+"writesEnabled": false,
+"sequence": 0
+}

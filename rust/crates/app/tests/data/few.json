@@ -1,0 +1,28 @@
+{
+"rows": [
+  {"run":{"id":5004,"repoId":1,"workflowId":106,"workflowName":"CI","path":".github/workflows/ci.yml","runNumber":129,"runAttempt":1,"displayTitle":"Queue test","event":"push","status":"queued","headBranch":"main","headSha":"dcf27ad4e5f60718293a4b5c6d7e8f9012345678","headRepoId":1,"headRepoFullName":"octo-org/sample-app","headRepoHtmlUrl":"https://github.com/octo-org/sample-app","actorId":1,"actorLogin":"alice","triggeringActorLogin":"alice","pullRequestNumbers":[],"runStartedAt":"2026-10-29T01:21:44+08:00","createdAt":"2026-10-29T01:21:44+08:00","updatedAt":"2026-10-29T01:24:44+08:00","htmlUrl":"https://github.com/octo-org/sample-app/actions/runs/5004"},"repo":{"id":1,"fullName":"octo-org/sample-app","name":"sample-app","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/sample-app","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"state":{"display":"Queued","category":"Pending","label":"排隊","rawValue":"queued","isCompleted":false},"workflowName":"CI","isTrackedFailure":false},
+  {"run":{"id":5002,"repoId":3,"workflowId":104,"workflowName":"CI","path":".github/workflows/ci.yml","runNumber":5,"runAttempt":1,"displayTitle":"更新說明文件","event":"push","status":"completed","conclusion":"success","headBranch":"main","headSha":"dcf27ad4e5f60718293a4b5c6d7e8f9012345678","headRepoId":3,"headRepoFullName":"octocat/api-server","headRepoHtmlUrl":"https://github.com/octocat/api-server","actorId":1,"actorLogin":"alice","triggeringActorLogin":"alice","pullRequestNumbers":[],"runStartedAt":"2026-10-29T00:37:49+08:00","createdAt":"2026-10-29T00:37:49+08:00","updatedAt":"2026-10-29T00:40:49+08:00","htmlUrl":"https://github.com/octocat/api-server/actions/runs/5002"},"repo":{"id":3,"fullName":"octocat/api-server","name":"api-server","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/api-server","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"state":{"display":"Success","category":"Success","label":"成功","rawValue":"success","isCompleted":true},"workflowName":"CI","isTrackedFailure":false},
+  {"run":{"id":5001,"repoId":3,"workflowId":103,"workflowName":"CodeQL","path":".github/workflows/ci.yml","runNumber":4,"runAttempt":1,"displayTitle":"Weekly scan","event":"schedule","status":"completed","conclusion":"stale","headBranch":"main","headSha":"dcf27ad4e5f60718293a4b5c6d7e8f9012345678","headRepoId":3,"headRepoFullName":"octocat/api-server","headRepoHtmlUrl":"https://github.com/octocat/api-server","actorId":1,"actorLogin":"alice","triggeringActorLogin":"alice","pullRequestNumbers":[],"runStartedAt":"2026-10-27T01:22:49+08:00","createdAt":"2026-10-27T01:22:49+08:00","updatedAt":"2026-10-27T01:25:49+08:00","htmlUrl":"https://github.com/octocat/api-server/actions/runs/5001"},"repo":{"id":3,"fullName":"octocat/api-server","name":"api-server","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/api-server","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"state":{"display":"Skipped","category":"Gray","label":"略過（stale）","rawValue":"stale","isCompleted":true},"workflowName":"CodeQL","isTrackedFailure":false}
+],
+"summary": {"state":"Failure","pendingCount":1,"failingCount":0,"staleRepoCount":0,"issues":"None"},
+"lastUpdatedUtc": "2026-10-29T01:22:49+08:00",
+"rateLimit": {"limit":5000,"remaining":4870,"used":130,"resource":"core"},
+"repos": [
+  {"repo":{"id":1,"fullName":"octo-org/sample-app","name":"sample-app","ownerId":1,"ownerLogin":"octo-org","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octo-org/sample-app","pushedAt":"2026-10-29T01:22:49+08:00","category":"Organization"},"monitored":true,"reason":"None","canForceInclude":false,"override":{"muted":false,"forceIncluded":false}},
+  {"repo":{"id":3,"fullName":"octocat/api-server","name":"api-server","ownerId":1,"ownerLogin":"octocat","ownerType":"Organization","isPrivate":false,"isFork":false,"isArchived":false,"isDisabled":false,"defaultBranch":"main","htmlUrl":"https://github.com/octocat/api-server","pushedAt":"2026-10-29T01:22:49+08:00","category":"Own"},"monitored":true,"reason":"None","canForceInclude":false,"override":{"muted":false,"forceIncluded":false}}
+],
+"loading": {"completed":2,"total":2},
+"auth": "Ok",
+"tokenSource": "GhStored",
+"offline": false,
+"refreshMode": "Auto",
+"watchedRunIds": [5009],
+"eta": {"5009":{"elapsed":"00:09:40","median":"00:07:00","overrun":"00:03:00","progress":1}},
+"completedDurations": {"5000":"06:00:00","5001":"00:00:30","5002":"00:01:20","5003":"01:05:00","5006":"00:00:45","5007":"00:00:05","5010":"00:03:12"},
+"pullRequestNumbers": {"5010":[17,18]},
+"repoListFetched": true,
+"actions": {},
+"cancelling": {},
+"writesEnabled": false,
+"sequence": 0
+}
