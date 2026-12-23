@@ -571,7 +571,8 @@ pub(crate) struct RepoListRound {
 }
 
 impl RepoListRound {
-    /// `first_url`：清單 A 的第 1 頁（`GitHubApi::repo_list_url`）；算已經看過，Link 指回它就停。
+    /// `first_url`：清單 A 的第 1 頁（`GitHubApi::repo_list_url`），算已經看過。它是相對網址、Link 的 next 是完整網址，
+    /// 所以 Link 指回第 1 頁時會再抓一次才停，同 C# 版。
     pub fn new(include_collaborators: bool, first_url: String) -> Self {
         Self {
             include_collaborators,
