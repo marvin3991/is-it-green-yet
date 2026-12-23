@@ -1,8 +1,7 @@
 //! 連線池的行為（C# 版由 Microsoft.Data.Sqlite 提供，沒有對應的測試）：損毀的復原與兩條工作同時讀寫都靠它。
 
 use std::fs;
-use std::sync::Arc;
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -98,6 +97,42 @@ fn 清空時正在用的連線用完就關閉() {
     assert!(!workspace.file("cache.db-wal").exists());
     fs::rename(&database, workspace.file("moved.db")).unwrap();
     assert_eq!(count(&workspace.file("moved.db"), "account"), 1);
+}
+
+/// 別的執行緒正在清空時，後到的也要等連線都關好才返回：呼叫端接著就要改名或刪除檔案。
+/// 平常只有引擎會清空；測試同時跑好幾個引擎時，資料庫的重建會因此失敗。
+#[test]
+fn 同時清空時每一個都等到連線關好才返回() {
+    const ROUNDS: usize = 40;
+    let workspace = TempWorkspace::new();
+    ensure(&workspace);
+    let repository = repository(&workspace);
+    let (saved, wait_until_saved) = mpsc::channel();
+    let (clearing, wait_until_clearing) = mpsc::channel();
+
+    let still_open = thread::scope(|scope| {
+        // 通知之後立刻清空：它拿走閒置的連線、正在關的時候，另一邊剛好也來清空。
+        scope.spawn(move || {
+            for () in wait_until_saved {
+                clearing.send(()).unwrap();
+                clear_all_pools();
+            }
+        });
+        let still_open = (0..ROUNDS).filter(|_| {
+            // 先寫入，池裡才有一條閒置的連線。
+            repository.save_account(&octocat()).unwrap();
+            saved.send(()).unwrap();
+            wait_until_clearing.recv().unwrap();
+            clear_all_pools();
+            // 最後一條連線關好之後 WAL 才會消失。
+            workspace.file("cache.db-wal").exists()
+        });
+        let still_open = still_open.count();
+        drop(saved);
+        still_open
+    });
+
+    assert_eq!(still_open, 0);
 }
 
 /// 執行中重建之後，同一個物件接著用新的檔案，不會讀到舊連線看到的內容。

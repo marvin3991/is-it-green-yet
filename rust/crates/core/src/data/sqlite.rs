@@ -41,12 +41,15 @@ struct IdleConnection {
 ///
 /// 改名、刪除資料庫檔之前一定要呼叫。程式結束前也要呼叫一次：最後一條連線關閉時 SQLite 才會把 WAL 寫回主檔並刪掉附屬檔。
 pub fn clear_all_pools() {
+    // 一次只有一個在清空：另一條執行緒拿走的連線還沒關好時，後到的要等它，不能因為池是空的就先返回。
+    static CLEARING: Mutex<()> = Mutex::new(());
+    let _clearing = CLEARING.lock();
     let idle = {
         let mut pools = POOLS.lock();
         pools.generation += 1;
         std::mem::take(&mut pools.idle)
     };
-    // 關閉連線會讀寫檔案，不在鎖裡做；函式返回時都已經關好。
+    // 關閉連線會讀寫檔案，不在連線池的鎖裡做；函式返回時都已經關好。
     drop(idle);
 }
 
