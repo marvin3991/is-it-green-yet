@@ -25,5 +25,6 @@ mod status;
 mod step_state;
 mod targets;
 mod update_check;
+mod user_actions;
 mod write;
 mod write_support;

@@ -3,6 +3,7 @@
 
 use std::sync::{Arc, Weak};
 
+use iigy_core::data::PendingRerun;
 use iigy_core::discovery::SkipReason;
 use iigy_core::engine::{
     ActionBlock, BannerKind, CancellingInfo, EngineCommand, MonitorEngine, NotSentReason, WriteOutcome, WriteResult,
@@ -457,6 +458,40 @@ async fn 第一次e6還看不到新attempt時繼續追() {
     assert_eq!(pending_reruns(&h), []);
 }
 
+/// 看到的狀態已經是未完成、嘗試編號卻還沒加 1：也算重跑已經開始（第二階段 spec §6.2）。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 重跑後狀態先變成未完成而嘗試編號還沒變也算開始() {
+    let h = create(|_| {});
+    h.drain().await;
+    assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
+    let run = run_item(&h, FAILED_RUN_ID);
+    run.set("status", "queued");
+    run.set("conclusion", Value::Null);
+    assert_eq!(h.step().await, 1);
+
+    assert_eq!(pending_reruns(&h), []);
+    assert!(is_watched(&h, FAILED_RUN_ID));
+    assert_eq!(rerun_failed_block(&h), ActionBlock::NotCompleted);
+}
+
+/// 額度低於 25% 時所有間隔拉長 k 倍：剩 5%，k = 5。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 額度低時重跑的確認也拉長間隔() {
+    const REMAINING: i32 = 250;
+    const STRETCH: f64 = 5.0;
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.set_rate_remaining(REMAINING);
+    assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
+    assert_eq!(h.step().await, 1);
+
+    h.advance_in_steps(INTERVAL * (STRETCH - 1.0), INTERVAL).await;
+    assert_eq!(h.github.count(FAILED_DETAIL_PATH), 1);
+    h.advance(INTERVAL).await;
+    assert_eq!(h.github.count(FAILED_DETAIL_PATH), 2);
+}
+
 /// `never_sent`：寫入那一層丟出取消以外的錯誤，可能根本沒有送出，也當成結果不確定（Task 5），照同一個放棄規則收掉，
 /// 不會讓重跑在這次執行剩下的時間一直停用（controller 的 ruling）。
 #[tokio::test]
@@ -636,6 +671,36 @@ async fn 重跑送出途中結束app重新啟動仍接著追() {
     assert_eq!(row(&h, FAILED_RUN_ID).run.run_attempt, 2);
     assert_eq!(pending_reruns(&h), []);
     assert!(is_watched(&h, FAILED_RUN_ID));
+}
+
+/// 資料列記著不通知的（這個版本一律寫通知）：照樣追到新的 attempt，只是不自動「完成時通知我」（第二階段 spec §8.1）。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 讀回不通知的重跑時看到新attempt就結束而且不通知() {
+    for finished in [false, true] {
+        let h = create(use_untracked_branch);
+        h.drain().await;
+        let row = PendingRerun { notify: false, ..pending_rerun(FAILED_RUN_ID, REPO_ID, now(&h)) };
+        h.cache.upsert_pending_rerun(&row).unwrap();
+        h.restart().await;
+        let run = start_second_attempt(&h);
+        if finished {
+            complete(&run, "failure", now(&h));
+        }
+
+        h.drain().await;
+        h.advance(tuning::NOTIFICATION_MERGE_WINDOW).await;
+
+        assert_eq!(row_attempt(&h), 2);
+        assert_eq!(pending_reruns(&h), []);
+        assert!(!is_watched(&h, FAILED_RUN_ID));
+        assert!(h.toasts().is_empty());
+    }
+}
+
+/// 9001 在快照裡是第幾次嘗試。
+fn row_attempt(h: &EngineHarness) -> i32 {
+    row(h, FAILED_RUN_ID).run.run_attempt
 }
 
 #[tokio::test]
@@ -1621,6 +1686,23 @@ async fn 取消受理後顯示取消中直到完成() {
     assert_eq!(h.github.posts(), [CANCEL_PATH]);
 }
 
+/// 「已完成」同可操作性的規則（第二階段 spec §7.1）：status 本身是 startup_failure 的沒有 conclusion，也算完成。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 取消中的run變成startup_failure時也清除() {
+    let h = create(add_running);
+    h.drain().await;
+    assert_eq!(cancel_running(&h).await.outcome, WriteOutcome::Accepted);
+    assert_eq!(h.step().await, 1);
+    assert!(h.last().cancelling.contains_key(&RUNNING_RUN_ID));
+
+    run_item(&h, RUNNING_RUN_ID).set("status", "startup_failure");
+    h.advance(INTERVAL).await;
+
+    assert!(h.last().cancelling.is_empty());
+    assert_eq!(h.last().actions[&RUNNING_RUN_ID].cancel, ActionBlock::Completed);
+}
+
 #[tokio::test]
 async fn 取消5分鐘後才出現強制取消() {
     let h = create(add_running);
@@ -1711,6 +1793,38 @@ async fn 被拒的寫入只查一次e6() {
         assert_eq!(rerun_failed_block(&h), ActionBlock::None);
         assert_eq!(h.last().actions[&RUNNING_RUN_ID].cancel, ActionBlock::None);
         assert_eq!(pending_reruns(&h), []);
+    }
+}
+
+/// 每 [`INTERVAL`] 跑一次，回傳這段期間每一次查這筆 run 的時間（從現在起的秒數）。
+async fn detail_request_times(h: &EngineHarness, detail_path: &str, total: TimeSpan) -> Vec<i64> {
+    let started = now(h);
+    let mut times = Vec::new();
+    while now(h) - started < total {
+        let before = h.github.count(detail_path);
+        h.advance(INTERVAL).await;
+        if h.github.count(detail_path) > before {
+            times.push((now(h) - started).total_seconds() as i64);
+        }
+    }
+    times
+}
+
+/// 只查一次的 E6 失敗時從 QUIET_MAX 開始退避，不是進行中 repo 的間隔；E6 回 404 就不再查。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 被拒之後的e6失敗時照安靜間隔重試而404就結束() {
+    for (status, expected) in [(SERVER_ERROR, vec![300, 900]), (NOT_FOUND, vec![])] {
+        let h = create(add_running);
+        h.drain().await;
+        h.github.override_error(CANCEL_PATH, CONFLICT, "Conflict");
+        h.github.override_error(RUNNING_DETAIL_PATH, status, "failed");
+        assert_eq!(cancel_running(&h).await.outcome, WriteOutcome::Rejected);
+        assert_eq!(h.step().await, 1);
+        assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 1);
+
+        let times = detail_request_times(&h, RUNNING_DETAIL_PATH, TimeSpan::from_mins(20)).await;
+        assert_eq!(times, expected, "{status}");
     }
 }
 
