@@ -19,6 +19,7 @@ use iigy_core::{CoreError, hooks, tuning};
 use iigy_test_support::engine_harness::{LIST_A_PATH, PROBE_A_PATH, RELEASE_PATH, other_fake_token, start};
 use iigy_test_support::fake_github::API_BASE;
 use iigy_test_support::{EngineHarness, FAKE_TOKEN, FakeGitHub, RecordedRequest, Reply};
+use parking_lot::Mutex;
 use serde_json::json;
 
 const RELEASE_PAGE: &str = "https://github.com/marvin3991/is-it-green-yet/releases/tag/v0.3.0";
@@ -872,6 +873,24 @@ async fn 通知送出之後才記已通知_ETag等下一次200才存() {
 
     h.advance(THREE_DAYS).await;
     assert_eq!(last_sent_etag(&h).as_deref(), Some(RELEASE_ETAG));
+}
+
+/// C# 版沒有對應的測試（故意對調時沒有測試失敗）：先交出提示再交已通知的版本，App 在兩者之間結束時寧可下次再通知一次。
+#[tokio::test]
+async fn 先交出提示再交已通知的版本() {
+    let h = create(serve_new_release);
+    h.drain().await;
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let toasts = Arc::clone(&events);
+    h.engine().on_toast(move |toast| toasts.lock().push(toast.title.clone()));
+    let records = Arc::clone(&events);
+    h.engine().on_update_check_recorded(move |record| {
+        records.lock().push(record.last_notified_version.clone().unwrap_or_default());
+    });
+
+    h.advance(WINDOW).await;
+
+    assert_eq!(*events.lock(), [NOTICE_TITLE, NEW_VERSION]);
 }
 
 #[tokio::test]
