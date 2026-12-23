@@ -86,6 +86,8 @@ struct Runner {
     operation: AtomicU32,
     /// 進行中的使用者操作有幾個。
     running: Arc<AtomicU32>,
+    /// 上一個使用者操作的步驟因為 `busy` 沒有開始。
+    skipped: Mutex<bool>,
     read: Mutex<HashMap<PathBuf, u64>>,
     held: Mutex<Option<File>>,
     /// 最後才釋放：資料庫與記錄檔都關好，暫存資料夾才刪得掉。
@@ -158,6 +160,7 @@ impl Runner {
                 operations: Mutex::default(),
                 operation: AtomicU32::new(0),
                 running: Arc::default(),
+                skipped: Mutex::default(),
                 read: Mutex::default(),
                 held: Mutex::default(),
                 clock,
@@ -360,11 +363,13 @@ impl Runner {
         self.view.push(requests);
     }
 
-    /// 前一個使用者操作還沒結束時不開始新的，除非步驟的最後寫了 `together`。
+    /// 前一個使用者操作還沒結束時不開始新的，除非步驟的最後寫了 `together`，而且前一個操作步驟真的開始了。
     /// 兩個操作排隊時，前一個結束的那一刻是下一個操作先跑、還是引擎的迴圈先跑，在 C# 版要看執行緒池，沒有固定的規則可以比。
     fn busy(&self, op: &Value) -> bool {
         let together = op.as_array().and_then(|op| op.last()).is_some_and(|last| last == "together");
-        self.running.load(Ordering::Relaxed) > 0 && !together
+        let mut skipped = self.skipped.lock();
+        *skipped = self.running.load(Ordering::Relaxed) > 0 && (*skipped || !together);
+        *skipped
     }
 
     /// 使用者操作和引擎同時進行；完成的那一刻寫下結果。
@@ -457,6 +462,8 @@ impl Runner {
         files.retain(|name| !name.ends_with("-wal") && !name.ends_with("-shm"));
         // C# 版的 error.log 帶堆疊，比較早換檔。
         files.retain(|name| name != "error.log.old");
+        // 引擎不寫 .tmp。電腦上別的程式偶爾會在資料庫關閉時留下 CACHE.DB-SHM.tmp。
+        files.retain(|name| !name.ends_with(".tmp"));
         files.sort();
         self.view.push(vec![format!("files {}", files.join(" "))]);
     }

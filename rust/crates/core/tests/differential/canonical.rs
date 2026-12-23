@@ -6,6 +6,9 @@
 //!    程式自己寫的訊息照原樣比。
 //! 2. 一次性提示的識別碼換成「這個情境的第幾則」（[`Canonical::notice`]）：兩邊都是整個行程共用的計數器。
 //! 3. 沒有連結的提示行是 `-`（[`link`]）：C# 是 `about:blank`，Rust 是 `None`。
+//! 4. 儲存設定時交給引擎的是一份複本：Rust 本來就是；C# 的 App 給同一個物件，比對時改成給複本。
+//! 5. 刪除損毀資料庫的紀錄不寫檔案大小（[`without_file_size`]）：不是兩個版本的差異。連線池是整個行程共用的，這裡同時跑好幾個情境，
+//!    別的情境清空連線池時，這個資料庫的 WAL 會提早寫回主檔。
 //!
 //! 只為了好讀、不會藏住差異的換法：token 寫成名稱，時間寫成從情境開始起算的秒數。
 
@@ -340,7 +343,7 @@ pub fn error_entries(text: &str) -> Vec<String> {
                 next.is_empty() || next.starts_with('[') && next.as_bytes().get(5) == Some(&b'-')
             })
             .expect("an entry ends with an empty line");
-        entries.push(format!("error {time} {context}: {}", line(Some(&error_kind(&after[..end])))));
+        entries.push(format!("error {time} {context}: {}", line(Some(&without_file_size(&error_kind(&after[..end]))))));
         rest = &after[end + gap.len()..];
     }
     entries
@@ -363,6 +366,12 @@ fn error_kind(body: &str) -> String {
         (true, None) => format!("!{kind}"),
         (true, Some(code)) => format!("!{kind} {code}"),
     }
+}
+
+fn without_file_size(body: &str) -> String {
+    let Some((before, after)) = body.split_once("大小 ") else { return body.to_owned() };
+    let rest = after.trim_start_matches(|digit: char| digit.is_ascii_digit());
+    format!("{before}大小 ?{rest}")
 }
 
 // ── 小工具 ────────────────────────────────────────────────────────

@@ -55,6 +55,9 @@ internal sealed class ScenarioRunner
     /// <summary>進行中的使用者操作有幾個。</summary>
     private int _running;
 
+    /// <summary>上一個使用者操作的步驟因為 <see cref="Busy"/> 沒有開始。</summary>
+    private bool _skipped;
+
     private int _idleSteps;
     private (int Requests, TimeSpan At) _idleSince;
     private FileStream? _held;
@@ -174,7 +177,7 @@ internal sealed class ScenarioRunner
                 break;
             case "settings":
                 Patch(op[1]!.AsObject());
-                _engine!.Post(new EngineCommand.SettingsChanged(_settings));
+                _engine!.Post(new EngineCommand.SettingsChanged(Canonical.Copy(_settings)));
                 break;
             case "copy" or "check" or "write" when Busy(op):
                 Add("busy");
@@ -377,10 +380,15 @@ internal sealed class ScenarioRunner
     }
 
     /// <summary>
-    /// 前一個使用者操作還沒結束時不開始新的，除非步驟的最後寫了 <c>together</c>。
+    /// 前一個使用者操作還沒結束時不開始新的，除非步驟的最後寫了 <c>together</c>，而且前一個操作步驟真的開始了。
     /// 兩個操作排隊時，前一個結束的那一刻是下一個操作先跑、還是引擎的迴圈先跑，在 C# 版要看執行緒池，沒有固定的規則可以比。
     /// </summary>
-    private bool Busy(JsonArray op) => _running > 0 && !(op[^1] is JsonValue last && last.TryGetValue<string>(out var text) && text == "together");
+    private bool Busy(JsonArray op)
+    {
+        var together = op[^1] is JsonValue last && last.TryGetValue<string>(out var text) && text == "together";
+        _skipped = _running > 0 && (_skipped || !together);
+        return _skipped;
+    }
 
     /// <summary>使用者操作和引擎同時進行；完成的那一刻寫下結果。</summary>
     private void Operate(Func<MonitorEngine, CancellationToken, Task<string>> start)
@@ -613,6 +621,9 @@ internal sealed class ScenarioRunner
 
             // C# 版的 error.log 帶堆疊，比較早換檔。
             .Where(name => name != "error.log.old")
+
+            // 引擎不寫 .tmp。電腦上別的程式偶爾會在資料庫關閉時留下 CACHE.DB-SHM.tmp。
+            .Where(name => !name.EndsWith(".tmp", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal);
         _lines.Add("files " + string.Join(" ", files));
     }
