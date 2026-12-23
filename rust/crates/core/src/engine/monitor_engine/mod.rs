@@ -17,9 +17,6 @@
 //! 錯誤的規則：C# 的每一個 `catch (Exception)` 對應一個 `attempt`／`attempt_async`，不可以只看 `Result`（panic 也要攔）。
 //! `catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }` 對應 [`is_stopping`]。
 
-// 骨架階段：還沒填的方法用不到參數，也還沒有人呼叫。全部填完之後移除這一行。
-#![allow(dead_code, unused_variables)]
-
 mod actions;
 mod commands;
 mod post_action;
@@ -863,8 +860,9 @@ impl MonitorEngine {
     }
 }
 
-/// 編譯期檢查：每個步驟的 future 都要能跨執行緒搬移（`tokio::spawn` 的要求）。呼叫端還是骨架時，公開方法的檢查走不到這些方法；
-/// 新填好的 async 方法先加在這裡，錯誤訊息才會指到真正有問題的那一個。全部填完之後移除，由 tests/engine/harness.rs 檢查。
+/// 編譯期檢查：每個步驟的 future 都要能跨執行緒搬移（`tokio::spawn` 的要求）。tests/engine/harness.rs 已經檢查公開方法，
+/// 但是錯誤訊息指不到是哪一個內部方法；改動 async 方法而不能 `Send` 時加在這裡找。移植完成後移除。
+#[allow(dead_code)]
 fn async_methods_are_send(engine: &MonitorEngine, st: &mut StepState, repo: &Arc<RepoInfo>, cancel: &Cancel) {
     fn check(_: impl Send) {}
     check(engine.ensure_initialized(st, cancel));

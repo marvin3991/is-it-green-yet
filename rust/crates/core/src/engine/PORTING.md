@@ -169,6 +169,8 @@ C# 用 `.ToList()` 的地方本來就是同一個原因。
   要 `tokio::spawn` 再 `settle().await`。
 - 推進時間用 `h.advance(…)`、`h.advance_clock(…)`；只呼叫 `h.clock.advance` 時，等著計時器的工作要到下一次讓出才會跑。
 - 用過 `start` 的測試結束前呼叫 `h.engine().dispose().await`。
+- `HTTP_TIMEOUT` 與 `PROBE_INTERVAL` 都是 30 秒。C# 的假傳輸層不理會逾時，Rust 的會：請求卡住的期間推進的時間要少於 30 秒，
+  其餘的在送出之前先推進。
 - `hook_scope!` 已經放在 `FullRefresh`、`ReportUnexpected`、`ResetAfterDatabaseRecovery`、`WriteStatus`、`EvaluateUpdateCheck`、
   `ApplyUpdateCheckResult`、`SaveUpdateEtag`（`SetAside` 在 `data`）。這些方法裡要有一次 `utc_now()`，注入才會發生。
 
@@ -192,5 +194,4 @@ C# 用 `.ToList()` 的地方本來就是同一個原因。
 
 ## 7. 收尾
 
-全部填完之後移除：這個檔案、`monitor_engine/mod.rs` 的 `#![allow(dead_code, unused_variables)]` 與 `async_methods_are_send`、
-`state.rs` 的 `#![allow(dead_code)]`。
+四份已經合併，沒有 `todo!`，兩個 `#![allow(…)]` 也移除了。還剩：這個檔案、`monitor_engine/mod.rs` 的 `async_methods_are_send`。

@@ -13,9 +13,6 @@
 //! C# 版有、這裡沒有的欄位：`_requestToken`（token 改成參數）、`_lastBanner`（C# 版沿用同一個實例讓 App 比參考；Rust 版的橫幅是值，
 //! App 用 `notice_id` 與內容比較）、`_loopSource`（取消來源直接交給迴圈）、`_client` 與 `_writer`（就是 `api`）。
 
-// 骨架階段：還沒有人用的欄位與方法很多。MonitorEngine 全部填完之後移除這一行。
-#![allow(dead_code)]
-
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::sync::Arc;
