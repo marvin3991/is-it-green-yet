@@ -4,9 +4,9 @@
 
 use std::time::Duration;
 
-use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
+use i_slint_backend_testing::{ElementHandle, ElementQuery, TestingBackend, TestingBackendOptions};
 use iigy_app::fonts;
-use slint::platform::{Key, WindowEvent};
+use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalSize, SharedString};
 
 /// 在這個執行緒上裝好；第二次呼叫不做事。
@@ -74,13 +74,50 @@ pub fn hover(window: &impl ComponentHandle, x: f32, y: f32) {
 }
 
 /// 在這個位置按一下。
-pub fn click(window: &impl ComponentHandle, x: f32, y: f32, button: slint::platform::PointerEventButton) {
+pub fn click(window: &impl ComponentHandle, x: f32, y: f32, button: PointerEventButton) {
     hover(window, x, y);
     let position = slint::LogicalPosition::new(x, y);
     window.window().dispatch_event(WindowEvent::PointerPressed { position, button });
     settle();
     window.window().dispatch_event(WindowEvent::PointerReleased { position, button });
     settle();
+}
+
+/// 報讀名稱是 `label` 的元件；有好幾個時是第一個。
+pub fn find(window: &impl ComponentHandle, label: &str) -> ElementHandle {
+    let mut found = ElementHandle::find_by_accessible_label(window, label);
+    found.next().unwrap_or_else(|| panic!("no element is called {label}"))
+}
+
+pub fn exists(window: &impl ComponentHandle, label: &str) -> bool {
+    ElementHandle::find_by_accessible_label(window, label).next().is_some()
+}
+
+/// 元件的中心，視窗裡的邏輯像素。
+pub fn center(element: &ElementHandle) -> (f32, f32) {
+    let (position, size) = (element.absolute_position(), element.size());
+    (position.x + size.width / 2.0, position.y + size.height / 2.0)
+}
+
+/// 用滑鼠左鍵點這個元件的中心。
+pub fn click_on(window: &impl ComponentHandle, label: &str) {
+    let (x, y) = center(&find(window, label));
+    click(window, x, y, PointerEventButton::Left);
+}
+
+pub fn hover_on(window: &impl ComponentHandle, label: &str) {
+    let (x, y) = center(&find(window, label));
+    hover(window, x, y);
+}
+
+/// 大小是 0 的滑鼠區域：永遠點不到。自己的元件不放在版面裡、又沒寫大小時就會這樣，畫面上看不出來。
+pub fn dead_areas(window: &impl ComponentHandle) -> Vec<String> {
+    let areas = ElementQuery::from_root(window).match_descendants().match_inherits("TouchArea");
+    let dead = areas.find_all().into_iter().filter(|area| {
+        let size = area.size();
+        size.width <= 0.0 || size.height <= 0.0
+    });
+    dead.map(|area| format!("{} 在 {:?}", area.id().unwrap_or_default(), area.absolute_position())).collect()
 }
 
 /// 電腦上有沒有這個字型；CI 的 Windows Server 可能沒有中文字型。

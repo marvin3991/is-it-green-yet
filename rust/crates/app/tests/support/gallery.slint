@@ -1,13 +1,13 @@
 // 每一種控制項與它的狀態。滑過、按下與焦點由測試用真的事件做出來。
 import { Look } from "../../ui/theme.slint";
 import {
-    Badge, BadgeText, BannerFrame, BannerTone, BodyText, ButtonKind, CaptionText, Card, CheckBox, Chip, Icon, IconButton,
+    Badge, BadgeText, EditMenu, InputMethod, BannerFrame, BannerTone, BodyText, ButtonKind, CaptionText, Card, CheckBox, Chip, Icon, IconButton,
     Icons, Link, MenuEntry, MenuLayer, MessageText, MutedText, NumberField, PasswordField, PushButton, RadioButton,
     ScrollArea, Snackbar, StatusGlyph, StatusIcon, StatusTone, TextField, ThinProgress, TipArea, Tips, TitleBar,
     TitleText, WindowFrame,
 } from "../../ui/controls.slint";
 
-export { Tips }
+export { EditMenu, InputMethod, MenuEntry, Tips }
 
 export component Gallery inherits Window {
     in property <styled-text> message;
@@ -17,7 +17,8 @@ export component Gallery inherits Window {
     in-out property <string> secret <=> secret-field.text;
     in-out property <bool> menu-open;
     in-out property <bool> menu-from-keyboard;
-    in property <[MenuEntry]> entries: [
+    in property <[MenuEntry]> entries: root.sample-entries;
+    private property <[MenuEntry]> sample-entries: [
         { text: "開啟 run", enabled: true },
         { text: "a_branch_with_underscores", enabled: true },
         { separator: true },
@@ -32,7 +33,9 @@ export component Gallery inherits Window {
     out property <bool> accent-focused: accent.has-focus;
     out property <bool> check-focused: check.has-focus;
     out property <bool> message-has-selection: message.has-selection;
+    in property <length> message-height: 90px;
     out property <bool> message-scrollable: message.scrollable;
+    out property <length> message-offset: message.offset;
 
     public function focus-secondary() { secondary.focus(); }
     public function focus-accent() { accent.focus(); }
@@ -145,10 +148,7 @@ export component Gallery inherits Window {
                 TitleText { text: "標題 Title 18"; }
                 BodyText { text: "內文 Body 14"; }
             }
-            Rectangle {
-                height: 60px;
-                message := MessageText { text: root.message; accessible-name: "訊息"; }
-            }
+            message := MessageText { max-height: root.message-height; text: root.message; accessible-name: "訊息"; }
         }
         if root.menu-open: MenuLayer {
             entries: root.entries;

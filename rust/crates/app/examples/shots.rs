@@ -7,11 +7,11 @@
 mod support;
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use iigy_app::app_window::Placement;
 use iigy_app::ui;
 use iigy_app::windows::{Confirm, ErrorWindow, Notices};
-use iigy_core::engine::MonitorSnapshot;
 use iigy_core::github::WriteAction;
 use iigy_core::localization::write_text::{self, ConfirmTarget};
 use iigy_core::localization::{self, AppLanguage};
@@ -31,6 +31,12 @@ const SCENES: &[Scene] = &[
         gallery.set_menu_open(true);
         headless::settle();
         headless::press(&gallery, slint::platform::Key::DownArrow);
+        Picture::of(&gallery)
+    }),
+    ("gallery-tip", || {
+        let gallery = Gallery::shown(820.0, 860.0);
+        headless::hover_on(&gallery, "停用");
+        headless::wait(Duration::from_millis(1100));
         Picture::of(&gallery)
     }),
     ("main-1000x640", || main_window(AppLanguage::TraditionalChinese, "docs", 1000.0, 640.0)),
@@ -60,8 +66,7 @@ const SCENES: &[Scene] = &[
 ];
 
 fn main_window(language: AppLanguage, name: &str, width: f32, height: f32) -> Picture {
-    let snapshot = |()| -> Option<MonitorSnapshot> { Some(data::snapshot(name)) };
-    let stage = MainStage::with(language, |_| {}, snapshot, width, height);
+    let stage = MainStage::with(language, |_| {}, || Some(data::snapshot(name)), width, height);
     Picture::of(stage.ui())
 }
 

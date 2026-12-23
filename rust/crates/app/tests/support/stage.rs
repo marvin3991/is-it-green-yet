@@ -177,16 +177,16 @@ pub struct MainStage {
 }
 
 impl MainStage {
-    /// 繁體中文、預設的設定。
-    pub fn new(snapshot: Option<MonitorSnapshot>, width: f32, height: f32) -> Self {
-        Self::with(AppLanguage::TraditionalChinese, |_| {}, |_| snapshot, width, height)
+    /// 繁體中文、預設的設定，固定資料 `name`（見 [`data`]）。
+    pub fn showing(name: &str, width: f32, height: f32) -> Self {
+        Self::with(AppLanguage::TraditionalChinese, |_| {}, || Some(data::snapshot(name)), width, height)
     }
 
     /// `snapshot` 在換好語言之後才呼叫：快照裡的文字也有語言。
     pub fn with(
         language: AppLanguage,
         settings: impl FnOnce(&mut AppSettings),
-        snapshot: impl FnOnce(()) -> Option<MonitorSnapshot>,
+        snapshot: impl FnOnce() -> Option<MonitorSnapshot>,
         width: f32,
         height: f32,
     ) -> Self {
@@ -197,7 +197,7 @@ impl MainStage {
         let mut logic = MainWindow::new(stage.host.settings(), None, placement, stage.host.time().clone());
         logic.set_tray_available(true);
         logic.set_visible(&stage.host, true);
-        if let Some(snapshot) = snapshot(()) {
+        if let Some(snapshot) = snapshot() {
             logic.on_snapshot(&stage.host, Arc::new(snapshot));
         }
         let window = MainUi::new(&stage.events, Placement::CenterOfScreen, APP_TITLE).expect("a window");
