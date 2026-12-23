@@ -6,6 +6,7 @@ mod behavior;
 mod engine_text;
 mod failing_recheck;
 mod fakes;
+mod gaps_requests;
 mod golden;
 mod harness;
 mod language;
