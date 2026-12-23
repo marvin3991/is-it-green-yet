@@ -415,6 +415,34 @@ fn 下拉跟著它的按鈕() {
     assert_eq!(corner(&stage), (5.0, 5.0));
 }
 
+/// 下拉畫在視窗裡：放不下時往左移、變矮並捲動，每一項都還碰得到。
+#[test]
+fn 視窗最小時下拉整個看得到() {
+    let snapshot =
+        || Some(MonitorSnapshot { banner: banner(BannerKind::Offline, "離線", 0).banner, ..data::snapshot("many") });
+    let stage = AppStage::showing(AppLanguage::TraditionalChinese, |_| {}, snapshot, SMALLEST.0, SMALLEST.1);
+    let menu = |label: &str| {
+        let ui = stage.ui();
+        let surface = ElementHandle::find_by_accessible_label(&ui, label)
+            .find(|element| element.accessible_role() == Some(AccessibleRole::Groupbox))
+            .expect("an open menu");
+        let (position, size) = (surface.absolute_position(), surface.size());
+        [position.x, position.y, position.x + size.width, position.y + size.height]
+    };
+    click(&stage, "Branch");
+    let [left, top, right, bottom] = menu("Branch");
+    let button = place(&stage, "Branch");
+    assert!(left < button[0] && right <= SMALLEST.0, "往左移：{left}～{right}");
+    assert!(top == button[3] && bottom <= SMALLEST.1, "開在下面，不超出：{top}～{bottom}");
+    // 用鍵盤走到最後一項，選得到。
+    let last = options(&stage).pop().unwrap().0;
+    press(&stage, Key::End);
+    let [_, last_top, _, last_bottom] = place(&stage, &last);
+    assert!(last_top >= top && last_bottom <= bottom, "{last_top}～{last_bottom}");
+    choose(&stage, &last);
+    assert!(exists(&stage, "Branch（1）"));
+}
+
 #[test]
 fn 切到別的視窗時下拉收起來() {
     let stage = docs();

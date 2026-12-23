@@ -19,11 +19,11 @@ pub enum Direction {
 
 /// 控制項在視窗裡的範圍，邏輯像素。
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Area {
-    pub left: f32,
-    pub top: f32,
-    pub right: f32,
-    pub bottom: f32,
+struct Area {
+    left: f32,
+    top: f32,
+    right: f32,
+    bottom: f32,
 }
 
 /// 連續按同一個方向（或反方向）時，對齊的是一開始那個控制項的位置，不是途中每一個的。
