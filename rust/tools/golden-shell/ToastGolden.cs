@@ -46,6 +46,8 @@ internal sealed class ToastScriptsGolden : IGolden
 
     public string Name => "toast_scripts";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         yield return new
@@ -200,6 +202,8 @@ internal sealed class ToastPlacementGolden : IGolden
     private static readonly double[] Scales = [1, 1.1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 20];
 
     public string Name => "toast_placement";
+
+    public string Crate => "presenter";
 
     public IEnumerable<object> Lines()
     {

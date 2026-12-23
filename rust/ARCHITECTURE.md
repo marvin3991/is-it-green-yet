@@ -45,7 +45,12 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 - 引擎的步驟專用狀態放在 `StepState`，由步驟的閘門（`tokio::sync::Mutex<StepState>`）保護，用 `&mut StepState` 傳給每個步驟的方法。
   C# 版靠註解約定的「步驟專用」，在這裡由編譯器檢查。
 - 使用者操作（複製 log、檢查連線、寫入）是另一條工作，要改步驟狀態時排進佇列，由下一步套用。
-- 事件在引擎的執行緒上呼叫；App 自己轉到 UI 執行緒。
+- 事件在引擎的執行緒上呼叫；`AppHost`（`crates/presenter`）轉到 UI 執行緒，並讓引擎的執行緒自己每秒呼叫 `tick`。
+
+## 畫面邏輯
+
+`crates/presenter` 對應 App 的 ViewModels 與視窗後置程式碼，不含 UI 套件，也不依賴 `iigy-win`。UI 層要呼叫什麼、怎麼處理結果，
+寫在 [`crates/presenter/README.md`](crates/presenter/README.md)，刻意和 C# 版不同的地方也在那裡。
 
 ## 刻意和 C# 版不同的地方
 
@@ -72,6 +77,10 @@ Rust 的測試（`tests/suite/golden/`）逐行比對。改了 C# 版的規則�
 
 ```powershell
 dotnet run --project rust/tools/golden -c Release -- rust/crates/core/tests/golden
+dotnet run --project rust/tools/golden -c Release -- rust/crates/presenter/tests/golden
+dotnet run --project rust/tools/golden-shell -c Release -- rust/crates/presenter/tests/golden
 ```
+
+第二行是 App 的 ViewModels（不用 WPF 就能編譯）；第三行是系統匣、提示、視窗位置與錯誤處理，用假的 WPF 型別編譯同一份原始碼，不會開視窗。
 
 翻譯過來的測試不夠：評估時故意放進 12 個移植錯誤，翻譯的測試抓到 4 個，拿兩邊輸出比對抓到 10 個。

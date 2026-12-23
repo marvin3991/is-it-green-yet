@@ -125,6 +125,8 @@ internal sealed class SettingsScreenGolden : IGolden
 
     public string Name => "settings_screen";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         foreach (var line in ScreenDump.Select(Enumerable.Range(0, Sequences).Select(seed => new Sequence(new Random(seed)).Run())))

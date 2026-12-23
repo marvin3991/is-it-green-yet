@@ -28,6 +28,8 @@ internal sealed class WindowPlacementGolden : IGolden
 
     public string Name => "window_placement";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         var random = new Random(99);

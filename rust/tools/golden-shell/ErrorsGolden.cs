@@ -10,6 +10,8 @@ internal sealed class ErrorScriptsGolden : IGolden
 
     public string Name => "error_scripts";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         var random = new Random(1213);

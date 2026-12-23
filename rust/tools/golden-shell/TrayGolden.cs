@@ -27,6 +27,8 @@ internal sealed class TrayTooltipGolden : IGolden
 
     public string Name => "tray_tooltip";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         foreach (var language in Languages)
@@ -86,6 +88,8 @@ internal sealed class TrayScriptsGolden : IGolden
     private static readonly string?[] Issues = [null, "離線", "需要重新登入 · GitHub 回應異常", "Offline"];
 
     public string Name => "tray_scripts";
+
+    public string Crate => "presenter";
 
     public IEnumerable<object> Lines()
     {

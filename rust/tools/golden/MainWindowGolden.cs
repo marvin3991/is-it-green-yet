@@ -239,6 +239,8 @@ internal sealed class MainCollectionSyncGolden : IGolden
 
     public string Name => "main_collection_sync";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         var random = new Random(41);
@@ -277,6 +279,8 @@ internal sealed class MainCollectionSyncGolden : IGolden
 internal sealed class MainRunRowGolden : IGolden
 {
     public string Name => "main_run_row";
+
+    public string Crate => "presenter";
 
     public IEnumerable<object> Lines() => PresenterSamples.InChinese(Scenarios());
 
@@ -368,6 +372,8 @@ internal sealed class MainFilterGolden : IGolden
     private static readonly string[] StatusNames = ["Success", "Failure", "InProgress", "Queued", "failure", "Broken", "", " ", "3", "Unknown"];
 
     public string Name => "main_filter";
+
+    public string Crate => "presenter";
 
     public IEnumerable<object> Lines() => PresenterSamples.InChinese(Scenarios());
 
@@ -494,6 +500,8 @@ internal sealed class MainViewModelGolden : IGolden
     private static readonly double[] Widths = [980, 979.9, 890, 889.99, 710, 709.5, 1200, 100, 0, -5, double.NaN, double.PositiveInfinity];
 
     public string Name => "main_view_model";
+
+    public string Crate => "presenter";
 
     public IEnumerable<object> Lines() => PresenterSamples.InChinese(Scenarios());
 

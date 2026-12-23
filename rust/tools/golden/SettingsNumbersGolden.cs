@@ -13,6 +13,8 @@ internal sealed class DigitNormalizationGolden : IGolden
 
     public string Name => "settings_digit_normalization";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         for (var value = 0; value <= 0x10FFFF; value++)

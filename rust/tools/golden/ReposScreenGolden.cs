@@ -33,6 +33,8 @@ internal sealed class ReposScreenGolden : IGolden
 
     public string Name => "repos_screen";
 
+    public string Crate => "presenter";
+
     public IEnumerable<object> Lines()
     {
         foreach (var line in ScreenDump.Select(Enumerable.Range(0, Sequences).Select(seed => Run(new Random(seed)))))
