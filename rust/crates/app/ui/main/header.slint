@@ -1,28 +1,436 @@
 // 主視窗清單以外的部分：標題列、橫幅、摘要與自動更新、篩選列、空狀態、訊息條，以及它們的下拉（MainWindow.xaml）。
 import { Look } from "../theme.slint";
-import { TitleBar } from "../controls.slint";
+import {
+    BannerFrame, BannerTone, BodyText, CaptionText, CheckBox, Chip, IconButton, Icons, MenuEntry, MenuLayer,
+    PushButton, Snackbar, TextField, TipArea, TitleBar, TitleText,
+} from "../controls.slint";
+
+// 按鈕要做的事（iigy_presenter 的 MainAction）。用列舉回報，不用「第幾顆」：事件還在排隊時，按鈕可能已經換掉了。
+export enum HeaderAction { recheck-auth, retry-now, open-settings, open-repo-manager, open-folder, clear-filters }
+
+// 橫幅與空狀態的一顆按鈕。
+export struct HeaderButton { text: string, action: HeaderAction }
+
+// 下拉的按鈕（iigy_presenter 的 Dropdown）；none 是都沒開。
+export enum HeaderDropdown { none, repo, workflow, event, status, branch, actor, refresh-mode }
+
+// 篩選列的一顆按鈕。
+export struct FilterButton { text: string, automation-id: string, selected: bool, enabled: bool }
+
+// 有鍵盤焦點的控制項；視窗收到系統匣之後再打開時放回去。
+export enum HeaderControl {
+    none, pin, repo-manager, settings, refresh-mode, repo, workflow, event, status, branch, actor, search, attention,
+}
 
 // 資料與事件。Rust 那邊是 src/windows/main_header.rs；要加欄位時只改這兩個檔案。
 export global HeaderData {
+    // ── 標題列；每顆按鈕的文字同時是滑鼠停留提示與報讀名稱 ──
     in property <string> title;
+    in property <string> pin-label;
+    in property <bool> pinned;
+    in property <string> repo-manager-label;
+    in property <string> settings-label;
     in property <string> close-label;
 
+    // ── 橫幅；文字是空的就沒有橫幅 ──
+    in property <string> banner-text;
+    in property <BannerTone> banner-tone;
+    in property <[HeaderButton]> banner-buttons;
+    // 空的就沒有 ✕。
+    in property <string> banner-dismiss-label;
+
+    // ── 摘要列 ──
+    in property <string> summary;
+    // 一段一段，除了最後一段都帶著後面的分隔。
+    in property <[string]> summary-parts;
+    in property <string> refresh-mode-text;
+
+    // ── 篩選列 ──
+    // 固定六個，順序同 HeaderDropdown。
+    in property <[FilterButton]> filters;
+    in-out property <string> search-text;
+    in property <string> search-label;
+    in property <string> search-placeholder;
+    in property <string> attention-text;
+    in property <bool> attention;
+    // 空的就沒有「清除篩選」。
+    in property <string> clear-text;
+
+    // ── 空狀態；標題是空的就沒有 ──
+    in property <string> empty-title;
+    in property <string> empty-detail;
+    in property <[HeaderButton]> empty-buttons;
+
+    // 訊息條；空的就收起。
+    in property <string> message;
+
+    // ── 開著的下拉 ──
+    in property <HeaderDropdown> dropdown;
+    in property <[MenuEntry]> options;
+    // 打開它的按鈕在視窗裡的範圍，由按鈕自己填。
+    in-out property <length> anchor-x;
+    in-out property <length> anchor-y;
+    in-out property <length> anchor-width;
+    in-out property <length> anchor-height;
+
     callback close-clicked();
+    callback pin-clicked();
+    callback action-clicked(HeaderAction);
+    callback banner-dismissed();
+    callback dropdown-toggled(HeaderDropdown);
+    callback dropdown-dismissed();
+    callback option-chosen(int);
+    callback search-edited(string);
+    callback attention-toggled();
+}
+
+// 打開下拉的按鈕。
+component DropdownButton inherits Chip {
+    in property <HeaderDropdown> dropdown;
+    private property <length> left: self.absolute-position.x;
+    private property <length> top: self.absolute-position.y;
+
+    function place() {
+        if root.open {
+            root.report();
+        }
+    }
+    function report() {
+        HeaderData.anchor-x = root.left;
+        HeaderData.anchor-y = root.top;
+        HeaderData.anchor-width = root.width;
+        HeaderData.anchor-height = root.height;
+    }
+
+    expandable: true;
+    open: HeaderData.dropdown == root.dropdown;
+    clicked => {
+        root.report();
+        HeaderData.dropdown-toggled(root.dropdown);
+    }
+    // 勾了選項之後文字變長、換到下一行，或視窗改了大小：下拉跟著按鈕走。
+    changed left => { root.place(); }
+    changed top => { root.place(); }
+    changed width => { root.place(); }
+    changed height => { root.place(); }
+    // 下拉關掉之後焦點回到按鈕上（同 WPF 的選單）。
+    changed open => {
+        if !root.open && HeaderData.dropdown == HeaderDropdown.none {
+            root.focus();
+        }
+    }
+}
+
+component FilterField inherits DropdownButton {
+    // 第幾個，同 HeaderData.filters 的順序。
+    in property <int> index;
+    text: HeaderData.filters[root.index].text;
+    automation-id: HeaderData.filters[root.index].automation-id;
+    selected: HeaderData.filters[root.index].selected;
+    enabled: HeaderData.filters[root.index].enabled;
+}
+
+component Banner inherits BannerFrame {
+    tone: HeaderData.banner-tone;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        min-width: 0;
+        BodyText {
+            text: HeaderData.banner-text;
+            wrap: word-wrap;
+            font-family: Look.paragraph-family;
+        }
+    }
+    // 按鈕那一欄自己的左邊距；沒有按鈕時也在。
+    Rectangle { width: Look.gap-small; }
+    for button in HeaderData.banner-buttons: VerticalLayout {
+        padding-left: Look.gap-small;
+        alignment: center;
+        PushButton {
+            text: button.text;
+            clicked => { HeaderData.action-clicked(button.action); }
+        }
+    }
+    if HeaderData.banner-dismiss-label != "": VerticalLayout {
+        padding-left: Look.gap-small;
+        alignment: center;
+        IconButton {
+            icon: Icons.close;
+            label: HeaderData.banner-dismiss-label;
+            clicked => { HeaderData.banner-dismissed(); }
+        }
+    }
+}
+
+// 摘要與「自動更新」。摘要一段一段排，寬度不夠時整段換到下一行。
+component SummaryRow {
+    out property <bool> has-focus: refresh-mode.has-focus;
+    public function focus-button() { refresh-mode.focus(); }
+
+    private property <length> row-height: max(Look.chip-height, parts.preferred-height);
+    min-height: root.row-height;
+    preferred-height: self.min-height;
+    max-height: self.min-height;
+
+    parts := FlexboxLayout {
+        x: 0;
+        y: (root.row-height - self.height) / 2;
+        width: root.width - refresh-mode.width - Look.gap-small;
+        height: self.preferred-height;
+        for part in HeaderData.summary-parts: CaptionText {
+            text: part;
+            accessible-role: none;
+        }
+    }
+    // 滑鼠停留提示只在有字的地方：一行放得下時不含後面的空白。
+    TipArea {
+        x: parts.x;
+        y: parts.y;
+        width: min(parts.width, parts.preferred-width);
+        height: parts.height;
+        tip: HeaderData.summary;
+        accessible-role: text;
+        accessible-label: HeaderData.summary;
+    }
+    refresh-mode := DropdownButton {
+        x: parent.width - self.width;
+        y: 0;
+        // 摘要換成三行時跟著變高（WPF 的按鈕填滿那一列）。
+        height: root.row-height;
+        dropdown: HeaderDropdown.refresh-mode;
+        text: HeaderData.refresh-mode-text;
+    }
+}
+
+// 篩選列：窄的時候自動換行。六個下拉自己是一組，換行之後搜尋框一定從新的一行開始（同 WPF 的兩層 WrapPanel）。
+component FilterBar inherits FlexboxLayout {
+    out property <bool> search-focused: search.has-focus;
+    // 搜尋框裡選取的範圍；插入點在 search-cursor。
+    out property <int> search-anchor: search.selection-anchor;
+    out property <int> search-cursor: search.selection-cursor;
+
+    public pure function focused-control() -> HeaderControl {
+        return repo.has-focus ? HeaderControl.repo
+            : workflow.has-focus ? HeaderControl.workflow
+            : event.has-focus ? HeaderControl.event
+            : status.has-focus ? HeaderControl.status
+            : branch.has-focus ? HeaderControl.branch
+            : actor.has-focus ? HeaderControl.actor
+            : search.has-focus ? HeaderControl.search
+            : attention.has-focus ? HeaderControl.attention
+            : HeaderControl.none;
+    }
+    public function focus-control(control: HeaderControl) {
+        if control == HeaderControl.repo {
+            repo.focus();
+        } else if control == HeaderControl.workflow {
+            workflow.focus();
+        } else if control == HeaderControl.event {
+            event.focus();
+        } else if control == HeaderControl.status {
+            status.focus();
+        } else if control == HeaderControl.branch {
+            branch.focus();
+        } else if control == HeaderControl.actor {
+            actor.focus();
+        } else if control == HeaderControl.search {
+            search.focus();
+        } else if control == HeaderControl.attention {
+            attention.focus();
+        }
+    }
+    public function focus-search() {
+        search.focus();
+        search.select-all();
+    }
+    public function select-in-search(anchor: int, cursor: int) { search.select(anchor, cursor); }
+
+    alignment: start;
+    cross-axis-alignment: center;
+    cross-axis-line-alignment: start;
+    spacing: Look.gap-small;
+    // WPF 的每一項右邊都帶著間距，最後一項也要放得下它才不換行。
+    padding-right: Look.gap-small;
+
+    FlexboxLayout {
+        // 要寫出來：會換行的版面不會自己說「全部排成一行要多寬」。
+        width: min(root.width - root.padding-right, repo.width + workflow.width + event.width + status.width
+            + branch.width + actor.width + 5 * self.spacing);
+        alignment: start;
+        cross-axis-alignment: center;
+        cross-axis-line-alignment: start;
+        spacing: Look.gap-small;
+        repo := FilterField { index: 0; dropdown: HeaderDropdown.repo; }
+        workflow := FilterField { index: 1; dropdown: HeaderDropdown.workflow; }
+        event := FilterField { index: 2; dropdown: HeaderDropdown.event; }
+        status := FilterField { index: 3; dropdown: HeaderDropdown.status; }
+        branch := FilterField { index: 4; dropdown: HeaderDropdown.branch; }
+        actor := FilterField { index: 5; dropdown: HeaderDropdown.actor; }
+    }
+    search := TextField {
+        width: Look.search-box;
+        fixed-height: Look.chip-height;
+        // C# 版的 Style.TextBox 把左右內距算了兩次，打進去的字比提示字再往右 10；照樣做。
+        text-inset: 2 * Look.padding-input-x + 2px;
+        accessible-name: HeaderData.search-label;
+        placeholder: HeaderData.search-placeholder;
+        text <=> HeaderData.search-text;
+        edited(text) => { HeaderData.search-edited(text); }
+    }
+    attention := CheckBox {
+        // 一行，寫成固定的高度：它原本的算法要先知道寬度，放在會換行的版面裡會繞成一圈。
+        preferred-height: Look.check-box;
+        text: HeaderData.attention-text;
+        checked: HeaderData.attention;
+        toggled => { HeaderData.attention-toggled(); }
+    }
+    if HeaderData.clear-text != "": Chip {
+        text: HeaderData.clear-text;
+        clicked => { HeaderData.action-clicked(HeaderAction.clear-filters); }
+    }
 }
 
 // 清單上面的部分，由上往下；高度是內容的高度。
 export component HeaderArea {
-    preferred-height: Look.title-bar;
-    height: self.preferred-height;
+    out property <bool> search-focused: filter-bar.search-focused;
+    out property <int> search-anchor: filter-bar.search-anchor;
+    out property <int> search-cursor: filter-bar.search-cursor;
+
+    // 有鍵盤焦點的控制項。橫幅、「清除篩選」與 ✕ 不算：再打開時前兩個不一定還在，✕ 則會一按 Enter 又關掉。
+    public pure function focused-control() -> HeaderControl {
+        return pin.has-focus ? HeaderControl.pin
+            : repo-manager.has-focus ? HeaderControl.repo-manager
+            : settings.has-focus ? HeaderControl.settings
+            : summary-row.has-focus ? HeaderControl.refresh-mode
+            : filter-bar.focused-control();
+    }
+    public function focus-control(control: HeaderControl) {
+        if control == HeaderControl.pin {
+            pin.focus();
+        } else if control == HeaderControl.repo-manager {
+            repo-manager.focus();
+        } else if control == HeaderControl.settings {
+            settings.focus();
+        } else if control == HeaderControl.refresh-mode {
+            summary-row.focus-button();
+        } else {
+            filter-bar.focus-control(control);
+        }
+    }
+    public function focus-search() { filter-bar.focus-search(); }
+    public function select-in-search(anchor: int, cursor: int) { filter-bar.select-in-search(anchor, cursor); }
+
+    height: Look.title-bar + rows.preferred-height;
+
     TitleBar {
         text: HeaderData.title;
         close-label: HeaderData.close-label;
         close-clicked => { HeaderData.close-clicked(); }
+        pin := IconButton {
+            icon: Icons.pin;
+            label: HeaderData.pin-label;
+            accented: HeaderData.pinned;
+            clicked => { HeaderData.pin-clicked(); }
+        }
+        repo-manager := IconButton {
+            icon: Icons.repos;
+            label: HeaderData.repo-manager-label;
+            clicked => { HeaderData.action-clicked(HeaderAction.open-repo-manager); }
+        }
+        settings := IconButton {
+            icon: Icons.settings;
+            label: HeaderData.settings-label;
+            clicked => { HeaderData.action-clicked(HeaderAction.open-settings); }
+        }
+    }
+    rows := VerticalLayout {
+        x: Look.gap-medium;
+        y: Look.title-bar;
+        width: root.width - 2 * Look.gap-medium;
+        height: self.preferred-height;
+        spacing: Look.gap-small;
+        // 最後一列下面除了自己的邊距 6，每一項還有換行用的 6（Margin.Gap.Wrap）。
+        padding-bottom: 2 * Look.gap-small;
+        if HeaderData.banner-text != "": Banner { }
+        summary-row := SummaryRow { }
+        filter-bar := FilterBar { }
+    }
+}
+
+// 清單是空的時候的說明，在清單的範圍中間。
+component EmptyState {
+    private property <length> content-width: min(Look.empty-state-max, root.width - 2 * Look.gap-large);
+    VerticalLayout {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.content-width;
+        height: self.preferred-height;
+        TitleText {
+            text: HeaderData.empty-title;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if HeaderData.empty-detail != "": VerticalLayout {
+            padding-top: Look.gap-small;
+            CaptionText {
+                text: HeaderData.empty-detail;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        // 按鈕那一列的上邊距，沒有按鈕時也在。
+        Rectangle { height: Look.gap-small; }
+        if HeaderData.empty-buttons.length > 0: HorizontalLayout {
+            alignment: center;
+            spacing: Look.gap-small;
+            padding-right: Look.gap-small;
+            padding-bottom: Look.gap-small;
+            for button in HeaderData.empty-buttons: PushButton {
+                text: button.text;
+                clicked => { HeaderData.action-clicked(button.action); }
+            }
+        }
     }
 }
 
 // 疊在清單上面的部分：空狀態、訊息條、下拉。蓋滿整個視窗。
 export component HeaderOverlay {
+    // 清單的範圍從這裡開始（HeaderArea 的高度）。
+    in property <length> list-top;
     width: 100%;
     height: 100%;
+
+    if HeaderData.empty-title != "": EmptyState {
+        x: Look.gap-medium;
+        y: root.list-top;
+        width: parent.width - 2 * Look.gap-medium;
+        height: parent.height - self.y - Look.gap-medium;
+    }
+    if HeaderData.message != "": Snackbar {
+        x: Look.gap-medium;
+        y: parent.height - self.height - Look.gap-medium;
+        width: parent.width - 2 * Look.gap-medium;
+        text: HeaderData.message;
+        // 擋住底下的清單：滑過、點擊與滾輪都不會穿過去。
+        TouchArea {
+            scroll-event(event) => { accept }
+        }
+    }
+    // 用陣列而不是 if：直接換成另一個下拉時（UI 自動化）要整個重建，停在哪一項才會重新開始。
+    for dropdown in HeaderData.dropdown == HeaderDropdown.none ? [] : [HeaderData.dropdown]: MenuLayer {
+        entries: HeaderData.options;
+        has-check-column: true;
+        checkable: true;
+        accessible-name: dropdown == HeaderDropdown.refresh-mode ? HeaderData.refresh-mode-text
+            : HeaderData.filters[(dropdown == HeaderDropdown.repo ? 0 : dropdown == HeaderDropdown.workflow ? 1
+                : dropdown == HeaderDropdown.event ? 2 : dropdown == HeaderDropdown.status ? 3
+                : dropdown == HeaderDropdown.branch ? 4 : 5)].text;
+        anchor-x: HeaderData.anchor-x;
+        anchor-y: HeaderData.anchor-y;
+        anchor-width: HeaderData.anchor-width;
+        anchor-height: HeaderData.anchor-height;
+        activated(index) => { HeaderData.option-chosen(index); }
+        dismissed => { HeaderData.dropdown-dismissed(); }
+    }
 }
