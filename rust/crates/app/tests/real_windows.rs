@@ -23,12 +23,12 @@ use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::TempWorkspace;
-use iigy_win::display::{self, Rect};
+use iigy_win::display;
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
 use slint::{ComponentHandle, Global, Model};
-use support::script::{Outcome, Script};
+use support::script::{Outcome, Script, bounds, center, handle};
 use support::{stage, world};
 
 const RUNS: usize = 60;
@@ -39,18 +39,6 @@ fn main_handle(app: &App) -> Option<WindowHandle> {
 
 fn settings_handle(app: &App) -> Option<WindowHandle> {
     app.ui.settings.as_ref()?.window.handle()
-}
-
-fn handle(runtime: &Runtime, of: impl Fn(&App) -> Option<WindowHandle>) -> Option<WindowHandle> {
-    runtime.with_app(|app| of(app)).flatten()
-}
-
-fn bounds(window: WindowHandle) -> Rect {
-    window_control::bounds(window).expect("an open window")
-}
-
-fn center(area: Rect) -> (i32, i32) {
-    ((area.left + area.right) / 2, (area.top + area.bottom) / 2)
 }
 
 fn is_enabled(window: WindowHandle) -> bool {

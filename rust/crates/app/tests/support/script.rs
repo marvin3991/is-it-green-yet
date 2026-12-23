@@ -1,4 +1,4 @@
-//! 整個 App 在跑的時候，一步一步做事：等到條件成立，再做下一步。真的視窗的測試用。
+//! 照順序操作真的 App：等到畫面變成某個樣子，再做下一件事。給 `tests/real_*.rs` 用，在看不到的桌面上跑。
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -6,9 +6,13 @@ use std::panic::{self, AssertUnwindSafe};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use iigy_app::app::App;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_presenter::tray::TrayAction;
+use iigy_win::WindowHandle;
+use iigy_win::display::Rect;
+use iigy_win::window_control;
 use slint::{Timer, TimerMode};
 
 /// 一步：等到條件成立，再做下一步。
@@ -73,4 +77,16 @@ impl Script {
 pub struct Outcome {
     pub finished: bool,
     pub problem: Option<String>,
+}
+
+pub fn handle(runtime: &Runtime, of: impl Fn(&App) -> Option<WindowHandle>) -> Option<WindowHandle> {
+    runtime.with_app(|app| of(app)).flatten()
+}
+
+pub fn bounds(window: WindowHandle) -> Rect {
+    window_control::bounds(window).expect("an open window")
+}
+
+pub fn center(area: Rect) -> (i32, i32) {
+    ((area.left + area.right) / 2, (area.top + area.bottom) / 2)
 }

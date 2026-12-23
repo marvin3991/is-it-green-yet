@@ -405,8 +405,8 @@ fn typing(script: Script) -> Script {
     script
         .step("焦點移到搜尋框", |_| true, |runtime| runtime.send(Event::MainEffect(MainEffect::FocusSearch)))
         .step("搜尋框收得到鍵盤", search_focused, |runtime| {
-            for character in "nightly".chars() {
-                test_desktop::post_character(window(runtime), character);
+            for key in "NIGHTLY".bytes() {
+                test_desktop::press_key(window(runtime), key.into());
             }
         })
         .step(

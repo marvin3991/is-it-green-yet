@@ -15,9 +15,7 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_ESCAPE, VkKeyScanW,
-};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA,
@@ -324,13 +322,21 @@ pub fn post_close(window: WindowHandle) {
 
 /// 按一下 Esc。
 pub fn press_escape(window: WindowHandle) {
-    /// 訊息裡的掃描碼（位元 16 到 23），以及「放開」的兩個位元。
-    const SCAN_CODE: isize = 0x01 << 16;
+    press_key(window, VK_ESCAPE);
+}
+
+/// 按一下這個鍵（`VK_…`；數字與字母是大寫的 ASCII）。
+pub fn press_key(window: WindowHandle, key: u16) {
+    /// 掃描碼在訊息的位元 16 到 23；「放開」是最上面兩個位元。
+    const SCAN_CODE_AT: u32 = 16;
     const RELEASED: isize = 0xC000_0000;
+    // SAFETY: 沒有前提。
+    let scan_code = unsafe { MapVirtualKeyW(u32::from(key), MAPVK_VK_TO_VSC) };
+    let details = (scan_code as isize) << SCAN_CODE_AT | 1;
     // SAFETY: 同上。
     unsafe {
-        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
-        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(key), details);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(key), RELEASED | details);
     }
 }
 
@@ -379,30 +385,17 @@ pub fn post_activation(window: WindowHandle, active: bool) {
     }
 }
 
-/// 打一個不必按 Shift 的字。
-pub fn post_character(window: WindowHandle, character: char) {
-    /// 訊息裡的「放開」的兩個位元。
-    const RELEASED: isize = 0xC000_0000;
-    // SAFETY: 只查鍵盤配置；訊息不帶指標。WM_CHAR 由 TranslateMessage 產生，和真的鍵盤一樣。
-    unsafe {
-        let key = usize::from(VkKeyScanW(character as u16).to_le_bytes()[0]);
-        let scan_code = (MapVirtualKeyW(key as u32, MAPVK_VK_TO_VSC) as isize) << 16;
-        PostMessageW(window.hwnd(), WM_KEYDOWN, key, scan_code | 1);
-        PostMessageW(window.hwnd(), WM_KEYUP, key, RELEASED | scan_code | 1);
-    }
-}
-
-/// 在所有一般視窗的上面。
-pub fn is_topmost(window: WindowHandle) -> bool {
-    // SAFETY: 只查詢。
-    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
-}
-
 /// 能不能從工作列縮到最小、最大化、從邊緣縮放，以及有沒有系統選單（Alt+空白鍵）。
 pub fn has_window_commands(window: WindowHandle) -> bool {
     const COMMANDS: u32 = WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME | WS_SYSMENU;
     // SAFETY: 只查詢。
     unsafe { GetWindowLongPtrW(window.hwnd(), GWL_STYLE) as u32 & COMMANDS == COMMANDS }
+}
+
+/// 在其他視窗上面（提示視窗）。
+pub fn is_topmost(window: WindowHandle) -> bool {
+    // SAFETY: 只查詢。
+    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
 }
 
 pub fn is_enabled(window: WindowHandle) -> bool {
