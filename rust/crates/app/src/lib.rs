@@ -8,12 +8,13 @@
 //! | [`shell`]、[`setup`] | 視窗與系統服務的擁有者；這次執行用的環境 |
 //! | [`app_window`]、[`platform`]、[`fonts`] | 一個視窗；Slint 的設定；字型與行高 |
 //! | [`windows`] | 每個視窗一個模組，對應 `ui/` 的 `.slint` 檔 |
-//! | [`rows`]、[`keys`] | 清單的資料、按鍵 |
+//! | [`rows`]、[`keys`]、[`arrow_keys`] | 清單的資料、按鍵、用方向鍵移動焦點 |
 //!
 //! 架構與規則見 `rust/ARCHITECTURE.md` 的「App」。
 
 pub mod app;
 pub mod app_window;
+pub mod arrow_keys;
 pub mod events;
 pub mod fonts;
 pub mod keys;

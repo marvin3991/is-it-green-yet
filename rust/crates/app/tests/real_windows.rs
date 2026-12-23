@@ -11,6 +11,7 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::time::Duration;
 
+use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 use iigy_app::app::App;
 use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
@@ -26,7 +27,7 @@ use iigy_win::display;
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{Global, Model};
+use slint::{ComponentHandle, Global, Model};
 use support::script::{Outcome, Script, bounds, center, handle};
 use support::{stage, world};
 
@@ -61,11 +62,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             assert_eq!(center(area), center(work));
             assert!(window_control::is_active(window));
         })
-        .step(
-            "引擎的快照畫進清單",
-            move |runtime| rows(runtime) == RUNS,
-            |runtime| click_row(handle(runtime, main_handle).unwrap(), 2),
-        )
+        .step("引擎的快照畫進清單", move |runtime| rows(runtime) == RUNS, |runtime| click_row(runtime, 2))
         .step(
             "滑鼠點一列就選取",
             |runtime| selected(runtime) == Some(2),
@@ -182,7 +179,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                         ui::RunListData::get(window.window.ui()).on_pressed(|_| panic!("測試用的錯誤"));
                     })
                     .expect("still running");
-                click_row(handle(runtime, main_handle).unwrap(), 0);
+                click_row(runtime, 0);
             }
         })
         .step(
@@ -253,11 +250,21 @@ fn rows(runtime: &Runtime) -> usize {
     count.flatten().unwrap_or(0)
 }
 
-/// 用滑鼠點第 `row` 列的中間（縮放 100% 的座標：框線與標題列 45、清單上緣 1，一列 65）。
-fn click_row(window: WindowHandle, row: i32) {
+/// 用滑鼠點第 `row` 列標題右邊的空白處。
+fn click_row(runtime: &Runtime, row: usize) {
+    /// 離視窗左緣多遠，以及第一行字的中間離這一列上緣多遠；邏輯像素。
+    const X: f64 = 400.0;
+    const TITLE_LINE: f64 = 17.0;
+    let ui = runtime.with_app(|app| Some(app.ui.main.as_ref()?.window.as_ref()?.window.ui().clone_strong()));
+    let rows = ElementQuery::from_root(&ui.flatten().unwrap())
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all();
+    let item = rows.iter().find(|item| item.accessible_item_index() == Some(row)).expect("a visible row");
+    let window = handle(runtime, main_handle).unwrap();
     let scale = display::window_scale(window);
-    let y = f64::from(46 + 65 * row + 32) * scale;
-    iigy_win::test_desktop::post_click(window, (300.0 * scale) as i32, y as i32);
+    let y = (f64::from(item.absolute_position().y) + TITLE_LINE) * scale;
+    iigy_win::test_desktop::post_click(window, (X * scale) as i32, y as i32);
 }
 
 /// 捲到第 10 列。

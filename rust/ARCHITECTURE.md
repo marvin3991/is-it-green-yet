@@ -63,6 +63,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | `src/shell.rs` | 視窗、系統匣、提示與計時器的主人 |
 | `src/app_window.rs`、`platform.rs`、`fonts.rs` | 一個真的視窗：建立、擺位置、藏好再露出來、模態；Slint 的設定；字型 |
 | `src/windows/` | 每個視窗一個模組 |
+| `src/arrow_keys.rs` | 方向鍵把焦點移到那個方向的控制項：WPF 內建、Slint 沒有的行為，照 WPF 的算法 |
 | `ui/theme.slint`、`ui/controls/` | 顏色、尺寸，以及所有控制項（不用 Slint 現成的控制項：它們跟著 Windows 的強調色，樣子不同） |
 | `ui/*.slint`、`ui/main/` | 每個視窗的版面 |
 
@@ -151,6 +152,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - 清單只建立看得見的列，Tab 走到邊緣時 Slint 找不到下一列，會跳出清單：自己移（`ui/repo_manager.slint` 的 `go`）。
 - `Path` 會把整個 viewbox 縮進「元件扣掉筆畫寬度」的範圍，圖形會變小；要 1:1 時 viewbox 也扣掉同樣多（`controls/icons.slint`）。
 - 被 `clip` 切掉、完全看不見的元件，遇到按鍵時會失去焦點；被 `Flickable` 切掉的不會。
+- 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
 
 ### 測試
 
@@ -161,6 +163,10 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 | `tests/run_list.rs` | run 清單與選單：捲動、選取、鍵盤、連結、提示、斷點，以及更新與重建之後位置與焦點還在 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
 | `tests/real_windows.rs`、`tests/real_dialogs.rs`、`tests/real_startup_failure.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
+| `tests/header.rs`、`tests/header_language.rs` | 主視窗清單以外的部分，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
+| `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
+| `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
+| `tests/real_main_window.rs` | 同上，主視窗在 Windows 上的部分：拖曳與縮放的範圍、最大化、自動隱藏的工作列、最小的大小、置頂、記住位置 |
 
 ```powershell
 cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG
@@ -198,6 +204,7 @@ cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完�
 | run 清單的時間欄 | 跟著附近幾列裡最寬的文字，捲動時會變 | 跟著整個清單裡最寬的文字 | 捲動時右邊的東西不會左右移動 |
 | 滾輪與觸控板 | 每個滾輪訊息都捲一格，不管轉了多少 | 照轉的量捲 | 觸控板與高解析度滾輪一次送的不到一格 |
 | 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
+| 輸入框的插入點 | 強調色 | 和字同色 | Slint 沒有這個選項 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試

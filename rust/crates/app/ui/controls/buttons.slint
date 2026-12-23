@@ -131,10 +131,16 @@ export component IconButton {
     accessible-action-default => { if root.enabled { root.clicked(); } }
 
     Rectangle {
+        // WPF 的底色在框線裡面：框線透明時，滑過的底色小一圈。
+        private property <length> inset: press.focus-visible || press.down ? 0px : Look.border-width;
+        x: self.inset;
+        y: self.inset;
+        width: parent.width - 2 * self.inset;
+        height: parent.height - 2 * self.inset;
         background: press.down ? Look.window : press.hover ? Look.surface-hover : transparent;
         border-color: press.focus-visible || press.down ? Look.accent : transparent;
         border-width: press.focus-visible ? Look.focus-width : Look.border-width;
-        border-radius: Look.radius-button;
+        border-radius: Look.radius-button - self.inset;
     }
     Icon {
         commands: root.icon;

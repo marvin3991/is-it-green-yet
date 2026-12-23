@@ -1,14 +1,52 @@
-// 主視窗的骨架。內容分成 header.slint 與 list.slint，各有自己的 global；這個檔案不必再改。
+// 主視窗的骨架。內容分成 header.slint 與 list.slint，各有自己的 global。
 import { Look } from "../theme.slint";
 import { WindowFrame } from "../controls.slint";
-import { HeaderArea, HeaderOverlay } from "header.slint";
+import { HeaderArea, HeaderControl, HeaderOverlay } from "header.slint";
 import { ListArea, ListOverlay } from "list.slint";
+
+export enum ArrowKey { left, right, up, down }
+
+// 裡面的元件不要的方向鍵由這裡收下。清單不放在裡面：WPF 的方向鍵不會離開清單。
+component ArrowKeyScope inherits FocusScope {
+    callback arrow-pressed(ArrowKey);
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    key-pressed(event) => {
+        if event.modifiers.control || event.modifiers.alt || event.modifiers.shift || event.modifiers.meta {
+            return reject;
+        }
+        if event.text == Key.LeftArrow {
+            root.arrow-pressed(ArrowKey.left);
+        } else if event.text == Key.RightArrow {
+            root.arrow-pressed(ArrowKey.right);
+        } else if event.text == Key.UpArrow {
+            root.arrow-pressed(ArrowKey.up);
+        } else if event.text == Key.DownArrow {
+            root.arrow-pressed(ArrowKey.down);
+        } else {
+            return reject;
+        }
+        accept
+    }
+}
 
 export component MainWindow inherits Window {
     in property <string> window-title;
     in property <bool> topmost;
 
+    // 焦點在搜尋框，以及裡面選取的範圍（位元組）。
+    out property <bool> search-focused: header.search-focused;
+    out property <int> search-anchor: header.search-anchor;
+    out property <int> search-cursor: header.search-cursor;
+
+    // 有焦點的元件不要的方向鍵：焦點移到那個方向的控制項（src/arrow_keys.rs）。
+    callback arrow-pressed(ArrowKey);
+
     public function take-focus() { frame.take-focus(); }
+    public function focus-search() { header.focus-search(); }
+    public function select-in-search(anchor: int, cursor: int) { header.select-in-search(anchor, cursor); }
+    public pure function focused-control() -> HeaderControl { return header.focused-control(); }
+    public function focus-control(control: HeaderControl) { header.focus-control(control); }
 
     title: root.window-title;
     no-frame: true;
@@ -27,10 +65,13 @@ export component MainWindow inherits Window {
     frame := WindowFrame {
         window-width: root.width;
         window-height: root.height;
-        header := HeaderArea {
-            x: 0;
-            y: 0;
-            width: parent.width;
+        ArrowKeyScope {
+            arrow-pressed(key) => { root.arrow-pressed(key); }
+            header := HeaderArea {
+                x: 0;
+                y: 0;
+                width: parent.width;
+            }
         }
         ListArea {
             x: 0;
@@ -38,7 +79,10 @@ export component MainWindow inherits Window {
             width: parent.width;
             height: parent.height - header.height;
         }
-        HeaderOverlay { }
+        ArrowKeyScope {
+            arrow-pressed(key) => { root.arrow-pressed(key); }
+            HeaderOverlay { list-top: header.height; }
+        }
         ListOverlay { }
     }
 }

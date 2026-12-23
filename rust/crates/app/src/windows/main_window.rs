@@ -14,11 +14,12 @@ use iigy_presenter::main_window::{CloseDecision, MainEffect, MainWindow};
 use iigy_presenter::window_navigator::{DialogWindow, Navigation};
 use iigy_presenter::window_placement::{DipRect, MainWindowPlacement, PixelRect, Screens, WindowState};
 use iigy_win::{HiddenWindow, UiTimer, clipboard, display, memory_guard};
-use slint::Global;
+use slint::{ComponentHandle, Global};
 
 use super::{BORDER, Header, HeaderState, RunList, RunListState, resizable_frame};
 use crate::app::App;
 use crate::app_window::{AppWindow, Placement, WindowId, WindowNotice, WindowSpec};
+use crate::arrow_keys::{ArrowKeys, Direction};
 use crate::events::{Event, Events, Opener};
 use crate::keys::KeyPress;
 use crate::outside::Outside;
@@ -115,12 +116,26 @@ impl MainUi {
         };
         let window = AppWindow::new(events, spec, ui::MainWindow::new)?;
         window.ui().set_window_title(title.into());
+        let (weak, arrow_keys) = (window.ui().as_weak(), ArrowKeys::default());
+        window.ui().on_arrow_pressed(move |key| {
+            // 只動 Slint 自己的焦點，和它處理 Tab 一樣，所以不必排隊。
+            if let Some(ui) = weak.upgrade() {
+                let direction = match key {
+                    ui::ArrowKey::Left => Direction::Left,
+                    ui::ArrowKey::Right => Direction::Right,
+                    ui::ArrowKey::Up => Direction::Up,
+                    ui::ArrowKey::Down => Direction::Down,
+                };
+                arrow_keys.move_focus(ui.window(), direction);
+            }
+        });
         let header = Header::connect(window.ui(), events, title);
         let list = RunList::connect(window.ui(), events);
         Ok(Self { window, header, list, topmost: false })
     }
 
     pub fn refresh(&mut self, view: &MainView) {
+        self.window.set_popup_open(view.dropdown.is_some() || view.run_menu.is_some());
         let ui = self.window.ui();
         if self.topmost != view.topmost {
             self.topmost = view.topmost;
@@ -173,11 +188,15 @@ impl App {
             }
             let placement = Placement::At { bounds, maximized: settings.window.maximized };
             let window = MainUi::new(&self.ui.events, placement, &main.title)?;
-            window.header.restore(window.window.ui(), &main.kept.header);
             window.list.restore(window.window.ui(), &main.kept.list);
             main.window = Some(window);
             // 現在就算看得到：收起來期間的快照先套用，第一格就是最新的內容。
             main.logic.set_visible(&self.host, true);
+            // 焦點與搜尋框的選取要等內容畫好才放得回去。
+            main.refresh(self.host.settings())?;
+            if let Some(window) = &main.window {
+                window.header.restore(window.window.ui(), &main.kept.header);
+            }
         }
         if let Some(window) = &mut main.window {
             let plan = main.logic.bring_to_front(self.host.settings(), window.window.state());
@@ -221,6 +240,11 @@ impl App {
         match notice {
             WindowNotice::CloseRequested => self.close_main_window(),
             WindowNotice::Resized => main.logic.window_state_changed(window.window.state()),
+            // 切到別的視窗時，開著的下拉與選單一起收起來（同 WPF）。
+            WindowNotice::ActiveChanged(false) => {
+                main.logic.close_dropdown();
+                main.logic.close_run_menu();
+            }
             _ => {}
         }
         Ok(())

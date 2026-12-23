@@ -152,6 +152,8 @@ pub struct AppWindow<C: FrameComponent> {
     native: Option<Native>,
     /// 還沒顯示就要求叫到前景。
     front_when_shown: bool,
+    /// 選單或下拉開著，見 [`Self::set_popup_open`]。
+    popup_open: bool,
     waiting_for_paint: Rc<Cell<bool>>,
 }
 
@@ -191,6 +193,7 @@ impl<C: FrameComponent> AppWindow<C> {
             serial,
             native: None,
             front_when_shown: false,
+            popup_open: false,
             waiting_for_paint: Rc::default(),
         };
         window.connect();
@@ -440,8 +443,11 @@ impl<C: FrameComponent> AppWindow<C> {
             WindowNotice::ActiveChanged(active) => {
                 self.component.chrome().set_active(*active);
                 if !active {
-                    // 切到別的視窗時收起提示（同 WPF）。
+                    // 切到別的視窗時收起提示與輸入框的右鍵選單（同 WPF）。
                     self.component.tips().invoke_dismiss();
+                    if self.component.edit_menu().get_open() {
+                        self.component.edit_menu().invoke_choose(ui::EditCommand::None);
+                    }
                 }
             }
             WindowNotice::PasswordFocused => {
@@ -454,15 +460,35 @@ impl<C: FrameComponent> AppWindow<C> {
         Ok(())
     }
 
-    fn sync_state(&self) {
-        self.component.chrome().set_maximized(self.state() == WindowState::Maximized);
+    /// 畫在視窗裡的選單或下拉開著：標題列與邊緣也當成內容，點它們只會關掉選單，不會拖動視窗
+    /// （WPF 的選單會抓住滑鼠，結果一樣）。
+    pub fn set_popup_open(&mut self, open: bool) {
+        if self.popup_open != open {
+            self.popup_open = open;
+            self.sync_frame();
+        }
     }
 
-    /// 最大化時沒有框線，標題列的範圍跟著上移。
-    pub fn set_frame(&self, frame: FrameSpec) {
-        if let Some(native) = &self.native {
-            native.frame.update(frame);
+    fn sync_state(&self) {
+        self.component.chrome().set_maximized(self.state() == WindowState::Maximized);
+        self.sync_frame();
+    }
+
+    fn sync_frame(&self) {
+        let Some(native) = &self.native else { return };
+        let mut frame = self.spec.frame.clone();
+        if self.popup_open {
+            frame.caption_height = 0.0;
+            frame.resize_border = 0.0;
+        } else if self.state() == WindowState::Maximized
+            && let Some(buttons) = &mut frame.caption_buttons
+        {
+            // 最大化時不畫框線，內容往左上角移一個框線的寬度。
+            let edge = std::mem::take(&mut buttons.top);
+            buttons.right -= edge;
+            frame.caption_height -= edge;
         }
+        native.frame.update(frame);
     }
 }
 

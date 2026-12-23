@@ -21,6 +21,8 @@ export global Look {
 
     // WPF 的選取色蓋在文字下面，不透明度是 TextBoxBase.SelectionOpacity 的預設值 0.4；文字顏色不變。
     out property <color> selection: #4FC3B666;
+    // 輸入框的選取色疊在字的上面，所以字也變色（Text 混 0.4 的 Accent）。
+    out property <color> selected-text: #B1E1DD;
 
     // ── 字型 ────────────────────────────────────────────────────────
     // Slint 只收一個名稱；中文改用微軟正黑體 UI、行高與基線照 WPF，都是 Rust 那邊設的（src/fonts.rs）。

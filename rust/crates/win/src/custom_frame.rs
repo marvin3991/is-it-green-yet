@@ -73,7 +73,22 @@ pub enum FramePart {
 }
 
 impl FramePart {
-    const fn hit_test(self) -> u32 {
+    /// 每一種，給測試換回來用。
+    #[cfg(any(test, feature = "test-desktop"))]
+    pub(crate) const ALL: [Self; 10] = [
+        Self::Client,
+        Self::Caption,
+        Self::Left,
+        Self::TopLeft,
+        Self::Top,
+        Self::TopRight,
+        Self::Right,
+        Self::BottomRight,
+        Self::Bottom,
+        Self::BottomLeft,
+    ];
+
+    pub(crate) const fn hit_test(self) -> u32 {
         match self {
             Self::Client => HTCLIENT,
             Self::Caption => HTCAPTION,
