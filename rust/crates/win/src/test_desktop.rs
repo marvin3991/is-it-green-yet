@@ -15,7 +15,9 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VIRTUAL_KEY, VK_ESCAPE, VK_RETURN};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+    IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_DELETE, VK_DOWN, VK_ESCAPE, VK_INSERT, VK_PRIOR, VK_RETURN,
+};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE,
@@ -299,24 +301,32 @@ pub fn post_close(window: WindowHandle) {
 
 /// 按一下 Esc。
 pub fn press_escape(window: WindowHandle) {
-    press_key(window, VK_ESCAPE, 0x01);
+    press_key(window, VK_ESCAPE);
 }
 
 pub fn press_enter(window: WindowHandle) {
-    press_key(window, VK_RETURN, 0x1C);
+    press_key(window, VK_RETURN);
 }
 
-/// 掃描碼是美式鍵盤的。
-fn press_key(window: WindowHandle, key: VIRTUAL_KEY, scan_code: isize) {
-    /// 訊息裡的掃描碼在位元 16 到 23；後面是「放開」的兩個位元。
-    const SCAN_CODE_SHIFT: u32 = 16;
+/// 按一下這個鍵（`VK_…`；數字與字母是大寫的 ASCII）。
+pub fn press_key(window: WindowHandle, key: u16) {
+    /// 掃描碼在訊息的位元 16 到 23；位元 24 是「延伸鍵」（方向鍵等，不是數字鍵盤上的那一個）；「放開」是最上面兩個位元。
+    const SCAN_CODE_AT: u32 = 16;
+    const EXTENDED: isize = 1 << 24;
     const RELEASED: isize = 0xC000_0000;
-    let scan_code = scan_code << SCAN_CODE_SHIFT;
+    // SAFETY: 沒有前提。
+    let scan_code = unsafe { MapVirtualKeyW(u32::from(key), MAPVK_VK_TO_VSC) };
+    let details = (scan_code as isize) << SCAN_CODE_AT | if is_extended(key) { EXTENDED } else { 0 } | 1;
     // SAFETY: 同上。
     unsafe {
-        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(key), scan_code | 1);
-        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(key), RELEASED | scan_code | 1);
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(key), details);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(key), RELEASED | details);
     }
+}
+
+/// 鍵盤上另外有一組的導覽鍵：Page Up、Page Down、End、Home、四個方向鍵，以及 Insert、Delete。
+fn is_extended(key: u16) -> bool {
+    matches!(key, VK_PRIOR..=VK_DOWN | VK_INSERT | VK_DELETE)
 }
 
 /// 滑鼠移到這裡、按一下左鍵；座標是視窗裡的實際像素。

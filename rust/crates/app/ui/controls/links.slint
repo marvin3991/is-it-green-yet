@@ -10,6 +10,8 @@ export component Link {
     in property <string> tip;
     // 清單列裡的連結不用 Tab 走到。
     in property <bool> focusable: true;
+    // 清單列裡的連結（Style.Hyperlink.Repo、Inline）的 FocusVisualStyle 是空的，有焦點也不畫框。
+    in property <bool> focus-ring: true;
     out property <bool> hover: press.hover;
     out property <bool> has-focus: press.has-focus;
     callback clicked();
@@ -55,7 +57,7 @@ export component Link {
         background: root.color;
     }
     // Style.FocusVisual.Link：左右各往外 4，框線不壓在字上。
-    if press.focus-visible: Rectangle {
+    if press.focus-visible && root.focus-ring: Rectangle {
         x: -4px;
         width: parent.width + 8px;
         border-width: Look.focus-width;

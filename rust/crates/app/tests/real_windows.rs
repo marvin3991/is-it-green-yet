@@ -31,6 +31,8 @@ use support::script::{Outcome, Script, bounds, center, handle};
 use support::{stage, world};
 
 const RUNS: usize = 60;
+/// VK_DOWN。
+const DOWN: u16 = 0x28;
 
 fn main_handle(app: &App) -> Option<WindowHandle> {
     app.ui.main.as_ref()?.window.as_ref()?.window.handle()
@@ -72,9 +74,9 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
         )
         .step(
             "巢狀的訊息迴圈裡，事件照樣處理",
-            |runtime| selected(runtime) == Some(0),
+            // 這個計時器也會在巢狀的迴圈裡響，所以等 `REENTERED`：在返回之前就處理好才會設。
+            |runtime| REENTERED.get() && selected(runtime) == Some(0),
             |runtime| {
-                assert!(REENTERED.get(), "要在返回之前就處理好");
                 window_control::set_show_state(handle(runtime, main_handle).unwrap(), ShowState::Minimized);
             },
         )
@@ -130,8 +132,18 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             |runtime| {
                 let main = handle(runtime, main_handle).unwrap();
                 assert!(is_enabled(main) && window_control::is_active(main));
-                iigy_win::test_desktop::post_close(main);
+                iigy_win::test_desktop::press_key(main, DOWN);
             },
+        )
+        .step(
+            "鍵盤焦點還在清單：方向鍵選下一列",
+            |runtime| selected(runtime) == Some(1),
+            |runtime| scroll_to(runtime, SCROLLED),
+        )
+        .step(
+            "捲到下面，建立了那裡的列",
+            |runtime| scrolled(runtime) == Some((SCROLLED, true)),
+            |runtime| iigy_win::test_desktop::post_close(handle(runtime, main_handle).unwrap()),
         )
         .step(
             "關掉主視窗是收到系統匣：視窗整個丟掉，程式還在",
@@ -146,15 +158,28 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                 }
             },
         )
-        .step("點系統匣圖示又打開，內容還在", move |runtime| shown(runtime) && rows(runtime) == RUNS, {
+        .step(
+            "點系統匣圖示又打開，內容、捲動的位置與選取都還在",
+            move |runtime| shown(runtime) && rows(runtime) == RUNS,
+            {
+                move |runtime| {
+                    assert_ne!(handle(runtime, main_handle), compare.get());
+                    assert_eq!(bounds(handle(runtime, main_handle).unwrap()).width(), 1000);
+                    assert_eq!((scrolled(runtime), selected(runtime)), (Some((SCROLLED, true)), Some(1)));
+                    iigy_win::test_desktop::press_key(handle(runtime, main_handle).unwrap(), DOWN);
+                }
+            },
+        )
+        .step("鍵盤焦點也還在，並捲回選取的列", |runtime| selected(runtime) == Some(2), {
             move |runtime| {
-                assert_ne!(handle(runtime, main_handle), compare.get());
-                assert_eq!(bounds(handle(runtime, main_handle).unwrap()).width(), 1000);
+                // 先捲回第 1 列，第 2 列就看得見了。
+                assert_eq!(scrolled(runtime), Some((65.0, true)));
+                scroll_to(runtime, 0.0);
                 // 畫面的 callback 裡 panic：winit 遇到會結束訊息迴圈，而且同一個行程不能再開一個。
                 runtime
                     .with_app(|app| {
                         let window = app.ui.main.as_ref().unwrap().window.as_ref().unwrap();
-                        ui::RunListData::get(window.window.ui()).on_row_clicked(|_| panic!("測試用的錯誤"));
+                        ui::RunListData::get(window.window.ui()).on_pressed(|_| panic!("測試用的錯誤"));
                     })
                     .expect("still running");
                 click_row(handle(runtime, main_handle).unwrap(), 0);
@@ -223,7 +248,7 @@ fn is_cloaked(window: WindowHandle) -> bool {
 fn rows(runtime: &Runtime) -> usize {
     let count = runtime.with_app(|app| {
         let window = app.ui.main.as_ref()?.window.as_ref()?;
-        Some(ui::RunListData::get(window.window.ui()).get_rows().row_count())
+        usize::try_from(ui::RunListData::get(window.window.ui()).get_row_count()).ok()
     });
     count.flatten().unwrap_or(0)
 }
@@ -233,6 +258,30 @@ fn click_row(window: WindowHandle, row: i32) {
     let scale = display::window_scale(window);
     let y = f64::from(46 + 65 * row + 32) * scale;
     iigy_win::test_desktop::post_click(window, (300.0 * scale) as i32, y as i32);
+}
+
+/// 捲到第 10 列。
+const SCROLLED: f32 = 650.0;
+
+fn scroll_to(runtime: &Runtime, offset: f32) {
+    let scroll = |app: &mut App| {
+        let window = app.ui.main.as_ref()?.window.as_ref()?;
+        ui::RunListData::get(window.window.ui()).set_offset(offset);
+        Some(())
+    };
+    runtime.with_app(scroll).flatten().expect("an open window");
+}
+
+/// 清單捲到哪裡，以及那裡的列建立了沒有。
+fn scrolled(runtime: &Runtime) -> Option<(f32, bool)> {
+    let scrolled = |app: &mut App| {
+        let window = app.ui.main.as_ref()?.window.as_ref()?;
+        let list = ui::RunListData::get(window.window.ui());
+        let offset = list.get_offset();
+        let built = list.get_rows().iter().any(|row| (row.top..row.top + row.height).contains(&offset));
+        Some((offset, built))
+    };
+    runtime.with_app(scrolled).flatten()
 }
 
 /// 選取的是第幾列。
@@ -265,7 +314,8 @@ thread_local! {
 /// 像真的 Shell 一樣，在返回之前處理訊息：這時排進來的事件要當場處理，不是等它返回。
 fn open_folder_with_nested_loop() {
     let runtime = RUNTIME.with_borrow(Weak::upgrade).expect("running");
-    runtime.send(Event::RunList(RunListEvent::Clicked { row: 0 }));
+    let first = runtime.with_app(|app| app.ui.main.as_ref()?.window.as_ref()?.list.run_at(0)).flatten().expect("a row");
+    runtime.send(Event::RunList(RunListEvent::RowChosen { run_id: first, takes_focus: false }));
     for _ in 0..100 {
         while pump_one() {}
         if selected(&runtime) == Some(0) {
