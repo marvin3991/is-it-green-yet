@@ -1,5 +1,5 @@
 //! 輪詢目標（`monitor_engine/targets.rs`）的補充測試，C# 版沒有對應的測試方法：故意放進移植錯誤時，翻譯過來的測試沒有抓到的地方。
-//! 期望值照 C# 的原始碼（MonitorEngine.Targets.cs）。repo 分類與排程的在 repos.rs。
+//! 期望值照 C# 的原始碼（MonitorEngine.Targets.cs），同樣的情境也在 C# 版的引擎上跑過，結果相同。repo 分類與排程的在 repos.rs。
 
 use std::sync::Arc;
 

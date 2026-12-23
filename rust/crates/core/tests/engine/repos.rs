@@ -1,5 +1,5 @@
 //! repo 的分類與排程（`monitor_engine/repos.rs`）的補充測試，C# 版沒有對應的測試方法：故意放進移植錯誤時，翻譯過來的測試沒有抓到的地方。
-//! 期望值照 C# 的原始碼（MonitorEngine.Repos.cs）。
+//! 期望值照 C# 的原始碼（MonitorEngine.Repos.cs），同樣的情境也在 C# 版的引擎上跑過，結果相同。
 
 use iigy_core::discovery::SkipReason;
 use iigy_core::engine::EngineCommand;
@@ -19,7 +19,7 @@ use super::targets::{
 };
 use super::write_support;
 
-/// 沒有 workflow、或 workflow 都已停用之後才啟用的情境用的完成時間。
+/// 失敗在程式啟動之後多久完成：晚於啟動，早於接著的使用者操作。
 const AFTER_START: TimeSpan = TimeSpan::from_mins(5);
 
 /// 第二筆 [`stuck_feature_run`]；同一個鍵的兩筆失敗。
