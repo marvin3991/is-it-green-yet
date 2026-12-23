@@ -181,6 +181,19 @@ async fn 換成沒有scope_header的token後不再停用寫入() {
     assert_eq!(failed_actions(&h), allowed(1));
 }
 
+/// 離線的那幾個請求沒有回應，不會把之前讀到的 scope 換成「不確定」：仍是缺少權限，不是離線。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 連線失敗不改變scope的判讀() {
+    let h = create(|h| h.github.set_oauth_scopes(FAKE_TOKEN, SCOPES_WITHOUT_REPO));
+    h.drain().await;
+    h.github.set_network_down(true);
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+
+    assert!(h.last().offline);
+    assert_all_blocked(failed_actions(&h), ActionBlock::MissingPermission);
+}
+
 // ── push（第二階段 spec §4.1）─────────────────────────────────────
 
 #[tokio::test]
@@ -260,6 +273,12 @@ async fn 檢查連線發現是別的帳號時舊帳號的push不算() {
     h.step().await;
 
     assert_eq!(failed_actions(&h).rerun_all, ActionBlock::None);
+
+    // 之後的清單有新內容（不是 304）：這時才有 bob 自己的 push，記在 bob 的表上。
+    h.main.set_pushed_at(start());
+    h.advance(tuning::REPO_LIST_REFRESH).await;
+    assert!(!h.cache.get_repo_permissions(BOB_ID).unwrap()[&fake_data::REPO_ID]);
+    assert_eq!(failed_actions(&h).rerun_all, ActionBlock::MissingPermission);
 }
 
 #[tokio::test]
@@ -284,6 +303,18 @@ async fn 移除的repo重新出現時不沿用舊的push() {
 }
 
 // ── 其他共通條件（第二階段 spec §5.4、§7.2）──────────────────────
+
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 未登入時所有寫入停用() {
+    let h = create(|_| {});
+    h.drain().await;
+
+    h.tokens.returns_none();
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+
+    assert_all_blocked(failed_actions(&h), ActionBlock::NotLoggedIn);
+}
 
 #[tokio::test]
 async fn 離線時所有寫入停用() {
