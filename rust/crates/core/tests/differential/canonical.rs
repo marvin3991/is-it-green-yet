@@ -252,11 +252,8 @@ impl Canonical {
 /// 執行中的預估，每個步驟結束時寫一次。
 pub fn eta(snapshot: &MonitorSnapshot) -> Vec<String> {
     let items = by_id(&snapshot.eta, "eta", |eta| {
-        let progress = eta.progress.map(|progress| {
-            // C# 的 "0.############"：最多 12 位小數，不留結尾的 0。
-            let text = format!("{progress:.12}");
-            text.trim_end_matches('0').trim_end_matches('.').to_owned()
-        });
+        // 浮點數寫成 IEEE 754 的位元：兩邊轉成十進位時捨入的方法不同，位元才比得準。
+        let progress = eta.progress.map(|progress| format!("{:016x}", progress.to_bits()));
         format!(
             "{} left={} over={} at={}",
             span(Some(eta.elapsed)),

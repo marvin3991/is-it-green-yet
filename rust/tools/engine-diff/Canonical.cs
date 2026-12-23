@@ -104,7 +104,7 @@ internal sealed class Canonical(DateTimeOffset start)
 
     /// <summary>執行中的預估，每個步驟結束時寫一次。</summary>
     public static IEnumerable<string> Eta(MonitorSnapshot snapshot) => ById(snapshot.Eta, "eta", eta =>
-            $"{Span(eta.Elapsed)} left={Span(eta.Remaining)} over={Span(eta.Overrun)} at={eta.Progress?.ToString("0.############", CultureInfo.InvariantCulture) ?? NoValue}")
+            $"{Span(eta.Elapsed)} left={Span(eta.Remaining)} over={Span(eta.Overrun)} at={(eta.Progress is { } progress ? Bits(progress) : NoValue)}")
         .Select(item => item.Key + " " + item.Value);
 
     private string Row(RunInfo run, RepoInfo repo, RunState state, string workflow, bool tracked) => string.Join(
@@ -229,6 +229,9 @@ internal sealed class Canonical(DateTimeOffset start)
 
         return "n" + Text(_notices.IndexOf(id) + 1);
     }
+
+    /// <summary>浮點數寫成 IEEE 754 的位元：兩邊轉成十進位時捨入的方法不同，位元才比得準。</summary>
+    private static string Bits(double value) => BitConverter.DoubleToInt64Bits(value).ToString("x16", CultureInfo.InvariantCulture);
 
     private static string Name<T>(T? value)
         where T : struct, Enum => value?.ToString() ?? NoValue;
