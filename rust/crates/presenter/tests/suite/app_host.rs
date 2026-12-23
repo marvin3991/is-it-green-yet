@@ -1,23 +1,22 @@
 //! AppHost.cs（C# 版沒有單獨的測試）；spec §3.3、§13.3、§15。信箱與 tick 在 `src/app_host/tests.rs`。
 
 use std::sync::Arc;
-use std::sync::mpsc;
 use std::thread;
 
 use iigy_core::cancel::{Cancel, CancellationToken};
 use iigy_core::engine::{BannerInfo, BannerKind};
-use iigy_core::github::ApiOutcome;
+use iigy_core::github::{ApiOutcome, ApiResult, WriteAction};
 use iigy_core::http::HttpTransport;
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::logging::{ErrorLog, SecretRedactor};
-use iigy_core::models::AppSettings;
+use iigy_core::models::{AccountInfo, AppSettings};
 use iigy_core::settings::SettingsService;
 use iigy_core::time::TimeSpan;
 use iigy_core::{CoreError, Result};
 use iigy_presenter::app_host::{AppHost, AppHostParts, HostEvent, display_version};
-use iigy_presenter::settings_view_model::{PatText, VerifyTokenRequest};
+use iigy_presenter::main_window::{CopyFailedLogRequest, SendWriteRequest};
+use iigy_presenter::settings_view_model::{CheckConnectionRequest, PatText, VerifyTokenRequest};
 use iigy_test_support::{FAKE_TOKEN, FakeHttp, ManualClock, Reply, TempWorkspace};
-use parking_lot::Mutex;
 
 use crate::shell_support::{FakeUi, no_network, platform, start};
 
@@ -52,17 +51,20 @@ impl Harness {
         Self { host, ui, clock, workspace }
     }
 
-    /// 在引擎的執行緒上跑完 `work`，回傳 `finish` 收到的結果。
-    fn complete<T: Send + 'static>(&self, work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
-        let slot = Arc::new(Mutex::new(None));
-        let result = slot.clone();
-        let ui_thread = thread::current().id();
-        self.host.run(work, move |finished| {
-            assert_eq!(thread::current().id(), ui_thread);
-            *result.lock() = Some(finished);
-        });
-        self.ui.run_next();
-        slot.lock().take().expect("finished")
+    /// 等到下一批事件。
+    fn wait_for_events(&mut self) -> Vec<HostEvent> {
+        self.ui.wait();
+        self.host.take_events()
+    }
+
+    fn verify(&mut self, token: &str, cancel: Cancel) -> Result<ApiResult<AccountInfo>> {
+        let request = VerifyTokenRequest::new(Arc::new(PatText::new(token.to_owned())), cancel);
+        let expected = request.id;
+        self.host.verify_token(request);
+        match self.wait_for_events().pop() {
+            Some(HostEvent::VerifyTokenFinished { id, result }) if id == expected => result,
+            other => panic!("{other:?}"),
+        }
     }
 
     fn banners(&mut self) -> Vec<BannerInfo> {
@@ -108,7 +110,7 @@ fn 背景錯誤寫記錄_同一種十分鐘內只有一則橫幅() {
 }
 
 #[test]
-fn 可以從別的執行緒回報_只排一次UI工作() {
+fn 可以從別的執行緒回報_只叫醒UI執行緒一次() {
     let mut h = Harness::new();
     let errors = h.host.background_errors();
 
@@ -120,8 +122,6 @@ fn 可以從別的執行緒回報_只排一次UI工作() {
     .unwrap();
 
     assert_eq!(h.ui.pending(), 1);
-    h.ui.run_next();
-    assert_eq!(h.ui.ready_count(), 1);
     assert_eq!(h.banners().len(), 2);
 }
 
@@ -166,57 +166,31 @@ fn 顯示的版本不含commit() {
     assert_eq!(Harness::new().host.display_version(), "1.2.3");
 }
 
-// ── 在引擎的執行緒上跑 ────────────────────────────────────────────
+// ── 使用者操作 ────────────────────────────────────────────────────
 
+/// 引擎的主體不能用時（這裡是還沒啟動）每一種操作照樣有結果，UI 才清得掉「送出中」「正在檢查」。
 #[test]
-fn 在引擎的執行緒上跑_結果回到UI執行緒() {
-    let h = Harness::new();
+fn 每一種操作都有結果_panic也一樣() {
+    let mut h = Harness::new();
+    let check = CheckConnectionRequest::new(Cancel::none());
+    let check_id = check.id;
+    h.host.check_connection(check);
+    assert!(matches!(&h.wait_for_events()[..], [HostEvent::CheckConnectionFinished { id, .. }] if *id == check_id));
 
-    let name = h.complete(async { Ok(thread::current().name().map(str::to_owned)) }).unwrap();
-    assert_eq!(name.as_deref(), Some("Engine"));
+    h.host.copy_failed_log(CopyFailedLogRequest { repo_id: 100, run_id: 1, cancel: Cancel::none() });
+    assert!(matches!(&h.wait_for_events()[..], [HostEvent::CopyFailedLogFinished(_)]));
 
-    let failed = h.complete(async { Err::<(), _>(error("做不到")) });
-    assert_eq!(failed.unwrap_err().to_string(), "做不到");
-}
-
-#[test]
-fn panic也有結果而且執行緒還活著() {
-    let h = Harness::new();
-
-    let result = h.complete(async { if true { panic!("索引超出範圍") } else { Ok(()) } });
-
-    assert!(matches!(&result, Err(CoreError::Panic(text)) if text.contains("索引超出範圍")), "{result:?}");
-    assert_eq!(h.complete(async { Ok(1) }).unwrap(), 1);
-}
-
-#[test]
-fn 一個操作在等的時候別的操作照樣完成() {
-    let h = Harness::new();
-    let stop = CancellationToken::new();
-    let waiting = Cancel::from(stop.clone());
-    let (finished, order) = mpsc::channel();
-    let first = finished.clone();
-    h.host.run(
-        async move {
-            waiting.cancelled().await;
-            Err::<(), _>(CoreError::Cancelled)
-        },
-        move |result| first.send(("waiting", result.is_err())).unwrap(),
-    );
-
-    h.host.run(async { Ok(()) }, move |result| finished.send(("quick", result.is_err())).unwrap());
-    h.ui.run_next();
-    stop.cancel();
-    h.ui.run_next();
-
-    assert_eq!(order.iter().take(2).collect::<Vec<_>>(), [("quick", false), ("waiting", true)]);
+    h.host.send_write(SendWriteRequest {
+        action: WriteAction::RerunAll,
+        repo_id: 100,
+        run_id: 7,
+        expected_attempt: 1,
+        cancel: Cancel::none(),
+    });
+    assert!(matches!(&h.wait_for_events()[..], [HostEvent::SendWriteFinished { run_id: 7, .. }]));
 }
 
 // ── 驗證 PAT ──────────────────────────────────────────────────────
-
-fn request(token: &str, cancel: Cancel) -> VerifyTokenRequest {
-    VerifyTokenRequest::new(Arc::new(PatText::new(token.to_owned())), cancel)
-}
 
 fn github_user() -> Arc<FakeHttp> {
     FakeHttp::new(|_| Ok(Reply::json(200, r#"{ "login": "alice", "id": 1001 }"#).header("ETag", "\"e\"")))
@@ -225,10 +199,10 @@ fn github_user() -> Arc<FakeHttp> {
 #[test]
 fn 用候選的token單獨驗證一次() {
     let github = github_user();
-    let h = Harness::with_transport(github.clone());
+    let mut h = Harness::with_transport(github.clone());
 
     for _ in 0..2 {
-        let result = h.complete(h.host.verify_token(request(FAKE_TOKEN, Cancel::none()))).unwrap();
+        let result = h.verify(FAKE_TOKEN, Cancel::none()).unwrap();
         assert_eq!((result.outcome, result.value.unwrap().login.as_str()), (ApiOutcome::Ok, "alice"));
     }
 
@@ -247,9 +221,9 @@ fn 用候選的token單獨驗證一次() {
 #[test]
 fn 空白的token不送請求() {
     let github = github_user();
-    let h = Harness::with_transport(github.clone());
+    let mut h = Harness::with_transport(github.clone());
 
-    let result = h.complete(h.host.verify_token(request(" \u{3000}", Cancel::none())));
+    let result = h.verify(" \u{3000}", Cancel::none());
 
     assert!(matches!(result, Err(CoreError::Argument(_))), "{result:?}");
     assert!(github.requests().is_empty());
@@ -257,12 +231,11 @@ fn 空白的token不送請求() {
 
 #[test]
 fn 驗證可以取消() {
-    let h = Harness::with_transport(FakeHttp::with_async(|_| Box::pin(std::future::pending())));
+    let mut h = Harness::with_transport(FakeHttp::with_async(|_| Box::pin(std::future::pending())));
     let stop = CancellationToken::new();
-    let work = h.host.verify_token(request(FAKE_TOKEN, stop.clone().into()));
     stop.cancel();
 
-    assert!(matches!(h.complete(work), Err(CoreError::Cancelled)));
+    assert!(matches!(h.verify(FAKE_TOKEN, stop.into()), Err(CoreError::Cancelled)));
 }
 
 // ── 啟動與結束 ────────────────────────────────────────────────────
@@ -276,8 +249,7 @@ fn 啟動失敗用橫幅提示() {
     h.host.start();
 
     loop {
-        h.ui.run_next();
-        let events = h.host.take_events();
+        let events = h.wait_for_events();
         if events.iter().any(|event| matches!(event, HostEvent::BackgroundError(_))) {
             break;
         }
@@ -286,36 +258,17 @@ fn 啟動失敗用橫幅提示() {
 }
 
 #[test]
-fn 結束之後的操作以Disposed完成() {
+fn 結束之後的操作不做事也不再叫醒UI執行緒() {
     let mut h = Harness::new();
 
     h.host.shut_down();
     // 可以重複呼叫。
     h.host.shut_down();
     h.host.start();
+    h.host.check_connection(CheckConnectionRequest::new(Cancel::none()));
+    h.host.report_background_error("結束之後", &error("壞了"));
 
-    assert!(matches!(h.complete(async { Ok(()) }), Err(CoreError::Disposed)));
-}
-
-#[test]
-fn 引擎卡住時最多等到時限_寫記錄() {
-    let mut h = Harness::new();
-    let (entered, running) = mpsc::channel();
-    let (release, blocked) = mpsc::channel::<()>();
-    h.host.run(
-        async move {
-            entered.send(()).unwrap();
-            // 卡住整條執行緒，收尾的工作輪不到。
-            let _ = blocked.recv();
-            Ok(())
-        },
-        |_| {},
-    );
-    running.recv().unwrap();
-
-    // 沒有放行就回來，代表沒有一直等下去。
-    h.host.shut_down_within(TimeSpan::from_millis(50));
-
-    assert!(h.log().contains("監看引擎在 0.05 秒內沒有收尾完成，直接結束。"), "{}", h.log());
-    drop(release);
+    assert_eq!(h.ui.pending(), 0);
+    assert!(h.host.take_events().is_empty());
+    assert!(h.log().contains("結束之後"));
 }

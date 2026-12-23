@@ -59,8 +59,8 @@ impl ProcessRunner for Unused {
 /// 沒有啟動監看的 [`AppHost`]，UI 執行緒的佇列由測試自己跑。
 struct Fixture {
     host: AppHost,
-    queue: Arc<Mutex<Vec<UiTask>>>,
-    ready: Arc<AtomicUsize>,
+    /// UI 執行緒被叫了幾次。
+    wakes: Arc<AtomicUsize>,
     workspace: TempWorkspace,
 }
 
@@ -69,8 +69,7 @@ impl Fixture {
         let workspace = TempWorkspace::new();
         let time: Arc<dyn TimeProvider> = ManualClock::new(now());
         let redactor = Arc::new(SecretRedactor::new());
-        let queue: Arc<Mutex<Vec<UiTask>>> = Arc::default();
-        let ready = Arc::new(AtomicUsize::new(0));
+        let wakes = Arc::new(AtomicUsize::new(0));
         let parts = AppHostParts {
             paths: workspace.paths().clone(),
             settings_store: SettingsService::new(
@@ -92,28 +91,44 @@ impl Fixture {
             startup_entry: Arc::new(Unused),
             time,
             app_version: "0.0.0-test".to_owned(),
-            post_to_ui: {
-                let queue = queue.clone();
-                Arc::new(move |task| queue.lock().push(task))
-            },
-            events_ready: {
-                let ready = ready.clone();
+            wake_ui: {
+                let wakes = wakes.clone();
                 Arc::new(move || {
-                    ready.fetch_add(1, Ordering::Relaxed);
+                    wakes.fetch_add(1, Ordering::Release);
                 })
             },
         };
-        Self { host: AppHost::new(parts, platform).unwrap(), queue, ready, workspace }
+        Self { host: AppHost::new(parts, platform).unwrap(), wakes, workspace }
     }
 
-    /// 跑完 UI 佇列，回傳 `events_ready` 被呼叫了幾次。
-    fn run_ui(&self) -> usize {
-        let tasks = std::mem::take(&mut *self.queue.lock());
-        let before = self.ready.load(Ordering::Relaxed);
-        for task in tasks {
-            task();
+    /// 上次問過之後被叫了幾次。
+    fn take_wakes(&self) -> usize {
+        self.wakes.swap(0, Ordering::AcqRel)
+    }
+
+    /// 在引擎的執行緒上跑完 `work`，結果同 [`Self::wait_for_result`]。
+    fn complete(&mut self, work: impl Future<Output = Result<()>> + Send + 'static) -> String {
+        self.start(work);
+        self.wait_for_result()
+    }
+
+    fn start(&self, work: impl Future<Output = Result<()>> + Send + 'static) {
+        self.host.run(work, |result| HostEvent::CopyFailedLogFinished(result.map(|()| copied())));
+    }
+
+    /// 等到下一個操作的結果送來：錯誤的訊息，成功時是空字串。
+    fn wait_for_result(&mut self) -> String {
+        let deadline = std::time::Instant::now() + LONG.to_duration();
+        while self.take_wakes() == 0 {
+            assert!(std::time::Instant::now() < deadline, "沒有結果");
+            thread::yield_now();
         }
-        self.ready.load(Ordering::Relaxed) - before
+        match self.host.take_events().pop() {
+            Some(HostEvent::CopyFailedLogFinished(result)) => {
+                result.map_or_else(|error| error.to_string(), |_| String::new())
+            }
+            other => panic!("{other:?}"),
+        }
     }
 
     fn publish(&self, sequence: i64) {
@@ -161,6 +176,21 @@ fn snapshot(sequence: i64) -> Arc<MonitorSnapshot> {
     })
 }
 
+fn copied() -> CopyLogResult {
+    CopyLogResult { success: true, text: None, message: String::new() }
+}
+
+/// 事件寫成短的文字：`snapshot 序號`、`toast 標題`，其他是種類。
+fn names(events: Vec<HostEvent>) -> Vec<String> {
+    let name = |event| match event {
+        HostEvent::Snapshot(snapshot) => format!("snapshot {}", snapshot.sequence),
+        HostEvent::Toast(content) => format!("toast {}", content.title),
+        HostEvent::BackgroundError(_) => "background error".to_owned(),
+        other => panic!("{other:?}"),
+    };
+    events.into_iter().map(name).collect()
+}
+
 fn toast(title: &str) -> ToastContent {
     ToastContent {
         title: title.to_owned(),
@@ -173,20 +203,20 @@ fn toast(title: &str) -> ToastContent {
 }
 
 #[test]
-fn 連續好幾份快照只排一次而且只留最新的() {
+fn 連續好幾份快照只叫醒一次而且只留最新的() {
     let mut f = Fixture::new();
 
     f.publish(1);
     f.publish(2);
     f.publish(3);
-    assert_eq!(f.run_ui(), 1);
-    assert_eq!(f.host.take_events(), [HostEvent::Snapshot(snapshot(3))]);
-    assert_eq!(f.host.take_events(), []);
+    assert_eq!(f.take_wakes(), 1);
+    assert_eq!(names(f.host.take_events()), ["snapshot 3"]);
+    assert!(f.host.take_events().is_empty());
 
-    // 處理過之後再來的會再排一次。
+    // 處理過之後再來的會再叫一次。
     f.publish(4);
-    assert_eq!(f.run_ui(), 1);
-    assert_eq!(f.host.take_events(), [HostEvent::Snapshot(snapshot(4))]);
+    assert_eq!(f.take_wakes(), 1);
+    assert_eq!(names(f.host.take_events()), ["snapshot 4"]);
 }
 
 #[test]
@@ -197,11 +227,8 @@ fn 提示照順序_快照排在最後() {
     f.publish(1);
     f.host.shared.deliver(Mail::Event(HostEvent::Toast(toast("第二則"))));
 
-    assert_eq!(f.run_ui(), 1);
-    assert_eq!(
-        f.host.take_events(),
-        [HostEvent::Toast(toast("第一則")), HostEvent::Toast(toast("第二則")), HostEvent::Snapshot(snapshot(1))]
-    );
+    assert_eq!(f.take_wakes(), 1);
+    assert_eq!(names(f.host.take_events()), ["toast 第一則", "toast 第二則", "snapshot 1"]);
 }
 
 #[test]
@@ -211,8 +238,8 @@ fn 檢查新版本的紀錄寫進設定並存檔() {
 
     f.host.shared.deliver(Mail::UpdateCheck(record));
 
-    assert_eq!(f.run_ui(), 1);
-    assert_eq!(f.host.take_events(), []);
+    assert_eq!(f.take_wakes(), 1);
+    assert!(f.host.take_events().is_empty());
     assert_eq!(f.host.settings().last_update_check_utc, Some(now()));
     let saved = std::fs::read_to_string(f.workspace.paths().settings_path()).unwrap();
     assert!(saved.contains("9.9.9"), "{saved}");
@@ -229,7 +256,7 @@ fn 檢查新版本的紀錄存不了_只寫記錄而且留在記憶體() {
 
     f.host.shared.deliver(Mail::UpdateCheck(record));
 
-    assert_eq!(f.host.take_events(), [], "不跳橫幅");
+    assert!(f.host.take_events().is_empty(), "不跳橫幅");
     assert_eq!(f.host.settings().last_update_check_utc, Some(now()));
     assert!(f.log().contains("儲存檢查新版本紀錄失敗"), "{}", f.log());
 }
@@ -243,12 +270,61 @@ fn 開始收尾之後不再收事件() {
     f.publish(2);
     f.host.shared.deliver(Mail::Event(HostEvent::ActivationRequested));
 
-    // 停止之前已經排進去的那一次還是會來，但沒有東西可以拿。
-    assert_eq!(f.run_ui(), 1);
-    assert_eq!(f.host.take_events(), []);
+    // 停止之前已經叫過一次，但沒有東西可以拿。
+    assert_eq!(f.take_wakes(), 1);
+    assert!(f.host.take_events().is_empty());
     // 拿過之後也不會再開始收。
     f.publish(3);
-    assert_eq!(f.run_ui(), 0);
+    assert_eq!(f.take_wakes(), 0);
+}
+
+// ── 在引擎的執行緒上跑 ────────────────────────────────────────────
+
+#[test]
+fn 在引擎的執行緒上跑_錯誤與panic都送回來而且執行緒還活著() {
+    let mut f = Fixture::new();
+
+    let on = f.complete(async { Err(CoreError::Data(thread::current().name().unwrap_or_default().to_owned())) });
+    assert_eq!(on, ENGINE_THREAD_NAME);
+    let panicked = f.complete(async { if true { panic!("索引超出範圍") } else { Ok(()) } });
+    assert!(panicked.contains("索引超出範圍"), "{panicked}");
+    assert_eq!(f.complete(async { Ok(()) }), "");
+}
+
+#[test]
+fn 一個操作在等的時候別的操作照樣完成() {
+    let mut f = Fixture::new();
+    let stop = CancellationToken::new();
+    let waiting = Cancel::from(stop.clone());
+    f.start(async move {
+        waiting.cancelled().await;
+        Err(CoreError::Cancelled)
+    });
+
+    assert_eq!(f.complete(async { Ok(()) }), "");
+
+    stop.cancel();
+    assert_eq!(f.wait_for_result(), CoreError::Cancelled.to_string());
+}
+
+#[test]
+fn 引擎卡住時最多等到時限_寫記錄() {
+    let mut f = Fixture::new();
+    let (entered, running) = mpsc::channel();
+    let (release, blocked) = mpsc::channel::<()>();
+    f.start(async move {
+        entered.send(()).unwrap();
+        // 卡住整條執行緒，收尾的工作輪不到。
+        let _ = blocked.recv();
+        Ok(())
+    });
+    running.recv().unwrap();
+
+    // 沒有放行就回來，代表沒有一直等下去。
+    f.host.shut_down_within(TimeSpan::from_millis(50));
+
+    assert!(f.log().contains("監看引擎在 0.05 秒內沒有收尾完成，直接結束。"), "{}", f.log());
+    drop(release);
 }
 
 #[tokio::test]

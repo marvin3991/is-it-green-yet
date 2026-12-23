@@ -19,7 +19,6 @@ use iigy_presenter::app_host::{AppHost, AppHostParts, AppHostPlatform, HostEvent
 use iigy_presenter::settings_view_model::CheckConnectionRequest;
 use iigy_test_support::engine_harness::{RELEASE_PATH, RUNS_PATH};
 use iigy_test_support::{FAKE_TOKEN, FakeGitHub, ManualClock, TempWorkspace, fake_data};
-use parking_lot::Mutex;
 
 use crate::shell_support::{FakeUi, platform, start};
 
@@ -79,7 +78,7 @@ impl World {
     /// 跑 UI 佇列，直到收到的事件符合 `found`。
     fn wait_for<T>(&mut self, mut found: impl FnMut(&AppHost, &HostEvent) -> Option<T>) -> T {
         loop {
-            self.ui.run_next();
+            self.ui.wait();
             for event in self.host.take_events() {
                 if let Some(value) = found(&self.host, &event) {
                     return value;
@@ -93,20 +92,6 @@ impl World {
             HostEvent::Snapshot(snapshot) if wanted(snapshot) => Some(snapshot.clone()),
             _ => None,
         })
-    }
-
-    /// 在引擎的執行緒上跑完 `work`；期間的其他事件照樣處理掉。
-    fn complete<T: Send + 'static>(&mut self, work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
-        let slot = Arc::new(Mutex::new(None));
-        let result = slot.clone();
-        self.host.run(work, move |finished| *result.lock() = Some(finished));
-        loop {
-            self.ui.run_next();
-            self.host.take_events();
-            if let Some(finished) = slot.lock().take() {
-                return finished;
-            }
-        }
     }
 
     fn log(&self) -> String {
@@ -161,7 +146,11 @@ fn 檢查連線的結果回到UI執行緒_不影響監看() {
     world.host.start();
     world.wait_for_snapshot(|snapshot| !snapshot.rows.is_empty());
 
-    let checked = world.complete(world.host.check_connection(CheckConnectionRequest::new(Cancel::none()))).unwrap();
+    world.host.check_connection(CheckConnectionRequest::new(Cancel::none()));
+    let checked = world.wait_for(|_, event| match event {
+        HostEvent::CheckConnectionFinished { result: Ok(checked), .. } => Some(checked.clone()),
+        _ => None,
+    });
 
     assert!(checked.ok, "{}", checked.message);
     assert_eq!(checked.login.as_deref(), Some(fake_data::MY_LOGIN));
@@ -189,13 +178,8 @@ fn 請求還在路上時結束_不必等到時限() {
     let mut world = World::new();
     let hold = world.github.hold_path(RUNS_PATH);
     world.host.start();
-    let blocked = hold.clone();
-    world
-        .complete(async move {
-            blocked.seen().await;
-            Ok(())
-        })
-        .unwrap();
+    let waiting = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    waiting.block_on(hold.seen());
 
     world.host.shut_down();
 

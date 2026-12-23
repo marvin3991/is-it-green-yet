@@ -201,8 +201,8 @@ fn 監聽到的訊號交回UI執行緒() {
 
     // 引擎也可能同時送事件過來，等到看見為止。
     loop {
-        shell.ui.run_next();
-        if host.take_events().contains(&HostEvent::ActivationRequested) {
+        shell.ui.wait();
+        if host.take_events().iter().any(|event| matches!(event, HostEvent::ActivationRequested)) {
             break;
         }
     }

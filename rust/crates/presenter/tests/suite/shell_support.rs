@@ -2,7 +2,7 @@
 //! `tests/shell_language.rs` 也用這個檔案。
 #![allow(dead_code, reason = "兩個測試執行檔各用一部分")]
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -13,7 +13,7 @@ use iigy_core::http::{HttpTransport, TransportError};
 use iigy_core::logging::SecretRedactor;
 use iigy_core::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use iigy_core::{BoxFuture, CoreError, Result};
-use iigy_presenter::app_host::{AppHost, AppHostPlatform, StartupEntry, UiTask};
+use iigy_presenter::app_host::{AppHost, AppHostPlatform, StartupEntry};
 use iigy_presenter::app_startup::{Launch, Shell, Signal, SingleInstance};
 use iigy_presenter::unhandled_error_reporter::AppErrors;
 use iigy_test_support::{FakeHttp, ManualClock, TAIPEI, TempWorkspace};
@@ -27,41 +27,33 @@ pub fn start() -> DateTimeOffset {
 
 // ── UI 執行緒 ─────────────────────────────────────────────────────
 
-/// 假的 UI 佇列：工作由測試的執行緒自己跑。
+/// 假的 UI 執行緒：測試的執行緒等到被叫醒，再自己去拿事件。
 #[derive(Default)]
 pub struct FakeUi {
-    tasks: Mutex<VecDeque<UiTask>>,
+    /// 叫了、還沒處理的次數。
+    wakes: Mutex<usize>,
     arrived: Condvar,
-    /// `events_ready` 被呼叫了幾次。
-    ready: Mutex<usize>,
 }
 
 impl FakeUi {
-    fn post(&self, task: UiTask) {
-        self.tasks.lock().push_back(task);
+    fn wake(&self) {
+        *self.wakes.lock() += 1;
         self.arrived.notify_all();
     }
 
-    /// 等到有工作為止，在目前的執行緒執行一個。
-    pub fn run_next(&self) {
+    /// 等到被叫醒為止，處理掉一次。
+    pub fn wait(&self) {
         /// 只有程式真的寫錯時才會等滿；有上限，測試才不會一直卡著。
         const LIMIT: Duration = Duration::from_secs(120);
 
-        let task = {
-            let mut tasks = self.tasks.lock();
-            let waited = self.arrived.wait_while_for(&mut tasks, |tasks| tasks.is_empty(), LIMIT);
-            assert!(!waited.timed_out(), "沒有等到 UI 執行緒的工作");
-            tasks.pop_front().expect("a task")
-        };
-        task();
+        let mut wakes = self.wakes.lock();
+        let waited = self.arrived.wait_while_for(&mut wakes, |wakes| *wakes == 0, LIMIT);
+        assert!(!waited.timed_out(), "UI 執行緒沒有被叫醒");
+        *wakes -= 1;
     }
 
     pub fn pending(&self) -> usize {
-        self.tasks.lock().len()
-    }
-
-    pub fn ready_count(&self) -> usize {
-        *self.ready.lock()
+        *self.wakes.lock()
     }
 }
 
@@ -129,13 +121,9 @@ pub fn platform(ui: &Arc<FakeUi>, time: Arc<dyn TimeProvider>, transport: Arc<dy
         startup_entry: Arc::new(NoStartupEntry),
         time,
         app_version: APP_VERSION.to_owned(),
-        post_to_ui: {
+        wake_ui: {
             let ui = ui.clone();
-            Arc::new(move |task| ui.post(task))
-        },
-        events_ready: {
-            let ui = ui.clone();
-            Arc::new(move || *ui.ready.lock() += 1)
+            Arc::new(move || ui.wake())
         },
     }
 }

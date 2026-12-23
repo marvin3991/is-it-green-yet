@@ -4,10 +4,11 @@
 //!
 //! 執行緒：
 //! - [`AppHost`] 只在 UI 執行緒使用（建立、改設定、收尾）。
-//! - 引擎跑在名為 `Engine` 的執行緒上，tokio 的單一執行緒執行環境。引擎的事件先放進信箱，再排一次 UI 執行緒的工作；
-//!   App 在 [`AppHostPlatform::events_ready`] 裡呼叫 [`AppHost::take_events`]。連續好幾份快照只留最新的一份。
-//! - C# 在 UI 執行緒 `await` 的操作（檢查連線、複製 log、寫入、驗證 PAT）是回傳 future 的方法，參數就是視窗回傳的請求；
-//!   用 [`AppHost::run`] 在引擎的執行緒上跑，結果回 UI 執行緒。
+//! - 引擎跑在名為 `Engine` 的執行緒上，tokio 的單一執行緒執行環境。要交給 UI 執行緒的東西先放進信箱，再叫醒它一次
+//!   （[`AppHostPlatform::wake_ui`]）；App 在 UI 執行緒上呼叫 [`AppHost::take_events`]。連續好幾份快照只留最新的一份。
+//! - C# 在 UI 執行緒 `await` 的操作（檢查連線、複製 log、寫入、驗證 PAT）在引擎的執行緒上跑：把視窗回傳的請求交給同名的方法，
+//!   結果是 [`HostEvent`] 的 `…Finished`，再交給那個視窗的 `finish_…`。App 對 [`HostEvent`] 的 `match` 寫不完整就編譯不過，
+//!   所以不會漏掉哪一種結果。
 //! - 其他執行緒要用的（單一實例的監聽）拿可以搬走的把手：[`AppHost::refresh_signal`]、[`AppHost::activation_signal`]、
 //!   [`AppHost::background_errors`]。
 //!
@@ -44,7 +45,7 @@ use tokio::runtime::{Builder, Handle};
 
 use crate::main_window::{CopyFailedLogRequest, SendWriteRequest};
 use crate::settings_token_provider::{SettingsTokenProvider, TokenSettings};
-use crate::settings_view_model::{CheckConnectionRequest, VerifyTokenRequest};
+use crate::settings_view_model::{CheckConnectionRequest, RequestId, VerifyTokenRequest};
 
 /// User-Agent 的產品名稱（spec §4.1：`IsItGreenYet/<版本>`）。
 const USER_AGENT_PRODUCT: &str = "IsItGreenYet";
@@ -57,9 +58,6 @@ const HOST_DISPOSE_TIMEOUT: TimeSpan = TimeSpan::from_secs(5);
 
 /// 引擎執行緒的名稱，除錯時看得出是哪一條。
 const ENGINE_THREAD_NAME: &str = "Engine";
-
-/// 要在 UI 執行緒上執行的工作。
-pub type UiTask = Box<dyn FnOnce() + Send>;
 
 /// 開機自動啟動的登記（C# 的 `StartupManager`；`iigy-win` 的同名型別）。
 pub trait StartupEntry {
@@ -89,10 +87,9 @@ pub struct AppHostPlatform {
     pub time: Arc<dyn TimeProvider>,
     /// 完整的版本（`iigy_version::INFORMATIONAL_VERSION`），寫進狀態表給命令列讀（第二階段 spec §2、§10.3）。
     pub app_version: String,
-    /// 排到 UI 執行緒執行，可以從任何執行緒呼叫，不可以當場執行；UI 執行緒已經結束（程式正在結束）時直接放棄。
-    pub post_to_ui: Arc<dyn Fn(UiTask) + Send + Sync>,
-    /// 有事件等著處理：在 UI 執行緒上（經 `post_to_ui`）呼叫，App 接著呼叫 [`AppHost::take_events`]。
-    pub events_ready: Arc<dyn Fn() + Send + Sync>,
+    /// 有事件等著處理：排一次「呼叫 [`AppHost::take_events`]」到 UI 執行緒。可以從任何執行緒呼叫（包括 UI 執行緒自己），
+    /// 不可以當場執行；UI 執行緒已經結束（程式正在結束）時直接放棄。拿走事件之前不會再叫。
+    pub wake_ui: Arc<dyn Fn() + Send + Sync>,
 }
 
 /// [`crate::app_startup::launch`] 準備好的東西。
@@ -151,7 +148,8 @@ impl StartupWarning {
 }
 
 /// 交給 UI 執行緒的事件。
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug)]
+#[expect(clippy::large_enum_variant, reason = "同時只有幾個，不必為了大小多包一層")]
 pub enum HostEvent {
     /// 引擎最新的快照：交給系統匣、主視窗，以及開著的 repo 管理頁與設定頁。
     Snapshot(Arc<MonitorSnapshot>),
@@ -161,9 +159,20 @@ pub enum HostEvent {
     BackgroundError(BannerInfo),
     /// 另一份行程被啟動：把主視窗叫到前景。
     ActivationRequested,
+
+    // ── 使用者操作的結果；成功、失敗、取消與 panic 都會送來 ──
+    /// 交給 `MainWindow::finish_copy_failed_log`。
+    CopyFailedLogFinished(Result<CopyLogResult>),
+    /// 交給 `MainWindow::finish_send_write`。
+    SendWriteFinished { run_id: i64, result: Result<WriteResult> },
+    /// 交給 `SettingsWindow::finish_save`；設定頁已經關掉時丟掉。
+    VerifyTokenFinished { id: RequestId, result: Result<ApiResult<AccountInfo>> },
+    /// 交給 `SettingsWindow::finish_check_connection`；設定頁已經關掉時丟掉。
+    CheckConnectionFinished { id: RequestId, result: Result<ConnectionCheckResult> },
 }
 
 /// 信箱裡的東西。
+#[expect(clippy::large_enum_variant, reason = "同 HostEvent")]
 enum Mail {
     Event(HostEvent),
     UpdateCheck(UpdateCheckRecord),
@@ -173,7 +182,7 @@ enum Mail {
 struct Mailbox {
     mail: Vec<Mail>,
     snapshot: Option<Arc<MonitorSnapshot>>,
-    /// 已經排了一個「處理信箱」到 UI 執行緒。
+    /// 已經叫過 UI 執行緒，它還沒來拿。
     scheduled: bool,
     /// 開始收尾之後不再收。
     closed: bool,
@@ -208,8 +217,7 @@ struct Shared {
     error_log: Arc<ErrorLog>,
     token_settings: Arc<Mutex<TokenSettings>>,
     mailbox: Mutex<Mailbox>,
-    post_to_ui: Arc<dyn Fn(UiTask) + Send + Sync>,
-    events_ready: Arc<dyn Fn() + Send + Sync>,
+    wake_ui: Arc<dyn Fn() + Send + Sync>,
 }
 
 impl Shared {
@@ -228,9 +236,8 @@ impl Shared {
                 return;
             }
         }
-        // 在鎖外面排：App 的實作可能也有自己的鎖。
-        let events_ready = self.events_ready.clone();
-        (self.post_to_ui)(Box::new(move || events_ready()));
+        // 在鎖外面叫：App 的實作可能也有自己的鎖。
+        (self.wake_ui)();
     }
 }
 
@@ -268,16 +275,14 @@ impl AppHost {
             startup_entry,
             time,
             app_version,
-            post_to_ui,
-            events_ready,
+            wake_ui,
         } = platform;
 
         let shared = Arc::new(Shared {
             error_log: error_log.clone(),
             token_settings: Arc::new(Mutex::new(TokenSettings::from(&settings))),
             mailbox: Mutex::default(),
-            post_to_ui,
-            events_ready,
+            wake_ui,
         });
         let api_log = Arc::new(ApiLog::new(paths.logs_directory(), redactor.clone(), time.clone()));
         let user_agent = user_agent(&app_version);
@@ -488,65 +493,57 @@ impl AppHost {
         });
     }
 
-    /// 在引擎的執行緒上跑 `work`，結果（含 panic）交給 UI 執行緒上的 `finish`。
-    ///
-    /// `work` 用下面幾個回傳 future 的方法，或自己組合它們。`finish` 一定會呼叫一次，除非程式在它完成之前就結束；
-    /// 已經結束時以 [`CoreError::Disposed`] 完成。
-    pub fn run<T: Send + 'static>(
+    /// 在引擎的執行緒上跑 `work`，結果（含 panic）包成 `finished` 的事件送回 UI 執行緒。
+    /// 程式開始結束之後不再送：那時已經沒有人要看（C# 版的 Dispatcher 已經關閉，接續的部分同樣直接被放棄）。
+    fn run<T: Send + 'static>(
         &self,
         work: impl Future<Output = Result<T>> + Send + 'static,
-        finish: impl FnOnce(Result<T>) + Send + 'static,
+        finished: impl FnOnce(Result<T>) -> HostEvent + Send + 'static,
     ) {
-        let post_to_ui = self.shared.post_to_ui.clone();
-        let Some(thread) = &self.thread else {
-            return post_to_ui(Box::new(move || finish(Err(CoreError::Disposed))));
-        };
+        let Some(thread) = &self.thread else { return };
+        let shared = self.shared.clone();
         thread.runtime.spawn(async move {
             let result = attempt_async(work).await;
-            post_to_ui(Box::new(move || finish(result)));
+            shared.deliver(Mail::Event(finished(result)));
         });
     }
 
-    /// 「複製失敗的 log」（spec §10.9）。
-    pub fn copy_failed_log(
-        &self,
-        request: CopyFailedLogRequest,
-    ) -> impl Future<Output = Result<CopyLogResult>> + Send + use<> {
+    /// 「複製失敗的 log」（spec §10.9）；結果是 [`HostEvent::CopyFailedLogFinished`]。
+    pub fn copy_failed_log(&self, request: CopyFailedLogRequest) {
         let engine = self.engine.clone();
-        async move { engine.copy_failed_log(request.repo_id, request.run_id, &request.cancel).await }
+        let work = async move { engine.copy_failed_log(request.repo_id, request.run_id, &request.cancel).await };
+        self.run(work, HostEvent::CopyFailedLogFinished);
     }
 
-    /// 設定頁的「檢查連線」（spec §11.2）。
-    pub fn check_connection(
-        &self,
-        request: CheckConnectionRequest,
-    ) -> impl Future<Output = Result<ConnectionCheckResult>> + Send + use<> {
-        let engine = self.engine.clone();
-        async move { engine.check_connection(&request.cancel).await }
-    }
-
-    /// 重跑或取消（第二階段 spec §5）。
-    pub fn send_write(&self, request: SendWriteRequest) -> impl Future<Output = Result<WriteResult>> + Send + use<> {
+    /// 重跑或取消（第二階段 spec §5）；結果是 [`HostEvent::SendWriteFinished`]。
+    pub fn send_write(&self, request: SendWriteRequest) {
         let SendWriteRequest { action, repo_id, run_id, expected_attempt, cancel } = request;
         let engine = self.engine.clone();
-        async move { engine.send_write(action, repo_id, run_id, expected_attempt, &cancel).await }
+        let work = async move { engine.send_write(action, repo_id, run_id, expected_attempt, &cancel).await };
+        self.run(work, move |result| HostEvent::SendWriteFinished { run_id, result });
+    }
+
+    /// 設定頁的「檢查連線」（spec §11.2）；結果是 [`HostEvent::CheckConnectionFinished`]。
+    pub fn check_connection(&self, request: CheckConnectionRequest) {
+        let CheckConnectionRequest { id, cancel } = request;
+        let engine = self.engine.clone();
+        let work = async move { engine.check_connection(&cancel).await };
+        self.run(work, move |result| HostEvent::CheckConnectionFinished { id, result });
     }
 
     /// 設定頁「儲存前先用 E1 驗證」PAT（spec §11.2、§13.3）：用候選的 token 單獨送一次 GET /user，
     /// 不經過引擎，也不改變引擎正在用的 token。共用引擎的傳輸層（不跟隨轉址）、api.log 與 User-Agent；
-    /// 不帶 If-None-Match，結果也不寫進快取。
-    pub fn verify_token(
-        &self,
-        request: VerifyTokenRequest,
-    ) -> impl Future<Output = Result<ApiResult<AccountInfo>>> + Send + use<> {
+    /// 不帶 If-None-Match，結果也不寫進快取。結果是 [`HostEvent::VerifyTokenFinished`]。
+    pub fn verify_token(&self, request: VerifyTokenRequest) {
+        let VerifyTokenRequest { id, token, cancel } = request;
         let api = self.verify_api.clone();
-        async move {
-            let token = request.token.as_str();
-            if token.trim().is_empty() {
+        let work = async move {
+            if token.as_str().trim().is_empty() {
                 return Err(CoreError::Argument("the token must not be blank".to_owned()));
             }
-            api.get_user(Some(token), &request.cancel).await
-        }
+            api.get_user(Some(token.as_str()), &cancel).await
+        };
+        self.run(work, move |result| HostEvent::VerifyTokenFinished { id, result });
     }
 
     /// 設定頁顯示「目前登入的 login」（spec §11.2）：快照沒有帳號，讀引擎最近一次驗證成功時寫進 cache.db 的帳號。
@@ -567,9 +564,7 @@ impl AppHost {
         self.shut_down_within(HOST_DISPOSE_TIMEOUT);
     }
 
-    /// 測試用：換一個時限。
-    #[doc(hidden)]
-    pub fn shut_down_within(&mut self, limit: TimeSpan) {
+    fn shut_down_within(&mut self, limit: TimeSpan) {
         self.stop_events();
         self.shutdown.cancel();
         let Some(thread) = self.thread.take() else { return };
