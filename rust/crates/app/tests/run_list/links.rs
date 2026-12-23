@@ -128,9 +128,17 @@ fn 滑鼠在列的按鈕上時延後重排_離開就套用() {
     assert_eq!(order(&main), [5010, 5009], "按鈕不會從滑鼠底下跑掉");
 
     // 直接滑到另一列的連結上：還是延後。
-    let repo = part(&main, "repo", 2);
-    hover_element(&mut main, &repo);
+    for (id, row) in [("repo", 2), ("more", 0)] {
+        let target = part(&main, id, row);
+        hover_element(&mut main, &target);
+        assert_eq!(order(&main), [5010, 5009], "{id}");
+    }
+    // Slint 不保證兩個通知的先後：第 3 列的「進入」比第 1 列的「離開」先到時也一樣。
+    list(&main).invoke_pointer_over_target(2, true);
+    list(&main).invoke_pointer_over_target(0, false);
+    assert!(main.pump().is_empty());
     assert_eq!(order(&main), [5010, 5009]);
+    list(&main).invoke_pointer_over_target(2, false);
 
     hover(&mut main, 480.0, 5.0);
     assert_eq!(order(&main), [5009, 5010]);

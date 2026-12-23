@@ -1,6 +1,8 @@
 //! 清單的圖：只比清單那一塊，上面的標題列與篩選列不算。參考圖的座標在 `json/<名稱>.json`。
 
 use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
 
 use iigy_app::ui;
 use iigy_core::localization::AppLanguage::{self, English, TraditionalChinese};
@@ -69,6 +71,14 @@ const SHOTS: &[Shot] = &[
         stage.ui().window().dispatch_event(press);
         headless::settle();
     }),
+    ("main-cancelling", TraditionalChinese, "writes", |stage| {
+        let mut snapshot = data::snapshot("writes");
+        let cancelling = snapshot.cancelling[&5004];
+        Arc::make_mut(&mut snapshot.cancelling).insert(5009, cancelling);
+        stage.logic.on_snapshot(&stage.stage.host, Arc::new(snapshot));
+        stage.refresh();
+        stage.pump();
+    }),
     ("menu-run-failed", TraditionalChinese, "docs", |stage| open_menu(stage, 0)),
     ("menu-run-running", TraditionalChinese, "docs", |stage| open_menu(stage, 1)),
     ("menu-run-queued", TraditionalChinese, "docs", |stage| open_menu(stage, 6)),
@@ -78,15 +88,39 @@ const SHOTS: &[Shot] = &[
     ("menu-run-queued-force", TraditionalChinese, "writes", |stage| open_menu(stage, 6)),
     ("menu-run-neutral-pending", TraditionalChinese, "writes", |stage| open_menu(stage, 4)),
     ("menu-run-failed-writes-en", English, "writes", |stage| open_menu(stage, 0)),
+    ("menu-run-hover", TraditionalChinese, "writes", |stage| {
+        open_menu(stage, 0);
+        headless::hover_on(stage.ui(), "開啟 commit");
+    }),
+    ("menu-run-keyboard", TraditionalChinese, "writes", |stage| {
+        open_menu(stage, 0);
+        stage.press(&[], Key::DownArrow);
+        stage.press(&[], Key::DownArrow);
+    }),
+    ("menu-run-sending", TraditionalChinese, "writes", |stage| {
+        open_menu(stage, 0);
+        headless::click_on(stage.ui(), "重跑失敗的 job");
+        stage.pump();
+        assert!(stage.logic.answer_confirm(true).is_some(), "開始送出");
+        stage.refresh();
+        open_menu(stage, 0);
+    }),
+    ("menu-run-tooltip-completed", TraditionalChinese, "writes", |stage| rest_on_item(stage, 0, "取消這次執行")),
+    ("menu-run-tooltip-not-completed", TraditionalChinese, "writes", |stage| rest_on_item(stage, 1, "重跑失敗的 job")),
+    ("menu-run-tooltip-rerun-pending", TraditionalChinese, "writes", |stage| rest_on_item(stage, 4, "整個 run 重跑")),
     ("tooltip-title", TraditionalChinese, "long", |stage| rest(stage, 300.0, 17.0)),
     ("tooltip-repo", TraditionalChinese, "docs", |stage| rest(stage, 105.0, 42.0)),
     ("tooltip-trigger", TraditionalChinese, "docs", |stage| rest(stage, 315.0, 42.0)),
     ("tooltip-meta", TraditionalChinese, "docs", |stage| rest(stage, 210.0, 42.0)),
+    ("tooltip-branch", TraditionalChinese, "long", |stage| rest(stage, 640.0, 42.0)),
     ("tooltip-status", TraditionalChinese, "docs", |stage| rest(stage, 19.0, 214.0)),
     ("tooltip-start", TraditionalChinese, "docs", |stage| rest(stage, 885.0, 17.0)),
     ("tooltip-bell", TraditionalChinese, "docs", |stage| rest(stage, 696.0, 107.0)),
     ("tooltip-more", TraditionalChinese, "docs", |stage| rest(stage, 930.0, 33.0)),
 ];
+
+/// 比提示出現前的 1 秒久一點。
+const TOOLTIP_DELAY: Duration = Duration::from_millis(1100);
 
 /// 清單裡的位置換成視窗裡的。
 fn at(stage: &MainStage, x: f32, y: f32) -> (f32, f32) {
@@ -103,7 +137,7 @@ fn hover(stage: &mut MainStage, x: f32, y: f32) {
 /// 滑鼠停在這裡，等到提示出現。
 fn rest(stage: &mut MainStage, x: f32, y: f32) {
     hover(stage, x, y);
-    headless::wait(std::time::Duration::from_millis(1100));
+    headless::wait(TOOLTIP_DELAY);
 }
 
 fn scroll_to(stage: &mut MainStage, offset: f32) {
@@ -118,6 +152,13 @@ fn open_menu(stage: &mut MainStage, row: usize) {
     stage.pump();
     // 選單一打開就停在它上面的滑鼠會讓第一項醒目；參考圖沒有滑鼠。
     headless::hover(stage.ui(), 5.0, 5.0);
+}
+
+/// 滑鼠停在第 `row` 列的選單的這一項上，等到提示出現。
+fn rest_on_item(stage: &mut MainStage, row: usize, text: &str) {
+    open_menu(stage, row);
+    headless::hover_on(stage.ui(), text);
+    headless::wait(TOOLTIP_DELAY);
 }
 
 /// 點第 `row` 列（65 高），滑鼠再移開。

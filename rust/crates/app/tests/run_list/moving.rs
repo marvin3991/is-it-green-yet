@@ -145,8 +145,9 @@ fn 拖曳捲軸與點軌道_之後滾輪仍然帶著把手走() {
     assert!(grip(&main).1 < y, "滾輪之後把手回到上面");
 }
 
+/// 同 C# 版（WPF 的清單）：上面多了列或換了順序，捲過的距離都不變。
 #[test]
-fn 上面多了列_看得到的列不動_停在最上面時新的列看得到() {
+fn 更新之後捲過的距離不變_變短時拉回來() {
     let more = || {
         with_rows(many(100), |rows| {
             let new = [201, 202, 203].map(|id| with_id(&rows[0], id));
@@ -155,31 +156,13 @@ fn 上面多了列_看得到的列不動_停在最上面時新的列看得到() 
     };
     let mut main = showing(many(100));
     apply(&mut main, more());
-    assert_eq!((offset(&main), main.window.list.run_at(0)), (0.0, Some(201)));
+    assert_eq!((offset(&main), main.window.list.run_at(0)), (0.0, Some(201)), "停在最上面時新的列看得到");
 
     let mut main = showing(many(100));
     scroll_to(&mut main, 1000.0);
-    let before = top_of(&main, 20);
+    let top = top_of(&main, 17);
     apply(&mut main, more());
-    assert_eq!((offset(&main), top_of(&main, 20)), (1000.0 + 3.0 * ROW, before));
-
-    // 看得到的其中一列重跑、跳到最上面：不跟著它跑，看得到的第一列留在原地。
-    let rerun = |id: i64| {
-        with_rows(more(), |rows| {
-            let from = rows.iter().position(|row| row.run.id == id).unwrap();
-            let row = rows.remove(from);
-            rows.insert(0, row);
-        })
-    };
-    let first = main.window.list.state(main.ui()).first.unwrap().run_id;
-    let before = top_of(&main, first);
-    apply(&mut main, rerun(first + 1));
-    assert_eq!((main.window.list.run_at(0), top_of(&main, first)), (Some(first + 1), before));
-    // 跳走的就是第一列：它下面的留在原地。
-    apply(&mut main, more());
-    let before = top_of(&main, first + 1);
-    apply(&mut main, rerun(first));
-    assert_eq!((main.window.list.run_at(0), top_of(&main, first + 1)), (Some(first), before));
+    assert_eq!((offset(&main), top_of(&main, 14)), (1000.0, top));
 
     // 變少到不必捲。
     apply(&mut main, many(3));
@@ -259,12 +242,13 @@ fn 方向鍵與換頁_選取跟著焦點_捲到看得見() {
     key(&mut main, Key::UpArrow);
     assert_eq!(selected(&main), Some(1));
 
-    // 滾輪捲走之後，方向鍵從原本那一列接著走，並捲回來。
+    // 滾輪捲走之後，先捲回有焦點的那一列，再從那裡走。
+    click(&mut main, 480.0, 7.0 * ROW + 5.0, PointerEventButton::Left);
     scroll_to(&mut main, 3000.0);
     let built: Vec<i32> = list(&main).get_rows().iter().map(|row| row.index).collect();
-    assert_eq!(built[0], 0, "有焦點的列一直留著：{built:?}");
+    assert_eq!(built[0], 7, "有焦點的列一直留著：{built:?}");
     key(&mut main, Key::DownArrow);
-    assert_eq!((selected(&main), offset(&main)), (Some(2), ROW));
+    assert_eq!((selected(&main), offset(&main)), (Some(9), 7.0 * ROW));
 }
 
 #[test]
@@ -277,26 +261,19 @@ fn 按_enter_開啟選取的_run() {
 }
 
 #[test]
-fn 有焦點的列不見了_選取取消_方向鍵從原本的位置接著走() {
-    let without_fourth = || {
-        with_rows(data::snapshot("docs"), |rows| {
-            rows.remove(3);
-        })
-    };
-    let mut main = showing(data::snapshot("docs"));
+fn 有焦點的列不見了_選取取消_方向鍵從看得到的第一列開始() {
+    let mut main = showing(many(100));
+    scroll_to(&mut main, 10.0 * ROW);
     click(&mut main, 480.0, 3.0 * ROW + 5.0, PointerEventButton::Left);
-    assert_eq!(selected(&main), Some(5007));
-    apply(&mut main, without_fourth());
+    assert_eq!(selected(&main), Some(14));
+    let without = with_rows(many(100), |rows| {
+        rows.remove(13);
+    });
+    apply(&mut main, without);
     assert_eq!((selected(&main), focus(&main)), (None, None));
     assert!(key(&mut main, Key::Return).is_empty(), "沒有選取的列，Enter 不開任何東西");
     key(&mut main, Key::DownArrow);
-    assert_eq!(selected(&main), Some(5006), "接手那個位置的列");
-
-    let mut main = showing(data::snapshot("docs"));
-    click(&mut main, 480.0, 3.0 * ROW + 5.0, PointerEventButton::Left);
-    apply(&mut main, without_fourth());
-    key(&mut main, Key::UpArrow);
-    assert_eq!(selected(&main), Some(5008));
+    assert_eq!((selected(&main), offset(&main)), (Some(11), 10.0 * ROW));
 }
 
 #[test]
@@ -380,7 +357,8 @@ fn 按鈕上的焦點在更新與捲動之後還在() {
     apply(&mut main, without);
     assert_eq!(focus(&main), None);
     key(&mut main, Key::DownArrow);
-    assert_eq!(selected(&main), Some(1));
+    // 4000 在第 62 列中間：整列看得到的第一列是第 63 列（第 3 筆不見了，所以是第 64 筆）。
+    assert_eq!((selected(&main), offset(&main)), (Some(64), 4000.0));
 }
 
 /// 有焦點的分支因為視窗變窄藏起來：焦點回到那一列，按鍵還有人收。
@@ -399,7 +377,7 @@ fn 有焦點的按鈕藏起來時焦點回到那一列() {
     assert_eq!(selected(&main), Some(3));
 }
 
-/// 收到系統匣時視窗整個丟掉；再打開時回到原本的地方，期間多了幾列也一樣。
+/// 收到系統匣時視窗整個丟掉；再打開時捲過的距離、選取與焦點都和收起來之前一樣。
 #[test]
 fn 視窗重建之後位置_選取與焦點都還在() {
     // 窄的視窗：有「第 2 次嘗試」的 65 高，其他 56。
@@ -410,7 +388,7 @@ fn 視窗重建之後位置_選取與焦點都還在() {
             }
         })
     };
-    let reopened = |snapshot, state: &RunListState| MainStage::reopened(LANGUAGE, state, snapshot, 776.0, 640.0);
+    let reopened = |state: &RunListState| MainStage::reopened(LANGUAGE, state, mixed(), 776.0, 640.0);
 
     let mut main = sized(mixed(), 776.0, 640.0);
     scroll_to(&mut main, 5000.0);
@@ -422,50 +400,18 @@ fn 視窗重建之後位置_選取與焦點都還在() {
     let state = main.window.list.state(main.ui());
     drop(main);
 
-    let more = with_rows(mixed(), |rows| {
-        let new = with_id(&rows[1], 900);
-        rows.insert(0, new);
-    });
-    let mut main = reopened(more, &state);
-    assert_eq!((top_of(&main, run_id), focus(&main)), (top, focused));
+    let mut main = reopened(&state);
+    assert_eq!((offset(&main), top_of(&main, run_id), focus(&main)), (5000.0, top, focused));
     key(&mut main, Key::DownArrow);
     assert_eq!(selected(&main), Some(run_id + 1));
+    // 焦點在列上收起來的，再打開時也在列上。
+    let state = main.window.list.state(main.ui());
     drop(main);
-
-    // 原本看得到的第一列不見了：接手的是它下一列。
-    let first = state.first.expect("some rows").run_id;
-    let main = reopened(with_rows(mixed(), |rows| rows.retain(|row| row.run.id != first)), &state);
-    assert_eq!(main.window.list.state(main.ui()).first.unwrap().run_id, first + 1);
+    let main = reopened(&state);
+    assert_eq!(focus(&main), Some(FocusTarget::RunRow(run_id + 1)));
     drop(main);
 
     // 焦點本來就不在清單裡：不搶。
-    let main = reopened(mixed(), &RunListState { target: None, ..state });
-    assert_eq!((focus(&main), top_of(&main, run_id)), (None, top));
-}
-
-/// 停在最上面收起來的：再打開時看得到期間的新的列。
-#[test]
-fn 停在最上面的視窗重建之後還是在最上面() {
-    let main = showing(many(100));
-    let state = main.window.list.state(main.ui());
-    drop(main);
-    let more = with_rows(many(100), |rows| {
-        let new = with_id(&rows[0], 900);
-        rows.insert(0, new);
-    });
-    let main = MainStage::reopened(LANGUAGE, &state, more, 1000.0, 640.0);
-    assert_eq!((offset(&main), main.window.list.run_at(0)), (0.0, Some(900)));
-}
-
-/// 還沒有快照時就打開：等有列了才捲到原本的地方。
-#[test]
-fn 重建時還沒有列_等有了再回到原本的地方() {
-    let mut main = showing(many(100));
-    scroll_to(&mut main, 1234.0);
-    let state = main.window.list.state(main.ui());
-    drop(main);
-    let mut main = MainStage::reopened(LANGUAGE, &state, data::empty(), 1000.0, 640.0);
-    assert_eq!(offset(&main), 0.0);
-    apply(&mut main, many(100));
-    assert_eq!(offset(&main), 1234.0);
+    let main = reopened(&RunListState { target: None, ..state });
+    assert_eq!((focus(&main), offset(&main)), (None, state.offset));
 }
