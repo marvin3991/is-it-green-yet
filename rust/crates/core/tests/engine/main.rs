@@ -8,4 +8,5 @@ mod golden;
 mod harness;
 mod monitor_engine;
 mod poll_scheduler;
+mod recovery;
 mod update_check;
