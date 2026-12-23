@@ -127,14 +127,20 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - `Timer.restart()` 對沒在跑的計時器沒有作用，要用 `start()`。
 - 會換行的內容，高度看寬度；捲軸要不要出現不能直接綁在高度上（繞成一圈），用 `ScrollArea`。
 - 密碼框以外的輸入框，內容會交給 UI 自動化。
+- `Window` 底下只拿來量大小、看不見的元件要寫 `x`、`y`，否則它的大小會算進視窗想要的大小，視窗一打開就是最小的。
+- `WindowMoveArea` 要墊在內容下面，不能包住內容：包住的話，在文字上拖曳會變成移動視窗。
+- `Path` 把 `viewbox` 縮進「大小減去筆畫」的範圍；圖示用 `Icon`，已經抵銷了。
+- `TextInput` 一定是 Tab 停駐點，除非停用（`MessageText` 的做法）。
+- 清單只建立看得見的列，Tab 走到邊緣時 Slint 找不到下一列，會跳出清單：自己移（`ui/repo_manager.slint` 的 `go`）。
 
 ### 測試
 
 | 檔案 | 測什麼 |
 |---|---|
 | `tests/controls.rs`、`tests/windows.rs` | 沒有視窗：滑鼠、鍵盤、焦點、報讀的名稱與狀態、事件 |
+| `tests/dialogs.rs`、`tests/dialogs_english.rs` | repo 管理頁、對話框與提示：每一個操作與結果，鍵盤的順序和 C# 版實測的相同；換語言 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
-| `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
+| `tests/real_windows.rs`、`tests/real_dialogs.rs`、`tests/real_startup_failure.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
 
 ```powershell
 cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG
@@ -165,6 +171,7 @@ cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完�
 | 記憶體配置失敗 | 丟出 `OutOfMemoryException`，可以攔 | App 先等一下再試，一次短缺合計最多等 30 秒；還是不夠時行程直接中止，不會寫 error.log | 穩定版的 Rust 沒有攔截的方法 |
 | 下拉、選單與滑鼠停留提示 | 獨立的彈出視窗，可以超出視窗 | 畫在視窗裡，放不下時翻面、往內移或捲動 | Slint 沒有不搶焦點的彈出視窗 |
 | 收到系統匣 | 視窗藏起來 | 視窗丟掉，再打開時重新建立 | 常駐時少用記憶體 |
+| repo 管理頁用 Tab 移到一列 | 焦點過去了，畫面上看不出來 | 順便選取那一列 | 只用鍵盤的人才知道焦點在哪裡；選取只影響外觀 |
 | 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 

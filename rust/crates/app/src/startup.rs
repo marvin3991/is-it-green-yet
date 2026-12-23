@@ -11,7 +11,7 @@ use iigy_core::time::{DateTimeOffset, TimeProvider};
 use iigy_presenter::app_startup::{APP_TITLE, Launch, LaunchOutcome, Launched, launch, shut_down};
 use iigy_presenter::dialogs::DialogEffect;
 use iigy_presenter::unhandled_error_reporter::{AppErrors, ErrorBox, ErrorEffect};
-use iigy_win::{SystemClock, message_box, process_info};
+use iigy_win::{HiddenWindow, SystemClock, clipboard, message_box, process_info};
 
 use crate::app::App;
 use crate::app_window::{Placement, WindowId, WindowNotice, platform_error};
@@ -93,6 +93,8 @@ fn show_startup_failure(ui: &Ui, errors: &mut AppErrors, error_box: ErrorBox) {
         let dialog = ErrorWindow::new(&ui.events, Placement::CenterOfScreen, error_box.dialog_view())?;
         let pump = Rc::new(FailurePump {
             events: ui.events.clone(),
+            setup: ui.setup.clone(),
+            window: ui.hidden_window().clone(),
             dialog: RefCell::new(Some(dialog)),
             failure: Cell::new(None),
         });
@@ -123,6 +125,8 @@ fn show_startup_failure(ui: &Ui, errors: &mut AppErrors, error_box: ErrorBox) {
 
 struct FailurePump {
     events: Events,
+    setup: Rc<Setup>,
+    window: HiddenWindow,
     dialog: RefCell<Option<ErrorWindow>>,
     failure: Cell<Option<iigy_core::CoreError>>,
 }
@@ -138,10 +142,17 @@ impl FailurePump {
             | Event::DialogEffect(_, DialogEffect::Close(_)) => true,
             Event::Window { notice, .. } => {
                 dialog.window.on_notice(notice)?;
+                // 音效與複製同平常的錯誤對話框（windows/error.rs）。
+                if matches!(notice, WindowNotice::Painted) {
+                    (self.setup.outside.play_error_sound)();
+                }
                 false
             }
             Event::DialogEffect(_, effect) => {
                 dialog.scroll(effect);
+                if let DialogEffect::Copy(text) = effect {
+                    let _ = clipboard::set_text(&self.window, text);
+                }
                 false
             }
             _ => false,

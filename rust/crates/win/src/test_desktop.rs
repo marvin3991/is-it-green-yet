@@ -18,11 +18,11 @@ use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDeskto
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VIRTUAL_KEY, VK_ESCAPE, VK_RETURN};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA,
-    GetWindowLongPtrW, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT,
-    RegisterClassExW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
-    WS_SYSMENU, WS_THICKFRAME,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE,
+    GWLP_USERDATA, GetWindowLongPtrW, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW,
+    QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA,
+    WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST,
+    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::hidden_window::HiddenWindow;
@@ -282,6 +282,13 @@ impl FakeTaskbar {
         // SAFETY: 視窗屬於這個執行緒，訊息不帶指標。
         unsafe { PostMessageW(window, added.callback, 0, notification as isize) };
     }
+}
+
+/// 這個桌面上類別名稱是 `class` 的視窗。
+pub fn find_window(class: &str) -> Option<WindowHandle> {
+    let class = wide(class);
+    // SAFETY: 字串以 0 結尾；null 表示不看標題。
+    WindowHandle::from_hwnd(unsafe { FindWindowW(class.as_ptr(), ptr::null()) })
 }
 
 /// 使用者按 Alt+F4，或別的程式要關掉它。

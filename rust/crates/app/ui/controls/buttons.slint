@@ -155,10 +155,11 @@ component CapsuleFocus inherits Path {
     private property <float> w: (root.width - 2 * root.inset) / 1px;
     private property <float> h: (root.height - 2 * root.inset) / 1px;
     private property <float> r: root.h / 2;
-    viewbox-x: -root.inset / 1px;
-    viewbox-y: -root.inset / 1px;
-    viewbox-width: root.width / 1px;
-    viewbox-height: root.height / 1px;
+    // 每邊再縮半個筆畫，理由見 icons.slint。
+    viewbox-x: -root.inset / 1px + 0.5;
+    viewbox-y: -root.inset / 1px + 0.5;
+    viewbox-width: root.width / 1px - 1;
+    viewbox-height: root.height / 1px - 1;
     stroke: root.on-accent ? Look.accent-foreground : Look.text;
     stroke-width: 1px;
     stroke-dash-array: [2px, 2px];

@@ -751,6 +751,17 @@ fn 錯誤與授權_enter與esc都關掉() {
     assert_eq!(answer(&mut stage, Key::Escape), [true]);
 }
 
+/// Slint 會把有筆畫的圖示縮小一成，icons.slint 抵銷掉了：圓的直徑 14，在對話框裡放大到 17.5（C# 版的參考圖）。
+#[test]
+fn 錯誤圖示和csharp版一樣大() {
+    let stage = dialogs::error(ZH, || "訊息".to_owned());
+    let picture = Picture::of(&stage.ui);
+    let red = |x: &u32| picture.at(*x, 36)[0] > 0x80;
+    let columns: Vec<u32> = (20..50).filter(red).collect();
+    let (first, last) = (columns[0], columns[columns.len() - 1]);
+    assert!((26..=27).contains(&first) && last - first >= 17, "{first}～{last}");
+}
+
 // ── 對話框的訊息 ─────────────────────────────────────────────────────────
 
 const LONG: &str = "第一行 first line\n";
