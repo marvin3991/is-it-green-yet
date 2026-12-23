@@ -50,6 +50,32 @@ impl Picture {
         Ok(Self { width: info.width, height: info.height, pixels })
     }
 
+    /// 剪下一塊；超出範圍的地方是黑色。
+    pub fn crop(&self, x: i32, y: i32, width: u32, height: u32) -> Self {
+        let inside = |x: i32, y: i32| {
+            let (x, y) = (u32::try_from(x).ok()?, u32::try_from(y).ok()?);
+            (x < self.width && y < self.height).then(|| self.at(x, y))
+        };
+        let pixels = (0..height as i32)
+            .flat_map(|row| (0..width as i32).map(move |column| (x + column, y + row)))
+            .map(|(x, y)| inside(x, y).unwrap_or_default())
+            .collect();
+        Self { width, height, pixels }
+    }
+
+    /// 從左到右接起來，上緣對齊。
+    pub fn beside(&self, other: &Self) -> Self {
+        let height = self.height.max(other.height);
+        let pixel = |picture: &Self, x: u32, y: u32| if y < picture.height { picture.at(x, y) } else { [0; 3] };
+        let pixels = (0..height)
+            .flat_map(|y| {
+                let left = (0..self.width).map(move |x| pixel(self, x, y));
+                left.chain((0..other.width).map(move |x| pixel(other, x, y)))
+            })
+            .collect();
+        Self { width: self.width + other.width, height, pixels }
+    }
+
     /// 自己在上面、`other` 在下面的一張圖，給人比較用。
     pub fn above(&self, other: &Self) -> Self {
         let width = self.width.max(other.width);

@@ -14,6 +14,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use iigy_core::localization::{self, AppLanguage};
 use iigy_core::{CoreError, Result};
 use iigy_presenter::keyboard::Modifiers;
 use iigy_presenter::toast::toast_position;
@@ -111,7 +112,6 @@ pub trait FrameComponent: ComponentHandle + 'static {
     fn keys(&self) -> ui::Keys<'_>;
     fn input_method(&self) -> ui::InputMethod<'_>;
     fn edit_menu(&self) -> ui::EditMenu<'_>;
-    fn motion(&self) -> ui::Motion<'_>;
     fn tips(&self) -> ui::Tips<'_>;
     /// 把焦點放在視窗本身。
     fn take_focus(&self);
@@ -130,9 +130,6 @@ macro_rules! frame_component {
                 self.global()
             }
             fn edit_menu(&self) -> ui::EditMenu<'_> {
-                self.global()
-            }
-            fn motion(&self) -> ui::Motion<'_> {
                 self.global()
             }
             fn tips(&self) -> ui::Tips<'_> {
@@ -245,6 +242,8 @@ impl<C: FrameComponent> AppWindow<C> {
         self.component.keys().on_pressed(move |text, control, shift, alt, windows| {
             events.key_down(id, KeyPress::new(&text, Modifiers { control, shift, alt, windows }))
         });
+
+        self.component.edit_menu().on_label(|command| edit_label(command, localization::current()).into());
 
         let password = notify.clone();
         self.component.input_method().on_password_focused(move |focused| {
@@ -436,7 +435,13 @@ impl<C: FrameComponent> AppWindow<C> {
             WindowNotice::Ready => self.present()?,
             WindowNotice::Painted => self.reveal(),
             WindowNotice::Resized => self.sync_state(),
-            WindowNotice::ActiveChanged(active) => self.component.chrome().set_active(*active),
+            WindowNotice::ActiveChanged(active) => {
+                self.component.chrome().set_active(*active);
+                if !active {
+                    // 切到別的視窗時收起提示（同 WPF）。
+                    self.component.tips().invoke_dismiss();
+                }
+            }
             WindowNotice::PasswordFocused => {
                 if let Some(handle) = self.handle() {
                     input_method::set_enabled(handle, false);
@@ -556,6 +561,19 @@ pub(crate) fn window_attributes(attributes: WindowAttributes) -> WindowAttribute
         // 有擁有者的不出現在工作列。
         Some(owner) => attributes.with_owner_window(owner.raw()),
         None => attributes,
+    }
+}
+
+/// 輸入框右鍵選單的文字，同 WPF 內建的選單（括號裡是便捷鍵，中文版一直看得到）。
+const fn edit_label(command: ui::EditCommand, language: AppLanguage) -> &'static str {
+    match (command, language) {
+        (ui::EditCommand::Cut, AppLanguage::TraditionalChinese) => "剪下(T)",
+        (ui::EditCommand::Copy, AppLanguage::TraditionalChinese) => "複製(C)",
+        (ui::EditCommand::Paste, AppLanguage::TraditionalChinese) => "貼上(P)",
+        (ui::EditCommand::Cut, AppLanguage::English) => "Cut",
+        (ui::EditCommand::Copy, AppLanguage::English) => "Copy",
+        (ui::EditCommand::Paste, AppLanguage::English) => "Paste",
+        _ => "",
     }
 }
 

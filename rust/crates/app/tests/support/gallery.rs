@@ -2,7 +2,7 @@
 
 slint::slint! {
     #[edition = "1.19"]
-    export { EditMenu, Gallery, InputMethod, MenuEntry, Tips } from "tests/support/gallery.slint";
+    export { EditCommand, EditMenu, Gallery, InputMethod, MenuEntry, Tips } from "tests/support/gallery.slint";
 }
 
 impl Gallery {
@@ -13,11 +13,15 @@ impl Gallery {
         gallery.set_message(slint::StyledText::from_plain_text(
             "octo-org/sample-app · CI #128\n\n會用同一個 commit 重新執行失敗的 job。\n<b>這不是標記</b> *也不是* `程式`",
         ));
-        let menu = EditMenu::get(&gallery);
-        menu.set_cut_text("剪下".into());
-        menu.set_copy_text("複製".into());
-        menu.set_paste_text("貼上".into());
-        menu.set_select_all_text("全選".into());
+        EditMenu::get(&gallery).on_label(|command| {
+            let text = match command {
+                EditCommand::Cut => "剪下",
+                EditCommand::Copy => "複製",
+                EditCommand::Paste => "貼上",
+                _ => "",
+            };
+            text.into()
+        });
         super::headless::show(&gallery, width, height);
         gallery
     }

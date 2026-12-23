@@ -306,6 +306,19 @@ fn 輸入框的右鍵選單() {
     // 焦點回到輸入框，可以接著打。
     type_text(&gallery, "d");
     assert_eq!(gallery.get_search(), "abcd");
+
+    // 鍵盤：選單鍵與 Shift+F10，開在插入點附近。
+    press(&gallery, Key::Menu);
+    assert!(exists(&gallery, "複製"));
+    let menu = find(&gallery, "剪下").absolute_position();
+    let field = find(&gallery, "搜尋").absolute_position();
+    assert!(menu.x > field.x + 20.0 && menu.x < field.x + 80.0, "{menu:?} {field:?}");
+    press(&gallery, Key::Escape);
+    press_with(&gallery, &[Key::Shift], Key::F10);
+    assert!(exists(&gallery, "複製"));
+    press(&gallery, Key::Escape);
+    type_text(&gallery, "e");
+    assert_eq!(gallery.get_search(), "abcde");
 }
 
 /// PAT：複製不了、報讀不到、右鍵選單的剪下與複製停用，有焦點時通知 Rust 關掉輸入法。

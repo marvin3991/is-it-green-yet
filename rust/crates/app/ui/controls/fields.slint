@@ -2,7 +2,7 @@
 import { Look } from "../theme.slint";
 import { Tips } from "input.slint";
 
-export enum EditCommand { none, cut, copy, paste, select-all }
+export enum EditCommand { none, cut, copy, paste }
 
 // 輸入框的右鍵選單，一個視窗一份；畫在 WindowFrame 的 EditMenuLayer。
 export global EditMenu {
@@ -18,11 +18,8 @@ export global EditMenu {
     // 每按一個項目加一。
     in-out property <int> serial;
 
-    // 文字用目前的語言，由 Rust 設。
-    in property <string> cut-text;
-    in property <string> copy-text;
-    in property <string> paste-text;
-    in property <string> select-all-text;
+    // 項目的文字，由 Rust 回答。每次打開選單才問，所以一定是目前的語言。
+    pure callback label(EditCommand) -> string;
 
     public function show(owner: string, x: length, y: length, can-cut: bool, can-copy: bool, can-paste: bool) {
         root.owner = owner;
@@ -69,6 +66,7 @@ export component TextField {
 
     private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.owner;
     // 打開選單時選取的範圍。
+    private property <length> caret-x;
     private property <int> selection-start;
     private property <int> selection-end;
 
@@ -121,6 +119,7 @@ export component TextField {
                 accessible-value: root.password ? "" : self.text;
                 edited => { root.edited(self.text); }
                 cursor-position-changed(position) => {
+                    root.caret-x = position.x;
                     if position.x + self.x < self.margin {
                         self.x = self.margin - position.x;
                     } else if position.x + self.x > clip.width - self.margin - self.text-cursor-width {
@@ -128,9 +127,16 @@ export component TextField {
                     }
                 }
                 // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
+                // Shift+F10 與選單鍵打開右鍵選單。
                 key-pressed(event) => {
-                    root.password && event.modifiers.control && (event.text == "z" || event.text == "y")
-                        ? EventResult.accept : EventResult.reject
+                    if root.password && event.modifiers.control && (event.text == "z" || event.text == "y") {
+                        return EventResult.accept;
+                    }
+                    if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {
+                        root.open-context-menu();
+                        return EventResult.accept;
+                    }
+                    EventResult.reject
                 }
                 changed has-focus => {
                     // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，剪下與複製才有東西。
@@ -170,9 +176,9 @@ export component TextField {
             input.has-selection && !root.password, input.has-selection && !root.password, true);
     }
 
-    // Shift+F10 與選單鍵：開在輸入框的左下角。
-    public function open-context-menu() {
-        root.open-menu(root.text-inset, root.height);
+    // 用鍵盤打開：在插入點下面。
+    function open-context-menu() {
+        root.open-menu(clip.x + input.x + root.caret-x, (root.height + Look.line-body) / 2);
     }
 
     private property <int> menu-serial: EditMenu.serial;
@@ -184,8 +190,6 @@ export component TextField {
                 input.copy();
             } else if EditMenu.command == EditCommand.paste {
                 input.paste();
-            } else if EditMenu.command == EditCommand.select-all {
-                input.select-all();
             }
             input.focus();
         }

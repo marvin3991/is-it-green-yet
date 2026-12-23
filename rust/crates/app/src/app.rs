@@ -6,6 +6,7 @@
 use std::sync::Arc;
 
 use iigy_core::error::attempt;
+use iigy_core::time::{DateTimeOffset, TimeSpan};
 use iigy_core::{CoreError, Result};
 use iigy_presenter::app_host::{AppHost, HostEvent};
 use iigy_presenter::app_startup;
@@ -32,16 +33,44 @@ pub struct App {
     native_loops: i32,
     /// 上面那段期間來的提示。
     waiting_toasts: Vec<HostEvent>,
-    /// 畫圖連續失敗的次數。
-    drawing_failures: u32,
+    drawing_failures: DrawingFailures,
 }
 
-/// 設計選擇：畫圖途中的錯誤累積到這麼多次就當成畫面引擎壞了，結束程式。偶爾一次（例如某一格的資料有問題）照常繼續。
-const MAX_DRAWING_FAILURES: u32 = 5;
+/// 最近畫圖失敗的次數。
+#[derive(Default)]
+struct DrawingFailures {
+    since: Option<DateTimeOffset>,
+    count: u32,
+}
+
+impl DrawingFailures {
+    /// 設計選擇：一分鐘內畫圖失敗這麼多次，就當成畫面引擎壞了，結束程式。偶爾一次（例如某一格的資料有問題）照常繼續；
+    /// 常駐好幾個星期的程式，不能把幾次不相干的失敗加在一起算。
+    const LIMIT: u32 = 5;
+    const WINDOW: TimeSpan = TimeSpan::from_mins(1);
+
+    /// 又失敗一次；回 `true` 是該放棄了。
+    fn add(&mut self, now: DateTimeOffset) -> bool {
+        // 時鐘往回調時 `now - since` 是負的，一樣重新算。
+        if self.since.is_none_or(|since| !(TimeSpan::ZERO..=Self::WINDOW).contains(&(now - since))) {
+            *self = Self { since: Some(now), count: 0 };
+        }
+        self.count += 1;
+        self.count >= Self::LIMIT
+    }
+}
 
 impl App {
     pub fn new(host: AppHost, errors: AppErrors, ui: Ui) -> Self {
-        Self { host, errors, ui, showing_error: None, native_loops: 0, waiting_toasts: Vec::new(), drawing_failures: 0 }
+        Self {
+            host,
+            errors,
+            ui,
+            showing_error: None,
+            native_loops: 0,
+            waiting_toasts: Vec::new(),
+            drawing_failures: DrawingFailures::default(),
+        }
     }
 
     /// 處理一個事件，然後重畫有變的部分。回傳的動作要等 App 放開之後才做。
@@ -416,11 +445,10 @@ impl App {
     }
 
     fn on_drawing_failed(&mut self, error: CoreError) {
-        self.drawing_failures += 1;
-        let effect = if self.drawing_failures < MAX_DRAWING_FAILURES {
-            self.errors.report(error)
-        } else {
+        let effect = if self.drawing_failures.add(self.host.time().utc_now()) {
             self.errors.report_unrecoverable(&error)
+        } else {
+            self.errors.report(error)
         };
         self.run_error(effect);
     }
@@ -451,5 +479,22 @@ impl App {
     pub(crate) fn end_session(mut self) {
         self.errors.lifetime.mark_session_ending();
         self.shut_down();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 一分鐘內失敗五次才放棄() {
+        let start = DateTimeOffset::from_unix_seconds(1_800_000_000).unwrap();
+        let mut failures = DrawingFailures::default();
+        let mut add = |seconds| failures.add(start + TimeSpan::from_secs(seconds));
+        // 隔很久的不加在一起。
+        assert_eq!([0, 70, 140, 210, 280].map(&mut add), [false; 5]);
+        assert_eq!([281, 282, 283, 284].map(&mut add), [false, false, false, true]);
+        // 時鐘往回調。
+        assert!(!add(0));
     }
 }

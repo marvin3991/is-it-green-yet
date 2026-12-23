@@ -103,7 +103,11 @@ fn run(plan: Plan) {
 /// 做下一步，時間到再做再下一步；沒有了就結束程式。
 fn next_step(runtime: &Rc<Runtime>, steps: Rc<RefCell<VecDeque<Step>>>, started: Instant) {
     let step = steps.borrow_mut().pop_front();
-    println!("{:>7.1} 秒  {}", started.elapsed().as_secs_f64(), step.map_or("結束".to_owned(), |step| format!("{step:?}")));
+    println!(
+        "{:>7.1} 秒  {}",
+        started.elapsed().as_secs_f64(),
+        step.map_or("結束".to_owned(), |step| format!("{step:?}"))
+    );
     let duration = match step {
         Some(Step::Window(duration)) => {
             runtime.send(Event::OpenMainWindow);

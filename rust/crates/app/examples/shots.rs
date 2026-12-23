@@ -16,7 +16,8 @@ use iigy_core::github::WriteAction;
 use iigy_core::localization::write_text::{self, ConfirmTarget};
 use iigy_core::localization::{self, AppLanguage};
 use iigy_presenter::dialogs::{ConfirmDialogView, ErrorDialogView, NoticesDialogView};
-use slint::ComponentHandle;
+use slint::platform::{Key, PointerEventButton, WindowEvent};
+use slint::{ComponentHandle, LogicalPosition};
 use support::gallery::Gallery;
 use support::picture::Picture;
 use support::stage::{HostStage, MainStage};
@@ -33,6 +34,7 @@ const SCENES: &[Scene] = &[
         headless::press(&gallery, slint::platform::Key::DownArrow);
         Picture::of(&gallery)
     }),
+    ("gallery-states", states),
     ("gallery-tip", || {
         let gallery = Gallery::shown(820.0, 860.0);
         headless::hover_on(&gallery, "停用");
@@ -64,6 +66,56 @@ const SCENES: &[Scene] = &[
         Picture::of(dialog.window.ui())
     }),
 ];
+
+/// 每個控制項一行：一般、滑過、按下、鍵盤焦點、鍵盤焦點又滑過。和參考圖的 `sheet-*` 對照。
+fn states() -> Picture {
+    /// 報讀名稱，以及按幾次 Tab 會到。
+    const CONTROLS: [(&str, usize); 11] = [
+        ("視窗置頂", 1),
+        ("檢查連線", 5),
+        ("儲存", 6),
+        ("強制取消", 7),
+        ("刪除", 8),
+        ("feature/login", 9),
+        ("清除篩選", 10),
+        ("Repo", 11),
+        ("Repo（2）", 12),
+        ("只看需要注意", 15),
+        ("搜尋", 19),
+    ];
+    /// 控制項四周各留多少，看得到變粗的框線。
+    const MARGIN: f32 = 6.0;
+    const CELL: (u32, u32) = (210, 52);
+    let cell = |label: &str, tabs: usize, hover: bool, press: bool| {
+        let gallery = Gallery::shown(820.0, 860.0);
+        for _ in 0..tabs {
+            headless::press(&gallery, Key::Tab);
+        }
+        let element = headless::find(&gallery, label);
+        let (corner, (x, y)) = (element.absolute_position(), headless::center(&element));
+        if hover {
+            headless::hover(&gallery, x, y);
+        }
+        if press {
+            let position = LogicalPosition::new(x, y);
+            let button = PointerEventButton::Left;
+            gallery.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+            headless::settle();
+        }
+        Picture::of(&gallery).crop((corner.x - MARGIN) as i32, (corner.y - MARGIN) as i32, CELL.0, CELL.1)
+    };
+    let row = |(label, tabs): (&str, usize)| {
+        let cells = [
+            cell(label, 0, false, false),
+            cell(label, 0, true, false),
+            cell(label, 0, true, true),
+            cell(label, tabs, false, false),
+            cell(label, tabs, true, false),
+        ];
+        cells.into_iter().reduce(|line, cell| line.beside(&cell)).expect("five cells")
+    };
+    CONTROLS.into_iter().map(row).reduce(|sheet, row| sheet.above(&row)).expect("some rows")
+}
 
 fn main_window(language: AppLanguage, name: &str, width: f32, height: f32) -> Picture {
     let stage = MainStage::with(language, |_| {}, || Some(data::snapshot(name)), width, height);

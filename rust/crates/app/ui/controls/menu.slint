@@ -269,14 +269,13 @@ export component EditMenuLayer {
         anchor-x: EditMenu.x;
         anchor-y: EditMenu.y;
         entries: [
-            { text: EditMenu.cut-text, gesture: "Ctrl+X", enabled: EditMenu.can-cut },
-            { text: EditMenu.copy-text, gesture: "Ctrl+C", enabled: EditMenu.can-copy },
-            { text: EditMenu.paste-text, gesture: "Ctrl+V", enabled: EditMenu.can-paste },
-            { text: EditMenu.select-all-text, gesture: "Ctrl+A", enabled: true },
+            { text: EditMenu.label(EditCommand.cut), gesture: "Ctrl+X", enabled: EditMenu.can-cut },
+            { text: EditMenu.label(EditCommand.copy), gesture: "Ctrl+C", enabled: EditMenu.can-copy },
+            { text: EditMenu.label(EditCommand.paste), gesture: "Ctrl+V", enabled: EditMenu.can-paste },
         ];
         activated(index) => {
             EditMenu.choose(index == 0 ? EditCommand.cut : index == 1 ? EditCommand.copy
-                : index == 2 ? EditCommand.paste : EditCommand.select-all);
+                : EditCommand.paste);
         }
         dismissed => { EditMenu.choose(EditCommand.none); }
     }
