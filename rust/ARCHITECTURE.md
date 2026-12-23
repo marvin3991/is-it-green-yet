@@ -61,7 +61,10 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | 轉址目標不是 http／https | 記下目標、不跟隨 | 當成目標不能用 | 同樣不跟隨 |
 | 日期與數字的文字 | `DateTimeOffset.Parse` 很寬鬆 | 只接受程式自己會寫的格式與 GitHub 的格式 | 只有手改過的 `cache.db` 才碰得到 |
 | 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 31 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |
-| error.log 的內容 | 例外型別、訊息、呼叫堆疊 | 錯誤種類與訊息，沒有堆疊 | Rust 的錯誤不帶堆疊；panic 另記檔名與行號 |
+| error.log 的內容 | 例外型別、訊息、呼叫堆疊 | 錯誤種類與訊息，沒有堆疊 | Rust 的錯誤不帶堆疊；panic 另記檔名與行號。系統、SQLite 與「JSON 格式錯誤：」後面的說明文字由函式庫決定，也不同。每筆比較短，所以比較晚換檔 |
+| 走訪集合的順序 | `Dictionary`、`HashSet` 把移除後的空格拿來重用 | 一律依放入的順序（`IndexMap`、`IndexSet`） | .NET 沒有保證順序。只影響同一刻、同一級、同時到期的目標誰先送，例如鎖定畫面後重新排程的幾個 repo |
+| 不到 1 毫秒的等待 | `Task.Delay` 捨去，提早醒來再空轉到那一刻 | 進位，多等不到 1 毫秒 | 各自的執行階段。間隔不是整數毫秒時才有（安靜的 repo、額度不足時拉長的間隔） |
+| 一次性提示的識別碼 | 行程內遞增 | 相同，但不保證同一則的號碼和 C# 版一樣 | App 只用它分辨是不是同一則 |
 | `SettingsChanged` | 和 App 共用同一個物件 | 帶一份複本 | Rust 不允許這種共用 |
 | run 網址不合法的提示行 | `about:blank` | `None` | 同樣不會開啟 |
 | 找不到 LocalAppData | 資料夾變成目前資料夾底下的相對路徑 | 回報錯誤 | 不把資料寫到不明的地方 |
@@ -95,5 +98,56 @@ dotnet run --project rust/tools/golden-shell -c Release -- rust/crates/presenter
 ```
 
 第二行是 App 的 ViewModels（不用 WPF 就能編譯）；第三行是系統匣、提示、視窗位置與錯誤處理，用假的 WPF 型別編譯同一份原始碼，不會開視窗。
+
+### 引擎的情境比對
+
+上面的比對是一個函式一個輸入。監看引擎的結果要看前面發生過什麼，所以另外拿同一份**情境**跑兩個版本真的背景迴圈，逐行比對看得到的每一件事。
+
+- 情境與 C# 版的結果由 `rust/tools/engine-diff` 產生，Rust 版在 `crates/core/tests/differential`。假的 GitHub、時鐘與執行步驟的程式兩邊各寫一份，要一起改。
+- 放進 repo 的是 `crates/core/tests/golden/engine_scenarios_*.jsonl`，一行一個情境：`{"scenario":…,"trace":[…]}`。
+
+```powershell
+# 改了 C# 版的引擎：情境不變，重新產生結果
+dotnet run --project rust/tools/engine-diff -c Release -- golden rust/crates/core/tests/golden
+
+# 跑大量的種子（一個種子約 0.5 到 1 秒，可以同時開好幾個行程）
+dotnet run --project rust/tools/engine-diff -c Release -- seeds C:\Temp\seeds.jsonl 1 500
+$env:IIGY_ENGINE_DIFF = 'C:\Temp\seeds.jsonl'   # 好幾個檔案用分號隔開
+cd rust; cargo test -p iigy-core --test differential 指定 -- --nocapture
+
+# 看一個種子的情境與 C# 版的結果
+dotnet run --project rust/tools/engine-diff -c Release -- show 1
+```
+
+失敗時印出第一個不同的地方：`C` 開頭是 C# 版，`R` 開頭是 Rust 版。同一個種子永遠是同一個情境；改了 `ScenarioGenerator.cs` 之後種子對應的情境會變，
+要留下來的情境存成檔案，用 `run <情境檔> <輸出檔>` 重跑。
+
+**結果有什麼**：每個請求（方法、網址、哪一把 token、If-None-Match；其他標頭和平常不同時才寫）、快照與上一份不同的項目、提示、寫回設定的紀錄、
+使用者操作的結果、迴圈下一次醒來的時刻（`due`）、api.log 與 error.log、狀態表的那一列，最後是資料夾裡的檔案與每一張資料表的每一列。
+`@ 秒數` 是從情境開始經過的時間，`# 編號` 是第幾個步驟。
+
+**刻意藏起來的差異**只在 `Canonical.cs`／`canonical.rs`，每一條在上面的表都有一列：error.log 的例外只留種類與 SQLite 錯誤碼、一次性提示的識別碼、
+沒有連結的提示行。另外，Rust 的測試時鐘照 .NET 捨去不到 1 毫秒的等待。走訪順序的不同**不藏**，大約每 50 個種子會遇到一個；
+`rust/tools/engine-diff-ordered` 是同一份 C# 原始碼換上依放入順序走訪的集合，用它的 `run` 重跑，變成相同就是這個原因。
+
+**先後怎麼固定**：C# 版的執行緒池限制成一條，兩邊都是一件工作做到要等待才換下一件；到期的計時器一次觸發一個，等它引起的事都做完才觸發下一個；
+使用者操作一次一個，前一個還沒結束時步驟寫成 `busy`（最後加上 `"together"` 的除外）。真的程式裡兩條工作同時就緒時，C# 版沒有固定的先後，不比；
+結束時同時被取消的兩個請求，api.log 的兩行也因此排好再比。
+
+#### 情境的格式
+
+時間都從情境開始起算（2026-10-24 02:00 UTC，台北 10:00）。步驟、`t`、`delay`、`from`、`to`、`after` 是毫秒，GitHub 的時間（`cr`、`up`、`sa`、`push`、`reset`、`lastCheck`）是秒。
+
+| 欄位 | 內容 |
+|---|---|
+| `app`、`settings` | App 的版本；和預設值不同的設定（`lang`、`mode`、`forks`、`collab`、`writes`、`updates`、`auth`、`tail`、`lastCheck`…） |
+| `tokens` | 依序給引擎的 token：`t` 是名稱（null 是沒有登入）、`fail` 是取得時出錯、`delay` 是 gh 要跑多久、`src` 是來源。用到最後一個之後重複它 |
+| `db` | 啟動前先執行的 SQL |
+| `world` | GitHub 的內容：`users`（token → 帳號）、`bad`（被拒的 token）、`scopes`、`rate`、`release`、`pageSize`、`moved`、`repos`，以及寫入受理之後的變化 `rerun`、`cancel`、`force-cancel` |
+| `world.repos[]` | `name`、`owner`、`list`（A 是自己與組織的清單，B 是協作）、`push`、`perm`、`fork`…；`wf` 是 `[id, 名稱, 路徑, 狀態]`；`runs`、`prs`、`jobs`、`logs` |
+| run | `id`、`n` 編號、`a` 第幾次、`st`、`con`、`wf`、`nm`、`ev`、`br`、`sha`、`cr`、`up`、`sa`、`prs`、`head`、`actor`；`old` 是不在第 1 頁；`x` 裡的欄位照原樣蓋過 GitHub 的 JSON |
+| `events[]` | `t` 到了就套用的改變 `do`，寫法同步驟的 `world` |
+| `rules[]` | 符合 `m` 方法、`u` 網址片段、`from`／`to` 時間的請求，略過前 `skip` 個、最多用 `n` 次：先做 `do` 的步驟、等 `delay`、加上標頭 `h`（`"@60"` 是現在加 60 秒的 epoch），`then` 是 `error`、`raw`、`net`、`hang`、`cut` 時就不照平常回應 |
+| `steps[]` | `run` 推進（第二個數字是每隔多久呼叫 Tick）、`jump` 直接跳過去、`wall`、`mono`、`zone`、`tick`、`cmd` 引擎的指令、`settings`、`copy`、`check`、`write`、`cancelUsers`、`world`、`rule`、`unrule`、`net`、`tokens`、`restart`、`corrupt` 資料表、`garbage` 檔頭、`hold`／`release` 佔住 cache.db、`sql`、`batch` 一次做完好幾個 |
 
 翻譯過來的測試不夠：評估時故意放進 12 個移植錯誤，翻譯的測試抓到 4 個，拿兩邊輸出比對抓到 10 個。
