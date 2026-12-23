@@ -24,10 +24,10 @@ internal sealed class EngineSnapshotGolden : IGolden
     private static readonly DateTimeOffset Start = new(2026, 10, 24, 2, 0, 0, TimeSpan.Zero);
 
     /// <summary>
-    /// 未登入：立即看得到橫幅，超過 1 小時之後全部變成無法更新。連不上：E1 一直失敗，3 次之後轉成離線，「最後更新」來自資料庫。
+    /// 未登入：立即看得到橫幅，超過 1 小時之後全部變成無法更新，剛好滿 1 小時時還不算。連不上：E1 一直失敗，3 次之後轉成離線，「最後更新」來自資料庫。
     /// 只有 E1 通：已登入時的可操作性，之後的請求失敗 3 次也轉成離線。
     /// </summary>
-    private static readonly (string Network, int[] Steps)[] Variants = [("signed-out", [0, 3601]), ("down", [0, 60, 60, 60, 600]), ("user-only", [0, 1, 60, 60, 600])];
+    private static readonly (string Network, int[] Steps)[] Variants = [("signed-out", [0, 3601]), ("down", [0, 60, 60, 60, 600]), ("user-only", [0, 1, 60, 60, 600]), ("signed-out", [0, 3600])];
 
     public string Name => "engine_snapshot";
 
