@@ -1,0 +1,38 @@
+// 主視窗的骨架。內容分成 header.slint 與 list.slint，各有自己的 global；這個檔案不必再改。
+import { Look } from "../theme.slint";
+import { WindowFrame } from "../controls.slint";
+import { HeaderArea, HeaderOverlay } from "header.slint";
+import { ListArea, ListOverlay } from "list.slint";
+
+export component MainWindow inherits Window {
+    in property <string> window-title;
+    in property <bool> topmost;
+
+    title: root.window-title;
+    no-frame: true;
+    always-on-top: root.topmost;
+    background: Look.window;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    // tuning::WINDOW_MIN_WIDTH、WINDOW_MIN_HEIGHT、WINDOW_DEFAULT_WIDTH、WINDOW_DEFAULT_HEIGHT（測試比對）
+    min-width: 600px;
+    min-height: 400px;
+    preferred-width: 1000px;
+    preferred-height: 640px;
+
+    WindowFrame {
+        header := HeaderArea {
+            x: 0;
+            y: 0;
+            width: parent.width;
+        }
+        ListArea {
+            x: 0;
+            y: header.height;
+            width: parent.width;
+            height: parent.height - header.height;
+        }
+        HeaderOverlay { }
+        ListOverlay { }
+    }
+}

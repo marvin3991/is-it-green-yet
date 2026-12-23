@@ -1,0 +1,176 @@
+// 滑鼠、鍵盤焦點與滑鼠停留提示：每個可以按的控制項都用這裡的 Press。
+import { Look } from "../theme.slint";
+
+// 滑鼠停留提示（ToolTip）的狀態，一個視窗一份；畫在 TooltipLayer。
+export global Tips {
+    // 滑鼠在視窗裡的位置，由 WindowFrame 更新。
+    in-out property <length> pointer-x;
+    in-out property <length> pointer-y;
+
+    in-out property <string> text;
+    in-out property <bool> by-keyboard;
+    // 提示屬於哪個元件：它在視窗裡的範圍。元件被移除時收不到「滑鼠移開」，靠範圍判斷滑鼠還在不在上面。
+    in-out property <length> left;
+    in-out property <length> top;
+    in-out property <length> width;
+    in-out property <length> height;
+    // 每次換元件、換文字或收起都加一。
+    in-out property <int> serial;
+
+    public function enter(text: string, by-keyboard: bool, x: length, y: length, width: length, height: length) {
+        root.text = text;
+        root.by-keyboard = by-keyboard;
+        root.left = x;
+        root.top = y;
+        root.width = width;
+        root.height = height;
+        root.serial += 1;
+    }
+
+    // 滑到另一個元件時，新的「進入」可能比舊的「離開」先到，所以只收自己的。
+    public function leave(by-keyboard: bool, x: length, y: length) {
+        if root.text != "" && root.by-keyboard == by-keyboard && root.left == x && root.top == y {
+            root.dismiss();
+        }
+    }
+
+    // 按下滑鼠、按鍵、捲動、切到別的視窗時收起；同一個元件要重新進入才會再出現（同 WPF）。
+    public function dismiss() {
+        if root.text != "" {
+            root.text = "";
+            root.serial += 1;
+        }
+    }
+
+    public pure function is-over() -> bool {
+        return root.by-keyboard || (root.pointer-x >= root.left && root.pointer-x < root.left + root.width
+            && root.pointer-y >= root.top && root.pointer-y < root.top + root.height);
+    }
+}
+
+// 有滑鼠停留提示、但不是按鈕的地方（文字、圖示）。會收下滑鼠事件：後面還有東西要點時，
+// 使用端在 pointer-event 裡自己轉送。
+export component TipArea inherits TouchArea {
+    in property <string> tip;
+
+    function refresh() {
+        if self.has-hover && root.tip != "" {
+            Tips.enter(root.tip, false, self.absolute-position.x, self.absolute-position.y, self.width, self.height);
+        } else {
+            Tips.leave(false, self.absolute-position.x, self.absolute-position.y);
+        }
+    }
+
+    changed has-hover => { root.refresh(); }
+    changed tip => { if self.has-hover { root.refresh(); } }
+}
+
+// 按下、放開與焦點，不含外觀。放在控制項裡、蓋滿整個控制項。
+//
+// 焦點框什麼時候畫（focus-visible）：
+// - Tab 移過來、程式設定焦點時畫；用滑鼠點到的不畫。
+// - strict 是 FocusVisualStyle 的控制項（強調色按鈕、連結）：只有 Tab 移過來才畫，程式設定焦點時不畫。
+export component Press {
+    in property <bool> active: true;
+    in property <bool> focusable: true;
+    in property <bool> strict;
+    // 按鈕與連結收 Enter；核取方塊、單選鈕不收，讓它去按預設按鈕。
+    in property <bool> takes-enter: true;
+    // 滑鼠停留提示，停用時也顯示。
+    in property <string> tip;
+    in property <MouseCursor> cursor: pointer;
+
+    out property <bool> hover: root.active && area.has-hover;
+    out property <bool> down: root.active && ((area.pressed && area.has-hover) || root.space-down);
+    out property <bool> has-focus: scope.has-focus;
+    out property <bool> focus-visible: scope.has-focus && root.ring;
+
+    callback invoked();
+    // 停用時點到這裡：WPF 會把點擊交給底下啟用的元件（例如清單的那一列），由使用端轉送。
+    callback passed-through(PointerEvent);
+    // 右鍵，座標是視窗裡的位置。
+    callback secondary(length, length);
+
+    private property <bool> ring;
+    private property <bool> by-pointer;
+    private property <bool> space-down;
+
+    forward-focus: scope;
+
+    function refresh-tip() {
+        if area.has-hover && root.tip != "" {
+            Tips.enter(root.tip, false, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
+        } else {
+            Tips.leave(false, root.absolute-position.x, root.absolute-position.y);
+        }
+    }
+
+    area := TouchArea {
+        enabled: root.active || root.tip != "";
+        mouse-cursor: root.active ? root.cursor : MouseCursor.default;
+        clicked => { if root.active { root.invoked(); } }
+        pointer-event(event) => {
+            if !root.active {
+                root.passed-through(event);
+            } else if event.kind == PointerEventKind.down {
+                if root.strict {
+                    root.ring = false;
+                }
+                if event.button == PointerEventButton.left && root.focusable && !scope.has-focus {
+                    root.by-pointer = true;
+                    scope.focus();
+                }
+            } else if event.kind == PointerEventKind.up && event.button == PointerEventButton.right {
+                root.secondary(root.absolute-position.x + self.mouse-x, root.absolute-position.y + self.mouse-y);
+            }
+        }
+        changed has-hover => { root.refresh-tip(); }
+    }
+
+    changed tip => { if area.has-hover { root.refresh-tip(); } }
+
+    scope := FocusScope {
+        enabled: root.active && root.focusable;
+        focus-on-click: false;
+        focus-gained(reason) => {
+            // 切回視窗時維持原本有沒有畫。
+            if reason != FocusReason.window-activation {
+                root.ring = !root.by-pointer && (reason == FocusReason.tab-navigation || !root.strict);
+                root.by-pointer = false;
+            }
+            // 鍵盤移過來也顯示提示（同 WPF 的 ShowsToolTipOnKeyboardFocus）。
+            if reason == FocusReason.tab-navigation && root.tip != "" {
+                Tips.enter(root.tip, true, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
+            }
+        }
+        focus-lost(reason) => {
+            root.space-down = false;
+            Tips.leave(true, root.absolute-position.x, root.absolute-position.y);
+        }
+        key-pressed(event) => {
+            if !root.active || event.modifiers.control || event.modifiers.alt || event.modifiers.meta {
+                return reject;
+            }
+            // 空白鍵同滑鼠：放開才算按下。
+            if event.text == Key.Space {
+                root.space-down = true;
+                return accept;
+            }
+            if event.text == Key.Return && root.takes-enter {
+                if !event.repeat {
+                    root.invoked();
+                }
+                return accept;
+            }
+            return reject;
+        }
+        key-released(event) => {
+            if event.text == Key.Space && root.space-down {
+                root.space-down = false;
+                root.invoked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}

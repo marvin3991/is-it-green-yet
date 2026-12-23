@@ -1,0 +1,72 @@
+// 主視窗的 run 清單與 run 選單（MainWindow.xaml 的 Template.RunRow、Menu.Run）。
+import { Look } from "../theme.slint";
+import { BodyText, CaptionText, ListView, StatusGlyph, StatusIcon, StatusTone } from "../controls.slint";
+
+// 一列。Rust 那邊是 src/windows/main_list.rs 的 `row_of`，兩邊的欄位要一起改。
+export struct RunRow {
+    // run id 放不進 int（32 位元），事件一律用列的位置回報。
+    name: string,
+    title: string,
+    meta: string,
+    time: string,
+    duration: string,
+    glyph: StatusGlyph,
+    tone: StatusTone,
+    filled: bool,
+    arc: bool,
+    state-label: string,
+}
+
+export global RunListData {
+    in property <[RunRow]> rows;
+    in property <string> accessible-name;
+    // 選取的列；-1 是沒有。
+    in property <int> selected: -1;
+
+    callback row-clicked(int);
+}
+
+export component ListArea {
+    list := ListView {
+        x: Look.gap-medium;
+        width: parent.width - 2 * Look.gap-medium;
+        height: parent.height - Look.gap-medium;
+        y: 0;
+        accessible-name: RunListData.accessible-name;
+        for row[index] in RunListData.rows: Rectangle {
+            height: 65px;
+            background: touch.has-hover || RunListData.selected == index ? Look.surface-hover : transparent;
+            border-radius: Look.radius-button;
+            border-width: 1px;
+            border-color: RunListData.selected == index ? Look.accent : transparent;
+            accessible-role: list-item;
+            accessible-label: row.name;
+            accessible-item-index: index;
+            accessible-item-count: RunListData.rows.length;
+            accessible-item-selectable: true;
+            accessible-item-selected: RunListData.selected == index;
+            accessible-action-default => { RunListData.row-clicked(index); }
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { RunListData.row-clicked(index); }
+            }
+            StatusIcon {
+                x: 11px;
+                y: 11px;
+                glyph: row.glyph;
+                tone: row.tone;
+                filled: row.filled;
+                arc: row.arc;
+                label: row.state-label;
+            }
+            BodyText { x: 39px; y: 9px; height: Look.line-body; width: max(0px, parent.width - 200px); text: row.title; accessible-role: none; }
+            CaptionText { x: 39px; y: 34px; height: Look.line-caption; width: max(0px, parent.width - 200px); text: row.meta; accessible-role: none; }
+        }
+    }
+}
+
+// 疊在最上面的部分：run 選單。蓋滿整個視窗。
+export component ListOverlay {
+    width: 100%;
+    height: 100%;
+}

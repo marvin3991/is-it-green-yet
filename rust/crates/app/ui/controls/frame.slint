@@ -1,0 +1,99 @@
+// 每個視窗最外層：1 px 框線、底色、標題列，以及疊在最上面的提示與右鍵選單。
+import { Look, SpinClock } from "../theme.slint";
+import { Icons } from "icons.slint";
+import { IconButton } from "buttons.slint";
+import { Tips } from "input.slint";
+import { EditMenuLayer, TooltipLayer } from "menu.slint";
+
+// 視窗的狀態，由 Rust 的 WindowShell 設。
+export global Chrome {
+    in property <bool> active: true;
+    in property <bool> maximized;
+}
+
+// 放在 Window 裡、蓋滿整個視窗；內容放在裡面，座標從框線內側算起。
+// 圓角與外框線由 Windows 畫（iigy_win::window_frame）；這裡的方角框線疊在同一圈像素上，Windows 10 時就是它。
+export component WindowFrame {
+    in property <color> background: Look.window;
+    // 提示視窗依語氣換框線色；其他視窗用中時是 Border，不是用中時變淡。
+    in property <color> border-color: Chrome.active || root.steady-border ? Look.border : Look.surface-hover;
+    // 確認與錯誤對話框的框線不隨視窗用中與否改變。
+    in property <bool> steady-border;
+    // 上面 44 px 用標題列的底色；可以拖曳的範圍在 Rust 那邊（WindowSpec::title_bar_buttons）。
+    in property <bool> title-bar: true;
+    out property <length> edge: Chrome.maximized ? 0px : Look.border-width;
+
+    width: 100%;
+    height: 100%;
+
+    Rectangle { background: root.background; }
+    if root.title-bar: Rectangle {
+        y: root.edge;
+        height: Look.title-bar;
+        background: Look.surface;
+    }
+    // 只用來知道滑鼠在哪裡：裡面的東西先收到事件。
+    pointer := TouchArea {
+        x: root.edge;
+        y: root.edge;
+        width: root.width - 2 * root.edge;
+        height: root.height - 2 * root.edge;
+        changed mouse-x => { root.track(); }
+        changed mouse-y => { root.track(); }
+        @children
+    }
+    function track() {
+        Tips.pointer-x = pointer.x + pointer.mouse-x;
+        Tips.pointer-y = pointer.y + pointer.mouse-y;
+    }
+    if root.edge > 0px: Rectangle {
+        border-width: root.edge;
+        border-color: root.border-color;
+    }
+    SpinClock { }
+    EditMenuLayer { }
+    TooltipLayer { }
+}
+
+// 標題列的內容：文字與右邊的按鈕。放在 WindowFrame 最上面。
+export component TitleBar {
+    in property <string> text;
+    // ✕ 的報讀名稱與滑鼠停留提示。
+    in property <string> close-label;
+    callback close-clicked();
+
+    x: 0;
+    y: 0;
+    width: 100%;
+    height: Look.title-bar;
+    accessible-role: window-title-bar;
+    accessible-label: root.text;
+
+    Text {
+        x: Look.title-bar-left;
+        width: parent.width - buttons.preferred-width - 2 * Look.title-bar-left;
+        height: 100%;
+        vertical-alignment: center;
+        overflow: elide;
+        text: root.text;
+        color: Look.text;
+        font-size: Look.font-body;
+    }
+    buttons := HorizontalLayout {
+        x: parent.width - self.width - Look.title-bar-right;
+        width: self.preferred-width;
+        height: 100%;
+        // 其他按鈕（主視窗的置頂、repo 管理、設定）放在 ✕ 左邊。
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                @children
+                IconButton {
+                    icon: Icons.close;
+                    label: root.close-label;
+                    clicked => { root.close-clicked(); }
+                }
+            }
+        }
+    }
+}

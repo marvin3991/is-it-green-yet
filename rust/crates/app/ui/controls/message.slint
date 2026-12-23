@@ -1,0 +1,44 @@
+// Style.TextBox.Message：對話框裡唯讀、可以選取複製的文字，太長時捲動。Tab 不停在上面，用滑鼠點得到。
+import { Look } from "../theme.slint";
+import { ScrollArea } from "scroll.slint";
+
+export component MessageText {
+    // Rust 用 StyledText::from_plain_text 給，不解讀任何記號。
+    in property <styled-text> text;
+    in property <string> accessible-name;
+    in property <length> font-size: Look.font-body;
+    // 整段文字的高度；對話框用它決定自己多高。
+    out property <length> text-height: label.preferred-height;
+    out property <bool> scrollable: area.scrollable;
+    // 有選取文字（焦點離開時會清掉，所以同時表示焦點在這裡）。
+    out property <bool> has-selection: label.has-selection;
+
+    public function line-up() { area.line-up(); }
+    public function line-down() { area.line-down(); }
+    public function page-up() { area.page-up(); }
+    public function page-down() { area.page-down(); }
+    public function to-top() { area.to-top(); }
+    public function to-bottom() { area.to-bottom(); }
+
+    min-height: 0;
+    preferred-height: root.text-height;
+    horizontal-stretch: 1;
+
+    area := ScrollArea {
+        content-height: label.preferred-height;
+        label := StyledText {
+            x: 0;
+            y: 0;
+            width: area.viewport-width;
+            height: self.preferred-height;
+            text: root.text;
+            selectable: true;
+            default-color: Look.text-secondary;
+            default-font-size: root.font-size;
+            selection-background-color: Look.selection;
+            selection-foreground-color: Look.text-secondary;
+            accessible-role: text;
+            accessible-label: root.accessible-name;
+        }
+    }
+}

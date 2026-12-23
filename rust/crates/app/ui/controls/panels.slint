@@ -1,0 +1,101 @@
+// 卡片、小標、橫幅、訊息條與細進度條的外框。
+import { Look } from "../theme.slint";
+
+// Style.Card。內容請放一個版面，內距已經算好。
+export component Card inherits Rectangle {
+    background: Look.surface;
+    border-width: Look.border-width;
+    border-color: Look.border;
+    border-radius: Look.radius-card;
+    vertical-stretch: 0;
+    VerticalLayout {
+        padding: Look.padding-card + Look.border-width;
+        alignment: start;
+        @children
+    }
+}
+
+// Style.Border.Badge：「第 N 次嘗試」、repo 的類別與狀態。不能點，沒有底色。
+export component Badge {
+    in property <string> text;
+    width: self.preferred-width;
+    preferred-width: ceil(label.preferred-width / 1px) * 1px + 2 * (Look.padding-chip-x + Look.border-width);
+    height: Look.chip-height;
+    horizontal-stretch: 0;
+    Rectangle {
+        border-radius: self.height / 2;
+        border-width: Look.border-width;
+        border-color: Look.border;
+    }
+    label := Text {
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: root.text;
+        color: Look.text-secondary;
+        font-size: Look.font-caption;
+        font-weight: Look.emphasis;
+    }
+}
+
+export enum BannerTone { normal, warning, danger }
+
+// Style.Banner。內容放一個版面，內距已經算好。
+export component BannerFrame inherits Rectangle {
+    in property <BannerTone> tone;
+    background: Look.surface;
+    border-width: Look.border-width;
+    border-color: root.tone == BannerTone.warning ? Look.warning : root.tone == BannerTone.danger ? Look.danger : Look.border;
+    border-radius: Look.radius-button;
+    vertical-stretch: 0;
+    accessible-role: groupbox;
+    HorizontalLayout {
+        padding: Look.gap-medium + Look.border-width;
+        @children
+    }
+}
+
+// Style.Border.Snackbar：疊在畫面最下方。位置與寬度由使用端設，高度照文字。
+export component Snackbar inherits Rectangle {
+    in property <string> text;
+    background: Look.surface-hover;
+    border-width: Look.border-width;
+    border-color: Look.accent;
+    border-radius: Look.radius-button;
+    preferred-height: label.preferred-height + 22px;    // Padding.Snackbar 的 10 與框線
+    height: self.preferred-height;
+    label := Text {
+        x: 15px;
+        width: parent.width - 30px;
+        text: root.text;
+        wrap: word-wrap;
+        color: Look.text-secondary;
+        font-size: Look.font-caption;
+        accessible-live-region: polite;
+    }
+}
+
+// Style.ProgressBar.Thin。
+export component ThinProgress {
+    // 0 到 100。
+    in property <float> percent;
+    // 超過預估：改用警告色。
+    in property <bool> overrun;
+    height: Look.progress;
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-value: round(root.percent);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    Rectangle {
+        border-radius: Look.progress / 2;
+        background: Look.surface-hover;
+    }
+    Rectangle {
+        x: 0;
+        width: root.width * max(0, min(1, root.percent / 100));
+        border-radius: min(self.width, self.height) / 2;
+        background: root.overrun ? Look.warning : Look.text-secondary;
+    }
+}

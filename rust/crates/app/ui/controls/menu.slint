@@ -1,0 +1,350 @@
+// 選單、下拉與滑鼠停留提示：畫在視窗裡、疊在最上層（Slint 沒有不搶焦點的獨立彈出視窗）。
+// 外觀是 Style.ContextMenu、Style.MenuItem 與 ToolTip；超出視窗時翻到上面、往內移，太長時捲動。
+import { Look } from "../theme.slint";
+import { Icon, Icons } from "icons.slint";
+import { Tips } from "input.slint";
+import { EditMenu, EditCommand } from "fields.slint";
+import { ScrollArea } from "scroll.slint";
+
+export struct MenuEntry {
+    // 原文照畫，不把底線當成快速鍵。
+    text: string,
+    // 空字串時用 text。
+    accessible-name: string,
+    // 右邊的快速鍵文字。
+    gesture: string,
+    enabled: bool,
+    checked: bool,
+    separator: bool,
+    // 滑鼠停留提示與報讀說明（停用的原因）；停用時也顯示。
+    tip: string,
+}
+
+component MenuRow {
+    in property <MenuEntry> entry;
+    in property <bool> has-check-column;
+    in property <bool> checkable;
+    in property <bool> current;
+    in property <int> position;
+    callback entered();
+    callback activated();
+
+    private property <length> check-column: root.has-check-column ? 22px : 0px;    // Size.MenuItem.CheckColumn
+    private property <length> gesture-width: root.entry.gesture == "" ? 0px : gesture.preferred-width + Look.gap-large;
+
+    // 分隔線：1 px，上下各隔 4（Margin.Menu.Separator）；一般的項目：框線 1、內距 10,7,14,7（Padding.MenuItem）。
+    min-height: root.entry.separator ? 9px : Look.line-body + 16px;
+    preferred-height: self.min-height;
+    max-height: self.min-height;
+    preferred-width: root.entry.separator ? 0px
+        : ceil(min(label.preferred-width, Look.dropdown-item-max) / 1px) * 1px + root.check-column + root.gesture-width + 26px;
+
+    if root.entry.separator: Rectangle {
+        height: 1px;
+        background: Look.surface-hover;
+    }
+    item := Rectangle {
+        visible: !root.entry.separator;
+        opacity: root.entry.enabled ? 1 : Look.disabled;
+        border-radius: Look.radius-control;
+        border-width: Look.border-width;
+        border-color: root.current ? Look.accent : transparent;
+        background: root.current ? Look.surface-hover : transparent;
+        accessible-role: root.entry.separator ? none : root.checkable ? checkbox : button;
+        accessible-label: root.entry.accessible-name == "" ? root.entry.text : root.entry.accessible-name;
+        accessible-enabled: root.entry.enabled;
+        accessible-description: root.entry.tip;
+        accessible-checkable: root.checkable;
+        accessible-checked: root.entry.checked;
+        accessible-item-index: root.position;
+        accessible-action-default => { if root.entry.enabled { root.activated(); } }
+
+        if root.entry.checked: Icon {
+            x: 11px;
+            box-width: 12;
+            box-height: 12;
+            commands: Icons.menu-check;
+            tone: Look.accent;
+        }
+        label := Text {
+            x: 11px + root.check-column;
+            width: parent.width - self.x - 15px - root.gesture-width;
+            height: 100%;
+            vertical-alignment: center;
+            overflow: elide;
+            text: root.entry.text;
+            color: root.entry.enabled ? Look.text : Look.text-muted;
+            font-size: Look.font-body;
+            accessible-role: none;
+        }
+        gesture := Text {
+            x: parent.width - 15px - self.width;
+            height: 100%;
+            vertical-alignment: center;
+            text: root.entry.gesture;
+            color: Look.text-muted;
+            font-size: Look.font-caption;
+            accessible-role: none;
+        }
+    }
+    TouchArea {
+        enabled: !root.entry.separator;
+        mouse-cursor: root.entry.enabled ? pointer : default;
+        clicked => { if root.entry.enabled { root.activated(); } }
+        changed has-hover => {
+            if self.has-hover {
+                if root.entry.enabled { root.entered(); }
+                if root.entry.tip != "" {
+                    Tips.enter(root.entry.tip, false, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
+                }
+            } else {
+                Tips.leave(false, root.absolute-position.x, root.absolute-position.y);
+            }
+        }
+    }
+}
+
+// 開著的選單或下拉，蓋滿整個視窗：點外面就關掉，那一下不會按到底下的東西（同 WPF）。
+// 用 `if` 放在視窗的最上層；開不開由畫面邏輯決定，這裡只回報 activated 與 dismissed。
+export component MenuLayer {
+    in property <[MenuEntry]> entries;
+    in property <bool> has-check-column;
+    // 項目都可以勾選（篩選、自動更新）：報讀成核取方塊。
+    in property <bool> checkable;
+    in property <string> accessible-name;
+    // 開在哪個東西下面：按鈕的範圍（視窗座標）。滑鼠位置的話寬、高給 0。
+    in property <length> anchor-x;
+    in property <length> anchor-y;
+    in property <length> anchor-width;
+    in property <length> anchor-height;
+    // 用鍵盤打開時，一開始就停在第一個項目。
+    in property <bool> from-keyboard;
+    callback activated(int);
+    callback dismissed();
+
+    private property <int> current: -1;
+    // 框線 1 與內距 4（Padding.Menu），上下合計。
+    private property <length> frame: 10px;
+    private property <length> below: root.height - root.anchor-y - root.anchor-height;
+    private property <length> wanted: min(rows.preferred-height, Look.dropdown-max-height) + root.frame;
+    // 下面放得下就開在下面，否則開在比較大的那一邊；兩邊都不夠時捲動。
+    private property <bool> above: root.wanted > root.below && root.anchor-y > root.below;
+    private property <length> room: max(60px, root.above ? root.anchor-y : root.below);
+    private property <length> surface-height: min(root.wanted, root.room);
+    private property <bool> scrolls: rows.preferred-height > root.surface-height - root.frame + 0.5px;
+
+    width: 100%;
+    height: 100%;
+    forward-focus: keys;
+
+    function move-to(start: int, step: int) {
+        // 停用的項目與分隔線不停；繞一圈都沒有就不動（KeyboardNavigation.DirectionalNavigation="Cycle"）。
+        root.search(start, step, root.entries.length);
+    }
+    function search(index: int, step: int, left: int) {
+        if left > 0 {
+            root.check(Math.mod(index + root.entries.length, root.entries.length), step, left);
+        }
+    }
+    function check(index: int, step: int, left: int) {
+        if root.entries[index].enabled && !root.entries[index].separator {
+            root.current = index;
+            root.reveal(index);
+        } else {
+            root.skip = index + step;
+            root.skip-step = step;
+            root.skip-left = left - 1;
+            root.skip-serial += 1;
+        }
+    }
+    // Slint 的函式不能遞迴：遇到不能停的項目時，用屬性改變再找下一個。
+    private property <int> skip;
+    private property <int> skip-step;
+    private property <int> skip-left;
+    private property <int> skip-serial;
+    changed skip-serial => { root.search(root.skip, root.skip-step, root.skip-left); }
+
+    function reveal(index: int) {
+        area.reveal-row(index);
+    }
+
+    TouchArea {
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.dismissed();
+            }
+        }
+        scroll-event(event) => { accept }
+    }
+
+    keys := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Escape || event.text == Key.F10 && event.modifiers.shift || event.text == Key.Menu {
+                root.dismissed();
+            } else if event.text == Key.DownArrow || event.text == Key.Tab && !event.modifiers.shift {
+                root.move-to(root.current + 1, 1);
+            } else if event.text == Key.UpArrow || event.text == Key.Backtab || event.text == Key.Tab {
+                root.move-to(root.current < 0 ? root.entries.length - 1 : root.current - 1, -1);
+            } else if event.text == Key.Home {
+                root.move-to(0, 1);
+            } else if event.text == Key.End {
+                root.move-to(root.entries.length - 1, -1);
+            } else if (event.text == Key.Return || event.text == Key.Space) && root.current >= 0 && !event.repeat {
+                root.activated(root.current);
+            }
+            // 選單開著時，按鍵都屬於選單。
+            accept
+        }
+    }
+
+    surface := Rectangle {
+        x: max(0px, min(root.anchor-x, root.width - self.width));
+        y: root.above ? root.anchor-y - self.height : min(root.anchor-y + root.anchor-height, root.height - self.height);
+        width: min(root.width, rows.preferred-width + root.frame + (root.scrolls ? Look.scroll-bar : 0px));
+        height: root.surface-height;
+        background: Look.surface;
+        border-width: Look.border-width;
+        border-color: Look.border;
+        // Windows 替選單視窗畫的圓角（DwmFrame 的 Round，約 8）。
+        border-radius: 8px;
+        accessible-role: groupbox;
+        accessible-label: root.accessible-name;
+
+        // 選單的框線與內距不算在外面：點到不會關掉。
+        TouchArea { }
+        area := ScrollArea {
+            x: 5px;
+            y: 5px;
+            width: parent.width - root.frame;
+            height: parent.height - root.frame;
+            content-height: rows.preferred-height;
+
+            function reveal-row(index: int) {
+                // 一般項目 33 高、分隔線 9；選單不長，從頭加總太麻煩，直接照項目的平均高度捲。
+                if self.scrollable {
+                    self.scroll-to(max(0px, (index + 0.5) * (rows.preferred-height / root.entries.length) - self.height / 2));
+                }
+            }
+
+            rows := VerticalLayout {
+                for entry[index] in root.entries: MenuRow {
+                    entry: entry;
+                    position: index;
+                    has-check-column: root.has-check-column;
+                    checkable: root.checkable;
+                    current: root.current == index;
+                    entered => { root.current = index; keys.focus(); }
+                    activated => { root.activated(index); }
+                }
+            }
+        }
+    }
+
+    init => {
+        Tips.dismiss();
+        keys.focus();
+        if root.from-keyboard {
+            root.move-to(0, 1);
+        }
+    }
+}
+
+// 輸入框的右鍵選單（WindowFrame 放一個）。
+export component EditMenuLayer {
+    width: 100%;
+    height: 100%;
+    if EditMenu.open: MenuLayer {
+        anchor-x: EditMenu.x;
+        anchor-y: EditMenu.y;
+        entries: [
+            { text: EditMenu.cut-text, gesture: "Ctrl+X", enabled: EditMenu.can-cut },
+            { text: EditMenu.copy-text, gesture: "Ctrl+C", enabled: EditMenu.can-copy },
+            { text: EditMenu.paste-text, gesture: "Ctrl+V", enabled: EditMenu.can-paste },
+            { text: EditMenu.select-all-text, gesture: "Ctrl+A", enabled: true },
+        ];
+        activated(index) => {
+            EditMenu.choose(index == 0 ? EditCommand.cut : index == 1 ? EditCommand.copy
+                : index == 2 ? EditCommand.paste : EditCommand.select-all);
+        }
+        dismissed => { EditMenu.choose(EditCommand.none); }
+    }
+}
+
+// 滑鼠停留提示（WindowFrame 放一個）。
+export component TooltipLayer {
+    private property <bool> open;
+    // 剛收起另一個提示：馬上滑到別的元件時不必再等（ToolTipService.BetweenShowDelay 的 100 毫秒）。
+    private property <bool> warm;
+    private property <length> at-x;
+    private property <length> at-y;
+    // 游標的高度：提示開在游標下面，不被它遮住。
+    private property <length> cursor-height: 20px;
+
+    width: 100%;
+    height: 100%;
+
+    function show() {
+        root.at-x = Tips.by-keyboard ? Tips.left : Tips.pointer-x;
+        root.at-y = Tips.by-keyboard ? Tips.top + Tips.height : Tips.pointer-y + root.cursor-height;
+        root.open = Tips.text != "" && Tips.is-over();
+    }
+
+    private property <int> serial: Tips.serial;
+    changed serial => {
+        if Tips.text == "" {
+            delay.stop();
+            if root.open {
+                root.open = false;
+                root.warm = true;
+                cool.restart();
+            }
+        } else if root.open || root.warm {
+            root.show();
+        } else {
+            delay.restart();
+        }
+    }
+    delay := Timer {
+        // ToolTipService.InitialShowDelay（.NET 5 起的預設值）。
+        interval: 1s;
+        running: false;
+        triggered => {
+            self.stop();
+            root.show();
+        }
+    }
+    cool := Timer {
+        interval: 100ms;
+        running: false;
+        triggered => {
+            self.stop();
+            root.warm = false;
+        }
+    }
+
+    if root.open && Tips.is-over(): Rectangle {
+        // 內距 8,5（Padding.ToolTip）與框線 1，左右或上下合計。
+        private property <length> insets-x: 18px;
+        private property <length> insets-y: 12px;
+        width: min(root.width, ceil(label.preferred-width / 1px) * 1px + self.insets-x);
+        height: label.preferred-height + self.insets-y;
+        x: max(0px, min(root.at-x, root.width - self.width));
+        // 下面放不下時開在游標（或元件）上面。
+        y: root.at-y + self.height <= root.height ? root.at-y
+            : max(0px, (Tips.by-keyboard ? Tips.top : Tips.pointer-y) - self.height);
+        background: Look.surface-hover;
+        border-width: Look.border-width;
+        border-color: Look.border;
+        border-radius: Look.radius-control;
+        label := Text {
+            x: 9px;
+            width: parent.width - parent.insets-x;
+            text: Tips.text;
+            wrap: word-wrap;
+            color: Look.text;
+            font-size: Look.font-caption;
+            accessible-role: none;
+        }
+    }
+}

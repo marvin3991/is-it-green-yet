@@ -1,0 +1,28 @@
+// 主視窗清單以外的部分：標題列、橫幅、摘要與自動更新、篩選列、空狀態、訊息條，以及它們的下拉（MainWindow.xaml）。
+import { Look } from "../theme.slint";
+import { TitleBar } from "../controls.slint";
+
+// 資料與事件。Rust 那邊是 src/windows/main_header.rs；要加欄位時只改這兩個檔案。
+export global HeaderData {
+    in property <string> title;
+    in property <string> close-label;
+
+    callback close-clicked();
+}
+
+// 清單上面的部分，由上往下；高度是內容的高度。
+export component HeaderArea {
+    preferred-height: Look.title-bar;
+    height: self.preferred-height;
+    TitleBar {
+        text: HeaderData.title;
+        close-label: HeaderData.close-label;
+        close-clicked => { HeaderData.close-clicked(); }
+    }
+}
+
+// 疊在清單上面的部分：空狀態、訊息條、下拉。蓋滿整個視窗。
+export component HeaderOverlay {
+    width: 100%;
+    height: 100%;
+}

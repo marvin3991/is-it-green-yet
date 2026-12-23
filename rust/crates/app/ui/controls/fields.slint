@@ -1,0 +1,185 @@
+// 輸入框：Style.TextBox、Style.TextBox.Input 與 Style.PasswordBox，以及它們的右鍵選單。
+import { Look } from "../theme.slint";
+import { Tips } from "input.slint";
+
+export enum EditCommand { none, cut, copy, paste, select-all }
+
+// 輸入框的右鍵選單，一個視窗一份；畫在 WindowFrame 的 EditMenuLayer。
+export global EditMenu {
+    in-out property <bool> open;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <bool> can-cut;
+    in-out property <bool> can-copy;
+    in-out property <bool> can-paste;
+    // 選單屬於哪個輸入框：它的名稱與位置。
+    in-out property <string> owner;
+    in-out property <EditCommand> command;
+    // 每按一個項目加一。
+    in-out property <int> serial;
+
+    // 文字用目前的語言，由 Rust 設。
+    in property <string> cut-text;
+    in property <string> copy-text;
+    in property <string> paste-text;
+    in property <string> select-all-text;
+
+    public function show(owner: string, x: length, y: length, can-cut: bool, can-copy: bool, can-paste: bool) {
+        root.owner = owner;
+        root.x = x;
+        root.y = y;
+        root.can-cut = can-cut;
+        root.can-copy = can-copy;
+        root.can-paste = can-paste;
+        root.open = true;
+    }
+
+    public function choose(command: EditCommand) {
+        root.open = false;
+        root.command = command;
+        root.serial += 1;
+    }
+}
+
+// 焦點在 PAT 輸入框上：Rust 把這個視窗的輸入法關掉，離開時打開。
+export global InputMethod {
+    callback password-focused(bool);
+}
+
+export component TextField {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <string> accessible-name;
+    in property <bool> enabled: true;
+    in property <bool> password;
+    // 打進去的字離框線多遠；提示字固定在 Margin.Search.Placeholder 的 13。
+    in property <length> text-inset: Look.padding-input-x + 2px;
+    // 0 是照內容（一行字加上下內距）。
+    in property <length> fixed-height;
+    out property <bool> has-focus: input.has-focus;
+    // 使用者改了內容；程式設定 text 時不會呼叫。
+    callback edited(string);
+
+    public function select-all() { input.select-all(); }
+    // 清空，連同復原紀錄（Slint 在 text 由程式改變時清掉復原紀錄）。
+    public function clear() { input.text = ""; }
+
+    private property <length> edge: input.has-focus ? Look.focus-width : Look.border-width;
+    private property <string> owner: root.accessible-name + "@" + root.absolute-position.x / 1px + "," + root.absolute-position.y / 1px;
+
+    forward-focus: input;
+    // TextBox 一行 17 加上 WPF 內部的留白，合計 35（Style.TextBox.Input 的說明）。
+    min-height: root.fixed-height > 0px ? root.fixed-height : 33px + 2 * root.edge;
+    preferred-height: self.min-height;
+    max-height: self.min-height;
+    min-width: 40px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : Look.disabled;
+
+    Rectangle {
+        border-radius: Look.radius-button;
+        border-width: root.edge;
+        border-color: input.has-focus ? Look.accent : Look.border;
+        background: hover.has-hover ? Look.surface : Look.window;
+    }
+
+    // 滑鼠在上面時換底色、右鍵開選單；左鍵交給裡面的 TextInput。
+    hover := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: text;
+
+        clip := Rectangle {
+            x: root.edge + root.text-inset - 2px;
+            width: parent.width - 2 * self.x;
+            clip: true;
+            input := TextInput {
+                // 游標超出看得見的範圍時移動整行字。
+                private property <length> margin: 2px;
+                x: self.margin;
+                width: max(clip.width - 2 * self.margin, self.preferred-width);
+                height: 100%;
+                vertical-alignment: center;
+                single-line: true;
+                enabled: root.enabled;
+                input-type: root.password ? password : text;
+                color: Look.text;
+                font-size: Look.font-body;
+                text-cursor-width: 1px;
+                selection-background-color: Look.selection;
+                selection-foreground-color: Look.text;
+                accessible-role: text-input;
+                accessible-label: root.accessible-name;
+                accessible-placeholder-text: root.placeholder;
+                accessible-enabled: root.enabled;
+                edited => { root.edited(self.text); }
+                cursor-position-changed(position) => {
+                    if position.x + self.x < self.margin {
+                        self.x = self.margin - position.x;
+                    } else if position.x + self.x > clip.width - self.margin - self.text-cursor-width {
+                        self.x = clip.width - self.margin - self.text-cursor-width - position.x;
+                    }
+                }
+                changed has-focus => {
+                    if root.password {
+                        InputMethod.password-focused(self.has-focus);
+                    }
+                }
+            }
+        }
+        if input.text == "" && input.preedit-text == "": Text {
+            x: 13px;
+            width: parent.width - 2 * self.x;
+            height: 100%;
+            vertical-alignment: center;
+            overflow: elide;
+            text: root.placeholder;
+            color: Look.text-muted;
+            font-size: Look.font-body;
+            accessible-role: none;
+        }
+        pointer-event(event) => {
+            if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                root.open-menu(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+
+    function open-menu(x: length, y: length) {
+        input.focus();
+        Tips.dismiss();
+        EditMenu.show(root.owner, root.absolute-position.x + x, root.absolute-position.y + y,
+            input.has-selection && !root.password, input.has-selection && !root.password, true);
+    }
+
+    // Shift+F10 與選單鍵：開在輸入框的左下角。
+    public function open-context-menu() {
+        root.open-menu(root.text-inset, root.height);
+    }
+
+    private property <int> menu-serial: EditMenu.serial;
+    changed menu-serial => {
+        if EditMenu.owner == root.owner {
+            if EditMenu.command == EditCommand.cut {
+                input.cut();
+            } else if EditMenu.command == EditCommand.copy {
+                input.copy();
+            } else if EditMenu.command == EditCommand.paste {
+                input.paste();
+            } else if EditMenu.command == EditCommand.select-all {
+                input.select-all();
+            }
+            input.focus();
+        }
+    }
+}
+
+// PAT 輸入框：看不到內容、不能剪下或複製，焦點在上面時輸入法關著。
+export component PasswordField inherits TextField {
+    password: true;
+}
+
+// 秒數、行數。C# 版就是一般的輸入框，範圍在儲存時才檢查。
+export component NumberField inherits TextField {
+    width: Look.number-box;
+}

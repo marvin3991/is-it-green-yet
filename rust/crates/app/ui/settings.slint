@@ -1,0 +1,34 @@
+// 設定頁（Views/SettingsWindow.xaml）。Rust 那邊是 src/windows/settings.rs。
+import { Look } from "theme.slint";
+import { TitleBar, WindowFrame } from "controls.slint";
+
+// 資料與事件。
+export global SettingsData {
+    in property <string> title;
+    in property <string> close-label;
+
+    callback close-clicked();
+}
+
+export component SettingsDialog inherits Window {
+    in property <string> window-title;
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.window;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    // tuning::DIALOG_MIN_WIDTH、DIALOG_MIN_HEIGHT、DIALOG_DEFAULT_WIDTH、DIALOG_DEFAULT_HEIGHT（測試比對）
+    min-width: 480px;
+    min-height: 360px;
+    preferred-width: 720px;
+    preferred-height: 560px;
+
+    WindowFrame {
+        TitleBar {
+            text: SettingsData.title;
+            close-label: SettingsData.close-label;
+            close-clicked => { SettingsData.close-clicked(); }
+        }
+    }
+}

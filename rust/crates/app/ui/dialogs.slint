@@ -1,0 +1,157 @@
+// 確認、錯誤與授權對話框（Views/ConfirmDialog.xaml、ErrorDialog.xaml、NoticesDialog.xaml）。
+// Rust 那邊是 src/windows/confirm.rs、error.rs、notices.rs。
+import { Look } from "theme.slint";
+import { ButtonKind, MessageText, PushButton, TitleBar, TitleText, WindowFrame } from "controls.slint";
+
+export component ConfirmDialog inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <styled-text> message;
+    in property <string> message-name;
+    in property <string> cancel-label;
+    in property <string> confirm-label;
+    in property <bool> danger;
+    out property <bool> cancel-focused: cancel-button.has-focus;
+    out property <bool> confirm-focused: confirm-button.has-focus;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <bool> message-has-selection: text.has-selection;
+    callback answered(bool);
+
+    // 高度照內容，寬度固定；要用最小與最大值限制，直接設 height 的話視窗第一次改變大小就失效。
+    private property <length> wanted: body.preferred-height + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: Look.dialog-width;
+    max-width: Look.dialog-width;
+    min-height: root.wanted;
+    max-height: root.wanted;
+    forward-focus: cancel-button;
+
+    WindowFrame {
+        title-bar: false;
+        steady-border: true;
+        background: Look.surface;
+        // 在空白處按住可以拖曳（C# 的 DragMove）。
+        WindowMoveArea {
+            body := VerticalLayout {
+                VerticalLayout {
+                    padding: Look.padding-dialog;
+                    spacing: Look.gap-medium;
+                    TitleText { text: root.heading; wrap: word-wrap; }
+                    text := MessageText {
+                        max-height: Look.message-max-height;
+                        text: root.message;
+                        accessible-name: root.message-name;
+                    }
+                }
+                Rectangle {
+                    background: Look.window;
+                    Rectangle { y: 0; height: 1px; background: Look.surface-hover; }
+                    HorizontalLayout {
+                        padding: Look.padding-dialog;
+                        padding-top: Look.padding-dialog + 1px;
+                        spacing: 2 * Look.gap-small;
+                        cancel-button := PushButton {
+                            horizontal-stretch: 1;
+                            text: root.cancel-label;
+                            clicked => { root.answered(false); }
+                        }
+                        confirm-button := PushButton {
+                            horizontal-stretch: 1;
+                            kind: root.danger ? ButtonKind.danger : ButtonKind.accent;
+                            text: root.confirm-label;
+                            clicked => { root.answered(true); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component ErrorDialog inherits Window {
+    in property <string> window-title;
+    in property <styled-text> message;
+    in property <string> message-name;
+    in property <string> ok-label;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <bool> message-has-selection: text.has-selection;
+    callback close-clicked();
+
+    private property <length> wanted: body.preferred-height + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: Look.dialog-width;
+    max-width: Look.dialog-width;
+    min-height: root.wanted;
+    max-height: root.wanted;
+    forward-focus: ok-button;
+
+    WindowFrame {
+        title-bar: false;
+        steady-border: true;
+        background: Look.surface;
+        WindowMoveArea {
+            body := VerticalLayout {
+                padding: Look.padding-dialog;
+                spacing: Look.gap-medium;
+                text := MessageText {
+                    max-height: Look.message-max-height;
+                    text: root.message;
+                    accessible-name: root.message-name;
+                }
+                ok-button := PushButton {
+                    kind: accent;
+                    text: root.ok-label;
+                    clicked => { root.close-clicked(); }
+                }
+            }
+        }
+    }
+}
+
+export component NoticesDialog inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <styled-text> message;
+    in property <string> message-name;
+    in property <string> close-label;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <bool> message-has-selection: text.has-selection;
+    callback close-clicked();
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.window;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: 480px;
+    min-height: 360px;
+    preferred-width: 720px;
+    preferred-height: 560px;
+
+    WindowFrame {
+        TitleBar {
+            text: root.heading;
+            close-label: root.close-label;
+            close-clicked => { root.close-clicked(); }
+        }
+        text := MessageText {
+            x: Look.gap-medium;
+            y: Look.title-bar;
+            width: parent.width - 2 * self.x;
+            height: parent.height - self.y - Look.gap-medium;
+            text: root.message;
+            accessible-name: root.message-name;
+            font-size: Look.font-caption;
+        }
+    }
+}

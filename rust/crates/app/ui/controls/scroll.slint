@@ -1,0 +1,156 @@
+// 捲軸、可以捲動的區域，以及只建立看得見的列的清單。
+import { Look } from "../theme.slint";
+
+// Style.ScrollBar.Thin。只有直向；內容放得下時由使用端不要放它。
+export component ScrollBar {
+    // 已經捲過的距離，0 到 content - page。
+    in-out property <length> offset;
+    in property <length> content;
+    in property <length> page;
+
+    // WPF 的 Track：拇指最短是系統捲軸箭頭高度（17）的一半。
+    private property <length> min-thumb: 8.5px;
+    private property <length> range: max(0px, root.content - root.page);
+    private property <length> thumb-height: root.content <= 0px ? root.height
+        : min(root.height, max(root.min-thumb, root.height * (root.page / root.content)));
+    private property <length> travel: max(1px, root.height - root.thumb-height);
+
+    width: Look.scroll-bar;
+    horizontal-stretch: 0;
+
+    function scroll-to(target: length) {
+        root.offset = max(0px, min(root.range, target));
+    }
+
+    function page-towards-pointer() {
+        if track.mouse-y < thumb.y {
+            root.scroll-to(root.offset - root.page);
+        } else if track.mouse-y >= thumb.y + thumb.height {
+            root.scroll-to(root.offset + root.page);
+        }
+    }
+
+    // 點軌道捲一頁，按住時連續捲到滑鼠的位置（RepeatButton）。
+    track := TouchArea {
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                root.page-towards-pointer();
+                repeat.interval = 400ms;
+                repeat.restart();
+            } else if event.kind != PointerEventKind.move {
+                repeat.stop();
+            }
+        }
+    }
+    repeat := Timer {
+        interval: 400ms;
+        running: false;
+        triggered => {
+            self.interval = 33ms;
+            root.page-towards-pointer();
+        }
+    }
+
+    thumb := Rectangle {
+        y: root.range <= 0px ? 0px : root.travel * (root.offset / root.range);
+        height: root.thumb-height;
+        border-radius: Look.radius-scroll-bar;
+        background: grip.pressed ? Look.accent : grip.has-hover ? Look.text-muted : Look.border;
+        opacity: grip.pressed || grip.has-hover ? 1 : Look.scroll-bar-opacity;
+        grip := TouchArea {
+            // 按下時滑鼠在拇指裡的位置：拖曳中拇指跟著滑鼠走。
+            moved => {
+                root.scroll-to((thumb.y + self.mouse-y - self.pressed-y) / root.travel * root.range);
+            }
+        }
+    }
+}
+
+// 內容比較高時出現捲軸，捲軸占掉右邊 17（同 WPF 的 ScrollViewer，Auto）。
+// 放進來的東西請用一個版面包起來，寬度是 viewport-width。
+export component ScrollArea {
+    out property <length> viewport-width: flick.width;
+    out property <length> viewport-height: flick.height;
+    out property <bool> scrollable: flick.content-height > flick.height;
+    in-out property <length> offset;
+    // 內容的自然高度，決定這個區域想要多高。
+    in property <length> content-height;
+
+    // ScrollViewer 的一行。
+    private property <length> line: 16px;
+
+    public function scroll-to(target: length) {
+        flick.content-y = -max(0px, min(max(0px, flick.content-height - flick.height), target));
+    }
+    public function line-up() { root.scroll-to(-flick.content-y - root.line); }
+    public function line-down() { root.scroll-to(-flick.content-y + root.line); }
+    public function page-up() { root.scroll-to(-flick.content-y - flick.height); }
+    public function page-down() { root.scroll-to(-flick.content-y + flick.height); }
+    public function to-top() { root.scroll-to(0px); }
+    public function to-bottom() { root.scroll-to(flick.content-height); }
+
+    vertical-stretch: 1;
+    horizontal-stretch: 1;
+    preferred-height: root.content-height;
+
+    flick := Flickable {
+        x: 0;
+        y: 0;
+        width: root.width - (root.content-height > root.height ? Look.scroll-bar : 0px);
+        height: root.height;
+        content-width: self.width;
+        content-height: root.content-height;
+        mouse-drag-pan-enabled: false;
+        @children
+    }
+    if root.scrollable: ScrollBar {
+        x: root.width - self.width;
+        height: root.height;
+        content: flick.content-height;
+        page: flick.height;
+        offset: -flick.content-y;
+        changed offset => { flick.content-y = -self.offset; }
+    }
+}
+
+// 虛擬化的清單：裡面直接放一個 for，只有看得見的列會建立。
+// 名稱一定要是 ListView，而且要有下面這五個屬性：編譯器靠它們把 for 換成清單用的版本。
+export component ListView {
+    out property <length> visible-width: flick.width;
+    out property <length> visible-height: flick.height;
+    in-out property <length> content-y <=> flick.content-y;
+    in-out property <length> content-width <=> flick.content-width;
+    in-out property <length> content-height <=> flick.content-height;
+    out property <bool> bar-visible: flick.content-height > flick.height && flick.height > 0px;
+    in property <string> accessible-name;
+
+    vertical-stretch: 1;
+    horizontal-stretch: 1;
+    accessible-role: list;
+    accessible-label: root.accessible-name;
+    accessible-orientation: vertical;
+
+    // 內容由編譯器換掉：把第 row 列捲進看得見的範圍。
+    public function ensure-row-visible(row: int, behavior: ScrollBehavior) { }
+
+    public function scroll-to(target: length) {
+        flick.content-y = -max(0px, min(max(0px, flick.content-height - flick.height), target));
+    }
+
+    flick := Flickable {
+        x: 0;
+        y: 0;
+        width: root.width - (root.bar-visible ? Look.scroll-bar : 0px);
+        height: root.height;
+        mouse-drag-pan-enabled: false;
+        @children
+    }
+    if root.bar-visible: ScrollBar {
+        x: root.width - self.width;
+        height: root.height;
+        content: flick.content-height;
+        page: flick.height;
+        offset: -flick.content-y;
+        changed offset => { flick.content-y = -self.offset; }
+    }
+}

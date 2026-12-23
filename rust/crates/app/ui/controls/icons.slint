@@ -1,0 +1,118 @@
+// 線條圖示與狀態圖示：App.xaml、Themes/Controls.xaml 的 Geometry.*，以及 Controls/StatusIcon.xaml。
+import { Look, Motion } from "../theme.slint";
+
+// 16x16 座標系，以 (8,8) 為中心；另外註明的除外。
+export global Icons {
+    out property <string> pin: "M 3,3 H 13 M 8,13 V 6 M 5,9 L 8,6 L 11,9";
+    out property <string> settings: "M 2,5.5 H 14 M 2,10.5 H 14 M 5.5,3.5 V 7.5 M 10.5,8.5 V 12.5";
+    out property <string> close: "M 4,4 L 12,12 M 12,4 L 4,12";
+    out property <string> repos: "M 3.5,12.5 V 3.5 A 1.5,1.5 0 0 1 5,2 H 12.5 V 11 H 5 A 1.5,1.5 0 0 0 3.5,12.5 A 1.5,1.5 0 0 0 5,14 H 12.5 M 6.5,5.5 H 9.5";
+    out property <string> bell: "M 4,10.5 V 7 A 4,4 0 0 1 12,7 V 10.5 Z M 2.5,10.5 H 13.5 M 6.8,13 H 9.2";
+    // 三個實心的點，用 fill 畫。
+    out property <string> more: "M 2.5,8 A 1.4,1.4 0 1 1 5.3,8 A 1.4,1.4 0 1 1 2.5,8 Z M 6.6,8 A 1.4,1.4 0 1 1 9.4,8 A 1.4,1.4 0 1 1 6.6,8 Z M 10.7,8 A 1.4,1.4 0 1 1 13.5,8 A 1.4,1.4 0 1 1 10.7,8 Z";
+    // 12x12。
+    out property <string> menu-check: "M 1.5,6.5 L 4.5,9.5 L 10.5,2.5";
+    // 18x18：核取方塊外框裡面的範圍。
+    out property <string> check: "M 3.5,9.5 L 7.5,13.5 L 14.5,4.5";
+    // 10x6。
+    out property <string> chevron: "M 1,1 L 5,5 L 9,1";
+}
+
+// Style.Path.Icon。座標系不是 16x16 時設 box-width、box-height。
+export component Icon inherits Path {
+    in property <float> box-width: 16;
+    in property <float> box-height: 16;
+    in property <color> tone: Look.text-secondary;
+    in property <bool> filled;
+    width: root.box-width * 1px;
+    height: root.box-height * 1px;
+    viewbox-width: root.box-width;
+    viewbox-height: root.box-height;
+    stroke: root.filled ? transparent : root.tone;
+    fill: root.filled ? root.tone : transparent;
+    stroke-width: root.filled ? 0px : Look.icon-stroke;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+}
+
+// 圓裡的記號（iigy_presenter 的 StatusGlyph）。
+export enum StatusGlyph { none, check, cross, clock-hands, slash, dash, question, center-dot }
+
+// 顏色的語氣（StatusTone）。
+export enum StatusTone { success, failure, warning, muted }
+
+component StatusStroke inherits Path {
+    width: 100%;
+    height: 100%;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    stroke-width: Look.status-stroke * root.width / Look.icon;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+}
+
+// 從正上方順時針畫 3/4 圈；轉的時候整段圓弧重算，繪圖器不支援任意角度的旋轉。
+component StatusArc inherits StatusStroke {
+    in property <angle> turn;
+    private property <angle> start: root.turn - 90deg;
+    MoveTo { x: 8 + 6 * cos(root.start); y: 8 + 6 * sin(root.start); }
+    ArcTo {
+        x: 8 + 6 * cos(root.start + 270deg);
+        y: 8 + 6 * sin(root.start + 270deg);
+        radius-x: 6;
+        radius-y: 6;
+        large-arc: true;
+        sweep: true;
+    }
+}
+
+// 狀態圖示。大小由使用端設（清單 16，錯誤對話框 20）。
+// label 是報讀名稱與 tooltip 的文字；tooltip 由使用端顯示（TipArea）。
+export component StatusIcon {
+    in property <StatusGlyph> glyph: none;
+    in property <StatusTone> tone: muted;
+    // 實心圓，記號改用深色（成功、失敗）。
+    in property <bool> filled;
+    // 進行中的圓弧；spins 是 false 時停在靜態的圓弧。
+    in property <bool> arc;
+    in property <bool> spins;
+    in property <string> label;
+
+    private property <color> color: root.tone == StatusTone.success ? Look.accent
+        : root.tone == StatusTone.failure ? Look.danger
+        : root.tone == StatusTone.warning ? Look.warning : Look.text-muted;
+    private property <color> mark: root.filled ? Look.accent-foreground : root.color;
+
+    width: Look.icon;
+    height: Look.icon;
+    accessible-role: image;
+    accessible-label: root.label;
+
+    if root.arc: StatusArc {
+        turn: root.spins ? Motion.spin : 0deg;
+        stroke: root.color;
+    }
+    if !root.arc: StatusStroke {
+        stroke: root.color;
+        fill: root.filled ? root.color : transparent;
+        commands: "M 8,2 A 6,6 0 1 1 8,14 A 6,6 0 1 1 8,2 Z";
+    }
+    if root.glyph != StatusGlyph.none: StatusStroke {
+        stroke: root.mark;
+        commands: root.glyph == StatusGlyph.check ? "M 5,8.3 L 7.1,10.4 L 11,6.2"
+            : root.glyph == StatusGlyph.cross ? "M 5.7,5.7 L 10.3,10.3 M 10.3,5.7 L 5.7,10.3"
+            : root.glyph == StatusGlyph.clock-hands ? "M 8,4.8 V 8 L 10.3,9.5"
+            : root.glyph == StatusGlyph.slash ? "M 4.8,11.2 L 11.2,4.8"
+            : root.glyph == StatusGlyph.dash ? "M 5,8 H 11"
+            : root.glyph == StatusGlyph.question ? "M 6,6.5 C 6,4.5 10,4.5 10,6.5 C 10,8 8,8 8,9.6"
+            : "";
+    }
+    // 實心的點：排隊的中心點、問號下面的點。也有筆畫，看到的半徑比幾何大 1。
+    if root.glyph == StatusGlyph.center-dot || root.glyph == StatusGlyph.question: StatusStroke {
+        stroke: root.mark;
+        fill: root.mark;
+        commands: root.glyph == StatusGlyph.center-dot
+            ? "M 7.2,8 A 0.8,0.8 0 1 1 8.8,8 A 0.8,0.8 0 1 1 7.2,8 Z"
+            : "M 7.85,11.6 A 0.15,0.15 0 1 1 8.15,11.6 A 0.15,0.15 0 1 1 7.85,11.6 Z";
+    }
+}

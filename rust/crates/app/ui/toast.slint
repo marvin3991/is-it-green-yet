@@ -1,0 +1,55 @@
+// 提示視窗（Views/ToastWindow.xaml）。Rust 那邊是 src/windows/toast.rs。
+import { Look } from "theme.slint";
+import { BannerTone, TitleText, WindowFrame } from "controls.slint";
+
+export global ToastData {
+    in property <string> title;
+
+    callback frame-pressed();
+    callback frame-released();
+    callback hover-changed(bool);
+}
+
+export component ToastWindow inherits Window {
+    in property <string> window-title;
+    // 框線的顏色依語氣（ToastTone）。
+    in property <color> border-color: Look.text-muted;
+
+    // Size.Toast.MinWidth、MaxWidth 與 Padding.Toast，加上框線。
+    private property <length> wanted-width: max(180px, min(420px, body.preferred-width)) + 2 * Look.border-width;
+    private property <length> wanted-height: body.preferred-height + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    always-on-top: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: root.wanted-width;
+    max-width: root.wanted-width;
+    min-height: root.wanted-height;
+    max-height: root.wanted-height;
+
+    WindowFrame {
+        title-bar: false;
+        background: Look.surface;
+        border-color: root.border-color;
+        TouchArea {
+            mouse-cursor: pointer;
+            changed has-hover => { ToastData.hover-changed(self.has-hover); }
+            pointer-event(event) => {
+                if event.button == PointerEventButton.left {
+                    if event.kind == PointerEventKind.down { ToastData.frame-pressed(); }
+                    if event.kind == PointerEventKind.up { ToastData.frame-released(); }
+                }
+            }
+            body := VerticalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                TitleText { text: ToastData.title; wrap: word-wrap; }
+            }
+        }
+    }
+}

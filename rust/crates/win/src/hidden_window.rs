@@ -114,6 +114,11 @@ impl HiddenWindow {
         self.0.handle
     }
 
+    /// 處理常式裡停計時器用的：處理常式由視窗擁有，再握著視窗的話誰都不會放掉。
+    pub(crate) fn timer_target(&self) -> TimerTarget {
+        TimerTarget(self.0.handle)
+    }
+
     /// 從任何執行緒把工作排進 UI 執行緒用的把手。
     pub fn poster(&self) -> UiPoster {
         UiPoster { jobs: self.0.state.jobs.clone() }
@@ -143,6 +148,16 @@ impl HiddenWindow {
     pub(crate) fn kill_timer(&self, timer: usize) {
         // SAFETY: 視窗屬於這個執行緒；沒有這個計時器時只會失敗。
         unsafe { KillTimer(self.handle().hwnd(), timer) };
+    }
+}
+
+/// 只用來停掉計時器的視窗；視窗已經摧毀時沒有作用。
+pub(crate) struct TimerTarget(WindowHandle);
+
+impl TimerTarget {
+    pub(crate) fn kill_timer(&self, timer: usize) {
+        // SAFETY: 在視窗的處理常式裡呼叫，視窗屬於這個執行緒；沒有這個計時器時只會失敗。
+        unsafe { KillTimer(self.0.hwnd(), timer) };
     }
 }
 
