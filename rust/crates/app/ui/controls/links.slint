@@ -16,6 +16,8 @@ export component Link {
     callback passed-through <=> press.passed-through;
     callback secondary <=> press.secondary;
 
+    public function focus-by-key() { press.focus-by-key(); }
+
     private property <color> color: root.prominent ? (press.hover ? Look.accent-hover : Look.accent)
         : press.hover ? Look.text : Look.text-secondary;
 

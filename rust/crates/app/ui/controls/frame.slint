@@ -97,6 +97,7 @@ export component TitleBar {
     in property <string> text;
     // ✕ 的報讀名稱與滑鼠停留提示。
     in property <string> close-label;
+    out property <bool> close-has-focus: close-button.has-focus;
     callback close-clicked();
 
     public function focus-close() { close-button.focus(); }

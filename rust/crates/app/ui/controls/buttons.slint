@@ -26,6 +26,8 @@ export component PushButton {
     callback clicked();
     callback passed-through <=> press.passed-through;
 
+    public function focus-by-key() { press.focus-by-key(); }
+
     private property <bool> is-accent: root.kind == ButtonKind.accent || root.kind == ButtonKind.primary;
     private property <bool> is-primary: root.kind == ButtonKind.primary;
     // accent 的焦點框是疊上去的（FocusVisualStyle），其他是把框線變粗，按鈕跟著大一點（同 WPF 的版面）。

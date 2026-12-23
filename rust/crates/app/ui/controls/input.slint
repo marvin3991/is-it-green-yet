@@ -92,12 +92,20 @@ export component Press {
     // 右鍵，座標是視窗裡的位置。
     callback secondary(length, length);
 
+    // 處理方向鍵時把焦點移過來：同 Tab，strict 的也畫焦點框。
+    public function focus-by-key() {
+        root.by-key = true;
+        scope.focus();
+        root.by-key = false;
+    }
+
     // 一定要寫：自己的元件不放在版面裡時，沒寫大小就是 0，不是填滿，什麼都按不到。
     width: 100%;
     height: 100%;
 
     private property <bool> ring;
     private property <bool> by-pointer;
+    private property <bool> by-key;
     private property <bool> space-down;
 
     forward-focus: scope;
@@ -143,7 +151,7 @@ export component Press {
         focus-gained(reason) => {
             // 切回視窗時維持原本有沒有畫。
             if reason != FocusReason.window-activation {
-                root.ring = !root.by-pointer && (reason == FocusReason.tab-navigation || !root.strict);
+                root.ring = !root.by-pointer && (reason == FocusReason.tab-navigation || root.by-key || !root.strict);
                 root.by-pointer = false;
             }
             // 鍵盤移過來也顯示提示（同 WPF 的 ShowsToolTipOnKeyboardFocus）。

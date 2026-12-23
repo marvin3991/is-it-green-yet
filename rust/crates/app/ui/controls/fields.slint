@@ -71,8 +71,8 @@ export component TextField {
     private property <int> selection-end;
 
     forward-focus: input;
-    // TextBox 一行 17 加上 WPF 內部的留白，合計 35（Style.TextBox.Input 的說明）。
-    min-height: root.fixed-height > 0px ? root.fixed-height : 33px + 2 * root.edge;
+    // 一行字加上下內距是 31，加上框線：平常 33，有焦點時框線變粗，35（量自參考圖）。
+    min-height: root.fixed-height > 0px ? root.fixed-height : Look.line-body + 2 * Look.padding-input-y + 2 * root.edge;
     preferred-height: self.min-height;
     max-height: self.min-height;
     min-width: 40px;

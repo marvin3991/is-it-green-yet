@@ -21,34 +21,45 @@ component ToggleBase {
     preferred-height: root.wraps ? max(Look.check-box, label.preferred-height) : Look.check-box;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    opacity: root.enabled ? 1 : Look.disabled;
 
-    Rectangle {
+    // 停用時整個變淡。Slint 的不透明度是每一塊各自疊上去，不是整個畫好再疊：填色上面的框線會變亮、勾會變淡。
+    // 所以停用而且勾選時不畫框線（和填色同色，本來就看不出來），勾的顏色直接算好。
+    private property <float> strength: root.enabled ? 1 : Look.disabled;
+    private property <color> mark: root.enabled ? Look.accent-foreground
+        : Look.accent-foreground.mix(Look.surface, Look.disabled);
+
+    box := Rectangle {
         x: 0;
         width: Look.check-box;
         height: Look.check-box;
+        opacity: root.strength;
         border-radius: root.round ? Look.check-box / 2 : Look.radius-check;
-        border-width: Look.border-width;
+        border-width: root.checked && !root.enabled ? 0px : Look.border-width;
         background: root.checked ? Look.accent : Look.window;
         border-color: press.focus-visible ? Look.text : press.hover ? Look.accent-hover
             : root.checked ? Look.accent : Look.border;
-        if root.checked && !root.round: Icon {
-            box-width: 18;
-            box-height: 18;
-            commands: Icons.check;
-            tone: Look.accent-foreground;
-            stroke-width: Look.status-stroke;
-        }
-        // Size.RadioButton.Dot
-        if root.checked && root.round: Rectangle {
-            width: 8px;
-            height: 8px;
-            border-radius: 4px;
-            background: Look.accent-foreground;
-        }
+    }
+    if root.checked && !root.round: Icon {
+        x: box.x + (box.width - self.width) / 2;
+        y: box.y + (box.height - self.height) / 2;
+        box-width: 18;
+        box-height: 18;
+        commands: Icons.check;
+        tone: root.mark;
+        stroke-width: Look.status-stroke;
+    }
+    // Size.RadioButton.Dot
+    if root.checked && root.round: Rectangle {
+        x: box.x + (box.width - self.width) / 2;
+        y: box.y + (box.height - self.height) / 2;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: root.mark;
     }
     label := Text {
         x: Look.check-box + Look.check-gap;
+        opacity: root.strength;
         width: max(0px, parent.width - self.x);
         height: root.wraps ? self.preferred-height : Look.check-box;
         vertical-alignment: center;
