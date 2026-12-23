@@ -49,6 +49,26 @@ fn 和csharp版的圖示像素相同() {
     assert!(golden.is_empty());
 }
 
+/// 提示標頭的圖示：照位置取一格，大小剛好時是原圖，不一樣時縮放。
+#[test]
+fn 取指定的那一格() {
+    let sizes = frame_sizes(ICO).unwrap();
+    // 100%～300% 縮放都有剛好的一格；256 在檔案裡寫成 0。
+    assert!([16, 20, 24, 28, 32, 40, 48, 256].iter().all(|size| sizes.contains(size)), "{sizes:?}");
+    for (index, size) in sizes.iter().enumerate().filter(|(_, size)| **size <= 48) {
+        let size = *size as i32;
+        assert_eq!(render_frame(ICO, index, size).unwrap(), render(ICO, false, &PALETTE, size).unwrap(), "{size}");
+    }
+    let largest = sizes.iter().position(|size| *size == 256).unwrap();
+    assert_eq!(render_frame(ICO, largest, 256).unwrap().size(), 256);
+    let shrunk = render_frame(ICO, largest, 18).unwrap();
+    assert_eq!((shrunk.size(), shrunk.pixels().len()), (18, 18 * 18));
+
+    assert!(render_frame(ICO, sizes.len(), 16).is_err(), "沒有這一格");
+    assert!(render_frame(ICO, 0, 0).is_err() && render_frame(ICO, 0, 257).is_err());
+    assert!(frame_sizes(b"not an icon").is_err());
+}
+
 #[test]
 fn 圖示的內容就是點陣圖() {
     for size in [1, 15, 16, 17, 32, 33, 256] {

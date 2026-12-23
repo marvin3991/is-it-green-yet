@@ -544,6 +544,26 @@ fn 管理頁_鍵盤按得到按鈕與核取方塊() {
     assert_eq!(place(&stage), "2");
 }
 
+/// 按下的當下如果把整列捲進來，按鈕會從滑鼠底下跑掉，放開時就不算按到。用鍵盤移過去的才捲整列。
+#[test]
+fn 管理頁_只露出一部分的按鈕也按得到() {
+    let mut stage = repos(720.0, 560.0);
+    let list = area(&find(&stage.ui, "repo 清單"));
+    let (x, y, _, height) = area(&find(&stage.ui, "取消靜音 octocat/muted-repo"));
+    let bottom = list.1 + list.3;
+    assert!(y < bottom - 4.0 && y + height > bottom, "露出一部分：{y} {height} {bottom}");
+    // 露出來的那一部分的最下面。
+    click(&stage.ui, x + 20.0, bottom - 2.0, PointerEventButton::Left);
+    stage.pump();
+    assert_eq!(stage.host.posted().len(), 1);
+    // 鍵盤移過去就整列捲進來。
+    press_with(&stage.ui, &[Key::Shift], Key::Backtab);
+    press(&stage.ui, Key::Tab);
+    settle();
+    let (_, y, _, height) = area(&find(&stage.ui, "靜音 octocat/muted-repo"));
+    assert!(y + height <= bottom);
+}
+
 /// 引擎每一步都會發布快照：焦點、選取與捲動的位置跟著那個 repo，不是跟著第幾列。
 #[test]
 fn 管理頁_快照更新時焦點與選取留在同一個repo() {
