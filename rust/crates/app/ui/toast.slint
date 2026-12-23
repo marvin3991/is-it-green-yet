@@ -1,6 +1,6 @@
 // 提示視窗（Views/ToastWindow.xaml）。Rust 那邊是 src/windows/toast.rs。
 import { Look } from "theme.slint";
-import { BannerTone, IconButton, Icons, MutedText, TipArea, TitleText, Tips, WindowFrame } from "controls.slint";
+import { IconButton, Icons, MutedText, TipArea, TitleText, WindowFrame } from "controls.slint";
 
 export global ToastData {
     in property <string> app-name;
@@ -92,7 +92,7 @@ export component ToastWindow inherits Window {
     private property <length> padding-x: 18px;
     private property <length> padding-y: 12px;
     private property <length> line-gap: 4px;                // Margin.Toast.Line
-    private property <length> max-content: 420px - 2 * root.padding-x;
+    out property <length> max-content: 420px - 2 * root.padding-x;
     private property <length> content: min(root.max-content, max(180px - 2 * root.padding-x,
         ceil(max(ToastData.title-width, max(lines-layout.preferred-width, more.preferred-width)) / 1px) * 1px));
     private property <length> title-y: root.padding-y + Look.icon + Look.gap-small;

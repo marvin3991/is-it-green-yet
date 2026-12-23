@@ -798,6 +798,13 @@ fn 訊息_拖曳選取並複製() {
     assert_eq!(stage.copied, [""; 0], "交給訊息自己複製");
     assert_eq!(clipboard(), "aaaa bbbb");
 
+    // 切到別的視窗再回來：選取還在，焦點也還在訊息上。
+    for active in [false, true] {
+        stage.ui.window().dispatch_event(WindowEvent::WindowActiveChanged(active));
+        settle();
+    }
+    assert!(stage.ui.get_message_has_selection() && stage.ui.get_message_focused());
+
     // 按 Tab 離開之後畫面上看不到選取，Ctrl+C 又是整段。
     press(&stage.ui, Key::Tab);
     assert_eq!(focused(&stage.ui), "確定");

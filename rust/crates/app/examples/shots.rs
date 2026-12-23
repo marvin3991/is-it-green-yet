@@ -77,7 +77,7 @@ const SCENES: &[Scene] = &[
     ("error-startup", || {
         let path = r"C:\Users\octocat\AppData\Local\IsItGreenYet\cache.db";
         let reason = "SQLite Error 26: 'file is not a database'.";
-        Picture::of(&error(|text| localization::format(text.startup_database_failed, &[&path, &reason])).ui)
+        Picture::of(&error(|text| localization::format(text.startup_database_failed, &[path, reason])).ui)
     }),
     ("error-rejected", || {
         let message = "權限不足，沒有執行：缺少 Actions write（需要 actions=write）。這個 repo 的寫入已停用。\n\n\
@@ -88,7 +88,7 @@ const SCENES: &[Scene] = &[
         let line = |line| format!("第 {line} 行：很長的例外訊息，超過最大高度 320 時在訊息區裡捲動");
         let lines: Vec<String> = (1..=30).map(line).collect();
         let log = r"C:\Users\octocat\AppData\Local\IsItGreenYet\error.log";
-        Picture::of(&error(|text| localization::format(text.error_unexpected_with_log, &[&log, &lines.join("\n")])).ui)
+        Picture::of(&error(|text| localization::format(text.error_unexpected_with_log, &[log, &lines.join("\n")])).ui)
     }),
     ("notices-top", || notices(720.0, 560.0, ui::ScrollStep::ToTop)),
     ("notices-bottom", || notices(720.0, 560.0, ui::ScrollStep::ToBottom)),

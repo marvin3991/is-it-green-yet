@@ -72,8 +72,8 @@ impl Toast {
 pub struct ToastUi {
     pub window: AppWindow<ui::ToastWindow>,
     shown: Option<ToastView>,
-    /// 上一次量文字與挑圖示時的縮放比例；移到比例不同的螢幕時要重來。
-    scale: f32,
+    /// 上一次量標題、挑圖示時的縮放比例；移到比例不同的螢幕時要重來。
+    title_scale: f32,
     icon_scale: Option<f32>,
 }
 
@@ -89,7 +89,7 @@ impl ToastUi {
         };
         let window = AppWindow::new(events, spec, ui::ToastWindow::new)?;
         connect(window.ui(), events);
-        Ok(Self { window, shown: None, scale: 0.0, icon_scale: None })
+        Ok(Self { window, shown: None, title_scale: 0.0, icon_scale: None })
     }
 
     /// 標頭的 App 圖示：照現在的縮放比例挑 app.ico 裡夠大的那一格，畫成剛好的大小，不會糊。失敗也只試一次。
@@ -115,8 +115,8 @@ impl ToastUi {
         let data = ui::ToastData::get(ui);
         let scale = ui.window().scale_factor();
         let old = self.shown.as_ref();
-        if old.is_none_or(|old| old.title != view.title) || self.scale != scale {
-            self.scale = scale;
+        if old.is_none_or(|old| old.title != view.title) || self.title_scale != scale {
+            self.title_scale = scale;
             data.set_title_width(title_width(ui, &view.title));
         }
         if old == Some(view) {
@@ -165,7 +165,9 @@ const ICON_SIDE: f32 = 16.0;
 /// 貼著文字，右邊不多留。`.slint` 檔只問得到不換行的寬度，所以先找出第二行從哪裡開始，再分別量。
 fn title_width(ui: &ui::ToastWindow, title: &str) -> f32 {
     let single = ui.invoke_measure_title(title.into());
-    // 單行的標題不論多寬都交給 `.slint` 檔限制在最大寬度。
+    if single <= ui.get_max_content() {
+        return single;
+    }
     let on_first_line =
         |offset: usize| i32::try_from(offset).is_ok_and(|offset| ui.invoke_measure_line(title.into(), offset) <= 0.0);
     let starts: Vec<usize> = title.char_indices().map(|(offset, _)| offset).collect();

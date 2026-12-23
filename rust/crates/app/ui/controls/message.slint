@@ -10,7 +10,7 @@ import { EditCommand, EditMenu } from "fields.slint";
 // 對話框的按鍵捲動訊息（iigy_presenter 的 ScrollStep）。
 export enum ScrollStep { line-up, line-down, page-up, page-down, to-top, to-bottom }
 
-// 對話框的內容放在這裡面：Tab 只在按鈕之間移動，不停在訊息上（同系統的訊息框）。
+// 對話框的內容放在這裡面：Tab 只在按鈕之間移動，不停在訊息上（同系統的訊息框）。用滑鼠點得到。
 export component MessageKeys inherits FocusScope {
     // 正按著 Tab：MessageText 這時不收焦點。
     out property <bool> tabbing;
@@ -45,7 +45,6 @@ export component MessageText {
 
     // 同一個視窗只有一段訊息，用報讀名稱認就夠了。
     private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.accessible-name;
-    private property <bool> reclaiming;
     // 插入點的位置（看不見），右鍵選單用鍵盤打開時開在它下面。
     private property <Point> caret;
     // 打開右鍵選單時選取的範圍。
@@ -74,7 +73,7 @@ export component MessageText {
     preferred-height: input.preferred-height;
     horizontal-stretch: 1;
 
-    pointer := TouchArea {
+    TouchArea {
         mouse-cursor: MouseCursor.text;
         pointer-event(event) => {
             if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
@@ -97,8 +96,8 @@ export component MessageText {
                 read-only: true;
                 single-line: false;
                 wrap: word-wrap;
-                // Slint 的輸入框都是 Tab 停駐點，除非停用：滑鼠在上面時才啟用，按著 Tab 時除外。
-                enabled: self.has-focus || root.menu-is-mine || root.reclaiming || (pointer.has-hover && !root.tabbing);
+                // Slint 的輸入框都是 Tab 停駐點，除非停用：按著 Tab 的那一下停用，焦點就會跳過它。
+                enabled: self.has-focus || !root.tabbing;
                 font-family: root.font-size == Look.font-body ? Look.paragraph-family : Look.font-family;
                 font-size: root.font-size;
                 color: Look.text-secondary;
@@ -113,7 +112,7 @@ export component MessageText {
                 // 選取到看不見的地方時，Slint 自己會捲過去。
                 cursor-position-changed(position) => { root.caret = position; }
                 key-pressed(event) => {
-                    if event.text == "a" && event.modifiers.control && !event.modifiers.alt {
+                    if (event.text == "a" || event.text == "A") && event.modifiers.control && !event.modifiers.alt {
                         // 全選時插入點到了最後面，畫面留在原地（同 WPF）。
                         root.before = area.offset;
                         self.select-all();
@@ -138,18 +137,12 @@ export component MessageText {
 
     // 唯讀：只有「複製」可以用（同 WPF 內建的選單）。
     function open-menu(x: length, y: length) {
-        root.take-focus();
+        input.focus();
         Tips.dismiss();
         root.selection-anchor = input.anchor-position-byte-offset;
         root.selection-end = input.cursor-position-byte-offset;
         EditMenu.show(root.accessible-name, root.absolute-position.x + x, root.absolute-position.y + y,
             false, input.has-selection, false);
-    }
-
-    function take-focus() {
-        root.reclaiming = true;
-        input.focus();
-        root.reclaiming = false;
     }
 
     private property <int> menu-serial: EditMenu.serial;
@@ -158,7 +151,7 @@ export component MessageText {
             if EditMenu.command == EditCommand.copy {
                 input.copy();
             }
-            root.take-focus();
+            input.focus();
         }
     }
 }
