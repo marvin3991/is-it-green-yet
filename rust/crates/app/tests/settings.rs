@@ -122,6 +122,17 @@ fn 焦點帶著捲動_每一站都看得到() {
     }
 }
 
+/// Slint 每次視窗變成用中時照 Windows 的「動畫效果」重設；之後焦點帶著捲動還是要馬上到位。
+#[test]
+fn 切回來之後捲動也沒有動畫() {
+    let stage = opened();
+    i_slint_backend_testing::set_motion_preference(i_slint_backend_testing::MotionPreference::NoPreference);
+    stage.set_active(true);
+    let ui = stage.ui();
+    ui.invoke_focus_item(SettingsItem::Notices, false);
+    assert_eq!(ui.get_scrolled(), 983.0);
+}
+
 #[test]
 fn 方向鍵移到旁邊的元件_輸入框自己用() {
     let stage = opened_with_pat();
@@ -137,6 +148,8 @@ fn 方向鍵移到旁邊的元件_輸入框自己用() {
     go(Key::UpArrow, SettingsItem::TitleClose);
     go(Key::DownArrow, SettingsItem::GhCli);
     go(Key::DownArrow, SettingsItem::CheckConnection);
+    go(Key::UpArrow, SettingsItem::GhCli);
+    go(Key::DownArrow, SettingsItem::CheckConnection);
     go(Key::DownArrow, SettingsItem::PatBox);
     // 輸入框：上下不離開，左右移動插入點。
     go(Key::DownArrow, SettingsItem::PatBox);
@@ -151,6 +164,8 @@ fn 方向鍵移到旁邊的元件_輸入框自己用() {
     // 帶著 Ctrl 的不算。
     stage.press_with(&[Key::Control], Key::LeftArrow);
     assert_eq!(stage.focused(), SettingsItem::Save);
+    stage.press(Key::UpArrow);
+    assert_eq!(stage.focused(), SettingsItem::Notices);
 
     // 停用的跳過去：gh CLI 模式下 PAT 輸入框不能用。
     let stage = opened();
@@ -345,11 +360,12 @@ fn 停用的核取方塊看得出有勾() {
     stage.press(Key::Return);
     assert!(!stage.view().can_edit);
     let position = stage.find(CHECK_BOX, "關閉時收到系統匣").absolute_position();
+    let (x, y) = (position.x as u32, position.y as u32);
     let picture = Picture::of(&stage.ui());
-    let pixels: Vec<f64> = picture.area(position.x as u32, position.y as u32, 20, 20).map(luminance).collect();
-    let fill = luminance(picture.at(position.x as u32 + 10, position.y as u32 + 2));
-    let (darkest, brightest) =
-        pixels.iter().fold((f64::MAX, 0.0_f64), |(low, high), pixel| (low.min(*pixel), high.max(*pixel)));
+    let fill = luminance(picture.at(x + 10, y + 2));
+    // 圓角外面是卡片的底色，和勾差不多暗，所以只看裡面。
+    let darkest = picture.area(x + 4, y + 4, 12, 12).map(luminance).fold(f64::MAX, f64::min);
+    let brightest = picture.area(x, y, 20, 20).map(luminance).fold(0.0, f64::max);
     // 填色大約 81，勾大約 26（底色與深色各占一部分）。
     assert!((75.0..90.0).contains(&fill), "{fill}");
     assert!(darkest < 35.0, "{darkest}");
@@ -743,6 +759,18 @@ fn 授權開在設定頁上面_關掉之後還沒存的變更都在() {
 }
 
 // ── 關閉 ────────────────────────────────────────────────────────────────
+
+/// ✕ 的提示和報讀名稱相同；這一頁其他地方都沒有提示。
+#[test]
+fn 關閉鈕有滑鼠停留提示() {
+    let stage = opened();
+    let ui = stage.ui();
+    let tip = || ui::Tips::get(&ui).get_text();
+    headless::hover_on(&ui, "關閉");
+    assert_eq!(tip(), "關閉");
+    headless::hover_on(&ui, "儲存");
+    assert_eq!(tip(), "");
+}
 
 #[test]
 fn 每一種關閉都不存() {

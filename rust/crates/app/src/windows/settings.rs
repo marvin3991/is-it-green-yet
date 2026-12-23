@@ -133,29 +133,22 @@ impl Settings {
 
 fn connect(ui: &ui::SettingsDialog, events: &Events) {
     let data = ui::SettingsData::get(ui);
-    let send = |event: SettingsEvent, events: &Events| events.send(Event::Settings(event));
-    let sender = events.clone();
-    data.on_pressed(move |item| {
-        if let Some(control) = control_of(item) {
-            send(SettingsEvent::Pressed(control), &sender);
-        }
-    });
-    let sender = events.clone();
-    data.on_toggled(move |item| {
-        if let Some(control) = control_of(item) {
-            send(SettingsEvent::Toggled(control), &sender);
-        }
-    });
-    let sender = events.clone();
+    let sender = || {
+        let events = events.clone();
+        move |event: Option<SettingsEvent>| events.extend(event.map(Event::Settings))
+    };
+    let send = sender();
+    data.on_pressed(move |item| send(control_of(item).map(SettingsEvent::Pressed)));
+    let send = sender();
+    data.on_toggled(move |item| send(control_of(item).map(SettingsEvent::Toggled)));
+    let send = sender();
     data.on_number_edited(move |item, text| {
-        if let Some(control) = control_of(item) {
-            send(SettingsEvent::NumberEdited(control, text.into()), &sender);
-        }
+        send(control_of(item).map(|control| SettingsEvent::NumberEdited(control, text.into())))
     });
-    let sender = events.clone();
-    data.on_pat_edited(move |is_empty| send(SettingsEvent::PatEdited { is_empty }, &sender));
-    let sender = events.clone();
-    data.on_moved(move |direction| send(SettingsEvent::Moved(direction), &sender));
+    let send = sender();
+    data.on_pat_edited(move |is_empty| send(Some(SettingsEvent::PatEdited { is_empty })));
+    let send = sender();
+    data.on_moved(move |direction| send(Some(SettingsEvent::Moved(direction))));
 }
 
 // ── 畫面邏輯與 .slint 檔的對照 ──────────────────────────────────────────
