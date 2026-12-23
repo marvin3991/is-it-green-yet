@@ -1,10 +1,12 @@
 //! 寫入專用的送出路徑（MonitorEngineWriteTests.cs；第二階段 spec §3.2、§3.3、§5.2～§5.4）：
 //! 再檢查、截止時間、寫入間隔、不重送、結果分類。
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use iigy_core::CoreError;
 use iigy_core::auth::AuthStatus;
-use iigy_core::cancel::Cancel;
+use iigy_core::cancel::{Cancel, CancellationToken};
 use iigy_core::engine::{
     ActionBlock, BannerKind, CopyLogResult, EngineCommand, NotSentReason, WriteOutcome, WriteResult,
 };
@@ -15,8 +17,8 @@ use iigy_core::time::TimeSpan;
 use iigy_core::tuning;
 use iigy_test_support::engine_harness::{LIST_A_PATH, PROBE_A_PATH, other_fake_token};
 use iigy_test_support::fake_github::API_BASE;
-use iigy_test_support::{EngineHarness, FAKE_TOKEN, Hold, Reply, fake_data};
-use serde_json::Value;
+use iigy_test_support::{EngineHarness, FAKE_TOKEN, Hold, Reply, fake_data, settle};
+use serde_json::{Value, json};
 use tokio::task::JoinHandle;
 
 use crate::write_support::{
@@ -52,6 +54,7 @@ const ONE_MILLISECOND: TimeSpan = TimeSpan::from_millis(1);
 
 const CREATED: u16 = 201;
 const ACCEPTED: u16 = 202;
+const MOVED_PERMANENTLY: u16 = 301;
 const BAD_REQUEST: u16 = 400;
 const UNAUTHORIZED: u16 = 401;
 const FORBIDDEN: u16 = 403;
@@ -364,6 +367,94 @@ async fn 等待期間發布了快照寫入仍照常送出() {
     assert_eq!(h.github.posts(), [RERUN_FAILED_PATH]);
 }
 
+// ── 幾個原因同時成立（第二階段 spec §5.2 的順序）──────────────────────
+// C# 沒有這一段的測試；期望值是拿同樣的情境問過 C# 版的引擎。寫入回的原因和快照上停用的原因（§7.2）順序不同：
+// 快照先看缺少權限、離線在限流之前；寫入先看全域狀態、限流在離線之前。
+
+/// 快照上重跑停用的原因。
+fn rerun_block(h: &EngineHarness) -> ActionBlock {
+    h.last().actions[&FAILED_RUN_ID].rerun_all
+}
+
+#[tokio::test]
+async fn 開關關閉先於未登入而未登入先於缺少權限() {
+    let h = create(|h| h.main.repo.set("permissions", json!({ "admin": false, "push": false, "pull": true })));
+    h.drain().await;
+    h.tokens.returns_none();
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+
+    assert_eq!(rerun_block(&h), ActionBlock::MissingPermission);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::NotLoggedIn);
+
+    h.save_settings(|settings| settings.allow_write_actions = false);
+    h.step().await;
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::WritesDisabled);
+}
+
+#[tokio::test]
+async fn 版本錯誤時不送而未登入先於版本錯誤() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_error(PROBE_A_PATH, GONE, "This API version is no longer supported.");
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+    assert_eq!(rerun_block(&h), ActionBlock::VersionError);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::VersionError);
+
+    h.tokens.returns_none();
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+    assert_eq!(rerun_block(&h), ActionBlock::NotLoggedIn);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::NotLoggedIn);
+    assert!(h.github.posts().is_empty());
+}
+
+#[tokio::test]
+async fn 離線與限流與缺少權限同時成立時寫入和快照的原因不同() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.set_network_down(true);
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+    assert!(h.last().offline);
+
+    // 離線判定還在（下一次離線探測才解除），複製失敗 log 已經連得上，但是遇到限流。
+    h.github.set_network_down(false);
+    rate_limit(&h, JOBS_PATH);
+    h.engine().copy_failed_log(fake_data::REPO_ID, FAILED_RUN_ID, &Cancel::none()).await.unwrap();
+    h.step().await;
+    assert_eq!(rerun_block(&h), ActionBlock::Offline);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::RateLimitPaused);
+
+    h.engine().mark_write_denied(fake_data::REPO_ID, Some(FAKE_TOKEN));
+    h.step().await;
+    assert_eq!(rerun_block(&h), ActionBlock::MissingPermission);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::RateLimitPaused);
+
+    // 暫停照時間到期，離線還沒解除。
+    h.advance_clock(TimeSpan::from_secs(RETRY_AFTER_SECONDS)).await;
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::Offline);
+    assert!(h.github.posts().is_empty());
+}
+
+#[tokio::test]
+async fn 缺少權限先於找不到而嘗試編號先於送出中與run狀態() {
+    const UNKNOWN_RUN_ID: i64 = 9999;
+    let h = create(|_| {});
+    h.drain().await;
+    let post = hold_posts(&h);
+    let write = start_rerun(&h).await;
+    guarded(post.seen()).await;
+
+    // 9001 已完成（不能取消），同時送出中。
+    let old_attempt = immediately(send_to(&h, WriteAction::Cancel, fake_data::REPO_ID, FAILED_RUN_ID, 2));
+    assert_not_sent(&old_attempt, NotSentReason::AttemptChanged);
+    assert_not_sent(&immediately(send(&h, WriteAction::Cancel, FAILED_RUN_ID)), NotSentReason::InFlight);
+    post.release();
+    finished(write).await;
+
+    h.engine().mark_write_denied(fake_data::REPO_ID, Some(FAKE_TOKEN));
+    let unknown = immediately(send(&h, WriteAction::RerunAll, UNKNOWN_RUN_ID));
+    assert_not_sent(&unknown, NotSentReason::MissingPermission);
+}
+
 // ── run 狀態的再檢查：公開查表被送出中或全域代碼蓋掉時（第二階段 spec §5.3 第 3.1 點、第 4 點）──
 
 #[tokio::test]
@@ -532,6 +623,18 @@ async fn 寫入等待間隔時輪詢讓它先送() {
     assert_eq!(h.step().await, 1);
 }
 
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 寫入也計入每分鐘上限() {
+    let h = create(|_| {});
+    h.drain().await;
+    assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
+
+    h.fill_request_window().await;
+
+    assert_eq!(h.github.api_requests().len(), tuning::MAX_REQUESTS_PER_MINUTE);
+}
+
 // ── 不重送：只有 401 換到新 token 重送一次（第二階段 spec §3.2、P1 §13.2）──
 
 #[tokio::test]
@@ -599,6 +702,62 @@ async fn _401換到新token重送仍401時進入未登入而且不再送() {
     assert_eq!(h.github.posts().len(), 2);
 }
 
+/// 重送排隊的期間視窗一直是滿的：兩個請求都沒有被執行，結果是未送出。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn _401換到新token後重送排隊太久時回未送出() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_times(RERUN_FAILED_PATH, 1, |github, _| Ok(github.error(UNAUTHORIZED, "Bad credentials", &[])));
+    let post = hold_posts(&h);
+    let write = start_rerun(&h).await;
+    guarded(post.seen()).await;
+
+    // POST 還在等回應時輪詢把每分鐘上限用完。
+    h.fill_request_window().await;
+    h.tokens.returns(&other_fake_token());
+    post.release();
+    settle().await;
+    h.advance_clock(tuning::MUTATIVE_MAX_QUEUE_WAIT - ONE_MILLISECOND).await;
+    assert!(!write.is_finished());
+    h.advance_clock(ONE_MILLISECOND).await;
+
+    assert_not_sent(&finished(write).await, NotSentReason::QueueTimeout);
+    assert_eq!(h.github.posts(), [RERUN_FAILED_PATH]);
+    assert_eq!(pending_reruns(&h), []);
+    assert_not_in_flight(&h);
+}
+
+/// 截止時間從重送開始排隊時重新起算，不和第一次排隊共用。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn _401換到新token後重送用新的截止時間() {
+    let queue = TimeSpan::from_secs(10);
+    let h = create(|_| {});
+    h.drain().await;
+    // 沒有失敗的 job 時一次複製只送一個請求：只留兩格，給下面的複製與第一次 POST。
+    while h.github.requests().len() < tuning::MAX_REQUESTS_PER_MINUTE - 2 {
+        h.engine().copy_failed_log(fake_data::REPO_ID, FAILED_RUN_ID, &Cancel::none()).await.unwrap();
+    }
+    h.advance_clock(tuning::REQUEST_WINDOW - queue * 2.0).await;
+    h.github.override_times(RERUN_FAILED_PATH, 1, |github, _| Ok(github.error(UNAUTHORIZED, "Bad credentials", &[])));
+    h.tokens.returns(&other_fake_token());
+
+    // 第一次排在複製失敗 log 後面 10 秒；重送時視窗滿了，再等 10 秒才空出來。
+    let jobs = h.github.hold_path(JOBS_PATH);
+    let copy = start_copy(&h, &jobs).await;
+    let write = start_rerun(&h).await;
+    h.advance_clock(queue).await;
+    assert!(h.github.posts().is_empty());
+    jobs.release();
+    finished(copy).await;
+    settle().await;
+    assert_eq!(h.github.posts().len(), 1);
+    assert!(!write.is_finished());
+    h.advance_clock(queue).await;
+
+    assert_eq!(finished(write).await.outcome, WriteOutcome::Accepted);
+    assert_eq!(h.github.posts().len(), 2);
+}
+
 #[tokio::test]
 async fn 逾時回結果不確定而且不重送() {
     let h = create(|_| {});
@@ -654,6 +813,27 @@ async fn 權限不足的403停用這個repo() {
     assert_eq!(h.last().actions[&FAILED_RUN_ID].rerun_all, ActionBlock::MissingPermission);
 }
 
+/// 送出期間換了 token：這個 403 說的是舊的那一把，換回來也不算停用（第二階段 spec §4.3 第 2 點）。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 送出期間換過token時權限不足不停用() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_error(RERUN_FAILED_PATH, FORBIDDEN, NOT_ACCESSIBLE_MESSAGE);
+    let post = hold_posts(&h);
+    let write = start_rerun(&h).await;
+    guarded(post.seen()).await;
+
+    h.tokens.returns(&other_fake_token());
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+    post.release();
+    assert_eq!(finished(write).await.rejected, Some(WriteRejectReason::InsufficientPermission));
+
+    h.tokens.returns(FAKE_TOKEN);
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+    assert_eq!(h.last().actions[&FAILED_RUN_ID].rerun_all, ActionBlock::None);
+}
+
 #[tokio::test]
 async fn _409回被拒並帶伺服器message() {
     const MESSAGE: &str = "Cannot cancel a workflow run that is completed.";
@@ -697,6 +877,25 @@ async fn _3xx回位置改變並重抓repo清單() {
         assert!(requested_since(&h, before, LIST_A_PATH));
         assert_eq!(h.github.posts(), [RERUN_FAILED_PATH]);
     }
+}
+
+/// 重抓 repo 清單用使用者操作的優先序：全量刷新的其他目標同時到期，也排在它們前面。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 位置改變時重抓清單緊接在e6後面() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_path(RERUN_FAILED_PATH, |_, _| {
+        Ok(Reply::status(MOVED_PERMANENTLY).header("Location", &format!("{API_BASE}/repositories/2001/rerun")))
+    });
+    assert_eq!(rerun(&h).await.rejected, Some(WriteRejectReason::Moved));
+
+    h.engine().post(EngineCommand::RefreshAll);
+    let before = h.github.api_requests().len();
+    h.step().await;
+    h.step().await;
+
+    assert_eq!(h.github.api_requests()[before..], [FAILED_DETAIL_PATH, LIST_A_PATH]);
 }
 
 #[tokio::test]
@@ -927,6 +1126,58 @@ async fn 未預期例外時清除送出中() {
     assert_not_in_flight(&h);
 }
 
+/// 還沒交給傳輸層就出錯：沒有送出。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 放行時出錯回未送出並寫error_log() {
+    let h = create(|_| {});
+    h.drain().await;
+    let armed = AtomicBool::new(true);
+    h.clock.before_utc_now(move || {
+        // 放行時記下送出的時間，是這條路徑上第一次讀牆鐘。
+        if armed.swap(false, Ordering::Relaxed) {
+            panic!("測試注入的未預期例外");
+        }
+    });
+
+    let result = rerun(&h).await;
+
+    assert_not_sent(&result, NotSentReason::Unexpected);
+    let log = h.error_log_text();
+    assert!(log.contains("送出寫入") && log.contains("測試注入的未預期例外"), "{log}");
+    assert!(h.github.posts().is_empty());
+    assert_eq!(pending_reruns(&h), []);
+    assert_not_in_flight(&h);
+
+    h.step().await;
+    assert_eq!(banner_kind(&h), Some(BannerKind::UnexpectedError));
+    assert_eq!(h.github.count(FAILED_DETAIL_PATH), 0);
+}
+
+/// 已經收到回應、套用時才出錯：請求可能已經生效，照樣記成待確認。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 收到回應之後才出錯回結果不確定() {
+    let h = create(|_| {});
+    h.drain().await;
+    let answered = Arc::new(AtomicBool::new(false));
+    let failing = answered.clone();
+    h.clock.before_utc_now(move || assert!(!failing.load(Ordering::Relaxed), "測試注入的未預期例外"));
+    h.github.override_path(RERUN_FAILED_PATH, move |github, _| {
+        // 假 GitHub 組回應時也讀時間，組好之後才開始出錯。
+        let reply = github.error(TOO_MANY_REQUESTS, "rate limited", &[("retry-after", "60")]);
+        answered.store(true, Ordering::Relaxed);
+        Ok(reply)
+    });
+
+    let result = rerun(&h).await;
+    h.clock.clear_before_utc_now();
+
+    assert_eq!(result.outcome, WriteOutcome::Uncertain);
+    assert_eq!(result.rejected, None);
+    assert_not_sent(&immediately(rerun(&h)), NotSentReason::RateLimitPaused);
+    assert_eq!(pending_reruns(&h).len(), 1);
+}
+
 /// 結束時被取消不是未預期的錯誤：error.log 沒有任何一筆例外。
 #[track_caller]
 fn assert_no_errors_logged(h: &EngineHarness) {
@@ -964,6 +1215,85 @@ async fn 程式結束時送出中的重跑回結果不確定而且已寫入待�
     assert_eq!(pending_reruns(&h).iter().map(|row| row.run_id).collect::<Vec<_>>(), [FAILED_RUN_ID]);
 
     assert_eq!(finished(write).await.outcome, WriteOutcome::Uncertain);
+    assert_no_errors_logged(&h);
+}
+
+/// 結束期間才發生的錯誤不寫 error.log；可能已經送出，照樣寫進 pending_reruns。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 程式結束時送出中的重跑出錯也回結果不確定而且不寫error_log() {
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_path(RERUN_FAILED_PATH, |_, _| panic!("測試注入的未預期例外"));
+    let post = hold_posts(&h);
+    let write = start_rerun(&h).await;
+    guarded(post.seen()).await;
+
+    // 這裡不讓出執行緒：開始釋放之後，被放行的請求才輪得到，而且在看到取消之前就出錯。
+    post.release();
+    guarded(h.engine().dispose()).await;
+
+    assert_eq!(finished(write).await.outcome, WriteOutcome::Uncertain);
+    assert_eq!(pending_reruns(&h).len(), 1);
+    assert_no_errors_logged(&h);
+}
+
+/// 在另一條工作上送出重跑，用 `cancel` 取消。
+fn start_cancellable_rerun(h: &EngineHarness, cancel: &CancellationToken) -> JoinHandle<WriteResult> {
+    let (engine, cancel) = (h.engine(), Cancel::from(cancel.clone()));
+    tokio::spawn(async move {
+        let write = engine.send_write(WriteAction::RerunFailedJobs, fake_data::REPO_ID, FAILED_RUN_ID, 1, &cancel);
+        write.await.expect("a write result")
+    })
+}
+
+/// 呼叫端取消和程式結束一樣：交給傳輸層之前是未送出，之後是結果不確定。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 呼叫端取消時依有沒有送出回未送出或結果不確定() {
+    // 排隊中。
+    let h = create(|_| {});
+    h.drain().await;
+    h.fill_request_window().await;
+    let cancel = CancellationToken::new();
+    let write = start_cancellable_rerun(&h, &cancel);
+    settle().await;
+    // 同一刻也到了截止時間：先算取消。
+    h.clock.advance(tuning::MUTATIVE_MAX_QUEUE_WAIT);
+    cancel.cancel();
+    assert_not_sent(&finished(write).await, NotSentReason::ShuttingDown);
+    assert!(h.github.posts().is_empty());
+    assert_not_in_flight(&h);
+    assert_no_errors_logged(&h);
+
+    // 收到 401、正在重新取得 token：伺服器沒有執行。
+    let h = create(|_| {});
+    h.drain().await;
+    h.github.override_error(RERUN_FAILED_PATH, UNAUTHORIZED, "Bad credentials");
+    let cancel = CancellationToken::new();
+    let cancelled = cancel.clone();
+    h.tokens.waits(async move {
+        cancelled.cancelled().await;
+        Err(CoreError::Cancelled)
+    });
+    let write = start_cancellable_rerun(&h, &cancel);
+    settle().await;
+    assert_eq!(h.github.posts().len(), 1);
+    cancel.cancel();
+    assert_not_sent(&finished(write).await, NotSentReason::ShuttingDown);
+    assert_eq!(pending_reruns(&h), []);
+    assert_no_errors_logged(&h);
+
+    // 等回應中。
+    let h = create(|_| {});
+    h.drain().await;
+    let post = hold_posts(&h);
+    let cancel = CancellationToken::new();
+    let write = start_cancellable_rerun(&h, &cancel);
+    guarded(post.seen()).await;
+    cancel.cancel();
+    assert_eq!(finished(write).await.outcome, WriteOutcome::Uncertain);
+    assert_eq!(pending_reruns(&h).len(), 1);
     assert_no_errors_logged(&h);
 }
 
