@@ -34,6 +34,7 @@ use slint::{ComponentHandle, PlatformError};
 
 use crate::events::{Event, Events};
 use crate::keys::KeyPress;
+use crate::platform;
 use crate::ui;
 
 /// exe 裡圖示的編號（build.rs 寫進去的）。
@@ -176,6 +177,7 @@ impl<C: FrameComponent> AppWindow<C> {
         let component = create().map_err(platform_error);
         NEXT_OWNER.set(None);
         let component = component?;
+        platform::scroll_at_once(component.window());
 
         if let Placement::At { bounds, .. } = &spec.placement {
             // 建立之前設好，Slint 才不會改成元件想要的大小。
@@ -249,7 +251,10 @@ impl<C: FrameComponent> AppWindow<C> {
         self.component.edit_menu().on_label(|command| edit_label(command, localization::current()).into());
 
         let password = notify.clone();
+        let in_password: Rc<Cell<bool>> = Rc::default();
+        let password_focus = in_password.clone();
         self.component.input_method().on_password_focused(move |focused| {
+            password_focus.set(focused);
             // 離開時不必打開：下一個輸入框取得焦點時 Slint 會打開。
             if focused {
                 password(WindowNotice::PasswordFocused);
@@ -271,6 +276,8 @@ impl<C: FrameComponent> AppWindow<C> {
                     }
                 }
                 WindowEvent::Focused(active) => notify(WindowNotice::ActiveChanged(*active)),
+                // 在已經有焦點的輸入框裡再點一下，Slint 又會打開輸入法：排在它處理完之後再關一次。
+                WindowEvent::MouseInput { .. } if in_password.get() => notify(WindowNotice::PasswordFocused),
                 WindowEvent::Resized(_) => notify(WindowNotice::Resized),
                 WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
                     // 有焦點的元件不見了：Slint 只把按鍵送給有焦點的元件，不補的話快速鍵全部沒有反應。
@@ -424,8 +431,9 @@ impl<C: FrameComponent> AppWindow<C> {
         }
     }
 
+    /// 是不是用中的視窗；沒有 Windows 的視窗時（測試）看最後一次的通知。
     pub fn is_active(&self) -> bool {
-        self.handle().is_some_and(window_control::is_active)
+        self.handle().map_or_else(|| self.component.chrome().get_active(), window_control::is_active)
     }
 
     /// 一般狀態的範圍（最大化或縮到最小時是還原之後的），實際像素。
@@ -441,6 +449,7 @@ impl<C: FrameComponent> AppWindow<C> {
             WindowNotice::Painted => self.reveal(),
             WindowNotice::Resized => self.sync_state(),
             WindowNotice::ActiveChanged(active) => {
+                platform::scroll_at_once(self.component.window());
                 self.component.chrome().set_active(*active);
                 if !active {
                     // 切到別的視窗時收起提示與輸入框的右鍵選單（同 WPF）。

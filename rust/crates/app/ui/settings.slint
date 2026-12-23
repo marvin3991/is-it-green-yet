@@ -1,30 +1,283 @@
 // 設定頁（Views/SettingsWindow.xaml）。Rust 那邊是 src/windows/settings.rs。
 import { Look } from "theme.slint";
-import { TitleBar, WindowFrame } from "controls.slint";
+import {
+    BodyText, ButtonKind, CaptionText, Card, CheckBox, Link, MutedText, NumberField, PasswordField, PushButton,
+    RadioButton, ScrollArea, TitleBar, WindowFrame,
+} from "controls.slint";
+
+// 拿得到鍵盤焦點的元件，名稱與順序同畫面邏輯的 SettingsControl。
+export enum SettingsItem {
+    none,
+    title-close,
+    gh-cli,
+    pat,
+    check-connection,
+    pat-box,
+    clear-pat,
+    ignore-gh-token-env,
+    include-forks,
+    include-collaborator-repos,
+    notify-tracked-failure,
+    notify-my-run-success,
+    notify-watched-run-done,
+    failure-toast-seconds,
+    success-toast-seconds,
+    log-tail-lines,
+    allow-write-actions,
+    run-at-startup,
+    minimize-to-tray,
+    always-on-top,
+    check-for-updates,
+    english,
+    traditional-chinese,
+    open-data-folder,
+    project-link,
+    notices,
+    cancel,
+    save,
+}
+
+// 只在換語言時變的文字。元件的文字名稱同 SettingsItem，卡片的標題以 -title 結尾。
+export struct SettingsTexts {
+    // 視窗的標題，也在標題列上。
+    title: string,
+    title-close: string,
+
+    account-title: string,
+    auth-method: string,
+    gh-cli: string,
+    pat: string,
+    check-connection: string,
+    pat-box: string,
+    clear-pat: string,
+    ignore-gh-token-env: string,
+
+    scope-title: string,
+    include-forks: string,
+    include-collaborator-repos: string,
+
+    notifications-title: string,
+    notify-tracked-failure: string,
+    notify-my-run-success: string,
+    notify-watched-run-done: string,
+    failure-toast-seconds: string,
+    success-toast-seconds: string,
+
+    failed-log-title: string,
+    log-tail-lines: string,
+
+    write-actions-title: string,
+    allow-write-actions: string,
+    allow-write-actions-hint: string,
+
+    general-title: string,
+    run-at-startup: string,
+    minimize-to-tray: string,
+    always-on-top: string,
+    check-for-updates: string,
+
+    language-title: string,
+    english: string,
+    traditional-chinese: string,
+
+    data-title: string,
+    data-folder: string,
+    open-data-folder: string,
+
+    project-link: string,
+    version: string,
+    notices: string,
+
+    cancel: string,
+    save: string,
+}
+
+// 勾了哪些、選了哪一個；名稱同 SettingsItem。
+export struct SettingsChoices {
+    gh-cli: bool,
+    pat: bool,
+    ignore-gh-token-env: bool,
+    include-forks: bool,
+    include-collaborator-repos: bool,
+    notify-tracked-failure: bool,
+    notify-my-run-success: bool,
+    notify-watched-run-done: bool,
+    allow-write-actions: bool,
+    run-at-startup: bool,
+    minimize-to-tray: bool,
+    always-on-top: bool,
+    check-for-updates: bool,
+    english: bool,
+    traditional-chinese: bool,
+}
+
+// 其他會變的內容。說明文字是空字串時不顯示，也不佔位。
+export struct SettingsState {
+    // 「目前登入：」與「token 來源：」整行。
+    account: string,
+    token-source: string,
+    connection: string,
+    scopes: string,
+    pat-hint: string,
+    error: string,
+    status: string,
+
+    // 驗證 PAT 期間整區停用。
+    can-edit: bool,
+    can-check-connection: bool,
+    can-enter-pat: bool,
+    can-save: bool,
+}
+
+export enum SettingsMove { left, right, up, down }
 
 // 資料與事件。
 export global SettingsData {
-    in property <string> title;
-    in property <string> close-label;
-    // 焦點在哪個元件：SettingsControl::TAB_ORDER 的位置；-1 是都不在。
-    in-out property <int> focused: -1;
-    // PAT 輸入框的內容；Rust 讀出來之後馬上清空。
+    in property <SettingsTexts> texts;
+    in property <SettingsChoices> choices;
+    in property <SettingsState> state;
+
+    // 輸入框的內容。數字只在打開時由 Rust 設一次：之後都是使用者打的，寫回來的話會蓋掉剛打的字。
+    in-out property <string> failure-toast-seconds;
+    in-out property <string> success-toast-seconds;
+    in-out property <string> log-tail-lines;
+    // PAT：Rust 讀出來之後馬上清空。
     in-out property <string> pat;
 
-    callback close-clicked();
+    // 按了按鈕或連結。
+    callback pressed(SettingsItem);
+    // 點了核取方塊或選項：要不要變由畫面邏輯決定，新的值從 choices 回來。
+    callback toggled(SettingsItem);
+    callback number-edited(SettingsItem, string);
+    // PAT 變了；只說是不是空的，內容不離開輸入框。
+    callback pat-edited(bool);
+    // 按了方向鍵。
+    callback moved(SettingsMove);
+}
+
+// 卡片：標題與下面各組相隔 12，同一組裡相隔 6。
+component Section inherits Card {
+    in property <string> title;
+    VerticalLayout {
+        spacing: Look.gap-medium;
+        MutedText { text: root.title; }
+        @children
+    }
+}
+
+component Group inherits VerticalLayout {
+    spacing: Look.gap-small;
+}
+
+// 照內容的寬度靠左，不撐滿整列。
+component StartRow inherits HorizontalLayout {
+    alignment: start;
+}
+
+component Setting inherits CheckBox {
+    in property <SettingsItem> item;
+    enabled: SettingsData.state.can-edit;
+    toggled => { SettingsData.toggled(root.item); }
+}
+
+component Choice inherits RadioButton {
+    in property <SettingsItem> item;
+    // 對齊像素：下一個選項的圓圈才不會模糊。
+    width: ceil(self.preferred-width / 1px) * 1px;
+    enabled: SettingsData.state.can-edit;
+    toggled => { SettingsData.toggled(root.item); }
+}
+
+component Action inherits PushButton {
+    in property <SettingsItem> item;
+    enabled: SettingsData.state.can-edit;
+    clicked => { SettingsData.pressed(root.item); }
+}
+
+component TextLink inherits Link {
+    in property <SettingsItem> item;
+    width: ceil(self.preferred-width / 1px) * 1px;
+    enabled: SettingsData.state.can-edit;
+    // 停用時不變淡（Style.Hyperlink.Repo 沒有這個觸發器）。
+    opacity: 1;
+    clicked => { SettingsData.pressed(root.item); }
+}
+
+component Number inherits NumberField {
+    in property <SettingsItem> item;
+    enabled: SettingsData.state.can-edit;
+    edited(text) => { SettingsData.number-edited(root.item, text); }
 }
 
 export component SettingsDialog inherits Window {
-    in property <string> window-title;
+    // 焦點在哪個元件；在視窗本身或選單上時是 none。
+    out property <SettingsItem> focused:
+        title-bar.close-has-focus ? SettingsItem.title-close
+        : gh-cli.has-focus ? SettingsItem.gh-cli
+        : pat.has-focus ? SettingsItem.pat
+        : check-connection.has-focus ? SettingsItem.check-connection
+        : pat-box.has-focus ? SettingsItem.pat-box
+        : clear-pat.has-focus ? SettingsItem.clear-pat
+        : ignore-gh-token-env.has-focus ? SettingsItem.ignore-gh-token-env
+        : include-forks.has-focus ? SettingsItem.include-forks
+        : include-collaborator-repos.has-focus ? SettingsItem.include-collaborator-repos
+        : notify-tracked-failure.has-focus ? SettingsItem.notify-tracked-failure
+        : notify-my-run-success.has-focus ? SettingsItem.notify-my-run-success
+        : notify-watched-run-done.has-focus ? SettingsItem.notify-watched-run-done
+        : failure-toast-seconds.has-focus ? SettingsItem.failure-toast-seconds
+        : success-toast-seconds.has-focus ? SettingsItem.success-toast-seconds
+        : log-tail-lines.has-focus ? SettingsItem.log-tail-lines
+        : allow-write-actions.has-focus ? SettingsItem.allow-write-actions
+        : run-at-startup.has-focus ? SettingsItem.run-at-startup
+        : minimize-to-tray.has-focus ? SettingsItem.minimize-to-tray
+        : always-on-top-box.has-focus ? SettingsItem.always-on-top
+        : check-for-updates.has-focus ? SettingsItem.check-for-updates
+        : english.has-focus ? SettingsItem.english
+        : traditional-chinese.has-focus ? SettingsItem.traditional-chinese
+        : open-data-folder.has-focus ? SettingsItem.open-data-folder
+        : project-link.has-focus ? SettingsItem.project-link
+        : notices.has-focus ? SettingsItem.notices
+        : cancel.has-focus ? SettingsItem.cancel
+        : save.has-focus ? SettingsItem.save
+        : SettingsItem.none;
+    // 已經捲過的距離。
+    out property <length> scrolled: area.offset;
 
     public function take-focus() { frame.take-focus(); }
+    public function scroll-to(offset: length) { area.scroll-to(offset); }
 
-    // 把焦點移到這個元件（SettingsControl::TAB_ORDER 的位置）。
-    public function focus-control(control: int) {
-        if control == 0 { title-bar.focus-close(); }
+    // 把焦點移到這個元件；看不到時捲過去。by-key 是方向鍵移過來的，連結與「儲存」也畫焦點框。
+    public function focus-item(item: SettingsItem, by-key: bool) {
+        if item == SettingsItem.title-close { title-bar.focus-close(); }
+        else if item == SettingsItem.gh-cli { gh-cli.focus(); }
+        else if item == SettingsItem.pat { pat.focus(); }
+        else if item == SettingsItem.check-connection { check-connection.focus(); }
+        else if item == SettingsItem.pat-box { pat-box.focus(); }
+        else if item == SettingsItem.clear-pat { clear-pat.focus(); }
+        else if item == SettingsItem.ignore-gh-token-env { ignore-gh-token-env.focus(); }
+        else if item == SettingsItem.include-forks { include-forks.focus(); }
+        else if item == SettingsItem.include-collaborator-repos { include-collaborator-repos.focus(); }
+        else if item == SettingsItem.notify-tracked-failure { notify-tracked-failure.focus(); }
+        else if item == SettingsItem.notify-my-run-success { notify-my-run-success.focus(); }
+        else if item == SettingsItem.notify-watched-run-done { notify-watched-run-done.focus(); }
+        else if item == SettingsItem.failure-toast-seconds { failure-toast-seconds.focus(); }
+        else if item == SettingsItem.success-toast-seconds { success-toast-seconds.focus(); }
+        else if item == SettingsItem.log-tail-lines { log-tail-lines.focus(); }
+        else if item == SettingsItem.allow-write-actions { allow-write-actions.focus(); }
+        else if item == SettingsItem.run-at-startup { run-at-startup.focus(); }
+        else if item == SettingsItem.minimize-to-tray { minimize-to-tray.focus(); }
+        else if item == SettingsItem.always-on-top { always-on-top-box.focus(); }
+        else if item == SettingsItem.check-for-updates { check-for-updates.focus(); }
+        else if item == SettingsItem.english { english.focus(); }
+        else if item == SettingsItem.traditional-chinese { traditional-chinese.focus(); }
+        else if item == SettingsItem.open-data-folder { open-data-folder.focus(); }
+        else if item == SettingsItem.project-link { by-key ? project-link.focus-by-key() : project-link.focus(); }
+        else if item == SettingsItem.notices { by-key ? notices.focus-by-key() : notices.focus(); }
+        else if item == SettingsItem.cancel { cancel.focus(); }
+        else if item == SettingsItem.save { by-key ? save.focus-by-key() : save.focus(); }
     }
 
-    title: root.window-title;
+    title: SettingsData.texts.title;
     no-frame: true;
     background: Look.window;
     default-font-family: Look.font-family;
@@ -35,15 +288,350 @@ export component SettingsDialog inherits Window {
     preferred-width: 720px;
     preferred-height: 560px;
 
+    // 一開始焦點在視窗本身，第一次按 Tab 才到 ✕（同 WPF）。
     forward-focus: frame;
 
     frame := WindowFrame {
         window-width: root.width;
         window-height: root.height;
-        title-bar := TitleBar {
-            text: SettingsData.title;
-            close-label: SettingsData.close-label;
-            close-clicked => { SettingsData.close-clicked(); }
+
+        // 方向鍵：有焦點的元件不要的才會到這裡（輸入框自己用來移動插入點）。
+        FocusScope {
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            key-pressed(event) => {
+                if event.modifiers.control || event.modifiers.shift || event.modifiers.alt || event.modifiers.meta {
+                    return reject;
+                }
+                if event.text == Key.LeftArrow {
+                    SettingsData.moved(SettingsMove.left);
+                } else if event.text == Key.RightArrow {
+                    SettingsData.moved(SettingsMove.right);
+                } else if event.text == Key.UpArrow {
+                    SettingsData.moved(SettingsMove.up);
+                } else if event.text == Key.DownArrow {
+                    SettingsData.moved(SettingsMove.down);
+                } else {
+                    return reject;
+                }
+                accept
+            }
+
+            title-bar := TitleBar {
+                text: SettingsData.texts.title;
+                close-label: SettingsData.texts.title-close;
+                close-clicked => { SettingsData.pressed(SettingsItem.title-close); }
+            }
+
+            // 焦點在內容裡時，翻頁鍵捲動內容，焦點不動（ScrollViewer）。
+            FocusScope {
+                x: Look.gap-medium;
+                y: Look.title-bar;
+                width: parent.width - 2 * self.x;
+                height: footer.y - self.y;
+                focus-on-click: false;
+                focus-on-tab-navigation: false;
+                key-pressed(event) => {
+                    if event.modifiers.alt || event.modifiers.meta {
+                        return reject;
+                    }
+                    if event.text == Key.PageUp {
+                        area.page-up();
+                    } else if event.text == Key.PageDown {
+                        area.page-down();
+                    } else if event.text == Key.Home && event.modifiers.control {
+                        area.to-top();
+                    } else if event.text == Key.End && event.modifiers.control {
+                        area.to-bottom();
+                    } else {
+                        return reject;
+                    }
+                    accept
+                }
+
+                area := ScrollArea {
+                    width: 100%;
+                    height: 100%;
+                    content-height: content.preferred-height;
+
+                    content := VerticalLayout {
+                        width: area.viewport-width;
+                        spacing: Look.gap-medium;
+                        padding-bottom: Look.gap-medium;
+
+                        Section {
+                            title: SettingsData.texts.account-title;
+                            Group {
+                                CaptionText { text: SettingsData.texts.auth-method; }
+                                StartRow {
+                                    spacing: 2 * Look.gap-small;
+                                    gh-cli := Choice {
+                                        item: SettingsItem.gh-cli;
+                                        text: SettingsData.texts.gh-cli;
+                                        checked: SettingsData.choices.gh-cli;
+                                    }
+                                    pat := Choice {
+                                        item: SettingsItem.pat;
+                                        text: SettingsData.texts.pat;
+                                        checked: SettingsData.choices.pat;
+                                    }
+                                }
+                            }
+                            Group {
+                                // 會換行的 14 px 用每行 17 的那一個字型（theme.slint）。
+                                BodyText {
+                                    font-family: Look.paragraph-family;
+                                    text: SettingsData.state.account;
+                                    wrap: word-wrap;
+                                }
+                                BodyText {
+                                    font-family: Look.paragraph-family;
+                                    text: SettingsData.state.token-source;
+                                    wrap: word-wrap;
+                                }
+                            }
+                            Group {
+                                StartRow {
+                                    check-connection := Action {
+                                        item: SettingsItem.check-connection;
+                                        text: SettingsData.texts.check-connection;
+                                        enabled: SettingsData.state.can-check-connection;
+                                    }
+                                }
+                                if SettingsData.state.connection != "": CaptionText {
+                                    text: SettingsData.state.connection;
+                                    wrap: word-wrap;
+                                }
+                                if SettingsData.state.scopes != "": CaptionText {
+                                    text: SettingsData.state.scopes;
+                                    wrap: word-wrap;
+                                }
+                            }
+                            Group {
+                                CaptionText { text: SettingsData.texts.pat-box; }
+                                HorizontalLayout {
+                                    spacing: Look.gap-small;
+                                    pat-box := PasswordField {
+                                        // 和旁邊的按鈕一樣高。
+                                        fixed-height: clear-pat.min-height;
+                                        accessible-name: SettingsData.texts.pat-box;
+                                        enabled: SettingsData.state.can-enter-pat;
+                                        text <=> SettingsData.pat;
+                                        edited(text) => { SettingsData.pat-edited(text == ""); }
+                                    }
+                                    clear-pat := Action {
+                                        item: SettingsItem.clear-pat;
+                                        text: SettingsData.texts.clear-pat;
+                                    }
+                                }
+                                MutedText {
+                                    text: SettingsData.state.pat-hint;
+                                    wrap: word-wrap;
+                                }
+                            }
+                            ignore-gh-token-env := Setting {
+                                item: SettingsItem.ignore-gh-token-env;
+                                text: SettingsData.texts.ignore-gh-token-env;
+                                checked: SettingsData.choices.ignore-gh-token-env;
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.scope-title;
+                            include-forks := Setting {
+                                item: SettingsItem.include-forks;
+                                text: SettingsData.texts.include-forks;
+                                checked: SettingsData.choices.include-forks;
+                            }
+                            include-collaborator-repos := Setting {
+                                item: SettingsItem.include-collaborator-repos;
+                                text: SettingsData.texts.include-collaborator-repos;
+                                checked: SettingsData.choices.include-collaborator-repos;
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.notifications-title;
+                            notify-tracked-failure := Setting {
+                                item: SettingsItem.notify-tracked-failure;
+                                text: SettingsData.texts.notify-tracked-failure;
+                                checked: SettingsData.choices.notify-tracked-failure;
+                            }
+                            notify-my-run-success := Setting {
+                                item: SettingsItem.notify-my-run-success;
+                                text: SettingsData.texts.notify-my-run-success;
+                                checked: SettingsData.choices.notify-my-run-success;
+                            }
+                            notify-watched-run-done := Setting {
+                                item: SettingsItem.notify-watched-run-done;
+                                text: SettingsData.texts.notify-watched-run-done;
+                                checked: SettingsData.choices.notify-watched-run-done;
+                            }
+                            Group {
+                                CaptionText { text: SettingsData.texts.failure-toast-seconds; }
+                                StartRow {
+                                    failure-toast-seconds := Number {
+                                        item: SettingsItem.failure-toast-seconds;
+                                        accessible-name: SettingsData.texts.failure-toast-seconds;
+                                        text <=> SettingsData.failure-toast-seconds;
+                                    }
+                                }
+                            }
+                            Group {
+                                CaptionText { text: SettingsData.texts.success-toast-seconds; }
+                                StartRow {
+                                    success-toast-seconds := Number {
+                                        item: SettingsItem.success-toast-seconds;
+                                        accessible-name: SettingsData.texts.success-toast-seconds;
+                                        text <=> SettingsData.success-toast-seconds;
+                                    }
+                                }
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.failed-log-title;
+                            Group {
+                                CaptionText { text: SettingsData.texts.log-tail-lines; }
+                                StartRow {
+                                    log-tail-lines := Number {
+                                        item: SettingsItem.log-tail-lines;
+                                        accessible-name: SettingsData.texts.log-tail-lines;
+                                        text <=> SettingsData.log-tail-lines;
+                                    }
+                                }
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.write-actions-title;
+                            Group {
+                                allow-write-actions := Setting {
+                                    item: SettingsItem.allow-write-actions;
+                                    text: SettingsData.texts.allow-write-actions;
+                                    checked: SettingsData.choices.allow-write-actions;
+                                }
+                                MutedText {
+                                    text: SettingsData.texts.allow-write-actions-hint;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.general-title;
+                            run-at-startup := Setting {
+                                item: SettingsItem.run-at-startup;
+                                text: SettingsData.texts.run-at-startup;
+                                checked: SettingsData.choices.run-at-startup;
+                            }
+                            minimize-to-tray := Setting {
+                                item: SettingsItem.minimize-to-tray;
+                                text: SettingsData.texts.minimize-to-tray;
+                                checked: SettingsData.choices.minimize-to-tray;
+                            }
+                            // always-on-top 是 Window 的屬性，名稱要不同。
+                            always-on-top-box := Setting {
+                                item: SettingsItem.always-on-top;
+                                text: SettingsData.texts.always-on-top;
+                                checked: SettingsData.choices.always-on-top;
+                            }
+                            check-for-updates := Setting {
+                                item: SettingsItem.check-for-updates;
+                                text: SettingsData.texts.check-for-updates;
+                                checked: SettingsData.choices.check-for-updates;
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.language-title;
+                            StartRow {
+                                spacing: 2 * Look.gap-small;
+                                english := Choice {
+                                    item: SettingsItem.english;
+                                    text: SettingsData.texts.english;
+                                    checked: SettingsData.choices.english;
+                                }
+                                traditional-chinese := Choice {
+                                    item: SettingsItem.traditional-chinese;
+                                    text: SettingsData.texts.traditional-chinese;
+                                    checked: SettingsData.choices.traditional-chinese;
+                                }
+                            }
+                        }
+
+                        Section {
+                            title: SettingsData.texts.data-title;
+                            CaptionText {
+                                text: SettingsData.texts.data-folder;
+                                wrap: word-wrap;
+                            }
+                            StartRow {
+                                open-data-folder := Action {
+                                    item: SettingsItem.open-data-folder;
+                                    text: SettingsData.texts.open-data-folder;
+                                }
+                            }
+                        }
+
+                        // 連結的焦點框比文字左右各寬 4，留 6 才不會被捲動區裁掉。
+                        Group {
+                            padding-left: Look.gap-small;
+                            StartRow {
+                                project-link := TextLink {
+                                    item: SettingsItem.project-link;
+                                    text: SettingsData.texts.project-link;
+                                }
+                            }
+                            StartRow {
+                                spacing: Look.gap-small;
+                                CaptionText {
+                                    width: ceil(self.preferred-width / 1px) * 1px;
+                                    text: SettingsData.texts.version;
+                                }
+                                notices := TextLink {
+                                    item: SettingsItem.notices;
+                                    text: SettingsData.texts.notices;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            footer := HorizontalLayout {
+                x: 0;
+                y: parent.height - self.height;
+                width: parent.width;
+                height: self.preferred-height;
+                padding: Look.gap-medium;
+                padding-top: Look.gap-small;
+                spacing: Look.gap-small;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    if SettingsData.state.error != "": CaptionText {
+                        text: SettingsData.state.error;
+                        color: Look.danger;
+                        wrap: word-wrap;
+                    }
+                    if SettingsData.state.status != "": CaptionText {
+                        text: SettingsData.state.status;
+                        wrap: word-wrap;
+                    }
+                }
+                cancel := Action {
+                    item: SettingsItem.cancel;
+                    text: SettingsData.texts.cancel;
+                    enabled: true;
+                }
+                save := Action {
+                    item: SettingsItem.save;
+                    text: SettingsData.texts.save;
+                    kind: ButtonKind.accent;
+                    enabled: SettingsData.state.can-save;
+                }
+            }
         }
     }
 }

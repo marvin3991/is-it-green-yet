@@ -12,5 +12,8 @@ pub mod headless;
 pub mod list_shots;
 pub mod picture;
 pub mod script;
+pub mod settings;
+pub mod settings_app;
+pub mod settings_scenes;
 pub mod stage;
 pub mod world;

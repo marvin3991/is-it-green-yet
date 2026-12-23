@@ -153,6 +153,9 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - `Path` 會把整個 viewbox 縮進「元件扣掉筆畫寬度」的範圍，圖形會變小；要 1:1 時 viewbox 也扣掉同樣多（`controls/icons.slint`）。
 - 被 `clip` 切掉、完全看不見的元件，遇到按鍵時會失去焦點；被 `Flickable` 切掉的不會。
 - 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
+- 不透明度是每一塊各自疊上去，不是整個畫好再疊：重疊的地方（填色上的框線、勾）顏色會不對，要自己算好。
+- 自己有綁定的屬性一設值，綁定就斷了：要讓使用端決定的值用 callback 回報（`ScrollBar` 的 `scrolled`）。
+- 焦點移到看不見的元件時，Slint 自己會捲過去；捲動的動畫關掉了（`platform::scroll_at_once`），所以馬上就是最後的位置。
 
 ### 測試
 
@@ -165,6 +168,8 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 | `tests/real_windows.rs`、`tests/real_dialogs.rs`、`tests/real_startup_failure.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
 | `tests/header.rs`、`tests/header_language.rs` | 主視窗清單以外的部分，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
+| `tests/settings.rs`、`tests/settings_language.rs` | 設定頁，接上整個 App：假的 GitHub、記憶體裡的登錄檔與認證管理員，沒有視窗。換語言會影響整個行程，所以分開 |
+| `tests/real_settings.rs` | 設定頁在真的視窗裡：打字、輸入法、模態、驗證途中關掉 |
 | `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
 | `tests/real_main_window.rs` | 同上，主視窗在 Windows 上的部分：拖曳與縮放的範圍、最大化、自動隱藏的工作列、最小的大小、置頂、記住位置 |
 
@@ -205,6 +210,9 @@ cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完�
 | 滾輪與觸控板 | 每個滾輪訊息都捲一格，不管轉了多少 | 照轉的量捲 | 觸控板與高解析度滾輪一次送的不到一格 |
 | 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
 | 輸入框的插入點 | 強調色 | 和字同色 | Slint 沒有這個選項 |
+| 滾輪一格 | 48 | 60 | Slint 的預設；兩邊都直接到位，沒有動畫 |
+| 捲到外面的元件 | 報讀軟體找得到 | 捲進來或焦點移過去才找得到 | Slint 把看不見的元件標成隱藏 |
+| 插入點的顏色 | 強調色 | 和文字同色 | Slint 沒有這個屬性 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試

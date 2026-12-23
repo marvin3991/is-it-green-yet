@@ -2098,6 +2098,7 @@ name = "iigy-app"
 version = "0.4.1"
 dependencies = [
  "i-slint-backend-testing",
+ "i-slint-core",
  "iigy-core",
  "iigy-presenter",
  "iigy-test-support",

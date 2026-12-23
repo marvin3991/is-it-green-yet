@@ -15,12 +15,18 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
+use windows_sys::Win32::UI::Input::Ime::{ImmAssociateContext, ImmCreateContext};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_DELETE, VK_DOWN, VK_ESCAPE, VK_INSERT, VK_PRIOR, VK_RETURN,
 };
 use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME, HTCAPTION, MINMAXINFO, SendMessageW, WM_GETMINMAXINFO, WM_KILLFOCUS, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_SETFOCUS,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE,
+    GWLP_USERDATA, GetWindowLongPtrW, HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW,
+    PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE,
+    WM_CLOSE, WM_COPYDATA, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST,
+    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -322,6 +328,19 @@ pub fn find_window(class: &str) -> Option<WindowHandle> {
 pub fn post_close(window: WindowHandle) {
     // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
     unsafe { PostMessageW(window.hwnd(), WM_CLOSE, 0, 0) };
+}
+
+/// 讓這個視窗有輸入法。測試桌面上沒有預設的那一個，所以另外建立一個；做不到時回 `false`。
+pub fn attach_input_method(window: WindowHandle) -> bool {
+    // SAFETY: 沒有前提；建立不了時是 null，交給視窗之後由它使用，行程結束時一起收掉。
+    unsafe {
+        let context = ImmCreateContext();
+        if context.is_null() {
+            return false;
+        }
+        ImmAssociateContext(window.hwnd(), context);
+    }
+    crate::input_method::is_enabled(window)
 }
 
 /// 按一下 Esc。

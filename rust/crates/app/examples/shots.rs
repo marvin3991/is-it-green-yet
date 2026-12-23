@@ -23,7 +23,7 @@ use support::dialogs::{DialogStage, RepoStage, ToastStage};
 use support::gallery::Gallery;
 use support::picture::Picture;
 use support::stage::MainStage;
-use support::{data, dialogs, headless};
+use support::{data, dialogs, headless, settings_scenes};
 
 type Scene = (&'static str, fn() -> Picture);
 
@@ -311,7 +311,7 @@ fn main() -> std::io::Result<()> {
     let references = std::env::var_os("IIGY_REFERENCES").map(PathBuf::from);
     std::fs::create_dir_all(&folder)?;
     support::list_shots::draw(&folder, &prefixes, references.as_deref())?;
-    for (name, draw) in SCENES.iter().chain(header::SCENES) {
+    for (name, draw) in SCENES.iter().chain(header::SCENES).chain(settings_scenes::SCENES) {
         if !prefixes.is_empty() && !prefixes.iter().any(|prefix| name.starts_with(prefix.as_str())) {
             continue;
         }
