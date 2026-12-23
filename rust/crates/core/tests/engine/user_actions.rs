@@ -404,18 +404,19 @@ async fn 檢查連線途中進入未登入時不記下帳號() {
 
 // ── 401 重送（spec §13.2）───────────────────────────────────────────
 
+/// 新的 token 可能是另一個帳號的：記下的是重送那一次驗證到的帳號，輪詢不必自己再驗證一次。
 #[tokio::test]
-async fn 檢查連線換到新token重送成功時輪詢直接用這次的驗證() {
+async fn 檢查連線換到新token重送成功時記下它的帳號() {
     let h = create(|_| {});
     h.drain().await;
     let verified = h.github.count(USER_PATH);
     refuse_once(&h, USER_PATH, &other_fake_token());
+    h.github.set_user(fake_data::user_of(BOB_ID, BOB_LOGIN));
 
-    assert!(check(&h).await.ok);
-    assert_eq!(h.github.count(USER_PATH), verified + 2);
+    assert_eq!(check(&h).await.login.as_deref(), Some(BOB_LOGIN));
     h.post_and_drain(EngineCommand::RefreshAll).await;
 
-    // 記下的是重送用的那一把 token：輪詢不必自己再驗證一次。
+    assert_eq!(account_id(&h), Some(BOB_ID));
     assert_eq!(h.last().auth, AuthStatus::Ok);
     assert_eq!(h.github.count(USER_PATH), verified + 2);
 }
