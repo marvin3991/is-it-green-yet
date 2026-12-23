@@ -67,6 +67,11 @@ export component TextField {
     private property <length> edge: input.has-focus ? Look.focus-width : Look.border-width;
     private property <string> owner: root.accessible-name + "@" + root.absolute-position.x / 1px + "," + root.absolute-position.y / 1px;
 
+    private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.owner;
+    // 打開選單時選取的範圍。
+    private property <int> selection-start;
+    private property <int> selection-end;
+
     forward-focus: input;
     // TextBox 一行 17 加上 WPF 內部的留白，合計 35（Style.TextBox.Input 的說明）。
     min-height: root.fixed-height > 0px ? root.fixed-height : 33px + 2 * root.edge;
@@ -112,6 +117,8 @@ export component TextField {
                 accessible-label: root.accessible-name;
                 accessible-placeholder-text: root.placeholder;
                 accessible-enabled: root.enabled;
+                // Slint 預設把內容原樣交給 UI 自動化，密碼也是；別的程式就讀得到 PAT。
+                accessible-value: root.password ? "" : self.text;
                 edited => { root.edited(self.text); }
                 cursor-position-changed(position) => {
                     if position.x + self.x < self.margin {
@@ -120,7 +127,16 @@ export component TextField {
                         self.x = clip.width - self.margin - self.text-cursor-width - position.x;
                     }
                 }
+                // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
+                key-pressed(event) => {
+                    root.password && event.modifiers.control && (event.text == "z" || event.text == "y")
+                        ? EventResult.accept : EventResult.reject
+                }
                 changed has-focus => {
+                    // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，剪下與複製才有東西。
+                    if !self.has-focus && root.menu-is-mine {
+                        self.set-selection-offsets(root.selection-start, root.selection-end);
+                    }
                     if root.password {
                         InputMethod.password-focused(self.has-focus);
                     }
@@ -148,6 +164,8 @@ export component TextField {
     function open-menu(x: length, y: length) {
         input.focus();
         Tips.dismiss();
+        root.selection-start = input.anchor-position-byte-offset;
+        root.selection-end = input.cursor-position-byte-offset;
         EditMenu.show(root.owner, root.absolute-position.x + x, root.absolute-position.y + y,
             input.has-selection && !root.password, input.has-selection && !root.password, true);
     }

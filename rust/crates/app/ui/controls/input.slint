@@ -62,6 +62,7 @@ export component TipArea inherits TouchArea {
     }
 
     changed has-hover => { root.refresh(); }
+    changed pressed => { if self.pressed { Tips.dismiss(); } }
     changed tip => { if self.has-hover { root.refresh(); } }
 }
 
@@ -91,6 +92,10 @@ export component Press {
     // 右鍵，座標是視窗裡的位置。
     callback secondary(length, length);
 
+    // 一定要寫：自己的元件不放在版面裡時，沒寫大小就是 0，不是填滿，什麼都按不到。
+    width: 100%;
+    height: 100%;
+
     private property <bool> ring;
     private property <bool> by-pointer;
     private property <bool> space-down;
@@ -110,6 +115,9 @@ export component Press {
         mouse-cursor: root.active ? root.cursor : MouseCursor.default;
         clicked => { if root.active { root.invoked(); } }
         pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                Tips.dismiss();
+            }
             if !root.active {
                 root.passed-through(event);
             } else if event.kind == PointerEventKind.down {

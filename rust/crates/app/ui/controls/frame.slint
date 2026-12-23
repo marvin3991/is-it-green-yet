@@ -53,6 +53,7 @@ export component WindowFrame {
         focus-on-click: false;
         focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
+            Tips.dismiss();
             Keys.pressed(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt, event.modifiers.meta)
                 ? EventResult.accept : EventResult.reject
         }

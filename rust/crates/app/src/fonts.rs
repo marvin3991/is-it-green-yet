@@ -75,8 +75,9 @@ struct Metrics {
 const WPF: Metrics = Metrics { ascender: 1521 + 350, descender: -527, line_gap: 0 };
 const WPF_UNITS_PER_EM: i32 = 2048;
 
-/// 14 px 時每一行剛好 17 px，基線在第 13 px：2048 × 13 ÷ 14 與 2048 × 4 ÷ 14。
-const WPF_PARAGRAPH: Metrics = Metrics { ascender: 1902, descender: -585, line_gap: 0 };
+/// 14 px 時每一行剛好 17 px，基線在第 13 px：2048 × 13 ÷ 14 與 2048 × 4 ÷ 14，都往上取整：少一點點的話，
+/// 高度照內容的對話框會少 1 px。
+const WPF_PARAGRAPH: Metrics = Metrics { ascender: 1902, descender: -586, line_gap: 0 };
 
 /// 檔案裡每個字型的 `hhea` 要換的地方；不是認得的格式時是空的。
 fn metric_patches(file: &[u8], metrics: &Metrics) -> Vec<Patch> {

@@ -2,7 +2,7 @@
 
 use std::env;
 
-/// 和 C# 版同一個圖示檔（`Assets/app.ico`）。編號是 1：視窗用它設自己的圖示（src/window_shell.rs 的 `ICON_RESOURCE`）。
+/// 和 C# 版同一個圖示檔（`Assets/app.ico`）。編號是 1：視窗用它設自己的圖示（src/app_window.rs 的 `ICON_RESOURCE`）。
 const ICON: &str = "../../../src/IsItGreenYet.App/Assets/app.ico";
 
 const SLINT_EDITION: (u32, u32) = (1, 19);
@@ -17,6 +17,11 @@ fn main() {
         .with_style("fluent-dark".to_owned())
         .with_debug_info(debug_info);
     slint_build::compile_with_config("ui/app.slint", config).expect("ui/app.slint 編譯失敗");
+
+    if debug_info {
+        // 測試裡用 `slint!` 巨集寫的畫面也要有。
+        println!("cargo::rustc-env=SLINT_EMIT_DEBUG_INFO=1");
+    }
 
     println!("cargo::rerun-if-changed={ICON}");
     println!("cargo::rerun-if-changed=app.manifest");

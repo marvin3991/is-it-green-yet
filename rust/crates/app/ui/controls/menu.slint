@@ -123,7 +123,7 @@ export component MenuLayer {
     // 項目都可以勾選（篩選、自動更新）：報讀成核取方塊。
     in property <bool> checkable;
     in property <string> accessible-name;
-    // 開在哪個東西下面：按鈕的範圍（視窗座標）。滑鼠位置的話寬、高給 0。
+    // 開在哪個東西下面：按鈕的範圍，座標是整個視窗的（absolute-position）。滑鼠位置的話寬、高給 0。
     in property <length> anchor-x;
     in property <length> anchor-y;
     in property <length> anchor-width;
@@ -134,13 +134,16 @@ export component MenuLayer {
     callback dismissed();
 
     private property <int> current: -1;
+    // 這一層自己的座標：不一定從視窗的左上角開始（外框占 1 px）。
+    private property <length> left: root.anchor-x - root.absolute-position.x;
+    private property <length> top: root.anchor-y - root.absolute-position.y;
     // 框線 1 與內距 4（Padding.Menu），上下合計。
     private property <length> frame: 10px;
-    private property <length> below: root.height - root.anchor-y - root.anchor-height;
+    private property <length> below: root.height - root.top - root.anchor-height;
     private property <length> wanted: min(rows.preferred-height, Look.dropdown-max-height) + root.frame;
     // 下面放得下就開在下面，否則開在比較大的那一邊；兩邊都不夠時捲動。
-    private property <bool> above: root.wanted > root.below && root.anchor-y > root.below;
-    private property <length> room: max(60px, root.above ? root.anchor-y : root.below);
+    private property <bool> above: root.wanted > root.below && root.top > root.below;
+    private property <length> room: max(60px, root.above ? root.top : root.below);
     private property <length> surface-height: min(root.wanted, root.room);
     private property <bool> scrolls: rows.preferred-height > root.surface-height - root.frame + 0.5px;
 
@@ -210,8 +213,8 @@ export component MenuLayer {
     }
 
     surface := Rectangle {
-        x: max(0px, min(root.anchor-x, root.width - self.width));
-        y: root.above ? root.anchor-y - self.height : min(root.anchor-y + root.anchor-height, root.height - self.height);
+        x: max(0px, min(root.left, root.width - self.width));
+        y: root.above ? root.top - self.height : min(root.top + root.anchor-height, root.height - self.height);
         width: min(root.width, rows.preferred-width + root.frame + (root.scrolls ? Look.scroll-bar : 0px));
         height: root.surface-height;
         background: Look.surface;
@@ -302,12 +305,15 @@ export component TooltipLayer {
             if root.open {
                 root.open = false;
                 root.warm = true;
-                cool.restart();
+                cool.start();
             }
         } else if root.open || root.warm {
             root.show();
-        } else {
+        } else if delay.running {
+            // restart() 對沒在跑的計時器沒有作用，所以分開。
             delay.restart();
+        } else {
+            delay.start();
         }
     }
     delay := Timer {

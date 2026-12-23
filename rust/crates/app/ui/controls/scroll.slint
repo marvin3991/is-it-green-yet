@@ -1,5 +1,6 @@
 // 捲軸、可以捲動的區域，以及只建立看得見的列的清單。
 import { Look } from "../theme.slint";
+import { Tips } from "input.slint";
 
 // Style.ScrollBar.Thin。只有直向；內容放得下時由使用端不要放它。
 export component ScrollBar {
@@ -36,7 +37,7 @@ export component ScrollBar {
             if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
                 root.page-towards-pointer();
                 repeat.interval = 400ms;
-                repeat.restart();
+                repeat.start();
             } else if event.kind != PointerEventKind.move {
                 repeat.stop();
             }
@@ -109,6 +110,8 @@ export component ScrollArea {
         content-width: self.width;
         content-height: root.content-height;
         mouse-drag-pan-enabled: false;
+        // 底下的東西移走了，提示不能留在原地。
+        changed content-y => { Tips.dismiss(); }
         @children
     }
     if root.scrollable: ScrollBar {
@@ -151,6 +154,7 @@ export component ListView {
         width: root.width - (root.bar-visible ? Look.scroll-bar : 0px);
         height: root.height;
         mouse-drag-pan-enabled: false;
+        changed content-y => { Tips.dismiss(); }
         @children
     }
     if root.bar-visible: ScrollBar {

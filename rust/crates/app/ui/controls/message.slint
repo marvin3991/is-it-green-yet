@@ -11,6 +11,7 @@ export component MessageText {
     in property <string> accessible-name;
     in property <length> font-size: Look.font-body;
     out property <bool> scrollable: area.scrollable;
+    out property <length> offset: area.offset;
     // 有選取文字（焦點離開時會清掉，所以同時表示焦點在這裡）。
     out property <bool> has-selection: label.has-selection;
 
@@ -35,6 +36,9 @@ export component MessageText {
     horizontal-stretch: 1;
 
     area := ScrollArea {
+        // 要寫出來：它自己有想要的大小，不寫的話是 0，不是填滿。
+        width: root.width;
+        height: root.height;
         content-height: label.preferred-height;
         label := StyledText {
             // WPF 的文字框左右各留 2。
