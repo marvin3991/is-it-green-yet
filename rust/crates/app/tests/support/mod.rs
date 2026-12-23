@@ -9,5 +9,6 @@ pub mod data;
 pub mod gallery;
 pub mod headless;
 pub mod picture;
+pub mod script;
 pub mod stage;
 pub mod world;

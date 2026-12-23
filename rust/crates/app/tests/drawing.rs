@@ -127,13 +127,13 @@ fn 主視窗的外框與清單() {
     assert_eq!((picture.width, picture.height), (1000, 640));
     assert!(close_to(picture.at(500, 20), SURFACE), "標題列 {:?}", picture.at(500, 20));
     assert!(close_to(picture.at(500, 44), SURFACE) && close_to(picture.at(500, 46), WINDOW), "標題列高 44");
-    // 第 1 列是失敗：紅色的圓，在左邊同一個位置。
-    let icon = picture.area(25, 46, 16, 65).filter(|pixel| close_to(*pixel, DANGER)).count();
+    // 第 1 列（y 120）是失敗：紅色的圓，在左邊同一個位置。
+    let icon = picture.area(25, 120, 16, 65).filter(|pixel| close_to(*pixel, DANGER)).count();
     assert!(icon > 20, "{icon}");
     // 捲軸在右邊 969～986。
-    let bar = picture.at(978, 60);
+    let bar = picture.at(978, 130);
     assert!(!close_to(bar, WINDOW), "{bar:?}");
-    assert!(close_to(picture.at(960, 60), WINDOW) && close_to(picture.at(988, 60), WINDOW));
+    assert!(close_to(picture.at(960, 130), WINDOW) && close_to(picture.at(988, 130), WINDOW));
 }
 
 // ── 對話框與大小 ────────────────────────────────────────────────────────

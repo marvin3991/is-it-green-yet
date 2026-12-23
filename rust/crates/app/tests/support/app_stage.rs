@@ -2,7 +2,7 @@
 //!
 //! 快照由測試給。要離開程式的動作（開瀏覽器、開資料夾）只記下來，不執行。
 
-use std::cell::{Ref, RefCell, RefMut};
+use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -20,7 +20,9 @@ use iigy_presenter::app_startup::APP_TITLE;
 use iigy_presenter::main_window::MainWindow;
 use iigy_presenter::unhandled_error_reporter::AppErrors;
 use iigy_test_support::{FakeHttp, ManualClock};
-use slint::ComponentHandle;
+use slint::platform::Key;
+use slint::private_unstable_api::re_exports::WindowInner;
+use slint::{ComponentHandle, SharedString};
 
 use super::headless;
 use super::stage::{HostStage, fake_setup};
@@ -78,6 +80,28 @@ impl AppStage {
         self.settle();
     }
 
+    /// 排一個事件，像系統或視窗送來的一樣，然後處理完。
+    pub fn send(&self, event: Event) {
+        self.events.send(event);
+        self.settle();
+    }
+
+    /// 按一下鍵盤，然後處理完。
+    pub fn press_with(&self, modifiers: &[Key], text: impl Into<SharedString>) {
+        let ui = self.ui();
+        // 有焦點的元件不見了時，真的視窗會先把焦點放回視窗本身（`AppWindow` 裡接 winit 的那一段）。
+        if WindowInner::from_pub(ui.window()).focus_item.borrow().upgrade().is_none() {
+            ui.invoke_take_focus();
+        }
+        headless::press_with(&ui, modifiers, text);
+        self.settle();
+    }
+
+    /// 還沒處理的事件；取走之後 App 就看不到了。
+    pub fn take_events(&self) -> Vec<Event> {
+        self.events.take()
+    }
+
     /// 引擎給了新的快照。
     pub fn publish(&self, snapshot: MonitorSnapshot) {
         self.with(|app| {
@@ -129,6 +153,13 @@ impl AppStage {
         window.window.ui().clone_strong()
     }
 
+    /// `Event::Window` 要帶的：是哪一個視窗。
+    pub fn window_serial(&self) -> u32 {
+        let app = self.app.borrow();
+        let window = app.ui.main.as_ref().and_then(|main| main.window.as_ref()).expect("an open main window");
+        (0..).find(|serial| window.window.is(*serial)).expect("a serial")
+    }
+
     pub fn settings(&self) -> AppSettings {
         self.app.borrow().host.settings().clone()
     }
@@ -136,9 +167,5 @@ impl AppStage {
     /// 取走到目前為止要離開程式做的事。
     pub fn take_outside(&self) -> Vec<Outside> {
         self.outside.take()
-    }
-
-    pub fn app_mut(&self) -> RefMut<'_, App> {
-        self.app.borrow_mut()
     }
 }

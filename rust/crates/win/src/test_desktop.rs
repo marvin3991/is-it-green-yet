@@ -15,17 +15,23 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
-use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+    IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_ESCAPE, VkKeyScanW,
+};
+use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG,
-    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW,
-    TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA,
+    GetWindowLongPtrW, HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW,
+    QS_ALLINPUT, RegisterClassExW, SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE,
+    WM_COPYDATA, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX,
+    WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
+use crate::custom_frame::FramePart;
 use crate::hidden_window::HiddenWindow;
 use crate::wide::{until_nul, wide};
+use crate::window_control;
 use crate::window_handle::WindowHandle;
 
 /// 防止測試卡住的上限，遠大於實際需要的時間。
@@ -202,13 +208,19 @@ pub struct FakeTaskbar {
 struct TaskbarState {
     accept: Box<dyn Fn(u32) -> bool>,
     calls: RefCell<Vec<TrayCall>>,
+    /// 假裝哪幾邊有自動隱藏的工作列（ABE_LEFT 等）。
+    hidden_edges: RefCell<Vec<u32>>,
 }
 
 impl FakeTaskbar {
     /// `accept` 依訊息種類（NIM_ADD 等）決定成功或失敗。
     pub fn new(accept: impl Fn(u32) -> bool + 'static) -> Self {
         let window = TestWindow::with_procedure("Shell_TrayWnd", 0, Some(taskbar_procedure));
-        let state = Box::new(TaskbarState { accept: Box::new(accept), calls: RefCell::default() });
+        let state = Box::new(TaskbarState {
+            accept: Box::new(accept),
+            calls: RefCell::default(),
+            hidden_edges: RefCell::default(),
+        });
         // SAFETY: 視窗屬於這個執行緒；`state` 和視窗一起丟掉，位址不會變。
         unsafe { SetWindowLongPtrW(window.0.hwnd(), GWLP_USERDATA, (&raw const *state) as isize) };
         Self { window, state }
@@ -216,6 +228,11 @@ impl FakeTaskbar {
 
     pub fn take(&self) -> Vec<TrayCall> {
         self.state.calls.take()
+    }
+
+    /// 假裝工作列靠左，而且自動隱藏。
+    pub fn hide_at_left(&self) {
+        self.state.hidden_edges.borrow_mut().push(ABE_LEFT);
     }
 }
 
@@ -227,7 +244,8 @@ impl Drop for FakeTaskbar {
 }
 
 unsafe extern "system" fn taskbar_procedure(window: HWND, id: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    /// COPYDATASTRUCT.dwData：這是 Shell_NotifyIcon 的資料。
+    /// COPYDATASTRUCT.dwData：這是 SHAppBarMessage 或 Shell_NotifyIcon 的資料。
+    const APP_BAR_DATA: usize = 0;
     const TRAY_DATA: usize = 1;
     // SAFETY: 是 0，或 `FakeTaskbar` 還握著的 `TaskbarState`。
     let state = unsafe { (GetWindowLongPtrW(window, GWLP_USERDATA) as *const TaskbarState).as_ref() };
@@ -236,9 +254,15 @@ unsafe extern "system" fn taskbar_procedure(window: HWND, id: u32, wparam: WPARA
     {
         // SAFETY: WM_COPYDATA 的 `lParam` 一定指向這個結構，內容在處理期間有效。
         let copy = unsafe { &*(lparam as *const COPYDATASTRUCT) };
+        // SAFETY: 同上，長度由系統給。
+        let data = unsafe { std::slice::from_raw_parts(copy.lpData.cast::<u8>(), copy.cbData as usize) };
+        if copy.dwData == APP_BAR_DATA {
+            // 有的話回那一邊的工作列是哪個視窗，沒有是 0。
+            let edge = asked_auto_hide_edge(data);
+            let hidden = edge.is_some_and(|edge| state.hidden_edges.borrow().contains(&edge));
+            return if hidden { window as LRESULT } else { 0 };
+        }
         if copy.dwData == TRAY_DATA {
-            // SAFETY: 同上，長度由系統給。
-            let data = unsafe { std::slice::from_raw_parts(copy.lpData.cast::<u8>(), copy.cbData as usize) };
             let call = parse_tray_call(data);
             let accepted = (state.accept)(call.message);
             state.calls.borrow_mut().push(call);
@@ -247,6 +271,15 @@ unsafe extern "system" fn taskbar_procedure(window: HWND, id: u32, wparam: WPARA
     }
     // SAFETY: 參數原樣轉給系統的預設處理。
     unsafe { DefWindowProcW(window, id, wparam, lparam) }
+}
+
+/// 問的是「這一邊有沒有自動隱藏的工作列」時，是哪一邊。內容是固定格式的 APPBARDATA（控制代碼 4、`lParam` 8 個位元組），
+/// 後面接著訊息編號。
+fn asked_auto_hide_edge(data: &[u8]) -> Option<u32> {
+    const EDGE_AT: usize = 12;
+    const MESSAGE_AT: usize = 40;
+    let word = |at: usize| Some(u32::from_le_bytes(*data.get(at..)?.first_chunk()?));
+    (word(MESSAGE_AT)? == ABM_GETAUTOHIDEBAREX).then(|| word(EDGE_AT)).flatten()
 }
 
 /// 開頭是識別碼與訊息種類，之後是 32 位元格式的 NOTIFYICONDATAW。
@@ -311,6 +344,58 @@ pub fn post_click(window: WindowHandle, x: i32, y: i32) {
         PostMessageW(window.hwnd(), WM_LBUTTONDOWN, LEFT_BUTTON, position);
         PostMessageW(window.hwnd(), WM_LBUTTONUP, 0, position);
     }
+}
+
+/// 滑鼠在視窗的哪一部分（WM_NCHITTEST）；座標是看得到的範圍裡的實際像素。
+pub fn part_at(window: WindowHandle, x: i32, y: i32) -> Option<FramePart> {
+    let area = window_control::client_bounds(window)?;
+    let position = (((area.top + y) << 16) | ((area.left + x) & 0xFFFF)) as isize;
+    // SAFETY: 訊息不帶指標；視窗不在時回 0。
+    let answer = unsafe { SendMessageW(window.hwnd(), WM_NCHITTEST, 0, position) } as u32;
+    FramePart::ALL.into_iter().find(|part| part.hit_test() == answer)
+}
+
+/// 從邊緣縮放時最小能縮到多小（WM_GETMINMAXINFO）。
+pub fn minimum_size(window: WindowHandle) -> (i32, i32) {
+    let mut info = MINMAXINFO::default();
+    // SAFETY: 這則訊息的 `lParam` 要指向 MINMAXINFO，處理完就返回。
+    unsafe { SendMessageW(window.hwnd(), WM_GETMINMAXINFO, 0, (&raw mut info) as isize) };
+    (info.ptMinTrackSize.x, info.ptMinTrackSize.y)
+}
+
+/// 在標題列按兩下。
+pub fn post_caption_double_click(window: WindowHandle) {
+    // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
+    unsafe { PostMessageW(window.hwnd(), WM_NCLBUTTONDBLCLK, HTCAPTION as usize, 0) };
+}
+
+/// 變成（或不再是）用中的視窗：看不到的桌面永遠不在前景，Windows 不會自己送這幾則。
+pub fn post_activation(window: WindowHandle, active: bool) {
+    let focus = if active { WM_SETFOCUS } else { WM_KILLFOCUS };
+    // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
+    unsafe {
+        PostMessageW(window.hwnd(), WM_NCACTIVATE, usize::from(active), 0);
+        PostMessageW(window.hwnd(), focus, 0, 0);
+    }
+}
+
+/// 打一個不必按 Shift 的字。
+pub fn post_character(window: WindowHandle, character: char) {
+    /// 訊息裡的「放開」的兩個位元。
+    const RELEASED: isize = 0xC000_0000;
+    // SAFETY: 只查鍵盤配置；訊息不帶指標。WM_CHAR 由 TranslateMessage 產生，和真的鍵盤一樣。
+    unsafe {
+        let key = usize::from(VkKeyScanW(character as u16).to_le_bytes()[0]);
+        let scan_code = (MapVirtualKeyW(key as u32, MAPVK_VK_TO_VSC) as isize) << 16;
+        PostMessageW(window.hwnd(), WM_KEYDOWN, key, scan_code | 1);
+        PostMessageW(window.hwnd(), WM_KEYUP, key, RELEASED | scan_code | 1);
+    }
+}
+
+/// 在所有一般視窗的上面。
+pub fn is_topmost(window: WindowHandle) -> bool {
+    // SAFETY: 只查詢。
+    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
 }
 
 /// 能不能從工作列縮到最小、最大化、從邊緣縮放，以及有沒有系統選單（Alt+空白鍵）。

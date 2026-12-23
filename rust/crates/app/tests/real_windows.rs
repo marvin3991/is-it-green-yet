@@ -7,12 +7,11 @@
 mod support;
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
-use std::panic::{self, AssertUnwindSafe};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 use iigy_app::app::App;
 use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
@@ -28,74 +27,11 @@ use iigy_win::display::{self, Rect};
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{Global, Model, Timer, TimerMode};
+use slint::{ComponentHandle, Global, Model};
+use support::script::{Outcome, Script};
 use support::{stage, world};
 
 const RUNS: usize = 60;
-
-/// 一步：等到條件成立，再做下一步。
-struct Step {
-    name: &'static str,
-    until: Box<dyn FnMut(&Runtime) -> bool>,
-    then: Box<dyn FnOnce(&Runtime)>,
-}
-
-/// 依序做完全部的步驟；等太久就放棄並說是哪一步。
-#[derive(Default)]
-struct Script(VecDeque<Step>);
-
-impl Script {
-    fn step(
-        mut self,
-        name: &'static str,
-        until: impl FnMut(&Runtime) -> bool + 'static,
-        then: impl FnOnce(&Runtime) + 'static,
-    ) -> Self {
-        self.0.push_back(Step { name, until: Box::new(until), then: Box::new(then) });
-        self
-    }
-
-    fn start(self, runtime: &Rc<Runtime>, outcome: Rc<RefCell<Outcome>>) {
-        /// 只有程式真的寫錯時才會等滿；剛建好的 exe 第一次執行可能很慢。
-        const LIMIT: Duration = Duration::from_secs(120);
-        let (timer, steps, runtime) = (Rc::new(Timer::default()), RefCell::new(self.0), Rc::downgrade(runtime));
-        let (keep, waiting_since) = (timer.clone(), Cell::new(Instant::now()));
-        timer.start(TimerMode::Repeated, Duration::from_millis(15), move || {
-            let Some(runtime) = runtime.upgrade() else { return keep.stop() };
-            let Some(mut step) = steps.borrow_mut().pop_front() else {
-                keep.stop();
-                outcome.borrow_mut().finished = true;
-                return runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
-            };
-            let name = step.name;
-            // panic 不能穿過訊息迴圈：迴圈會停在半路，測試就不會結束。記下來，結束後再失敗。
-            let checked = panic::catch_unwind(AssertUnwindSafe(|| {
-                if (step.until)(&runtime) {
-                    println!("{:>6} ms  {name}", waiting_since.replace(Instant::now()).elapsed().as_millis());
-                    (step.then)(&runtime);
-                    return None;
-                }
-                Some(step)
-            }));
-            match checked {
-                Ok(None) => return,
-                Ok(Some(step)) if waiting_since.get().elapsed() <= LIMIT => {
-                    return steps.borrow_mut().push_front(step);
-                }
-                Ok(Some(_)) => outcome.borrow_mut().problem = Some(format!("等不到：{name}")),
-                Err(_) => outcome.borrow_mut().problem = Some(format!("失敗：{name}（訊息在上面）")),
-            }
-            keep.stop();
-            runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
-        });
-    }
-}
-
-#[derive(Default)]
-struct Outcome {
-    finished: bool,
-    problem: Option<String>,
-}
 
 fn main_handle(app: &App) -> Option<WindowHandle> {
     app.ui.main.as_ref()?.window.as_ref()?.window.handle()
@@ -136,11 +72,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             assert_eq!(center(area), center(work));
             assert!(window_control::is_active(window));
         })
-        .step(
-            "引擎的快照畫進清單",
-            move |runtime| rows(runtime) == RUNS,
-            |runtime| click_row(handle(runtime, main_handle).unwrap(), 2),
-        )
+        .step("引擎的快照畫進清單", move |runtime| rows(runtime) == RUNS, |runtime| click_row(runtime, 2))
         .step(
             "滑鼠點一列就選取",
             |runtime| selected(runtime) == Some(2),
@@ -234,7 +166,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                         ui::RunListData::get(window.window.ui()).on_row_clicked(|_| panic!("測試用的錯誤"));
                     })
                     .expect("still running");
-                click_row(handle(runtime, main_handle).unwrap(), 0);
+                click_row(runtime, 0);
             }
         })
         .step(
@@ -305,11 +237,21 @@ fn rows(runtime: &Runtime) -> usize {
     count.flatten().unwrap_or(0)
 }
 
-/// 用滑鼠點第 `row` 列的中間（縮放 100% 的座標：框線與標題列 45、清單上緣 1，一列 65）。
-fn click_row(window: WindowHandle, row: i32) {
+/// 用滑鼠點第 `row` 列標題右邊的空白處。
+fn click_row(runtime: &Runtime, row: usize) {
+    /// 離視窗左緣多遠，以及第一行字的中間離這一列上緣多遠；邏輯像素。
+    const X: f64 = 400.0;
+    const TITLE_LINE: f64 = 17.0;
+    let ui = runtime.with_app(|app| Some(app.ui.main.as_ref()?.window.as_ref()?.window.ui().clone_strong()));
+    let rows = ElementQuery::from_root(&ui.flatten().unwrap())
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all();
+    let item = rows.iter().find(|item| item.accessible_item_index() == Some(row)).expect("a visible row");
+    let window = handle(runtime, main_handle).unwrap();
     let scale = display::window_scale(window);
-    let y = f64::from(46 + 65 * row + 32) * scale;
-    iigy_win::test_desktop::post_click(window, (300.0 * scale) as i32, y as i32);
+    let y = (f64::from(item.absolute_position().y) + TITLE_LINE) * scale;
+    iigy_win::test_desktop::post_click(window, (X * scale) as i32, y as i32);
 }
 
 /// 選取的是第幾列。
