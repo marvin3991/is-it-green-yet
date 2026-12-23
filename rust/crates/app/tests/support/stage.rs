@@ -136,6 +136,7 @@ pub struct HostStage {
 }
 
 impl HostStage {
+    /// 語言是整個行程共用的：同一個測試執行檔裡的測試同時跑，要用同一種語言，不然會互相影響。
     pub fn new(language: AppLanguage, change: impl FnOnce(&mut AppSettings)) -> Self {
         headless::install();
         localization::set_current(language);

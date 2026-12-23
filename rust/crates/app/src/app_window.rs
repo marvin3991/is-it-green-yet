@@ -592,4 +592,12 @@ mod tests {
         // 比工作區還大：左上角看得到。
         assert_eq!(centered(owner, work, 1200, 900), Rect { left: 0, top: 0, right: 1200, bottom: 900 });
     }
+
+    #[test]
+    fn 右鍵選單的文字跟著語言() {
+        let commands = [ui::EditCommand::Cut, ui::EditCommand::Copy, ui::EditCommand::Paste];
+        let labels = |language| commands.map(|command| edit_label(command, language));
+        assert_eq!(labels(AppLanguage::TraditionalChinese), ["剪下(T)", "複製(C)", "貼上(P)"]);
+        assert_eq!(labels(AppLanguage::English), ["Cut", "Copy", "Paste"]);
+    }
 }

@@ -296,19 +296,13 @@ fn 提示_滑鼠移上去與點擊() {
     };
 }
 
-/// 文字由 Rust 回答：漏了的話，真的視窗裡是空白的選單。
+/// 文字由 Rust 回答：漏了的話，真的視窗裡是空白的選單。每個語言的文字在 `app_window` 的測試。
 #[test]
-fn 輸入框右鍵選單的文字跟著語言() {
-    for (language, cut) in [(AppLanguage::TraditionalChinese, "剪下(T)"), (AppLanguage::English, "Cut")] {
-        let stage = HostStage::new(language, |_| {});
-        let mut settings =
-            Settings::new(&stage.events, Placement::CenterOfScreen, SettingsWindow::new(&stage.host)).unwrap();
-        settings.refresh();
-        let ui = settings.window.ui();
-        show(ui, 720.0, 560.0);
-        assert_eq!(ui::EditMenu::get(ui).invoke_label(ui::EditCommand::Cut), cut);
-        for command in [ui::EditCommand::Copy, ui::EditCommand::Paste] {
-            assert_ne!(ui::EditMenu::get(ui).invoke_label(command), "", "{command:?}");
-        }
-    }
+fn 輸入框右鍵選單有文字() {
+    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
+    let logic = SettingsWindow::new(&stage.host);
+    let settings = Settings::new(&stage.events, Placement::CenterOfScreen, logic).unwrap();
+    let menu = ui::EditMenu::get(settings.window.ui());
+    let commands = [ui::EditCommand::Cut, ui::EditCommand::Copy, ui::EditCommand::Paste];
+    assert_eq!(commands.map(|command| menu.invoke_label(command).to_string()), ["剪下(T)", "複製(C)", "貼上(P)"]);
 }

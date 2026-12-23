@@ -354,6 +354,8 @@ export component TooltipLayer {
             wrap: word-wrap;
             color: Look.text;
             font-size: Look.font-caption;
+            // 一行 14，不是往上取整的 15（說明在 text.slint 的 BaseText）。
+            line-height-factor: 0.996;
             accessible-role: none;
         }
     }
