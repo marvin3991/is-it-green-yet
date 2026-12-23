@@ -177,7 +177,7 @@ internal sealed class ScenarioRunner
                 break;
             case "settings":
                 Patch(op[1]!.AsObject());
-                _engine!.Post(new EngineCommand.SettingsChanged(Canonical.Copy(_settings)));
+                _engine!.Post(new EngineCommand.SettingsChanged(_settings));
                 break;
             case "copy" or "check" or "write" when Busy(op):
                 Add("busy");

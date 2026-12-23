@@ -34,7 +34,7 @@ pub enum EngineCommand {
         run_id: i64,
         watched: bool,
     },
-    /// 帶一份設定的複本：C# 版和 App 共用同一個可變物件，`check_for_updates` 要另外同步，Rust 版不必。
+    /// 帶一份設定的複本。C# 版和 App 共用同一個可變物件；還有更新的一份排在後面時，引擎直接用那一份，結果相同。
     SettingsChanged(Box<AppSettings>),
     RecheckAuth,
     TimeZoneChanged,

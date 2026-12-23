@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using IsItGreenYet.Core.Engine;
 using IsItGreenYet.Core.Models;
@@ -16,7 +15,6 @@ namespace IsItGreenYet.EngineDiff;
 /// 索引超出範圍之類的程式錯誤在 Rust 是 panic。JSON 格式錯誤後面接的說明也是函式庫的，只比到「JSON 格式錯誤：」。程式自己寫的訊息照原樣比。</item>
 /// <item>一次性提示的識別碼換成「這個情境的第幾則」（<see cref="Notice"/>）：兩邊都是整個行程共用的計數器。</item>
 /// <item>沒有連結的提示行是 <c>-</c>（<see cref="Link"/>）：C# 是 <c>about:blank</c>，Rust 是 <c>None</c>。</item>
-/// <item>儲存設定時交給引擎的是一份複本（<see cref="Copy"/>），同 Rust 版。C# 的 App 給同一個物件：引擎還沒處理就又存了一次時，兩個指令看到的都是最後的值。</item>
 /// <item>刪除損毀資料庫的紀錄不寫檔案大小（<see cref="FileSize"/>）：不是兩個版本的差異。連線池是整個行程共用的，Rust 的測試同時跑好幾個情境，
 /// 別的情境清空連線池時，這個資料庫的 WAL 會提早寫回主檔。</item>
 /// </list>
@@ -29,8 +27,6 @@ internal sealed class Canonical(DateTimeOffset start)
     private const string NoValue = "~";
 
     private readonly List<long> _notices = [];
-
-    public static AppSettings Copy(AppSettings settings) => JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;
 
     // ── 請求 ──────────────────────────────────────────────────────
 
