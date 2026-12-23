@@ -9,6 +9,7 @@ mod golden_errors;
 mod golden_toast;
 mod golden_tray;
 mod golden_window_placement;
+mod main_window;
 mod session_monitor;
 mod settings_token_provider;
 mod shell_support;
