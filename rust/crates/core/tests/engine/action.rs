@@ -216,6 +216,19 @@ async fn push為false的repo停用寫入() {
     assert_eq!(h.last().actions[&OTHER_RUN_ID].rerun_all, ActionBlock::None);
 }
 
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 清單裡的push改變時照新的值() {
+    let h = create(|h| set_push(h, false));
+    h.drain().await;
+
+    for (push, expected) in [(true, ActionBlock::None), (false, ActionBlock::MissingPermission)] {
+        set_push(&h, push);
+        h.advance(tuning::REPO_LIST_REFRESH).await;
+        assert_eq!(failed_actions(&h).rerun_all, expected);
+    }
+}
+
 #[tokio::test]
 async fn 重新啟動後從資料庫讀回push權限() {
     let h = create(|h| set_push(h, false));
