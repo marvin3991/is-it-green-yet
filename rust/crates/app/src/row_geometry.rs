@@ -97,7 +97,7 @@ impl RowGeometry {
     }
 
     /// 這一頁最上面（或最下面）、整列看得到的那一列；都沒有整列看得到時，露出一部分的也算。
-    fn edge(&self, direction: Direction, offset: f32, viewport: f32) -> usize {
+    pub fn edge(&self, direction: Direction, offset: f32, viewport: f32) -> usize {
         let visible = self.visible(offset, viewport);
         let whole = |row: &usize| self.top(*row) >= offset && self.bottom(*row) <= offset + viewport;
         match direction {

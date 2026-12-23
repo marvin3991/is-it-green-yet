@@ -185,8 +185,6 @@ impl RunList {
         data.set_menu_width(anchor.width);
         data.set_menu_height(anchor.height);
         data.set_menu_centered(anchor.centered);
-        // 接下來焦點是選單的。
-        data.set_focus_wanted(false);
         data.set_menu_open(true);
     }
 
@@ -215,7 +213,7 @@ impl RunList {
 
     /// 在第一次 [`Self::refresh`] 之前呼叫。
     pub fn restore(&self, _: &ui::MainWindow, state: &RunListState) {
-        self.state.borrow_mut().returning_to = Some(*state);
+        self.state.borrow_mut().restore(state);
     }
 
     /// 選單的第 `index` 項；分隔線沒有。

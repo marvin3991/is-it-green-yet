@@ -2,7 +2,6 @@
 //!
 //! 只建立看得見的列。有鍵盤焦點的那一列捲出去也留著，它裡面的按鈕才不會失去焦點（WPF 也是這樣）。
 
-use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -22,22 +21,12 @@ const OVERSCAN: usize = 1;
 /// 主視窗收到系統匣之後還要記得的。
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RunListState {
-    /// 看得到的第一列；停在最上面時是 `None`，再打開時才看得到收起來期間的新的列。
-    pub first: Option<FirstRow>,
+    /// 已經捲過的距離。
+    pub offset: f32,
     /// 鍵盤焦點在（或上次在）哪一列。
     pub focused: Option<i64>,
     /// 焦點在清單裡時，是那一列的哪一個；焦點不在清單裡時是 `None`。
     pub target: Option<ui::RowTarget>,
-}
-
-/// 捲到哪裡。用列記，不用距離：收起來期間上面可能多了列。
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct FirstRow {
-    pub run_id: i64,
-    /// 第幾列：那一筆不見了時，用接手這個位置的列。
-    pub index: usize,
-    /// 它上面被捲掉多少。
-    pub hidden: f32,
 }
 
 /// 一個要建立的列。位置沒變、內容是同一個 `Rc` 時沿用上一次的，那一列就完全不動。
@@ -57,14 +46,10 @@ pub(super) struct ListState {
     pub offset: f32,
     /// 看得到的高度；還沒排版過時是 0。
     viewport: f32,
-    /// 視窗重新建立時要回到的地方；等到有列才用得到。
-    pub returning_to: Option<RunListState>,
 
     pub selected: Option<i64>,
     /// 鍵盤焦點在（或上次在）哪一列。
     pub focused: Option<i64>,
-    /// 有焦點的那一列不見了時，它原本是第幾列：方向鍵從那裡接著走。
-    resume_at: usize,
     /// 焦點在清單本身（也就是 `focused` 那一列）。
     pub list_has_focus: bool,
     /// 焦點在哪一列的按鈕或連結上。
@@ -90,10 +75,8 @@ impl ListState {
             shown: KeyedRows::new(),
             offset: 0.0,
             viewport: 0.0,
-            returning_to: None,
             selected: None,
             focused: None,
-            resume_at: 0,
             list_has_focus: false,
             focused_target: None,
             wanted_focus: None,
@@ -134,65 +117,20 @@ impl ListState {
 
     // ── 內容與捲動 ──────────────────────────────────────────────────
 
-    /// 換成新的內容；看得到的列留在原本的地方，選取、焦點都照 run id 走。
+    /// 換成新的內容。捲過的距離不變（同 WPF），選取與焦點照 run id 走。
     pub fn set_rows(&mut self, rows: &[Rc<RunRowView>]) {
-        let geometry = RowGeometry::new(rows.iter().map(|row| super::row_height(row)));
-        let index: HashMap<i64, usize> = rows.iter().enumerate().map(|(index, row)| (row.run_id, index)).collect();
-        let offset = match self.returning_to {
-            // 剛打開、還沒有列：先不要用掉。
-            None | Some(_) if rows.is_empty() => 0.0,
-            None => self.offset + self.shift(&geometry, &index),
-            Some(state) => {
-                self.returning_to = None;
-                self.focused = state.focused;
-                self.wanted_focus = state.target;
-                self.focused_target =
-                    state.focused.zip(state.target).filter(|(_, target)| *target != ui::RowTarget::None);
-                state.first.map_or(0.0, |first| {
-                    let row = index.get(&first.run_id).copied().unwrap_or(first.index.min(rows.len() - 1));
-                    geometry.top(row) + first.hidden
-                })
-            }
-        };
-        if let Some(focused) = self.focused.filter(|run_id| !index.contains_key(run_id)) {
-            self.resume_at = self.index_of(focused).unwrap_or_default();
-            self.focused = None;
-        }
+        self.geometry = RowGeometry::new(rows.iter().map(|row| super::row_height(row)));
+        self.rows = rows.to_vec();
+        self.focused = self.focused.filter(|run_id| self.index_of(*run_id).is_some());
         let still_there = |(run_id, target): &(i64, ui::RowTarget)| {
-            index.get(run_id).is_some_and(|row| super::has_target(&rows[*row], *target))
+            self.rows.iter().any(|row| row.run_id == *run_id && super::has_target(row, *target))
         };
-        if self.focused_target.take_if(|focused| !still_there(focused)).is_some() {
+        if self.focused_target.is_some_and(|focused| !still_there(&focused)) {
             // 有焦點的按鈕不見了（那一列移除了，或視窗變窄、分支藏起來）：焦點留在清單上，不然按鍵沒有人收。
+            self.focused_target = None;
             self.wanted_focus = Some(ui::RowTarget::None);
         }
-        self.geometry = geometry;
-        self.rows = rows.to_vec();
-        self.arrange(offset, self.viewport);
-    }
-
-    /// 上面多了、少了列或列高變了時，要跟著捲多少，看得到的第一列才不會動。停在最上面時不跟：新的列要看得到。
-    fn shift(&self, geometry: &RowGeometry, index: &HashMap<i64, usize>) -> f32 {
-        /// 還沒排版過也找得到位置上的那一列。
-        const AT_LEAST: f32 = 1.0;
-        if self.offset <= 0.0 {
-            return 0.0;
-        }
-        let visible = self.geometry.visible(self.offset, self.viewport.max(AT_LEAST));
-        // 還在的列原本與現在的位置。
-        let kept: Vec<(usize, usize)> =
-            (0..self.rows.len()).filter_map(|old| Some((old, *index.get(&self.rows[old].run_id)?))).collect();
-        // 看得到的第一列重跑、跳到最上面時，不能跟著它跑：原本在它前面（或後面）的列，過半數都跑到另一邊了。
-        let jumped = |old: usize, new: usize| {
-            [true, false].into_iter().any(|before| {
-                let side = kept.iter().filter(|(other, _)| if before { *other < old } else { *other > old });
-                let (crossed, all) = side
-                    .fold((0, 0), |(crossed, all), (_, now)| (crossed + usize::from((*now < new) != before), all + 1));
-                2 * crossed > all
-            })
-        };
-        let mut on_screen = kept.iter().filter(|(old, _)| visible.contains(old));
-        let anchor = on_screen.clone().find(|(old, new)| !jumped(*old, *new)).or(on_screen.next());
-        anchor.map_or(0.0, |(old, new)| geometry.top(*new) - self.geometry.top(*old))
+        self.arrange(self.offset, self.viewport);
     }
 
     /// 捲到 `offset`、看得到的高度是 `viewport`：建立需要的列。回傳修正過的位置。
@@ -265,12 +203,15 @@ impl ListState {
             Some((_, target)) => Some(target),
             None => self.list_has_focus.then_some(ui::RowTarget::None),
         };
-        let first = self.visible().next().filter(|_| self.offset > 0.0).map(|index| FirstRow {
-            run_id: self.rows[index].run_id,
-            index,
-            hidden: self.offset - self.geometry.top(index),
-        });
-        RunListState { first, focused: self.focused, target }
+        RunListState { offset: self.offset, focused: self.focused, target }
+    }
+
+    /// 在第一次 [`Self::set_rows`] 之前呼叫。
+    pub fn restore(&mut self, state: &RunListState) {
+        self.offset = state.offset;
+        self.focused = state.focused;
+        self.wanted_focus = state.target;
+        self.focused_target = state.focused.zip(state.target).filter(|(_, target)| *target != ui::RowTarget::None);
     }
 
     // ── 焦點與選取 ──────────────────────────────────────────────────
@@ -305,30 +246,29 @@ impl ListState {
         }
     }
 
-    /// 按鍵之後焦點要到哪一列；Page Up／Page Down 會順便捲一頁。
+    /// 按鍵之後焦點要到哪一列。先捲回有焦點的那一列，再從那裡走（同 WPF）；Page Up／Page Down 會順便捲一頁。
     pub fn step(&mut self, step: ui::ListStep) -> Option<i64> {
         let last = self.rows.len().checked_sub(1)?;
-        let current = self.focused.and_then(|run_id| self.index_of(run_id));
-        let row = match (step, current) {
-            (ui::ListStep::First, _) => 0,
-            (ui::ListStep::Last, _) => last,
-            (ui::ListStep::Stay, Some(row)) => row,
-            // 第一次走進清單：選取的那一列，沒有的話是看得到的第一列。
-            (ui::ListStep::Stay, None) => {
-                self.selected.and_then(|run_id| self.index_of(run_id)).unwrap_or(self.visible().start.min(last))
-            }
-            (ui::ListStep::Next, Some(row)) => (row + 1).min(last),
-            (ui::ListStep::Next, None) => self.resume_at.min(last),
-            (ui::ListStep::Previous, Some(row)) => row.saturating_sub(1),
-            (ui::ListStep::Previous, None) => self.resume_at.min(last + 1).saturating_sub(1),
-            (ui::ListStep::PageUp | ui::ListStep::PageDown, _) => {
-                let direction = if step == ui::ListStep::PageUp { Direction::Up } else { Direction::Down };
-                let row = current.unwrap_or(self.resume_at.min(last));
-                let (row, offset) = self.geometry.page(row, direction, self.offset, self.viewport);
-                self.arrange(offset, self.viewport);
-                row
+        let current = match (step, self.focused.and_then(|run_id| self.index_of(run_id))) {
+            (ui::ListStep::First, _) => return Some(self.rows[0].run_id),
+            (ui::ListStep::Last, _) => return Some(self.rows[last].run_id),
+            (_, Some(row)) => row,
+            // 第一次走進清單，或有焦點的那一列不見了：選取的那一列，沒有的話是整列看得到的第一列。
+            (_, None) => {
+                let selected = self.selected.and_then(|run_id| self.index_of(run_id));
+                let first = self.geometry.edge(Direction::Up, self.offset, self.viewport).min(last);
+                return Some(self.rows[selected.unwrap_or(first)].run_id);
             }
         };
+        let offset = self.geometry.reveal(current, self.offset, self.viewport);
+        let (row, offset) = match step {
+            ui::ListStep::Next => ((current + 1).min(last), offset),
+            ui::ListStep::Previous => (current.saturating_sub(1), offset),
+            ui::ListStep::PageUp => self.geometry.page(current, Direction::Up, offset, self.viewport),
+            ui::ListStep::PageDown => self.geometry.page(current, Direction::Down, offset, self.viewport),
+            ui::ListStep::Stay | ui::ListStep::First | ui::ListStep::Last => (current, offset),
+        };
+        self.arrange(offset, self.viewport);
         Some(self.rows[row].run_id)
     }
 
