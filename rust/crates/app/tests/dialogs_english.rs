@@ -72,6 +72,15 @@ fn 換成英文() {
         assert!(edges.len() >= 9 && edges.iter().all(|edge| *edge == edges[0] && *edge < width), "{edges:?}");
     }
 
+    // 英文字比 WPF 窄，四欄也窄一點：613 以上是寬版（C# 版 627）。
+    if headless::has_font("Consolas") {
+        let is_compact = |stage: &RepoStage| ui::RepoManagerData::get(&stage.ui).get_compact();
+        stage.show(613.0, 560.0);
+        assert!(!is_compact(&stage));
+        stage.show(612.0, 560.0);
+        assert!(is_compact(&stage));
+    }
+
     // ── 錯誤與授權：按鈕與報讀名稱換掉，訊息是當時的內容 ──
     localization::set_current(ZH);
     let host = dialogs::RecordingHost::new(ZH);
