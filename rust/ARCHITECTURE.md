@@ -52,6 +52,97 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 `crates/presenter` 對應 App 的 ViewModels 與視窗後置程式碼，不含 UI 套件，也不依賴 `iigy-win`。UI 層要呼叫什麼、怎麼處理結果，
 寫在 [`crates/presenter/README.md`](crates/presenter/README.md)，刻意和 C# 版不同的地方也在那裡。
 
+## App（`crates/app`）
+
+薄薄的一層：把使用者與系統的事轉給畫面邏輯，執行它要的動作，把 `view()` 畫出來。會寫出「如果…就…」的業務規則時，先看畫面邏輯是不是已經有了。
+
+| 部分 | 內容 |
+|---|---|
+| `src/startup.rs`、`setup.rs` | 啟動到結束的順序；資料夾、名稱、網路等外部環境（測試與 `preview` 建置換掉的就是它） |
+| `src/app.rs`、`runtime.rs`、`events.rs`、`outside.rs` | 一個 `App` 擁有全部狀態；事件佇列；自己會跑訊息迴圈的動作（系統匣選單、訊息框） |
+| `src/shell.rs` | 視窗、系統匣、提示與計時器的主人 |
+| `src/app_window.rs`、`platform.rs`、`fonts.rs` | 一個真的視窗：建立、擺位置、藏好再露出來、模態；Slint 的設定；字型 |
+| `src/windows/` | 每個視窗一個模組 |
+| `ui/theme.slint`、`ui/controls/` | 顏色、尺寸，以及所有控制項（不用 Slint 現成的控制項：它們跟著 Windows 的強調色，樣子不同） |
+| `ui/*.slint`、`ui/main/` | 每個視窗的版面 |
+
+和 Windows 直接有關的（外框、縮放、最大化、輸入法、記憶體防護）在 `crates/win`；`crates/app` 沒有 `unsafe`。
+
+### 為什麼用 Slint 的軟體繪圖器
+
+2026 年 12 月用同一份假資料各做一個原型，在同一台電腦上量的（私有位元組，MB；合計整個行程樹，三輪的中位數）：
+
+| | 常駐（用過之後） | 視窗開著 | 其他 |
+|---|---|---|---|
+| Tauri，收起來時關掉網頁元件 | 4.2 | 187.3 | 視窗或提示開著時是 7 個行程；要有 WebView2 Runtime |
+| egui，收起來時關掉視窗 | 6.4 | 8.6 | CPU 繪圖器的套件跟不上 egui 的版本，要自己維護 |
+| Slint（Skia），收起來時關掉視窗 | 6.8 | 9.2 | exe 旁邊要放三個 Visual C++ 的 DLL |
+| Slint（軟體繪圖器），視窗留著 | 9.8 | 8.1 | 一個 exe，沒有其他檔案 |
+
+- **記憶體**分不出 Slint 與 egui：差別在收起來時有沒有關掉視窗，不在套件。C# 版用過之後大約 170 MB，改善之後 96 MB。
+  原型沒有引擎、資料庫與網路，完整的 App 會再多一些。
+- **要自己維護多少**才是關鍵：Slint 的 CPU 繪圖器由 Slint 維護；egui 的要自己帶著三千多行繪圖程式。
+  Tauri 的提示視窗每次都要多開六個行程，或另外用 Windows 的 API 寫一套。
+- **記憶體不夠時**（限制行程能用的記憶體，45 秒後放開）：Slint 加上防護，常駐中 4 次都活著，大量使用中 4 次活 2 次；
+  egui 加上防護是 4 次活 1 次與 4 次活 3 次；Tauri 是 4 次與 0 次。沒有加防護的 Slint 與 egui 每次都結束。
+- **轉圈的圖示**：Slint 用一個核心的 2.6%，egui 13.2%，Tauri 7.3%。
+- **字的清晰度**：14 px 的同一行標題，夠亮的像素 WPF 是 18.1%，Slint 的軟體繪圖器只有 7.4%，中文看起來很淡。
+  原因是它畫字時沒有打開字型提示（hinting），也沒有開關；`crates/swash` 換掉它用的字型套件、把提示打開之後是 17.8%。
+  所以不必用 Skia，也就不必帶 DLL。
+
+Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（視窗控制代碼、後備字型）。升級時要看的：`cargo tree -i swash@0.2.99`
+（字型提示還有沒有生效，測試也會抓到）、`src/platform.rs`、`src/app_window.rs`，以及 `crates/win/src/custom_frame.rs`。
+
+### 重入：為什麼每件事都先排進佇列
+
+移動視窗、開選單、系統訊息框都會在裡面跑另一個訊息迴圈，這時別的處理常式會在目前這一個還沒做完時執行。
+直接呼叫的話，同一份狀態會被借用兩次。規則只有三條：
+
+1. `.slint` 的 callback、計時器與系統訊息的處理常式**只做 `events.send(…)`**。
+2. `App::handle` 一次處理一件事，做完才重讀 `view()`、更新畫面、依 `next_tick()` 設計時器。沒有要等的時間就沒有計時器，常駐時不用 CPU。
+3. 會跑訊息迴圈的動作放進 `Outside`，等 `App` 還回去之後才做，結果再當成一個事件排回來。
+
+唯一當場回答的是按鍵（`key_down`）：畫面邏輯要先說「這個鍵我處理了嗎」。它只回答，動作一樣排進佇列；`App` 被佔用時當成沒處理。
+
+每個處理常式都包在 `attempt` 裡，錯誤與 panic 都變成一個事件，由錯誤回報決定要不要跳對話框。
+
+### 主視窗收起來就是丟掉
+
+收到系統匣時主視窗整個丟掉，再打開時重新建立；篩選與選取在畫面邏輯裡，捲動的位置由各區的 `state()`／`restore()` 記下來。
+其他視窗只在開著時存在。顯示之前先藏好（DWM cloak）：建立、最大化與移到定位都做完、畫好第一格才露出來。
+
+### 加一個視窗，或在視窗裡加東西
+
+照 `src/windows/main_list.rs` 與 `ui/main/list.slint` 寫，每個模組都是同樣的三段：
+
+1. **畫**：`refresh()` 比對上一次的 `view()`，只設變了的屬性。清單用 `KeyedRows`：`Rc` 沒換的列完全不動，那一列上的焦點與提示才會留著。
+2. **事件**：一個 `…Event` 列舉；`connect()` 把 callback 接成 `events.send(…)`。
+3. **處理**：`impl App` 的 `on_…`。畫面邏輯回傳的動作交給 `run_…`，結果用 `finish_…` 還給它。
+
+新的視窗另外要：`WindowId` 多一個、`ui/app.slint` 匯出、`frame_component!` 登記、`WindowSpec` 寫外框與位置，`App::handle` 多一條。
+
+`.slint` 檔常踩到的：
+
+- 自己的元件不放在版面裡又沒寫大小時是 0，畫面看不出來，但點不到。`tests/windows.rs` 會檢查每個視窗。
+- `Timer.restart()` 對沒在跑的計時器沒有作用，要用 `start()`。
+- 會換行的內容，高度看寬度；捲軸要不要出現不能直接綁在高度上（繞成一圈），用 `ScrollArea`。
+- 密碼框以外的輸入框，內容會交給 UI 自動化。
+
+### 測試
+
+| 檔案 | 測什麼 |
+|---|---|
+| `tests/controls.rs`、`tests/windows.rs` | 沒有視窗：滑鼠、鍵盤、焦點、報讀的名稱與狀態、事件 |
+| `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
+| `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
+
+```powershell
+cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG
+cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完整的 App，量記憶體用
+```
+
+`preview` 功能（`--features preview`）建出來的 App 用另一個資料夾、另一組名稱與認證，標題會標出來，可以和安裝的那一份同時開著。
+
 ## 刻意和 C# 版不同的地方
 
 | 項目 | C# | Rust | 原因 |
@@ -71,7 +162,10 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | 系統匣圖示加不進去 | 不檢查 | 每 3 秒重試，共 10 次；Explorer 重新啟動時再來一次 | 登入時 Explorer 可能還沒準備好，C# 版會沒有圖示 |
 | 系統匣角標的圓 | GDI+ 的折線 | 真的圓 | 自己畫，不用 GDI+。邊緣像素的顏色會不同（`tray_image` 的測試記了容許的差距） |
 | 開啟資料夾 | 直接交給 Shell | 路徑結尾補 `\` | 旁邊有同名的 `.exe` 時不會變成執行它 |
-| 記憶體配置失敗 | 丟出 `OutOfMemoryException`，可以攔 | 行程直接中止，不會寫 error.log | 穩定版的 Rust 沒有攔截的方法 |
+| 記憶體配置失敗 | 丟出 `OutOfMemoryException`，可以攔 | App 先等一下再試，一次短缺合計最多等 30 秒；還是不夠時行程直接中止，不會寫 error.log | 穩定版的 Rust 沒有攔截的方法 |
+| 下拉、選單與滑鼠停留提示 | 獨立的彈出視窗，可以超出視窗 | 畫在視窗裡，放不下時翻面、往內移或捲動 | Slint 沒有不搶焦點的彈出視窗 |
+| 收到系統匣 | 視窗藏起來 | 視窗丟掉，再打開時重新建立 | 常駐時少用記憶體 |
+| 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試

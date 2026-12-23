@@ -1,0 +1,125 @@
+//! 完整的 App 接上假的 GitHub：真的引擎、真的視窗，沒有網路、沒有帳號，資料放在用完就刪的資料夾。量記憶體與 CPU 用。
+//!
+//! ```text
+//! cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60 window=20 tray=60
+//! ```
+//!
+//! 第一個參數是幾筆 run（預設 60），後面依序是「主視窗開著幾秒」與「收在系統匣幾秒」，做完就結束。每一步都印出來，
+//! 連同行程編號，量的人照著取樣。沒有步驟時主視窗一直開著，直到行程被結束。
+//!
+//! 預設在看不到的桌面上跑（工作列也是假的），不會打擾使用電腦的人。加上 `--visible` 才會出現在螢幕上，用真的系統匣；
+//! 名稱與資料夾都和正式的不同，可以和安裝的那一份同時開著。
+
+#[path = "../tests/support/mod.rs"]
+mod support;
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use iigy_app::events::Event;
+use iigy_app::runtime::Runtime;
+use iigy_app::startup;
+use iigy_app::windows::HeaderEvent;
+use iigy_core::time::TimeProvider;
+use iigy_presenter::tray::TrayAction;
+use iigy_test_support::TempWorkspace;
+use iigy_win::SystemClock;
+use iigy_win::memory_guard::WaitingAllocator;
+use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop};
+use slint::Timer;
+use support::{stage, world};
+
+// 和正式的執行檔一樣，量出來的才準。
+#[global_allocator]
+static ALLOCATOR: WaitingAllocator = WaitingAllocator;
+
+const DEFAULT_RUNS: usize = 60;
+
+#[derive(Clone, Copy, Debug)]
+enum Step {
+    Window(Duration),
+    Tray(Duration),
+}
+
+struct Plan {
+    runs: usize,
+    steps: VecDeque<Step>,
+    visible: bool,
+}
+
+impl Plan {
+    fn parse(arguments: impl Iterator<Item = String>) -> Result<Self, String> {
+        let mut plan = Self { runs: DEFAULT_RUNS, steps: VecDeque::new(), visible: false };
+        for argument in arguments {
+            let seconds = |text: &str| text.parse().map(Duration::from_secs).map_err(|_| format!("看不懂 {argument}"));
+            match argument.split_once('=') {
+                Some(("window", text)) => plan.steps.push_back(Step::Window(seconds(text)?)),
+                Some(("tray", text)) => plan.steps.push_back(Step::Tray(seconds(text)?)),
+                None if argument == "--visible" => plan.visible = true,
+                None => plan.runs = argument.parse().map_err(|_| format!("看不懂 {argument}"))?,
+                Some(_) => return Err(format!("看不懂 {argument}")),
+            }
+        }
+        Ok(plan)
+    }
+}
+
+fn main() {
+    let plan = match Plan::parse(std::env::args().skip(1)) {
+        Ok(plan) => plan,
+        Err(error) => {
+            eprintln!("{error}；用法在 examples/demo.rs 的開頭");
+            std::process::exit(2);
+        }
+    };
+    if plan.visible {
+        run(plan);
+    } else {
+        on_private_desktop(move || {
+            let _taskbar = FakeTaskbar::new(|_| true);
+            run(plan);
+        });
+    }
+}
+
+fn run(plan: Plan) {
+    let workspace = TempWorkspace::new();
+    let time = Arc::new(SystemClock);
+    let github = world::github(time.clone(), plan.runs);
+    let mut setup = stage::fake_setup("demo", &workspace, github, time.clone());
+    setup.processes = Arc::new(world::SignedInGh);
+    setup.title = "IsItGreenYet (demo)".to_owned();
+    println!("行程 {}，{} 筆 run", std::process::id(), plan.runs);
+    startup::run_with(setup, time.utc_now(), |runtime| {
+        if !plan.steps.is_empty() {
+            next_step(runtime, Rc::new(RefCell::new(plan.steps)), Instant::now());
+        }
+    });
+}
+
+/// 做下一步，時間到再做再下一步；沒有了就結束程式。
+fn next_step(runtime: &Rc<Runtime>, steps: Rc<RefCell<VecDeque<Step>>>, started: Instant) {
+    let step = steps.borrow_mut().pop_front();
+    println!("{:>7.1} 秒  {}", started.elapsed().as_secs_f64(), step.map_or("結束".to_owned(), |step| format!("{step:?}")));
+    let duration = match step {
+        Some(Step::Window(duration)) => {
+            runtime.send(Event::OpenMainWindow);
+            duration
+        }
+        Some(Step::Tray(duration)) => {
+            // 按 ✕：收到系統匣。
+            runtime.send(Event::Header(HeaderEvent::CloseClicked));
+            duration
+        }
+        None => return runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit))),
+    };
+    let weak = Rc::downgrade(runtime);
+    Timer::single_shot(duration, move || {
+        if let Some(runtime) = weak.upgrade() {
+            next_step(&runtime, steps, started);
+        }
+    });
+}
