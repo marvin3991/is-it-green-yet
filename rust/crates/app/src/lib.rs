@@ -19,6 +19,7 @@ pub mod fonts;
 pub mod keys;
 pub mod outside;
 pub mod platform;
+pub mod row_geometry;
 pub mod rows;
 pub mod runtime;
 pub mod setup;

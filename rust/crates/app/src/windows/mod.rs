@@ -22,7 +22,7 @@ mod toast;
 pub use confirm::Confirm;
 pub use error::ErrorWindow;
 pub use main_header::{Header, HeaderEvent, HeaderState};
-pub use main_list::{RunList, RunListEvent, RunListState};
+pub use main_list::{MenuAnchor, RunList, RunListEvent, RunListState};
 pub use main_window::{Main, MainUi};
 pub use notices::{Notices, NoticesEvent};
 pub use repo_manager::{RepoManager, RepoManagerEvent};
