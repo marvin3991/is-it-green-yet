@@ -374,9 +374,11 @@ impl<C: FrameComponent> AppWindow<C> {
                 Some(centered(work, work, width, height))
             }
             Placement::BottomRight => {
-                let work = display::primary_monitor()?.work_area;
+                let monitor = display::primary_monitor()?;
+                let work = monitor.work_area;
                 let work = PixelRect { left: work.left, top: work.top, right: work.right, bottom: work.bottom };
-                let (left, top) = toast_position(work, width, height, display::system_scale());
+                // 主螢幕現在的比例，不是系統 DPI：那是登入時的，之後改了縮放也不變。
+                let (left, top) = toast_position(work, width, height, monitor.scale);
                 Some(at(left, top))
             }
         }

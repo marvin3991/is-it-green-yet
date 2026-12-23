@@ -58,6 +58,7 @@ export global RepoManagerData {
 }
 
 // 量一欄要多寬：最寬的那個文字，加上小標的內距與框線。看不見、不佔位。
+// 使用端一定要寫 x 或 y：不寫的話它的大小 0 會算進視窗想要的大小，視窗一打開就是最小的。
 component ColumnSizer {
     in property <[string]> labels;
     out property <length> column: ceil(texts.preferred-width / 1px) * 1px + 2 * (Look.padding-chip-x + Look.border-width);
@@ -375,10 +376,10 @@ export component RepoManagerDialog inherits Window {
 
     forward-focus: frame;
 
-    category-sizer := ColumnSizer { labels: RepoManagerData.column-labels.category; }
-    status-sizer := ColumnSizer { labels: RepoManagerData.column-labels.status; }
-    mute-sizer := ColumnSizer { labels: RepoManagerData.column-labels.mute; }
-    force-sizer := ColumnSizer { labels: RepoManagerData.column-labels.force; }
+    category-sizer := ColumnSizer { x: 0; y: 0; labels: RepoManagerData.column-labels.category; }
+    status-sizer := ColumnSizer { x: 0; y: 0; labels: RepoManagerData.column-labels.status; }
+    mute-sizer := ColumnSizer { x: 0; y: 0; labels: RepoManagerData.column-labels.mute; }
+    force-sizer := ColumnSizer { x: 0; y: 0; labels: RepoManagerData.column-labels.force; }
 
     frame := WindowFrame {
         window-width: root.width;

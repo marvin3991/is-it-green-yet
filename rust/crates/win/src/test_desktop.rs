@@ -15,13 +15,14 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VIRTUAL_KEY, VK_ESCAPE, VK_RETURN};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG,
-    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW,
-    TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA,
+    GetWindowLongPtrW, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT,
+    RegisterClassExW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
+    WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::hidden_window::HiddenWindow;
@@ -291,13 +292,23 @@ pub fn post_close(window: WindowHandle) {
 
 /// 按一下 Esc。
 pub fn press_escape(window: WindowHandle) {
-    /// 訊息裡的掃描碼（位元 16 到 23），以及「放開」的兩個位元。
-    const SCAN_CODE: isize = 0x01 << 16;
+    press_key(window, VK_ESCAPE, 0x01);
+}
+
+pub fn press_enter(window: WindowHandle) {
+    press_key(window, VK_RETURN, 0x1C);
+}
+
+/// 掃描碼是美式鍵盤的。
+fn press_key(window: WindowHandle, key: VIRTUAL_KEY, scan_code: isize) {
+    /// 訊息裡的掃描碼在位元 16 到 23；後面是「放開」的兩個位元。
+    const SCAN_CODE_SHIFT: u32 = 16;
     const RELEASED: isize = 0xC000_0000;
+    let scan_code = scan_code << SCAN_CODE_SHIFT;
     // SAFETY: 同上。
     unsafe {
-        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
-        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(key), scan_code | 1);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(key), RELEASED | scan_code | 1);
     }
 }
 
@@ -318,6 +329,12 @@ pub fn has_window_commands(window: WindowHandle) -> bool {
     const COMMANDS: u32 = WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME | WS_SYSMENU;
     // SAFETY: 只查詢。
     unsafe { GetWindowLongPtrW(window.hwnd(), GWL_STYLE) as u32 & COMMANDS == COMMANDS }
+}
+
+/// 在其他視窗上面（提示視窗）。
+pub fn is_topmost(window: WindowHandle) -> bool {
+    // SAFETY: 只查詢。
+    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
 }
 
 pub fn is_enabled(window: WindowHandle) -> bool {

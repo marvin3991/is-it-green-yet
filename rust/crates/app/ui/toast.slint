@@ -115,12 +115,17 @@ export component ToastWindow inherits Window {
     max-height: root.wanted-height;
 
     ruler := ToastTitle {
+        // 寫了位置，它的大小才不會算進視窗想要的大小。
+        x: 0;
+        y: 0;
         visible: false;
         wrap: no-wrap;
         text: root.measured;
         accessible-role: none;
     }
     breaker := TextInput {
+        x: 0;
+        y: 0;
         visible: false;
         width: root.max-content;
         // 看不見，但不能是 0：那樣 Slint 不排版，問到的位置都是 0。
