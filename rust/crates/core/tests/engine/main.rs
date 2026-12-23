@@ -14,6 +14,7 @@ mod poll_scheduler;
 mod port_gaps;
 mod post_action;
 mod recovery;
+mod repos;
 mod review_early;
 mod review_late;
 mod status;
