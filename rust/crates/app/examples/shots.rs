@@ -165,6 +165,7 @@ fn main() -> std::io::Result<()> {
     let prefixes: Vec<String> = arguments.collect();
     let references = std::env::var_os("IIGY_REFERENCES").map(PathBuf::from);
     std::fs::create_dir_all(&folder)?;
+    support::list_shots::draw(&folder, &prefixes, references.as_deref())?;
     for (name, draw) in SCENES {
         if !prefixes.is_empty() && !prefixes.iter().any(|prefix| name.starts_with(prefix.as_str())) {
             continue;

@@ -28,7 +28,7 @@ use iigy_win::display::{self, Rect};
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{Global, Model, Timer, TimerMode};
+use slint::{Global, Timer, TimerMode};
 use support::{stage, world};
 
 const RUNS: usize = 60;
@@ -231,7 +231,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                 runtime
                     .with_app(|app| {
                         let window = app.ui.main.as_ref().unwrap().window.as_ref().unwrap();
-                        ui::RunListData::get(window.window.ui()).on_row_clicked(|_| panic!("測試用的錯誤"));
+                        ui::RunListData::get(window.window.ui()).on_pressed(|_| panic!("測試用的錯誤"));
                     })
                     .expect("still running");
                 click_row(handle(runtime, main_handle).unwrap(), 0);
@@ -300,7 +300,7 @@ fn is_cloaked(window: WindowHandle) -> bool {
 fn rows(runtime: &Runtime) -> usize {
     let count = runtime.with_app(|app| {
         let window = app.ui.main.as_ref()?.window.as_ref()?;
-        Some(ui::RunListData::get(window.window.ui()).get_rows().row_count())
+        usize::try_from(ui::RunListData::get(window.window.ui()).get_row_count()).ok()
     });
     count.flatten().unwrap_or(0)
 }
@@ -342,7 +342,8 @@ thread_local! {
 /// 像真的 Shell 一樣，在返回之前處理訊息：這時排進來的事件要當場處理，不是等它返回。
 fn open_folder_with_nested_loop() {
     let runtime = RUNTIME.with_borrow(Weak::upgrade).expect("running");
-    runtime.send(Event::RunList(RunListEvent::Clicked { row: 0 }));
+    let first = runtime.with_app(|app| app.ui.main.as_ref()?.window.as_ref()?.list.run_at(0)).flatten().expect("a row");
+    runtime.send(Event::RunList(RunListEvent::RowChosen { run_id: first, takes_focus: false }));
     for _ in 0..100 {
         while pump_one() {}
         if selected(&runtime) == Some(0) {

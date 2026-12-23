@@ -5,15 +5,11 @@ mod support;
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::Arc;
 
-use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use iigy_app::app_window::{Placement, WindowId, WindowNotice};
 use iigy_app::events::Event;
 use iigy_app::ui;
-use iigy_app::windows::{
-    Confirm, ErrorWindow, HeaderEvent, Notices, RepoManager, RunListEvent, RunListState, Settings, ToastEvent, ToastUi,
-};
+use iigy_app::windows::{Confirm, ErrorWindow, HeaderEvent, Notices, RepoManager, Settings, ToastEvent, ToastUi};
 use iigy_core::localization::write_text::{self, ConfirmTarget};
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::notifications::{ToastContent, ToastTone};
@@ -24,140 +20,10 @@ use iigy_presenter::repo_manager_view_model::RepoManagerWindow;
 use iigy_presenter::settings_view_model::SettingsWindow;
 use iigy_presenter::toast::ToastWindow;
 use slint::platform::{Key, PointerEventButton};
-use slint::{ComponentHandle, Global, Model};
-use support::headless::{center, click, dead_areas, press, press_with, settle, show};
+use slint::{ComponentHandle, Global};
+use support::headless;
+use support::headless::{click, dead_areas, press, press_with, settle, show};
 use support::stage::{HostStage, MainStage};
-use support::{data, headless};
-
-fn rows(main: &MainStage) -> Vec<ElementHandle> {
-    let mut rows = ElementQuery::from_root(main.ui())
-        .match_descendants()
-        .match_accessible_role(AccessibleRole::ListItem)
-        .find_all();
-    rows.sort_by_key(ElementHandle::accessible_item_index);
-    // 同一個元件會被找到好幾次（它裡面每一層各一次）。
-    rows.dedup_by_key(|row| row.accessible_item_index());
-    rows
-}
-
-// ── 主視窗的清單 ────────────────────────────────────────────────────────
-
-#[test]
-fn 清單只建立看得見的列_報讀得到位置() {
-    let main = MainStage::showing("many", 1000.0, 640.0);
-    let count = ui::RunListData::get(main.ui()).get_rows().row_count();
-    let rows = rows(&main);
-    // 一列 65，看得到的高度 581，上下可能各露出一部分。
-    assert!((8..=12).contains(&rows.len()), "{} 列", rows.len());
-    assert!(count > 30, "{count}");
-    for (index, row) in rows.iter().enumerate() {
-        assert_eq!(row.accessible_item_index(), Some(index));
-        assert_eq!(row.accessible_item_count(), Some(count));
-        assert!(row.accessible_label().is_some_and(|name| !name.is_empty()));
-    }
-}
-
-#[test]
-fn 點一列就選取_事件帶第幾列() {
-    let mut main = MainStage::showing("docs", 1000.0, 640.0);
-    main.stage.events.take();
-    let (x, y) = center(&rows(&main)[2]);
-    click(main.ui(), x, y, PointerEventButton::Left);
-    let events = main.stage.events.take();
-    let [Event::RunList(RunListEvent::Clicked { row: 2 })] = &events[..] else { panic!("{events:?}") };
-
-    // App 收到之後做的事。
-    let run_id = main.window.list.run_at(2).unwrap();
-    main.logic.select_run(run_id);
-    main.refresh();
-    let selected = |main: &MainStage| -> Vec<bool> {
-        rows(main).iter().map(|row| row.accessible_item_selected() == Some(true)).collect()
-    };
-    assert_eq!(selected(&main).iter().position(|selected| *selected), Some(2));
-
-    // 報讀軟體按下預設動作，和滑鼠一樣。
-    rows(&main)[0].invoke_accessible_default_action();
-    let events = main.stage.events.take();
-    assert!(matches!(&events[..], [Event::RunList(RunListEvent::Clicked { row: 0 })]), "{events:?}");
-}
-
-/// 記下模型通知的事：沒變的列不可以被通知，那一列上的焦點、提示與動畫才會留著。
-#[derive(Default)]
-struct Watcher {
-    notes: Rc<RefCell<Vec<String>>>,
-}
-
-struct Notes(Rc<RefCell<Vec<String>>>);
-
-impl slint::private_unstable_api::re_exports::ModelChangeListener for Notes {
-    fn row_changed(self: std::pin::Pin<&Self>, row: usize) {
-        self.0.borrow_mut().push(format!("changed {row}"));
-    }
-    fn row_added(self: std::pin::Pin<&Self>, index: usize, count: usize) {
-        self.0.borrow_mut().push(format!("added {index}+{count}"));
-    }
-    fn row_removed(self: std::pin::Pin<&Self>, index: usize, count: usize) {
-        self.0.borrow_mut().push(format!("removed {index}+{count}"));
-    }
-    fn reset(self: std::pin::Pin<&Self>) {
-        self.0.borrow_mut().push("reset".to_owned());
-    }
-}
-
-#[test]
-fn 同一份快照再來一次_一列都不動() {
-    let mut main = MainStage::showing("docs", 1000.0, 640.0);
-    let watcher = Watcher::default();
-    let listener = Box::pin(slint::private_unstable_api::re_exports::ModelChangeListenerContainer::new(Notes(
-        watcher.notes.clone(),
-    )));
-    let model = ui::RunListData::get(main.ui()).get_rows();
-    model.model_tracker().attach_peer(listener.as_ref().model_peer());
-
-    main.logic.on_snapshot(&main.stage.host, Arc::new(data::snapshot("docs")));
-    main.refresh();
-    assert_eq!(*watcher.notes.borrow(), [""; 0]);
-
-    // 只有第一筆的標題變了：只通知那一列。
-    let mut changed = data::snapshot("docs");
-    let rows = Arc::make_mut(&mut changed.rows);
-    let mut run = (*rows[0].run).clone();
-    run.display_title = "新的標題".to_owned();
-    rows[0].run = Arc::new(run);
-    main.logic.on_snapshot(&main.stage.host, Arc::new(changed));
-    main.refresh();
-    assert_eq!(*watcher.notes.borrow(), ["changed 0"]);
-}
-
-/// 收到系統匣時視窗整個丟掉；再打開時捲到原本的地方。
-#[test]
-fn 捲動的位置在重建之後還在() {
-    let main = MainStage::showing("many", 1000.0, 640.0);
-    main.window.list.restore(main.ui(), &RunListState { content_y: -650.0 });
-    settle();
-    let first = rows(&main)[0].accessible_item_index();
-    assert!(first.is_some_and(|index| (9..=10).contains(&index)), "{first:?}");
-    let state = main.window.list.state(main.ui());
-    drop(main);
-
-    let main = MainStage::showing("many", 1000.0, 640.0);
-    main.window.list.restore(main.ui(), &state);
-    settle();
-    assert_eq!(rows(&main)[0].accessible_item_index(), first);
-}
-
-#[test]
-fn 清單的尺寸告訴畫面邏輯() {
-    let main = MainStage::showing("docs", 1000.0, 640.0);
-    let metrics = main.stage.events.take().into_iter().rev().find_map(|event| match event {
-        Event::RunList(RunListEvent::MetricsChanged(metrics)) => Some(metrics),
-        _ => None,
-    });
-    let metrics = metrics.expect("第一次排版之後");
-    // 視窗寬度 − 67 是一列的內容（C# 版量出來的）。
-    assert!(metrics.scroll_bar_visible);
-    assert_eq!(metrics.viewport_width - metrics.row_insets, 1000.0 - 67.0, "{metrics:?}");
-}
 
 // ── 按鍵與關閉 ──────────────────────────────────────────────────────────
 

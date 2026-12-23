@@ -7,10 +7,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 use iigy_app::app_window::Placement;
-use iigy_app::events::Events;
+use iigy_app::events::{Event, Events};
+use iigy_app::keys::KeyPress;
 use iigy_app::setup::{Outside, Setup};
 use iigy_app::ui;
-use iigy_app::windows::MainUi;
+use iigy_app::windows::{MainUi, RunListState};
 use iigy_core::auth::{CredentialStore, ProcessResult, ProcessRunner};
 use iigy_core::cancel::Cancel;
 use iigy_core::engine::MonitorSnapshot;
@@ -23,10 +24,14 @@ use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::{BoxFuture, Result};
 use iigy_presenter::app_host::{AppHost, AppHostParts, AppHostPlatform, StartupEntry};
 use iigy_presenter::app_startup::APP_TITLE;
-use iigy_presenter::main_window::MainWindow;
+use iigy_presenter::keyboard::Modifiers;
+use iigy_presenter::main_window::keyboard::FocusTarget;
+use iigy_presenter::main_window::{MainEffect, MainWindow};
 use iigy_presenter::window_placement::{MainWindowPlacement, PixelRect, Screens};
 use iigy_test_support::{FakeHttp, ManualClock, TempWorkspace};
 use iigy_win::InstanceNames;
+use slint::SharedString;
+use slint::platform::Key;
 
 use super::{data, headless};
 
@@ -191,6 +196,28 @@ impl MainStage {
         width: f32,
         height: f32,
     ) -> Self {
+        Self::build(language, settings, snapshot, None, width, height)
+    }
+
+    /// 從系統匣再打開的視窗：清單回到 `list` 記下的樣子。
+    pub fn reopened(
+        language: AppLanguage,
+        list: &RunListState,
+        snapshot: MonitorSnapshot,
+        width: f32,
+        height: f32,
+    ) -> Self {
+        Self::build(language, |_| {}, || Some(snapshot), Some(list), width, height)
+    }
+
+    fn build(
+        language: AppLanguage,
+        settings: impl FnOnce(&mut AppSettings),
+        snapshot: impl FnOnce() -> Option<MonitorSnapshot>,
+        list: Option<&RunListState>,
+        width: f32,
+        height: f32,
+    ) -> Self {
         let stage = HostStage::new(language, settings);
         let screen = PixelRect { left: 0, top: 0, right: 2560, bottom: 1392 };
         let screens = Screens { primary: screen, all: vec![screen] };
@@ -202,10 +229,55 @@ impl MainStage {
             logic.on_snapshot(&stage.host, Arc::new(snapshot));
         }
         let window = MainUi::new(&stage.events, Placement::CenterOfScreen, APP_TITLE).expect("a window");
+        if let Some(list) = list {
+            window.list.restore(window.window.ui(), list);
+        }
         let mut main = Self { logic, window, stage };
         main.refresh();
         headless::show(main.ui(), width, height);
+        // 第一次排版的大小決定要隱藏哪些欄位。
+        let effects = main.pump();
+        assert!(effects.is_empty(), "{effects:?}");
         main
+    }
+
+    /// 處理清單送來的事件，直到沒有新的為止；回傳畫面邏輯要 App 做的事。其他地方的事件丟掉。
+    pub fn pump(&mut self) -> Vec<MainEffect> {
+        let mut effects = Vec::new();
+        loop {
+            headless::settle();
+            let events = self.stage.events.take();
+            if events.is_empty() {
+                return effects;
+            }
+            for event in events {
+                if let Event::RunList(event) = event {
+                    effects.extend(self.window.list.handle(event, &mut self.logic, &self.stage.host));
+                }
+                self.window.refresh(&self.logic.view(self.stage.host.settings()));
+            }
+        }
+    }
+
+    /// 按一個鍵，同真的視窗：先問畫面邏輯，它不要的才交給有焦點的元件。
+    pub fn press(&mut self, modifiers: &[Key], key: Key) -> Vec<MainEffect> {
+        let held = Modifiers {
+            control: modifiers.contains(&Key::Control),
+            shift: modifiers.contains(&Key::Shift),
+            alt: modifiers.contains(&Key::Alt),
+            windows: false,
+        };
+        let press = KeyPress::new(&SharedString::from(key), held);
+        let focus = self.window.list.focus_target(self.ui()).unwrap_or(FocusTarget::Other);
+        let outcome = self.logic.key_down(&mut self.stage.host, press.key, press.modifiers, focus);
+        let mut effects: Vec<MainEffect> = outcome.effect.into_iter().collect();
+        if outcome.handled {
+            self.refresh();
+        } else {
+            headless::press_with(self.ui(), modifiers, key);
+        }
+        effects.extend(self.pump());
+        effects
     }
 
     pub fn ui(&self) -> &ui::MainWindow {

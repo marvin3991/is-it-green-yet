@@ -7,6 +7,7 @@
 pub mod data;
 pub mod gallery;
 pub mod headless;
+pub mod list_shots;
 pub mod picture;
 pub mod stage;
 pub mod world;
