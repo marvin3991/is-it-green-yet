@@ -513,14 +513,15 @@ async fn 鎖定中重跑仍每15秒查一次() {
 async fn 鎖定中追蹤取消套用鎖定下限() {
     let h = create(add_running);
     h.drain().await;
+    h.post_and_drain(EngineCommand::SetLocked(true)).await;
     assert_eq!(cancel_running(&h).await.outcome, WriteOutcome::Accepted);
-    h.engine().post(EngineCommand::SetLocked(true));
-    h.step().await;
 
+    // 受理後的第一次照送；下一次本來是 ACTIVE_REPO_INTERVAL 之後，鎖定時改成 LOCKED_MIN_INTERVAL。
+    h.step().await;
     h.advance_in_steps(tuning::LOCKED_MIN_INTERVAL - INTERVAL, INTERVAL).await;
-    assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 0);
-    h.advance(INTERVAL).await;
     assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 1);
+    h.advance(INTERVAL).await;
+    assert_eq!(h.github.count(RUNNING_DETAIL_PATH), 2);
 }
 
 #[tokio::test]
@@ -930,6 +931,31 @@ async fn 資料庫重建後待確認重跑仍在() {
     h.advance_in_steps(INTERVAL * 2.0, INTERVAL).await;
 
     assert_eq!(h.last().actions[&FAILED_RUN_ID].run_attempt, 2);
+    assert_eq!(pending_reruns(&h), []);
+}
+
+/// 執行中重建時重讀 pending_reruns 不蓋掉記憶體裡已經有的：讀回來的沒有送出的時間，會提早放棄。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 資料庫重建後待確認重跑沿用原本的送出時間() {
+    let h = create(|_| {});
+    h.drain().await;
+    assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
+    assert_eq!(h.step().await, 1);
+
+    // 下一次 E6 記下成功時間時讀到損毀、改名重建。
+    h.corrupt_table("repos");
+    h.advance(INTERVAL).await;
+    assert_eq!(h.engine().database_rebuild_count(), 1);
+
+    // 回應次數早就夠了，送出還不到 RERUN_CONFIRM_TIMEOUT：不放棄。
+    h.advance_in_steps(tuning::RERUN_CONFIRM_TIMEOUT - INTERVAL * 2.0, INTERVAL).await;
+    assert!(h.github.count(FAILED_DETAIL_PATH) > tuning::RERUN_CONFIRM_MIN_RESPONSES as usize);
+    assert_eq!(rerun_failed_block(&h), ActionBlock::RerunPending);
+    assert_eq!(pending_run_ids(&h), [FAILED_RUN_ID]);
+
+    h.advance(INTERVAL).await;
+    assert_eq!(rerun_failed_block(&h), ActionBlock::None);
     assert_eq!(pending_reruns(&h), []);
 }
 

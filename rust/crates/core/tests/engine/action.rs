@@ -247,6 +247,21 @@ async fn 換帳號後舊帳號的push為false不再停用() {
     assert!(!h.cache.get_repo_permissions(fake_data::MY_ID).unwrap()[&fake_data::REPO_ID]);
 }
 
+/// 檢查連線只換帳號、不重讀 push 的表，所以判斷時要比對表是誰的。C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 檢查連線發現是別的帳號時舊帳號的push不算() {
+    let h = create(|h| set_push(h, false));
+    h.drain().await;
+    assert_eq!(failed_actions(&h).rerun_all, ActionBlock::MissingPermission);
+
+    h.github.set_user(fake_data::user_of(BOB_ID, BOB_LOGIN));
+    let check = h.engine().check_connection(&Cancel::none()).await.unwrap();
+    assert_eq!(check.login.as_deref(), Some(BOB_LOGIN));
+    h.step().await;
+
+    assert_eq!(failed_actions(&h).rerun_all, ActionBlock::None);
+}
+
 #[tokio::test]
 async fn 移除的repo重新出現時不沿用舊的push() {
     let h = create(|h| set_push(h, false));

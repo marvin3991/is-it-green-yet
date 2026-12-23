@@ -514,6 +514,24 @@ async fn 兩個寫入之間隔1秒() {
     assert_eq!(h.github.posts(), [RERUN_FAILED_PATH, CANCEL_PATH]);
 }
 
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 寫入等待間隔時輪詢讓它先送() {
+    let h = create(add_running);
+    h.drain().await;
+    assert_eq!(rerun(&h).await.outcome, WriteOutcome::Accepted);
+
+    // 每分鐘上限還有空位、輪詢目標也到期了，但是有寫入在等：這一步不送。
+    let second = start_send(&h, WriteAction::Cancel, RUNNING_RUN_ID).await;
+    h.engine().post(EngineCommand::RefreshAll);
+    assert_eq!(h.step().await, 0);
+    assert!(!second.is_finished());
+
+    h.advance_clock(tuning::MUTATIVE_REQUEST_SPACING).await;
+    assert_eq!(finished(second).await.outcome, WriteOutcome::Accepted);
+    assert_eq!(h.step().await, 1);
+}
+
 // ── 不重送：只有 401 換到新 token 重送一次（第二階段 spec §3.2、P1 §13.2）──
 
 #[tokio::test]
