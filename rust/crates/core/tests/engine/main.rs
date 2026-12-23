@@ -8,6 +8,7 @@ mod failing_recheck;
 mod fakes;
 mod gaps_commands;
 mod gaps_requests;
+mod gaps_status;
 mod golden;
 mod harness;
 mod language;
