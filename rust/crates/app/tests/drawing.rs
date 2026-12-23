@@ -106,9 +106,7 @@ fn 中英文的行高一樣_基線也一樣() {
         assert_eq!(rows_with_ink(&latin).1 + 1, baseline, "{size}");
     }
     let paragraph = line("H\nH\nH", "Consolas Paragraph", 14.0);
-    // 每一行 17 多一點點，往上取整之後最多多 1。
-    let height = paragraph.get_line_height();
-    assert!((51.0..=52.0).contains(&height), "{height}");
+    assert_eq!(paragraph.get_line_height(), 3.0 * 17.0);
 }
 
 fn close_to(pixel: [u8; 3], expected: [u8; 3]) -> bool {
@@ -227,9 +225,19 @@ fn 視窗大小和_tuning_一樣() {
         ("preferred-width", tuning::WINDOW_DEFAULT_WIDTH),
         ("preferred-height", tuning::WINDOW_DEFAULT_HEIGHT),
     ];
-    let dialog = [("min-width", tuning::DIALOG_MIN_WIDTH), ("min-height", tuning::DIALOG_MIN_HEIGHT)];
-    let files: [(&str, &[(&str, f64)]); 3] =
-        [("main/window.slint", &main), ("settings.slint", &dialog), ("repo_manager.slint", &dialog)];
+    let dialog = [
+        ("min-width", tuning::DIALOG_MIN_WIDTH),
+        ("min-height", tuning::DIALOG_MIN_HEIGHT),
+        ("preferred-width", tuning::DIALOG_DEFAULT_WIDTH),
+        ("preferred-height", tuning::DIALOG_DEFAULT_HEIGHT),
+    ];
+    let files = [
+        ("main/window.slint", main),
+        ("settings.slint", dialog),
+        ("repo_manager.slint", dialog),
+        // 授權視窗，和另外兩個一樣大。
+        ("dialogs.slint", dialog),
+    ];
     for (file, sizes) in files {
         let path = format!("{}/ui/{file}", env!("CARGO_MANIFEST_DIR"));
         let source = std::fs::read_to_string(&path).unwrap();

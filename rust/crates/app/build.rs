@@ -8,8 +8,10 @@ const ICON: &str = "../../../src/IsItGreenYet.App/Assets/app.ico";
 const SLINT_EDITION: (u32, u32) = (1, 19);
 
 fn main() {
-    // 測試靠元件的名稱找元件，要有除錯資訊；正式建置不留。
-    let debug_info = env::var("PROFILE").is_ok_and(|profile| profile == "debug");
+    // 測試靠元件的名稱找元件，要有除錯資訊；正式建置不留。用 release 跑測試時自己設這個環境變數。
+    const DEBUG_INFO: &str = "SLINT_EMIT_DEBUG_INFO";
+    println!("cargo::rerun-if-env-changed={DEBUG_INFO}");
+    let debug_info = env::var("PROFILE").is_ok_and(|profile| profile == "debug") || env::var_os(DEBUG_INFO).is_some();
     let config = slint_build::CompilerConfiguration::new()
         // 語言的行為照這一版；tests/support/gallery.rs 也要相同。
         .with_edition(SLINT_EDITION)
@@ -20,7 +22,7 @@ fn main() {
 
     if debug_info {
         // 測試裡用 `slint!` 巨集寫的畫面也要有。
-        println!("cargo::rustc-env=SLINT_EMIT_DEBUG_INFO=1");
+        println!("cargo::rustc-env={DEBUG_INFO}=1");
     }
 
     println!("cargo::rerun-if-changed={ICON}");

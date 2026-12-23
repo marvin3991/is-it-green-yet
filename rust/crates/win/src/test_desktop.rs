@@ -18,9 +18,10 @@ use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDeskto
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWLP_USERDATA, GetWindowLongPtrW, MSG,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG,
     MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW,
-    TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WNDCLASSEXW, WNDPROC,
+    TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WNDCLASSEXW, WNDPROC, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::hidden_window::HiddenWindow;
@@ -298,6 +299,25 @@ pub fn press_escape(window: WindowHandle) {
         PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
         PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
     }
+}
+
+/// 滑鼠移到這裡、按一下左鍵；座標是視窗裡的實際像素。
+pub fn post_click(window: WindowHandle, x: i32, y: i32) {
+    const LEFT_BUTTON: usize = 1;
+    let position = ((y << 16) | (x & 0xFFFF)) as isize;
+    // SAFETY: 同上。
+    unsafe {
+        PostMessageW(window.hwnd(), WM_MOUSEMOVE, 0, position);
+        PostMessageW(window.hwnd(), WM_LBUTTONDOWN, LEFT_BUTTON, position);
+        PostMessageW(window.hwnd(), WM_LBUTTONUP, 0, position);
+    }
+}
+
+/// 能不能從工作列縮到最小、最大化、從邊緣縮放，以及有沒有系統選單（Alt+空白鍵）。
+pub fn has_window_commands(window: WindowHandle) -> bool {
+    const COMMANDS: u32 = WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME | WS_SYSMENU;
+    // SAFETY: 只查詢。
+    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_STYLE) as u32 & COMMANDS == COMMANDS }
 }
 
 pub fn is_enabled(window: WindowHandle) -> bool {

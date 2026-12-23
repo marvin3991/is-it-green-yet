@@ -34,8 +34,8 @@ export component ConfirmDialog inherits Window {
     public function take-focus() { frame.take-focus(); }
     public function scroll-message(step: ScrollStep) { text.scroll(step); }
 
-    // 高度照內容，寬度固定；要用最小與最大值限制，直接設 height 的話視窗第一次改變大小就失效。
-    out property <length> wanted: body.preferred-height + 2 * Look.border-width;
+    // 高度照內容（對齊像素，字的高度有小數），寬度固定；要用最小與最大值限制，直接設 height 的話視窗第一次改變大小就失效。
+    out property <length> wanted: round(body.preferred-height / 1px) * 1px + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;
@@ -99,7 +99,7 @@ export component ErrorDialog inherits Window {
     public function take-focus() { frame.take-focus(); }
     public function scroll-message(step: ScrollStep) { text.scroll(step); }
 
-    out property <length> wanted: body.preferred-height + 2 * Look.border-width;
+    out property <length> wanted: round(body.preferred-height / 1px) * 1px + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;

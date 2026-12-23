@@ -51,20 +51,17 @@ const SCENES: &[Scene] = &[
     ("confirm-rerunall", || confirm(WriteAction::RerunAll)),
     ("confirm-cancel", || confirm(WriteAction::Cancel)),
     ("confirm-forcecancel", || confirm(WriteAction::ForceCancel)),
-    ("error", || {
-        let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
-        let view =
-            ErrorDialogView::new("IsItGreenYet", "GitHub 拒絕了這個操作（狀態碼 403）。\n\n缺少權限，沒有送出。");
-        let dialog = ErrorWindow::new(&stage.events, Placement::CenterOfScreen, view).expect("a dialog");
-        content_sized(dialog.window.ui(), ui::ErrorDialog::get_wanted)
+    ("error-short", || error("無法開啟資料夾，詳細內容已記錄到 error.log。")),
+    ("error-rejected", || {
+        error(
+            "權限不足，沒有執行：缺少 Actions write（需要 actions=write）。這個 repo 的寫入已停用。\n\n\
+             GitHub 的訊息：Resource not accessible by personal access token",
+        )
     }),
-    ("notices", || {
-        let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
-        let dialog =
-            Notices::new(&stage.events, Placement::CenterOfScreen, NoticesDialogView::new()).expect("a dialog");
-        headless::show(dialog.window.ui(), 720.0, 560.0);
-        Picture::of(dialog.window.ui())
-    }),
+    ("error-scroll", || error(&"很長的訊息，一行接著一行。\n".repeat(60))),
+    ("notices-top", || notices(720.0, 560.0, ui::ScrollStep::ToTop)),
+    ("notices-bottom", || notices(720.0, 560.0, ui::ScrollStep::ToBottom)),
+    ("notices-480x360", || notices(480.0, 360.0, ui::ScrollStep::ToTop)),
 ];
 
 /// 每個控制項一行：一般、滑過、按下、鍵盤焦點、鍵盤焦點又滑過。和參考圖的 `sheet-*` 對照。
@@ -135,6 +132,23 @@ fn confirm(action: WriteAction) -> Picture {
     let view = ConfirmDialogView::new(&write_text::confirm(action, &target, localization::current()));
     let dialog = Confirm::new(&stage.events, Placement::CenterOfScreen, view).expect("a dialog");
     content_sized(dialog.window.ui(), ui::ConfirmDialog::get_wanted)
+}
+
+fn error(message: &str) -> Picture {
+    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
+    let view = ErrorDialogView::new("IsItGreenYet", message);
+    let dialog = ErrorWindow::new(&stage.events, Placement::CenterOfScreen, view).expect("a dialog");
+    content_sized(dialog.window.ui(), ui::ErrorDialog::get_wanted)
+}
+
+fn notices(width: f32, height: f32, step: ui::ScrollStep) -> Picture {
+    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
+    let dialog = Notices::new(&stage.events, Placement::CenterOfScreen, NoticesDialogView::new()).expect("a dialog");
+    let ui = dialog.window.ui();
+    headless::show(ui, width, height);
+    ui.invoke_scroll_message(step);
+    headless::settle();
+    Picture::of(ui)
 }
 
 /// 高度由內容決定的對話框。

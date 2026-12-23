@@ -227,14 +227,14 @@ fn 每個視窗的滑鼠區域都有大小() {
     let main = MainStage::showing("writes", 1000.0, 640.0);
     assert_eq!(dead_areas(main.ui()), [""; 0], "主視窗");
 
-    let mut stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
+    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
     let place = || Placement::CenterOfScreen;
     let mut settings = Settings::new(&stage.events, place(), SettingsWindow::new(&stage.host)).unwrap();
     settings.refresh();
     show(settings.window.ui(), 720.0, 560.0);
     assert_eq!(dead_areas(settings.window.ui()), [""; 0], "設定");
 
-    let logic = RepoManagerWindow::new(&mut stage.host);
+    let logic = RepoManagerWindow::new(&stage.host);
     let mut repos = RepoManager::new(&stage.events, place(), logic).unwrap();
     repos.refresh();
     show(repos.window.ui(), 720.0, 560.0);

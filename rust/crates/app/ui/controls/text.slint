@@ -4,13 +4,15 @@ import { Look } from "../theme.slint";
 component BaseText inherits Text {
     vertical-alignment: center;
     overflow: elide;
-    // Slint 把文字的高度往上取整，WPF 是四捨五入：18 px 的 21.08 要是 21、12 px 的 14.05 要是 14，差一點就會多 1 px。
+    // Slint 把文字的高度往上取整；12 px 的 14.05 在 WPF 是 14，不是 15。
     line-height-factor: 0.996;
 }
 
 // 視窗標題以外的標題：對話框、空狀態。
 export component TitleText inherits BaseText {
     font-size: Look.font-title;
+    // 一行 22（字型的行高是 21.08）；換行時每一行都是。
+    line-height-factor: 1.0436;
     font-weight: Look.emphasis;
     color: Look.text;
 }

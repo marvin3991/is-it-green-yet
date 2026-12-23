@@ -18,8 +18,9 @@ export component ToastWindow inherits Window {
     public function take-focus() { frame.take-focus(); }
 
     // Size.Toast.MinWidth、MaxWidth 與 Padding.Toast，加上框線。
-    out property <length> wanted-width: max(180px, min(420px, body.preferred-width)) + 2 * Look.border-width;
-    out property <length> wanted-height: body.preferred-height + 2 * Look.border-width;
+    // 對齊像素：字的寬高有小數。
+    out property <length> wanted-width: ceil(max(180px, min(420px, body.preferred-width)) / 1px) * 1px + 2 * Look.border-width;
+    out property <length> wanted-height: round(body.preferred-height / 1px) * 1px + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;

@@ -9,7 +9,7 @@ mod support;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::panic::{self, AssertUnwindSafe};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -18,16 +18,17 @@ use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_app::startup;
-use iigy_core::CoreError;
+use iigy_app::ui;
+use iigy_app::windows::RunListEvent;
 use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::TempWorkspace;
 use iigy_win::display::{self, Rect};
-use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop};
+use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{Model, Timer, TimerMode};
+use slint::{Global, Model, Timer, TimerMode};
 use support::{stage, world};
 
 const RUNS: usize = 60;
@@ -135,12 +136,37 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             assert_eq!(center(area), center(work));
             assert!(window_control::is_active(window));
         })
-        .step("引擎的快照畫進清單", move |runtime| rows(runtime) == RUNS, |_| {})
         .step(
-            "最大化只佔工作區，再還原",
-            |_| true,
+            "引擎的快照畫進清單",
+            move |runtime| rows(runtime) == RUNS,
+            |runtime| click_row(handle(runtime, main_handle).unwrap(), 2),
+        )
+        .step(
+            "滑鼠點一列就選取",
+            |runtime| selected(runtime) == Some(2),
+            // 假的「開資料夾」會在返回之前跑訊息迴圈，並且點第 1 列。
+            |runtime| runtime.send(Event::TrayMenuClosed(Some(TrayAction::OpenDataFolder))),
+        )
+        .step(
+            "巢狀的訊息迴圈裡，事件照樣處理",
+            |runtime| selected(runtime) == Some(0),
+            |runtime| {
+                assert!(REENTERED.get(), "要在返回之前就處理好");
+                window_control::set_show_state(handle(runtime, main_handle).unwrap(), ShowState::Minimized);
+            },
+        )
+        .step(
+            "縮到最小之後叫出來",
+            |runtime| state(runtime) == Some(ShowState::Minimized),
+            |runtime| runtime.send(Event::OpenMainWindow),
+        )
+        .step(
+            "還原之後最大化，只佔工作區",
+            |runtime| state(runtime) == Some(ShowState::Normal),
             |runtime| {
                 let window = handle(runtime, main_handle).unwrap();
+                assert!(window_control::is_active(window));
+                assert!(iigy_win::test_desktop::has_window_commands(window));
                 window_control::set_show_state(window, ShowState::Maximized);
                 let monitor = display::monitor_of_window(window).unwrap();
                 // 視窗本身的邊框推到螢幕外面，看得到的部分剛好是工作區。
@@ -201,11 +227,18 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             move |runtime| {
                 assert_ne!(handle(runtime, main_handle), compare.get());
                 assert_eq!(bounds(handle(runtime, main_handle).unwrap()).width(), 1000);
-                runtime.send(Event::Failed(CoreError::Panic("測試用的錯誤".to_owned())));
+                // 畫面的 callback 裡 panic：winit 遇到會結束訊息迴圈，而且同一個行程不能再開一個。
+                runtime
+                    .with_app(|app| {
+                        let window = app.ui.main.as_ref().unwrap().window.as_ref().unwrap();
+                        ui::RunListData::get(window.window.ui()).on_row_clicked(|_| panic!("測試用的錯誤"));
+                    })
+                    .expect("still running");
+                click_row(handle(runtime, main_handle).unwrap(), 0);
             }
         })
         .step(
-            "處理常式出錯：跳一次錯誤對話框",
+            "callback 裡 panic：跳一次錯誤對話框，程式還在",
             |runtime| {
                 runtime
                     .with_app(|app| app.ui.error.as_ref().and_then(|error| error.window.handle()))
@@ -265,22 +298,58 @@ fn is_cloaked(window: WindowHandle) -> bool {
 }
 
 fn rows(runtime: &Runtime) -> usize {
-    use slint::Global;
     let count = runtime.with_app(|app| {
         let window = app.ui.main.as_ref()?.window.as_ref()?;
-        Some(iigy_app::ui::RunListData::get(window.window.ui()).get_rows().row_count())
+        Some(ui::RunListData::get(window.window.ui()).get_rows().row_count())
     });
     count.flatten().unwrap_or(0)
 }
 
+/// 用滑鼠點第 `row` 列的中間（縮放 100% 的座標：框線與標題列 45、清單上緣 1，一列 65）。
+fn click_row(window: WindowHandle, row: i32) {
+    let scale = display::window_scale(window);
+    let y = f64::from(46 + 65 * row + 32) * scale;
+    iigy_win::test_desktop::post_click(window, (300.0 * scale) as i32, y as i32);
+}
+
+/// 選取的是第幾列。
+fn selected(runtime: &Runtime) -> Option<i32> {
+    let row = |app: &mut App| {
+        let window = app.ui.main.as_ref()?.window.as_ref()?;
+        Some(ui::RunListData::get(window.window.ui()).get_selected())
+    };
+    runtime.with_app(row).flatten()
+}
+
+fn state(runtime: &Runtime) -> Option<ShowState> {
+    handle(runtime, main_handle).map(window_control::show_state)
+}
+
 fn is_maximized(runtime: &Runtime) -> Option<bool> {
-    use slint::Global;
     runtime
         .with_app(|app| {
             let window = app.ui.main.as_ref()?.window.as_ref()?;
-            Some(iigy_app::ui::Chrome::get(window.window.ui()).get_maximized())
+            Some(ui::Chrome::get(window.window.ui()).get_maximized())
         })
         .flatten()
+}
+
+thread_local! {
+    static RUNTIME: RefCell<Weak<Runtime>> = const { RefCell::new(Weak::new()) };
+    static REENTERED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// 像真的 Shell 一樣，在返回之前處理訊息：這時排進來的事件要當場處理，不是等它返回。
+fn open_folder_with_nested_loop() {
+    let runtime = RUNTIME.with_borrow(Weak::upgrade).expect("running");
+    runtime.send(Event::RunList(RunListEvent::Clicked { row: 0 }));
+    for _ in 0..100 {
+        while pump_one() {}
+        if selected(&runtime) == Some(0) {
+            return REENTERED.set(true);
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
 }
 
 #[test]
@@ -291,11 +360,18 @@ fn 從啟動到結束() {
         let github = world::github(time.clone(), RUNS);
         let mut setup = stage::fake_setup("real-windows", &workspace, github, time.clone());
         setup.processes = Arc::new(world::SignedInGh);
+        setup.outside.open_folder = Box::new(|_| {
+            open_folder_with_nested_loop();
+            Ok(())
+        });
         let taskbar = Rc::new(FakeTaskbar::new(|_| true));
         let outcome: Rc<RefCell<Outcome>> = Rc::default();
         let ended = outcome.clone();
 
-        startup::run_with(setup, time.utc_now(), |runtime| script(taskbar).start(runtime, ended));
+        startup::run_with(setup, time.utc_now(), |runtime| {
+            RUNTIME.set(Rc::downgrade(runtime));
+            script(taskbar).start(runtime, ended);
+        });
 
         let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
         let outcome = outcome.borrow();
