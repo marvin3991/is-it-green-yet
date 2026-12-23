@@ -127,10 +127,16 @@ export component IconButton {
     accessible-action-default => { if root.enabled { root.clicked(); } }
 
     Rectangle {
+        // WPF 的底色在框線裡面：框線透明時，滑過的底色小一圈。
+        private property <length> inset: press.focus-visible || press.down ? 0px : Look.border-width;
+        x: self.inset;
+        y: self.inset;
+        width: parent.width - 2 * self.inset;
+        height: parent.height - 2 * self.inset;
         background: press.down ? Look.window : press.hover ? Look.surface-hover : transparent;
         border-color: press.focus-visible || press.down ? Look.accent : transparent;
         border-width: press.focus-visible ? Look.focus-width : Look.border-width;
-        border-radius: Look.radius-button;
+        border-radius: Look.radius-button - self.inset;
     }
     Icon {
         commands: root.icon;
@@ -153,10 +159,11 @@ component CapsuleFocus inherits Path {
     private property <float> w: (root.width - 2 * root.inset) / 1px;
     private property <float> h: (root.height - 2 * root.inset) / 1px;
     private property <float> r: root.h / 2;
-    viewbox-x: -root.inset / 1px;
-    viewbox-y: -root.inset / 1px;
-    viewbox-width: root.width / 1px;
-    viewbox-height: root.height / 1px;
+    // 往內半個筆畫，見 icons.slint 的 Icon。
+    viewbox-x: -root.inset / 1px + 0.5;
+    viewbox-y: -root.inset / 1px + 0.5;
+    viewbox-width: root.width / 1px - 1;
+    viewbox-height: root.height / 1px - 1;
     stroke: root.on-accent ? Look.accent-foreground : Look.text;
     stroke-width: 1px;
     stroke-dash-array: [2px, 2px];

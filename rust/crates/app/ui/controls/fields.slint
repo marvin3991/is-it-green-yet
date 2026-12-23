@@ -54,14 +54,21 @@ export component TextField {
     // 0 是照內容（一行字加上下內距）。
     in property <length> fixed-height;
     out property <bool> has-focus: input.has-focus;
+    // 選取的範圍，從 anchor 到插入點，單位是位元組；沒有選取時兩個相同。
+    out property <int> selection-anchor: input.anchor-position-byte-offset;
+    out property <int> selection-cursor: input.cursor-position-byte-offset;
     // 使用者改了內容；程式設定 text 時不會呼叫。
     callback edited(string);
 
     public function select-all() { input.select-all(); }
+    public function select(anchor: int, cursor: int) { input.set-selection-offsets(anchor, cursor); }
     // 清空，連同復原紀錄（Slint 在 text 由程式改變時清掉復原紀錄）。
     public function clear() { input.text = ""; }
 
-    private property <length> edge: input.has-focus ? Look.focus-width : Look.border-width;
+    // 右鍵選單開著時焦點在選單上，外觀還是有焦點的樣子（同 WPF）。
+    private property <bool> focused-look: input.has-focus || root.menu-open;
+    private property <bool> menu-open;
+    private property <length> edge: root.focused-look ? Look.focus-width : Look.border-width;
     private property <string> owner: root.accessible-name + "@" + root.absolute-position.x / 1px + "," + root.absolute-position.y / 1px;
 
     private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.owner;
@@ -83,7 +90,7 @@ export component TextField {
     Rectangle {
         border-radius: Look.radius-button;
         border-width: root.edge;
-        border-color: input.has-focus ? Look.accent : Look.border;
+        border-color: root.focused-look ? Look.accent : Look.border;
         background: hover.has-hover ? Look.surface : Look.window;
     }
 
@@ -110,7 +117,7 @@ export component TextField {
                 font-size: Look.font-body;
                 text-cursor-width: 1px;
                 selection-background-color: Look.selection;
-                selection-foreground-color: Look.text;
+                selection-foreground-color: Look.selected-text;
                 accessible-role: text-input;
                 accessible-label: root.accessible-name;
                 accessible-placeholder-text: root.placeholder;
@@ -140,7 +147,8 @@ export component TextField {
                 }
                 changed has-focus => {
                     // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，剪下與複製才有東西。
-                    if !self.has-focus && root.menu-is-mine {
+                    // 沒有選取時不必放：放了插入點會留在畫面上。
+                    if !self.has-focus && root.menu-is-mine && root.selection-start != root.selection-end {
                         self.set-selection-offsets(root.selection-start, root.selection-end);
                     }
                     if root.password {
@@ -172,18 +180,21 @@ export component TextField {
         Tips.dismiss();
         root.selection-start = input.anchor-position-byte-offset;
         root.selection-end = input.cursor-position-byte-offset;
+        root.menu-open = true;
         EditMenu.show(root.owner, root.absolute-position.x + x, root.absolute-position.y + y,
             input.has-selection && !root.password, input.has-selection && !root.password, true);
     }
 
-    // 用鍵盤打開：在插入點下面。
+    // 用鍵盤打開：在插入點下面；全選時插入點在最後，WPF 開在選取範圍的開頭。
     function open-context-menu() {
-        root.open-menu(clip.x + input.x + root.caret-x, (root.height + Look.line-body) / 2);
+        root.open-menu(clip.x + input.x + (input.anchor-position-byte-offset == 0 ? 0px : root.caret-x),
+            floor((root.height + Look.line-body) / 2px) * 1px);
     }
 
     private property <int> menu-serial: EditMenu.serial;
     changed menu-serial => {
         if EditMenu.owner == root.owner {
+            root.menu-open = false;
             if EditMenu.command == EditCommand.cut {
                 input.cut();
             } else if EditMenu.command == EditCommand.copy {

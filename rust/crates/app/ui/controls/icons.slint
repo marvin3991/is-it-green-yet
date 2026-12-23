@@ -19,15 +19,21 @@ export global Icons {
 }
 
 // Style.Path.Icon。座標系不是 16x16 時設 box-width、box-height。
+//
+// Slint 把 viewbox 縮進「元件扣掉筆畫粗細」的範圍，照座標系的大小寫會小一圈（16 的圖示剩九成、箭頭剩七成）。
+// 所以每個 Path 的 viewbox 四邊都往內半個筆畫，正好一比一。
 export component Icon inherits Path {
     in property <float> box-width: 16;
     in property <float> box-height: 16;
     in property <color> tone: Look.text-secondary;
     in property <bool> filled;
+    private property <float> inset: root.stroke-width / 2px;
     width: root.box-width * 1px;
     height: root.box-height * 1px;
-    viewbox-width: root.box-width;
-    viewbox-height: root.box-height;
+    viewbox-x: root.inset;
+    viewbox-y: root.inset;
+    viewbox-width: root.box-width - 2 * root.inset;
+    viewbox-height: root.box-height - 2 * root.inset;
     stroke: root.filled ? transparent : root.tone;
     fill: root.filled ? root.tone : transparent;
     stroke-width: root.filled ? 0px : Look.icon-stroke;
@@ -42,10 +48,14 @@ export enum StatusGlyph { none, check, cross, clock-hands, slash, dash, question
 export enum StatusTone { success, failure, warning, muted }
 
 component StatusStroke inherits Path {
+    // 筆畫 2 的一半，見 Icon 的說明。
+    private property <float> inset: Look.status-stroke / 2px;
     width: 100%;
     height: 100%;
-    viewbox-width: 16;
-    viewbox-height: 16;
+    viewbox-x: root.inset;
+    viewbox-y: root.inset;
+    viewbox-width: 16 - 2 * root.inset;
+    viewbox-height: 16 - 2 * root.inset;
     stroke-width: Look.status-stroke * root.width / Look.icon;
     stroke-line-cap: round;
     stroke-line-join: round;
