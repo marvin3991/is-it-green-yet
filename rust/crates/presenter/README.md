@@ -25,7 +25,8 @@ UI 層只做四件事：轉送事件、做完回傳的動作、把結果交回�
 - 這個 crate 的東西都只在 UI 執行緒用。引擎在 `AppHost` 自己的執行緒上，每秒的 `tick` 也是，UI 不必管。
 - `AppHostPlatform::wake_ui` 會在任何執行緒上呼叫：排一次「`for event in host.take_events()`」到 UI 執行緒，不可以當場執行。
 - 只有 `activation_signal()`、`refresh_signal()`、`background_errors()` 的回傳值可以帶到別的執行緒。
-- UI 執行緒沒有例行的喚醒：沒有事件、`next_tick()` 都是 `None` 時就不該醒來。
+- 引擎每走一步就發布一份快照，沒事做時也是每秒一份（同 C# 版），所以 UI 執行緒每秒會被 `Snapshot` 叫醒一次。
+  除此之外沒有例行的喚醒：沒有事件、`next_tick()` 都是 `None` 時就不該醒來。
 
 ## 啟動與結束
 
