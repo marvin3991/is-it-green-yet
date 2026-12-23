@@ -470,6 +470,9 @@ fn 打得很快時一個字都不會少() {
     assert_eq!(ui::HeaderData::get(&ui).get_search_text(), "eslint");
     assert_eq!(stage.logic().view_model().filter().search_text(), "eslint");
     assert_eq!(rows(&stage), 1);
+    // 插入點也還在最後面。
+    type_text(&stage, "s");
+    assert_eq!(ui::HeaderData::get(&ui).get_search_text(), "eslints");
 }
 
 #[test]
@@ -711,6 +714,20 @@ fn 篩選列換行_搜尋框從新的一行開始() {
     assert_eq!(place(&stage, "Actor（1）")[0], 13.0);
     assert_eq!(line(&stage, "只看需要注意"), 151.0);
     assert_eq!(dead_areas(&stage.ui()), [""; 0]);
+}
+
+/// WPF 的每一項右邊都帶著 6 的間距，放得下間距才不換行。
+#[test]
+fn 篩選列剛好放得下時不換行() {
+    let stage = docs();
+    let [_, line, right, _] = place(&stage, "只看需要注意");
+    /// 間距 6，再加上版面右邊的 12 與框線 1。
+    const AFTER: f32 = 6.0 + 12.0 + 1.0;
+    for (width, wraps) in [(right + AFTER, false), (right + AFTER - 1.0, true)] {
+        stage.ui().window().set_size(LogicalSize::new(width, HEIGHT));
+        stage.settle();
+        assert_eq!(place(&stage, "只看需要注意")[1] > line, wraps, "{width}");
+    }
 }
 
 /// Slint 會把圖示縮進「扣掉筆畫」的範圍，不補回來的話箭頭只剩七成。

@@ -22,6 +22,7 @@ use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::{BoxFuture, Result};
 use iigy_presenter::main_window::MainEffect;
 use iigy_presenter::tray::TrayAction;
+use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace};
 use iigy_win::custom_frame::FramePart;
 use iigy_win::display::{self, Rect};
@@ -71,6 +72,10 @@ fn main_ui(runtime: &Runtime) -> Option<ui::MainWindow> {
 fn shown(runtime: &Runtime) -> Option<WindowHandle> {
     let handle = runtime.with_app(|app| app.ui.main.as_ref()?.window.as_ref()?.window.handle()).flatten()?;
     (window_control::is_visible(handle) && !test_desktop::is_cloaked(handle)).then_some(handle)
+}
+
+fn dialog(runtime: &Runtime) -> Option<WindowHandle> {
+    runtime.with_app(|app| app.ui.settings.as_ref()?.window.handle()).flatten()
 }
 
 fn window(runtime: &Runtime) -> WindowHandle {
@@ -365,8 +370,22 @@ fn pinning(script: Script, world: &Rc<World>) -> Script {
             |_| true,
             |runtime| {
                 assert!(test_desktop::is_topmost(window(runtime)));
-                test_desktop::post_close(window(runtime));
+                tray(runtime, TrayAction::OpenDialog(DialogWindow::Settings));
             },
+        )
+        .step(
+            "置頂時開的對話框不會被主視窗蓋住",
+            |runtime| dialog(runtime).is_some_and(window_control::is_visible),
+            |runtime| {
+                let dialog = dialog(runtime).unwrap();
+                assert!(test_desktop::is_topmost(dialog));
+                test_desktop::post_close(dialog);
+            },
+        )
+        .step(
+            "對話框關掉",
+            |runtime| runtime.with_app(|app| app.ui.settings.is_none()) == Some(true),
+            |runtime| test_desktop::post_close(window(runtime)),
         )
         .step("置頂時收到系統匣", |runtime| main_ui(runtime).is_none(), move |_| world.taskbar.click_icon())
         .step(
