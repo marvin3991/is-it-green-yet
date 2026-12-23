@@ -2,42 +2,54 @@
 import { Look } from "../theme.slint";
 import { ScrollArea } from "scroll.slint";
 
+// 對話框的按鍵捲動訊息（iigy_presenter 的 ScrollStep）。
+export enum ScrollStep { line-up, line-down, page-up, page-down, to-top, to-bottom }
+
 export component MessageText {
     // Rust 用 StyledText::from_plain_text 給，不解讀任何記號。
     in property <styled-text> text;
     in property <string> accessible-name;
     in property <length> font-size: Look.font-body;
-    // 整段文字的高度；對話框用它決定自己多高。
-    out property <length> text-height: label.preferred-height;
     out property <bool> scrollable: area.scrollable;
     // 有選取文字（焦點離開時會清掉，所以同時表示焦點在這裡）。
     out property <bool> has-selection: label.has-selection;
 
-    public function line-up() { area.line-up(); }
-    public function line-down() { area.line-down(); }
-    public function page-up() { area.page-up(); }
-    public function page-down() { area.page-down(); }
-    public function to-top() { area.to-top(); }
-    public function to-bottom() { area.to-bottom(); }
+    public function scroll(step: ScrollStep) {
+        if step == ScrollStep.line-up {
+            area.line-up();
+        } else if step == ScrollStep.line-down {
+            area.line-down();
+        } else if step == ScrollStep.page-up {
+            area.page-up();
+        } else if step == ScrollStep.page-down {
+            area.page-down();
+        } else if step == ScrollStep.to-top {
+            area.to-top();
+        } else {
+            area.to-bottom();
+        }
+    }
 
     min-height: 0;
-    preferred-height: root.text-height;
+    preferred-height: label.preferred-height;
     horizontal-stretch: 1;
 
     area := ScrollArea {
         content-height: label.preferred-height;
         label := StyledText {
-            x: 0;
+            // WPF 的文字框左右各留 2。
+            x: 2px;
             y: 0;
-            width: area.viewport-width;
+            width: area.viewport-width - 2 * self.x;
             height: self.preferred-height;
+            default-font-family: root.font-size == Look.font-body ? Look.paragraph-family : Look.font-family;
             text: root.text;
             selectable: true;
             default-color: Look.text-secondary;
             default-font-size: root.font-size;
             selection-background-color: Look.selection;
             selection-foreground-color: Look.text-secondary;
-            accessible-role: text;
+            accessible-role: AccessibleRole.text;
             accessible-label: root.accessible-name;
         }
     }

@@ -5,10 +5,14 @@ use std::env;
 /// 和 C# 版同一個圖示檔（`Assets/app.ico`）。編號是 1：視窗用它設自己的圖示（src/window_shell.rs 的 `ICON_RESOURCE`）。
 const ICON: &str = "../../../src/IsItGreenYet.App/Assets/app.ico";
 
+const SLINT_EDITION: (u32, u32) = (1, 19);
+
 fn main() {
     // 測試靠元件的名稱找元件，要有除錯資訊；正式建置不留。
     let debug_info = env::var("PROFILE").is_ok_and(|profile| profile == "debug");
     let config = slint_build::CompilerConfiguration::new()
+        // 語言的行為照這一版；tests/support/gallery.rs 也要相同。
+        .with_edition(SLINT_EDITION)
         // 沒有用到現成的控制項，只借它的預設值（例如文字顏色）；全部都另外寫明了。
         .with_style("fluent-dark".to_owned())
         .with_debug_info(debug_info);

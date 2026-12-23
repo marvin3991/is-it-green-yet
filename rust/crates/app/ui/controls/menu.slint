@@ -25,7 +25,6 @@ component MenuRow {
     in property <bool> has-check-column;
     in property <bool> checkable;
     in property <bool> current;
-    in property <int> position;
     callback entered();
     callback activated();
 
@@ -50,14 +49,26 @@ component MenuRow {
         border-width: Look.border-width;
         border-color: root.current ? Look.accent : transparent;
         background: root.current ? Look.surface-hover : transparent;
-        accessible-role: root.entry.separator ? none : root.checkable ? checkbox : button;
-        accessible-label: root.entry.accessible-name == "" ? root.entry.text : root.entry.accessible-name;
-        accessible-enabled: root.entry.enabled;
-        accessible-description: root.entry.tip;
-        accessible-checkable: root.checkable;
-        accessible-checked: root.entry.checked;
-        accessible-item-index: root.position;
-        accessible-action-default => { if root.entry.enabled { root.activated(); } }
+
+        // 角色要是常數，所以可以勾選的（核取方塊）和一般的（按鈕）各一份。Slint 沒有選單項目的角色。
+        if !root.entry.separator && root.checkable: Rectangle {
+            accessible-role: checkbox;
+            accessible-label: root.entry.accessible-name == "" ? root.entry.text : root.entry.accessible-name;
+            accessible-enabled: root.entry.enabled;
+            accessible-description: root.entry.tip;
+            accessible-checkable: true;
+            accessible-checked: root.entry.checked;
+            accessible-action-default => { if root.entry.enabled { root.activated(); } }
+        }
+        if !root.entry.separator && !root.checkable: Rectangle {
+            accessible-role: button;
+            accessible-label: root.entry.accessible-name == "" ? root.entry.text : root.entry.accessible-name;
+            accessible-enabled: root.entry.enabled;
+            accessible-description: root.entry.tip;
+            accessible-checkable: root.entry.checked;
+            accessible-checked: root.entry.checked;
+            accessible-action-default => { if root.entry.enabled { root.activated(); } }
+        }
 
         if root.entry.checked: Icon {
             x: 11px;
@@ -180,9 +191,9 @@ export component MenuLayer {
     keys := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
-            if event.text == Key.Escape || event.text == Key.F10 && event.modifiers.shift || event.text == Key.Menu {
+            if event.text == Key.Escape || (event.text == Key.F10 && event.modifiers.shift) || event.text == Key.Menu {
                 root.dismissed();
-            } else if event.text == Key.DownArrow || event.text == Key.Tab && !event.modifiers.shift {
+            } else if event.text == Key.DownArrow || (event.text == Key.Tab && !event.modifiers.shift) {
                 root.move-to(root.current + 1, 1);
             } else if event.text == Key.UpArrow || event.text == Key.Backtab || event.text == Key.Tab {
                 root.move-to(root.current < 0 ? root.entries.length - 1 : root.current - 1, -1);
@@ -230,7 +241,6 @@ export component MenuLayer {
             rows := VerticalLayout {
                 for entry[index] in root.entries: MenuRow {
                     entry: entry;
-                    position: index;
                     has-check-column: root.has-check-column;
                     checkable: root.checkable;
                     current: root.current == index;
@@ -252,8 +262,6 @@ export component MenuLayer {
 
 // 輸入框的右鍵選單（WindowFrame 放一個）。
 export component EditMenuLayer {
-    width: 100%;
-    height: 100%;
     if EditMenu.open: MenuLayer {
         anchor-x: EditMenu.x;
         anchor-y: EditMenu.y;
@@ -280,9 +288,6 @@ export component TooltipLayer {
     private property <length> at-y;
     // 游標的高度：提示開在游標下面，不被它遮住。
     private property <length> cursor-height: 20px;
-
-    width: 100%;
-    height: 100%;
 
     function show() {
         root.at-x = Tips.by-keyboard ? Tips.left : Tips.pointer-x;

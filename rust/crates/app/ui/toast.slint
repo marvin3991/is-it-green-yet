@@ -15,9 +15,11 @@ export component ToastWindow inherits Window {
     // 框線的顏色依語氣（ToastTone）。
     in property <color> border-color: Look.text-muted;
 
+    public function take-focus() { frame.take-focus(); }
+
     // Size.Toast.MinWidth、MaxWidth 與 Padding.Toast，加上框線。
-    private property <length> wanted-width: max(180px, min(420px, body.preferred-width)) + 2 * Look.border-width;
-    private property <length> wanted-height: body.preferred-height + 2 * Look.border-width;
+    out property <length> wanted-width: max(180px, min(420px, body.preferred-width)) + 2 * Look.border-width;
+    out property <length> wanted-height: body.preferred-height + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;
@@ -30,7 +32,9 @@ export component ToastWindow inherits Window {
     min-height: root.wanted-height;
     max-height: root.wanted-height;
 
-    WindowFrame {
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         title-bar: false;
         background: Look.surface;
         border-color: root.border-color;

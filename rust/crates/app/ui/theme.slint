@@ -23,8 +23,11 @@ export global Look {
     out property <color> selection: #4FC3B666;
 
     // ── 字型 ────────────────────────────────────────────────────────
-    // Slint 只收一個名稱；中文改用微軟正黑體 UI 是 Rust 那邊設的後備字型（platform.rs）。
+    // Slint 只收一個名稱；中文改用微軟正黑體 UI、行高與基線照 WPF，都是 Rust 那邊設的（src/fonts.rs）。
     out property <string> font-family: "Consolas";
+    // 14 px、會換行的內文用這個：同一個字型，但每一行剛好 17 px（一般的是 16.39，WPF 每一行都對齊像素）。
+    // 其他字級差不到半個像素，不必分。
+    out property <string> paragraph-family: "Consolas Paragraph";
     // FontWeight.Emphasis 是 575，Consolas 與微軟正黑體在 575 挑到的都是 Bold。
     out property <int> emphasis: 700;
     out property <length> font-title: 18px;             // FontSize.Title
@@ -32,12 +35,12 @@ export global Look {
     out property <length> font-caption: 12px;           // FontSize.Caption
     out property <length> font-micro: 11px;             // FontSize.Micro
 
-    // 一行字的高度。WPF 的行高取第一個字型（Consolas，行距 1.1709）並對齊像素；Slint 混到中文時會取比較高的那個字型，
-    // 所以單行文字一律用這裡的高度，不用字型算出來的。
-    out property <length> line-title: 22px;
+    // 一行字的高度：字型的行高（字級的 1.1709 倍）對齊像素，參考圖的座標量出來的就是這幾個值。
+    out property <length> line-title: 21px;
     out property <length> line-body: 17px;
-    out property <length> line-caption: 15px;
+    out property <length> line-caption: 14px;
     out property <length> line-micro: 13px;
+
 
     // ── 圓角（Radius.*）─────────────────────────────────────────────
     out property <length> radius-card: 14px;            // Card

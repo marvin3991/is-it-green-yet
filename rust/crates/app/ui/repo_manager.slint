@@ -6,12 +6,18 @@ import { TitleBar, WindowFrame } from "controls.slint";
 export global RepoManagerData {
     in property <string> title;
     in property <string> close-label;
+    in-out property <bool> search-focused;
 
     callback close-clicked();
 }
 
 export component RepoManagerDialog inherits Window {
     in property <string> window-title;
+
+    public function take-focus() { frame.take-focus(); }
+
+    // 焦點移到搜尋框並選取全部文字。
+    public function focus-search() { }
 
     title: root.window-title;
     no-frame: true;
@@ -24,7 +30,11 @@ export component RepoManagerDialog inherits Window {
     preferred-width: 720px;
     preferred-height: 560px;
 
-    WindowFrame {
+    forward-focus: frame;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         TitleBar {
             text: RepoManagerData.title;
             close-label: RepoManagerData.close-label;

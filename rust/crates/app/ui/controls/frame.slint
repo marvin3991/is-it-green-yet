@@ -11,48 +11,84 @@ export global Chrome {
     in property <bool> maximized;
 }
 
-// 放在 Window 裡、蓋滿整個視窗；內容放在裡面，座標從框線內側算起。
+// 按鍵先問畫面邏輯（各視窗的 key_down），它不要的才交給有焦點的元件。
+// 輸入法收走的按鍵不會到這裡（winit 給的是沒有文字的鍵）。
+export global Keys {
+    // 回 true 是處理掉了。由 Rust 設。
+    callback pressed(text: string, control: bool, shift: bool, alt: bool, meta: bool) -> bool;
+}
+
+// 每個 Window 最外面放一個，window-width、window-height 給 Window 的大小；內容放在裡面。
+// 自己的範圍是框線內側：裡面的座標從那裡算起，parent.width 就是能用的寬度（參考圖的座標減 1）。
 // 圓角與外框線由 Windows 畫（iigy_win::window_frame）；這裡的方角框線疊在同一圈像素上，Windows 10 時就是它。
 export component WindowFrame {
+    in property <length> window-width;
+    in property <length> window-height;
     in property <color> background: Look.window;
     // 提示視窗依語氣換框線色；其他視窗用中時是 Border，不是用中時變淡。
     in property <color> border-color: Chrome.active || root.steady-border ? Look.border : Look.surface-hover;
     // 確認與錯誤對話框的框線不隨視窗用中與否改變。
     in property <bool> steady-border;
-    // 上面 44 px 用標題列的底色；可以拖曳的範圍在 Rust 那邊（WindowSpec::title_bar_buttons）。
+    // 上面 44 px 用標題列的底色；可以拖曳的範圍在 Rust 那邊（src/windows/mod.rs 的 resizable_frame）。
     in property <bool> title-bar: true;
     out property <length> edge: Chrome.maximized ? 0px : Look.border-width;
 
-    width: 100%;
-    height: 100%;
+    x: root.edge;
+    y: root.edge;
+    width: root.window-width - 2 * root.edge;
+    height: root.window-height - 2 * root.edge;
+    forward-focus: scope;
+
+    // 有焦點的元件不見了（例如那一列被移除）時由 Rust 呼叫。
+    public function take-focus() { scope.focus(); }
 
     Rectangle { background: root.background; }
     if root.title-bar: Rectangle {
-        y: root.edge;
+        y: 0;
         height: Look.title-bar;
         background: Look.surface;
     }
-    // 只用來知道滑鼠在哪裡：裡面的東西先收到事件。
-    pointer := TouchArea {
-        x: root.edge;
-        y: root.edge;
-        width: root.width - 2 * root.edge;
-        height: root.height - 2 * root.edge;
-        changed mouse-x => { root.track(); }
-        changed mouse-y => { root.track(); }
-        @children
+    // 沒有元件有焦點時，焦點在這裡：Slint 只把按鍵送給有焦點的元件和它外面的元件，沒有焦點的話快速鍵都不會動。
+    scope := FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            Keys.pressed(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt, event.modifiers.meta)
+                ? EventResult.accept : EventResult.reject
+        }
+        // 只用來知道滑鼠在哪裡：裡面的東西先收到事件。
+        pointer := TouchArea {
+            changed mouse-x => { root.track(); }
+            changed mouse-y => { root.track(); }
+            @children
+        }
     }
     function track() {
-        Tips.pointer-x = pointer.x + pointer.mouse-x;
-        Tips.pointer-y = pointer.y + pointer.mouse-y;
+        Tips.pointer-x = root.edge + pointer.mouse-x;
+        Tips.pointer-y = root.edge + pointer.mouse-y;
     }
     if root.edge > 0px: Rectangle {
+        x: -root.edge;
+        y: -root.edge;
+        width: root.window-width;
+        height: root.window-height;
         border-width: root.edge;
         border-color: root.border-color;
     }
     SpinClock { }
-    EditMenuLayer { }
-    TooltipLayer { }
+    // 這兩層的座標是整個視窗的。放在 scope 外面：右鍵選單開著時按鍵都是它的，不能先問畫面邏輯（Esc 會把視窗關掉）。
+    EditMenuLayer {
+        x: -root.edge;
+        y: -root.edge;
+        width: root.window-width;
+        height: root.window-height;
+    }
+    TooltipLayer {
+        x: -root.edge;
+        y: -root.edge;
+        width: root.window-width;
+        height: root.window-height;
+    }
 }
 
 // 標題列的內容：文字與右邊的按鈕。放在 WindowFrame 最上面。
@@ -61,6 +97,8 @@ export component TitleBar {
     // ✕ 的報讀名稱與滑鼠停留提示。
     in property <string> close-label;
     callback close-clicked();
+
+    public function focus-close() { close-button.focus(); }
 
     x: 0;
     y: 0;
@@ -88,7 +126,7 @@ export component TitleBar {
             alignment: center;
             HorizontalLayout {
                 @children
-                IconButton {
+                close-button := IconButton {
                     icon: Icons.close;
                     label: root.close-label;
                     clicked => { root.close-clicked(); }

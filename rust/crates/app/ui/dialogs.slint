@@ -1,7 +1,21 @@
 // 確認、錯誤與授權對話框（Views/ConfirmDialog.xaml、ErrorDialog.xaml、NoticesDialog.xaml）。
 // Rust 那邊是 src/windows/confirm.rs、error.rs、notices.rs。
 import { Look } from "theme.slint";
-import { ButtonKind, MessageText, PushButton, TitleBar, TitleText, WindowFrame } from "controls.slint";
+import {
+    ButtonKind, MessageText, PushButton, ScrollStep, StatusGlyph, StatusIcon, StatusTone, TitleBar, TitleText, WindowFrame,
+} from "controls.slint";
+
+// 按鈕列：另一層底色、上緣一條線，按鈕平分寬度、中間隔 12。只有一顆時佔右半邊。
+component ButtonRow {
+    Rectangle { background: Look.window; }
+    Rectangle { y: 0; height: 1px; background: Look.surface-hover; }
+    HorizontalLayout {
+        padding: Look.padding-dialog;
+        padding-top: Look.padding-dialog + 1px;
+        spacing: 2 * Look.gap-small;
+        @children
+    }
+}
 
 export component ConfirmDialog inherits Window {
     in property <string> window-title;
@@ -17,8 +31,11 @@ export component ConfirmDialog inherits Window {
     out property <bool> message-has-selection: text.has-selection;
     callback answered(bool);
 
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+
     // 高度照內容，寬度固定；要用最小與最大值限制，直接設 height 的話視窗第一次改變大小就失效。
-    private property <length> wanted: body.preferred-height + 2 * Look.border-width;
+    out property <length> wanted: body.preferred-height + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;
@@ -29,9 +46,12 @@ export component ConfirmDialog inherits Window {
     max-width: Look.dialog-width;
     min-height: root.wanted;
     max-height: root.wanted;
+    // 焦點一開始在「不要」：按 Enter 才不會誤觸執行。
     forward-focus: cancel-button;
 
-    WindowFrame {
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         title-bar: false;
         steady-border: true;
         background: Look.surface;
@@ -48,24 +68,17 @@ export component ConfirmDialog inherits Window {
                         accessible-name: root.message-name;
                     }
                 }
-                Rectangle {
-                    background: Look.window;
-                    Rectangle { y: 0; height: 1px; background: Look.surface-hover; }
-                    HorizontalLayout {
-                        padding: Look.padding-dialog;
-                        padding-top: Look.padding-dialog + 1px;
-                        spacing: 2 * Look.gap-small;
-                        cancel-button := PushButton {
-                            horizontal-stretch: 1;
-                            text: root.cancel-label;
-                            clicked => { root.answered(false); }
-                        }
-                        confirm-button := PushButton {
-                            horizontal-stretch: 1;
-                            kind: root.danger ? ButtonKind.danger : ButtonKind.accent;
-                            text: root.confirm-label;
-                            clicked => { root.answered(true); }
-                        }
+                ButtonRow {
+                    cancel-button := PushButton {
+                        fills: true;
+                        text: root.cancel-label;
+                        clicked => { root.answered(false); }
+                    }
+                    confirm-button := PushButton {
+                        fills: true;
+                        kind: root.danger ? ButtonKind.danger : ButtonKind.accent;
+                        text: root.confirm-label;
+                        clicked => { root.answered(true); }
                     }
                 }
             }
@@ -75,6 +88,7 @@ export component ConfirmDialog inherits Window {
 
 export component ErrorDialog inherits Window {
     in property <string> window-title;
+    in property <string> heading;
     in property <styled-text> message;
     in property <string> message-name;
     in property <string> ok-label;
@@ -82,7 +96,10 @@ export component ErrorDialog inherits Window {
     out property <bool> message-has-selection: text.has-selection;
     callback close-clicked();
 
-    private property <length> wanted: body.preferred-height + 2 * Look.border-width;
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+
+    out property <length> wanted: body.preferred-height + 2 * Look.border-width;
 
     title: root.window-title;
     no-frame: true;
@@ -95,23 +112,47 @@ export component ErrorDialog inherits Window {
     max-height: root.wanted;
     forward-focus: ok-button;
 
-    WindowFrame {
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         title-bar: false;
         steady-border: true;
         background: Look.surface;
         WindowMoveArea {
             body := VerticalLayout {
-                padding: Look.padding-dialog;
-                spacing: Look.gap-medium;
-                text := MessageText {
-                    max-height: Look.message-max-height;
-                    text: root.message;
-                    accessible-name: root.message-name;
+                VerticalLayout {
+                    padding: Look.padding-dialog;
+                    spacing: Look.gap-medium;
+                    HorizontalLayout {
+                        spacing: Look.gap-medium;
+                        // 清單列的失敗圖示放大；標題已經說明是錯誤，不另外報讀。
+                        VerticalLayout {
+                            alignment: center;
+                            StatusIcon {
+                                width: Look.dialog-icon;
+                                height: Look.dialog-icon;
+                                glyph: StatusGlyph.cross;
+                                tone: StatusTone.failure;
+                                filled: true;
+                                accessible-role: none;
+                            }
+                        }
+                        TitleText { text: root.heading; }
+                    }
+                    text := MessageText {
+                        max-height: Look.message-max-height;
+                        text: root.message;
+                        accessible-name: root.message-name;
+                    }
                 }
-                ok-button := PushButton {
-                    kind: accent;
-                    text: root.ok-label;
-                    clicked => { root.close-clicked(); }
+                ButtonRow {
+                    Rectangle { horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; }
+                    ok-button := PushButton {
+                        fills: true;
+                        kind: accent;
+                        text: root.ok-label;
+                        clicked => { root.close-clicked(); }
+                    }
                 }
             }
         }
@@ -128,17 +169,24 @@ export component NoticesDialog inherits Window {
     out property <bool> message-has-selection: text.has-selection;
     callback close-clicked();
 
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+
     title: root.window-title;
     no-frame: true;
     background: Look.window;
     default-font-family: Look.font-family;
     default-font-size: Look.font-body;
+    // tuning::DIALOG_MIN_WIDTH、DIALOG_MIN_HEIGHT、DIALOG_DEFAULT_WIDTH、DIALOG_DEFAULT_HEIGHT（測試比對）
     min-width: 480px;
     min-height: 360px;
     preferred-width: 720px;
     preferred-height: 560px;
+    forward-focus: close-button;
 
-    WindowFrame {
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         TitleBar {
             text: root.heading;
             close-label: root.close-label;
@@ -148,10 +196,18 @@ export component NoticesDialog inherits Window {
             x: Look.gap-medium;
             y: Look.title-bar;
             width: parent.width - 2 * self.x;
-            height: parent.height - self.y - Look.gap-medium;
+            // 下面是按鈕，上下各隔 6 與 12。
+            height: close-button.y - self.y - Look.gap-small;
             text: root.message;
             accessible-name: root.message-name;
             font-size: Look.font-caption;
+        }
+        close-button := PushButton {
+            x: parent.width - self.width - Look.gap-medium;
+            y: parent.height - self.height - Look.gap-medium;
+            kind: accent;
+            text: root.close-label;
+            clicked => { root.close-clicked(); }
         }
     }
 }

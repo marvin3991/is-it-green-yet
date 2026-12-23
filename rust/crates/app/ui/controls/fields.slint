@@ -87,7 +87,7 @@ export component TextField {
     // 滑鼠在上面時換底色、右鍵開選單；左鍵交給裡面的 TextInput。
     hover := TouchArea {
         enabled: root.enabled;
-        mouse-cursor: text;
+        mouse-cursor: MouseCursor.text;
 
         clip := Rectangle {
             x: root.edge + root.text-inset - 2px;
@@ -102,7 +102,7 @@ export component TextField {
                 vertical-alignment: center;
                 single-line: true;
                 enabled: root.enabled;
-                input-type: root.password ? password : text;
+                input-type: root.password ? InputType.password : InputType.text;
                 color: Look.text;
                 font-size: Look.font-body;
                 text-cursor-width: 1px;

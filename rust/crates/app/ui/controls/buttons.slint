@@ -20,6 +20,8 @@ export component PushButton {
     // 滑鼠停留提示與報讀說明；停用時也顯示（停用的原因）。
     in property <string> tip;
     in property <string> accessible-name: root.text;
+    // 和旁邊的按鈕平分寬度（對話框的按鈕列）；false 時照文字。
+    in property <bool> fills;
     out property <bool> has-focus: press.has-focus;
     callback clicked();
     callback passed-through <=> press.passed-through;
@@ -59,12 +61,13 @@ export component PushButton {
     accessible-description: root.tip;
     accessible-action-default => { if root.enabled { root.clicked(); } }
 
-    min-width: label.preferred-width + 2 * (root.is-primary ? 24px : Look.padding-button-x) + 2 * root.edge;
+    min-width: root.fills ? 0px
+        : ceil(label.preferred-width / 1px) * 1px + 2 * (root.is-primary ? 24px : Look.padding-button-x) + 2 * root.edge;
     preferred-width: self.min-width;
     min-height: max(root.is-primary ? Look.button-height-primary : Look.button-height,
         (root.is-primary ? Look.line-title + 28px : Look.line-body + 2 * Look.padding-button-y) + 2 * root.edge);
     preferred-height: self.min-height;
-    horizontal-stretch: 0;
+    horizontal-stretch: root.fills ? 1 : 0;
     vertical-stretch: 0;
     // 強調色的按鈕停用時換顏色，其他整個變淡。
     opacity: root.enabled || root.is-accent ? 1 : Look.disabled;
@@ -199,12 +202,9 @@ export component Chip {
     accessible-action-default => { if root.enabled { root.clicked(); } }
     accessible-action-expand => { if root.enabled { root.clicked(); } }
 
-    min-width: Look.chip-height;
-    preferred-width: ceil(min(label.preferred-width, root.max-text-width) / 1px) * 1px + 2 * Look.padding-chip-x
-        + 2 * Look.border-width + (root.expandable ? Look.gap-small + 10px : 0px);
-    width: self.preferred-width;
+    width: max(Look.chip-height, ceil(min(label.preferred-width, root.max-text-width) / 1px) * 1px + 2 * Look.padding-chip-x
+        + 2 * Look.border-width + (root.expandable ? Look.gap-small + 10px : 0px));
     height: Look.chip-height;
-    horizontal-stretch: 0;
     opacity: root.enabled ? 1 : Look.disabled;
 
     Rectangle {
@@ -213,9 +213,9 @@ export component Chip {
         background: root.selected ? (press.down && !root.expandable ? Look.accent-pressed
                 : press.hover ? Look.accent-hover : Look.accent)
             : press.hover ? Look.surface-hover : Look.surface;
-        border-color: root.selected ? (root.expandable && root.open || press.down && !root.expandable ? Look.accent-pressed
+        border-color: root.selected ? ((root.expandable && root.open) || (press.down && !root.expandable) ? Look.accent-pressed
                 : press.hover ? Look.accent-hover : Look.accent)
-            : root.open || press.down && !root.expandable ? Look.accent : Look.border;
+            : root.open || (press.down && !root.expandable) ? Look.accent : Look.border;
     }
     label := Text {
         x: Look.border-width + Look.padding-chip-x;

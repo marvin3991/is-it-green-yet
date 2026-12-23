@@ -46,10 +46,13 @@ slint-build = "=1.19.1"
 winresource = { version = "=0.1.34", default-features = false }
 
 [dev-dependencies]
-i-slint-backend-testing = "=1.19.1"
+# 沒有視窗的平台：找得到元件、按得到，也用同一個軟體繪圖器畫成圖。
+i-slint-backend-testing = { version = "=1.19.1", features = ["renderer-software"] }
 iigy-test-support.workspace = true
 iigy-win = { workspace = true, features = ["test-desktop"] }
 parking_lot.workspace = true
+# 出圖用；Slint 的編譯器本來就帶著它。
+png = "0.18"
 serde_json.workspace = true
 
 [lints]

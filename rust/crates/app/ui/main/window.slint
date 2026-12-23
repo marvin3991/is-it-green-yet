@@ -8,6 +8,8 @@ export component MainWindow inherits Window {
     in property <string> window-title;
     in property <bool> topmost;
 
+    public function take-focus() { frame.take-focus(); }
+
     title: root.window-title;
     no-frame: true;
     always-on-top: root.topmost;
@@ -20,7 +22,11 @@ export component MainWindow inherits Window {
     preferred-width: 1000px;
     preferred-height: 640px;
 
-    WindowFrame {
+    forward-focus: frame;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
         header := HeaderArea {
             x: 0;
             y: 0;

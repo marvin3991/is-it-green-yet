@@ -1,5 +1,5 @@
 // 主視窗的 run 清單與 run 選單（MainWindow.xaml 的 Template.RunRow、Menu.Run）。
-import { Look } from "../theme.slint";
+import { Look, Motion } from "../theme.slint";
 import { BodyText, CaptionText, ListView, StatusGlyph, StatusIcon, StatusTone } from "../controls.slint";
 
 // 一列。Rust 那邊是 src/windows/main_list.rs 的 `row_of`，兩邊的欄位要一起改。
@@ -14,6 +14,7 @@ export struct RunRow {
     tone: StatusTone,
     filled: bool,
     arc: bool,
+    spins: bool,
     state-label: string,
 }
 
@@ -22,17 +23,34 @@ export global RunListData {
     in property <string> accessible-name;
     // 選取的列；-1 是沒有。
     in property <int> selected: -1;
+    // 捲動的位置（0 或負的）。視窗收到系統匣時由 Rust 記下來，再打開時放回去。
+    in-out property <length> content-y;
+    // 鍵盤焦點在哪一列（-1 是不在清單裡），以及是不是在那一列的按鈕上。
+    in-out property <int> focused-row: -1;
+    in-out property <bool> button-focused;
 
     callback row-clicked(int);
+    // 看得到的寬度、整個清單的寬度、捲軸有沒有出現、捲軸出現時的寬度、每一列左右合計的內距與框線（ListMetrics）。
+    callback metrics-changed(length, length, bool, length, length);
 }
 
 export component ListArea {
+    private property <length> row-insets: 2 * (Look.padding-record-x + Look.border-width);
+    function report-metrics() {
+        RunListData.metrics-changed(list.visible-width, list.width, list.bar-visible, Look.scroll-bar, root.row-insets);
+    }
+    init => { root.report-metrics(); }
+
     list := ListView {
-        x: Look.gap-medium;
-        width: parent.width - 2 * Look.gap-medium;
-        height: parent.height - Look.gap-medium;
-        y: 0;
+        // 左右與下面各 12，再加上 ListBox 自己的內距 1。
+        x: Look.gap-medium + 1px;
+        y: 1px;
+        width: parent.width - 2 * self.x;
+        height: parent.height - Look.gap-medium - 2px;
         accessible-name: RunListData.accessible-name;
+        content-y <=> RunListData.content-y;
+        changed visible-width => { root.report-metrics(); }
+        changed bar-visible => { root.report-metrics(); }
         for row[index] in RunListData.rows: Rectangle {
             height: 65px;
             background: touch.has-hover || RunListData.selected == index ? Look.surface-hover : transparent;
@@ -57,6 +75,7 @@ export component ListArea {
                 tone: row.tone;
                 filled: row.filled;
                 arc: row.arc;
+                spins: row.spins && Motion.spinning;
                 label: row.state-label;
             }
             BodyText { x: 39px; y: 9px; height: Look.line-body; width: max(0px, parent.width - 200px); text: row.title; accessible-role: none; }

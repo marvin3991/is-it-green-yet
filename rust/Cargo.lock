@@ -2104,6 +2104,7 @@ dependencies = [
  "iigy-version",
  "iigy-win",
  "parking_lot 0.13.0",
+ "png",
  "serde_json",
  "slint",
  "slint-build",

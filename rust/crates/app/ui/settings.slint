@@ -6,12 +6,23 @@ import { TitleBar, WindowFrame } from "controls.slint";
 export global SettingsData {
     in property <string> title;
     in property <string> close-label;
+    // 焦點在哪個元件：SettingsControl::TAB_ORDER 的位置；-1 是都不在。
+    in-out property <int> focused: -1;
+    // PAT 輸入框的內容；Rust 讀出來之後馬上清空。
+    in-out property <string> pat;
 
     callback close-clicked();
 }
 
 export component SettingsDialog inherits Window {
     in property <string> window-title;
+
+    public function take-focus() { frame.take-focus(); }
+
+    // 把焦點移到這個元件（SettingsControl::TAB_ORDER 的位置）。
+    public function focus-control(control: int) {
+        if control == 0 { title-bar.focus-close(); }
+    }
 
     title: root.window-title;
     no-frame: true;
@@ -24,8 +35,12 @@ export component SettingsDialog inherits Window {
     preferred-width: 720px;
     preferred-height: 560px;
 
-    WindowFrame {
-        TitleBar {
+    forward-focus: frame;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        title-bar := TitleBar {
             text: SettingsData.title;
             close-label: SettingsData.close-label;
             close-clicked => { SettingsData.close-clicked(); }

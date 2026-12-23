@@ -9,6 +9,8 @@ component BaseText inherits Text {
 // 視窗標題以外的標題：對話框、空狀態。
 export component TitleText inherits BaseText {
     font-size: Look.font-title;
+    // 字型的行高是 21.08，照 WPF 對齊成 21：對話框的高度照內容，多出來的零頭會讓整個視窗多 1 px。
+    line-height-factor: 0.996;
     font-weight: Look.emphasis;
     color: Look.text;
 }

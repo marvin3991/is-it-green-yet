@@ -69,12 +69,20 @@ export component ScrollBar {
 // 內容比較高時出現捲軸，捲軸占掉右邊 17（同 WPF 的 ScrollViewer，Auto）。
 // 放進來的東西請用一個版面包起來，寬度是 viewport-width。
 export component ScrollArea {
-    out property <length> viewport-width: flick.width;
-    out property <length> viewport-height: flick.height;
-    out property <bool> scrollable: flick.content-height > flick.height;
-    in-out property <length> offset;
-    // 內容的自然高度，決定這個區域想要多高。
+    out property <length> viewport-width: root.width - (root.scrollable ? Look.scroll-bar : 0px);
+    out property <length> viewport-height: root.height;
+    // 會換行的內容，高度看寬度，寬度又看捲軸在不在：直接綁定會繞成一圈（編譯不過），所以等排好版再改。
+    // 同一幀裡就會重排，不會先看到沒有捲軸的樣子。
+    out property <bool> scrollable;
+    // 已經捲過的距離。
+    out property <length> offset: -flick.content-y;
+    // 內容的高度，也決定這個區域想要多高。
     in property <length> content-height;
+
+    // 排版的小數誤差不算。
+    private property <bool> overflows: root.content-height > root.height + 0.5px;
+    changed overflows => { root.scrollable = root.overflows; }
+    init => { root.scrollable = root.overflows; }
 
     // ScrollViewer 的一行。
     private property <length> line: 16px;
@@ -96,7 +104,7 @@ export component ScrollArea {
     flick := Flickable {
         x: 0;
         y: 0;
-        width: root.width - (root.content-height > root.height ? Look.scroll-bar : 0px);
+        width: root.viewport-width;
         height: root.height;
         content-width: self.width;
         content-height: root.content-height;
