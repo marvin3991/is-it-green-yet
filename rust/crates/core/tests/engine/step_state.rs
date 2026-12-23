@@ -1,5 +1,5 @@
 //! 步驟的狀態與 DB 之間，翻譯的測試看不出差別的規則（MonitorEngine.State.cs、MonitorEngine.Snapshot.cs；C# 版沒有對應的測試）：
-//! 故意改錯程式時沒有任何測試失敗，所以補上。期望值照 C# 的原始碼。
+//! 故意改錯程式時沒有任何測試失敗，所以補上。期望值用同樣的情境在 C# 版的引擎上跑過。
 
 use iigy_core::engine::EngineCommand;
 use iigy_core::models::{OverallState, RepoOverride};

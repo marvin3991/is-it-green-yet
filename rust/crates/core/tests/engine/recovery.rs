@@ -1,17 +1,22 @@
 //! 重建資料庫與喚醒裡，翻譯的測試看不出差別的規則（C# 版沒有對應的測試）：故意改錯程式時沒有任何測試失敗，所以補上。
+#![allow(non_snake_case)]
 
 use std::fs::File;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use iigy_core::auth::AuthStatus;
+use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::cancel::Cancel;
 use iigy_core::engine::{ActionBlock, BannerKind, EngineCommand, LoadingProgress};
-use iigy_core::models::{AuthMode, OverallState, RepoCategory};
+use iigy_core::models::{AuthMode, ConnectionIssue, OverallState, RepoCategory, RepoOverride};
 use iigy_core::time::TimeSpan;
 use iigy_core::{hooks, tuning};
-use iigy_test_support::engine_harness::{LIST_A_PATH, PULLS_PATH, RUNS_PATH, WORKFLOWS_PATH, start};
-use iigy_test_support::fake_data::{self, Item, MY_ID, REPO_ID, REPO_NAME, run, workflow_of};
+use iigy_test_support::engine_harness::{
+    LIST_A_PATH, PROBE_A_PATH, PULLS_PATH, RUNS_PATH, STALE_REPO_ID, STALE_REPO_NAME, WORKFLOWS_PATH, start,
+};
+use iigy_test_support::fake_data::{
+    self, FEATURE_SHA, Item, MY_ID, REPO_ID, REPO_NAME, pull, pull_of, run, workflow_of,
+};
 use iigy_test_support::fake_github::API_BASE;
 use iigy_test_support::{EngineHarness, Reply, settle};
 use serde_json::Value;
@@ -23,6 +28,8 @@ async fn rebuild_at_next_heartbeat(h: &EngineHarness) {
     let before = h.engine().database_rebuild_count();
     h.corrupt_table("status_snapshot");
     h.advance(tuning::STATUS_HEARTBEAT_INTERVAL).await;
+    // 沒有請求要送的那一步才讀到損毀時，要到下一步才重建。
+    h.drain().await;
     assert_eq!(h.engine().database_rebuild_count(), before + 1);
 }
 
@@ -191,6 +198,34 @@ async fn 退避中改名又失敗時迴圈只跑那一步() {
     h.engine().dispose().await;
 }
 
+/// 退避中又讀到損毀：重試的時間已經排好，不喚醒迴圈，讀到的那一步之後就停下來等。
+#[tokio::test]
+async fn 退避中讀到損毀時迴圈不多跑一步() {
+    let h = EngineHarness::new();
+    h.drain().await;
+    h.engine().start(&Cancel::none()).await.unwrap();
+    settle().await;
+    h.corrupt_table("repo_overrides");
+    let _other_program = File::open(h.database_path()).unwrap();
+    let mute = || {
+        let value = RepoOverride { muted: true, force_included: false };
+        h.engine().post(EngineCommand::SetOverride { repo_id: REPO_ID, value });
+    };
+    let corruptions = || h.error_log_text().matches("處理指令 SetOverride").count();
+    mute();
+    settle().await;
+    assert_eq!(corruptions(), 1);
+    assert!(h.error_log_text().contains("重建快取資料庫"));
+    let published = h.snapshots().len();
+
+    mute();
+    settle().await;
+
+    assert_eq!(corruptions(), 2);
+    assert_eq!(h.snapshots().len(), published + 1);
+    h.engine().dispose().await;
+}
+
 /// 兩次重建相隔**不到** `REBUILD_STREAK_WINDOW` 才算連續：剛好相等時從頭算，立即重建、不退避。
 #[tokio::test]
 async fn 和上一次重建相隔剛好滿視窗時不算連續() {
@@ -273,21 +308,89 @@ async fn 重建之前的404不標示在重建之後的repo上() {
     assert_eq!(h.last().rows.len(), 1);
 }
 
-/// 重建後像冷啟動一樣重新抓：之前的權限錯誤不讓 E4 再等一小時。
+/// 重建後像冷啟動一樣重新抓：之前的權限錯誤不讓 E4 再等一小時，停掉的 PR 追蹤（E7）也重新開始。
 #[tokio::test]
-async fn 重建之前等權限重試的repo在重建後立即重新抓() {
-    let h = EngineHarness::create(|h| h.main.runs.lock().push(success_a_day_ago()));
+async fn 重建之前等權限重試的目標在重建後立即重新抓() {
+    for path in [RUNS_PATH, PULLS_PATH] {
+        let h = EngineHarness::create(|h| h.main.runs.lock().push(success_a_day_ago()));
+        h.drain().await;
+        h.github.override_error(path, 403, "Resource not accessible by integration");
+        h.post_and_drain(EngineCommand::RefreshAll).await;
+        assert!(h.repo_row(REPO_ID).problem_note.is_some(), "{path}");
+        h.github.remove_overrides(path);
+        let sent = h.github.count(path);
+
+        rebuild_at_next_heartbeat(&h).await;
+
+        assert_eq!(h.github.count(path), sent + 1, "{path}");
+        assert_eq!(h.repo_row(REPO_ID).problem_note, None, "{path}");
+    }
+}
+
+/// 同上，不屬於任何 repo 的 push 探測：重建之後按 F5 就送，不必等之前那次 404 的重試間隔。
+#[tokio::test]
+async fn 重建之前等錯誤重試的探測在重建後按F5就送() {
+    let h = EngineHarness::new();
     h.drain().await;
-    h.github.override_error(RUNS_PATH, 403, "Resource not accessible by integration");
+    h.github.override_error(PROBE_A_PATH, 404, "Not Found");
+    h.advance(tuning::PROBE_INTERVAL).await;
+    let sent = h.github.count(PROBE_A_PATH);
     h.post_and_drain(EngineCommand::RefreshAll).await;
-    assert!(h.repo_row(REPO_ID).problem_note.is_some());
-    h.github.remove_overrides(RUNS_PATH);
-    let runs = h.github.count(RUNS_PATH);
+    assert_eq!(h.github.count(PROBE_A_PATH), sent);
+
+    rebuild_at_next_heartbeat(&h).await;
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+
+    assert_eq!(h.github.count(PROBE_A_PATH), sent + 1);
+}
+
+/// 重建之前送過、沒有拿到答案的補抓，它的 PR 已經關閉、不會再送：不可以一直擋著重建後的總狀態。
+#[tokio::test]
+async fn 重建之前沒有答案的補抓不擋重建後的總狀態() {
+    let h = EngineHarness::create(|h| {
+        h.main.runs.lock().push(success_a_day_ago());
+        let stale = h.arrange_stale_repo_with_recent_run();
+        stale.pulls.lock().push(pull_of(17, "feature/login", FEATURE_SHA, STALE_REPO_ID, STALE_REPO_NAME));
+        let seed = format!("/repos/{STALE_REPO_NAME}/actions/runs?head_sha={FEATURE_SHA}&per_page=30");
+        h.github.override_error(&seed, 500, "Server Error");
+    });
+    h.drain().await;
+    assert_eq!(h.last().summary.state, OverallState::NoData);
+    h.github.world(STALE_REPO_NAME).pulls.lock().clear();
 
     rebuild_at_next_heartbeat(&h).await;
 
-    assert_eq!(h.github.count(RUNS_PATH), runs + 1);
-    assert_eq!(h.repo_row(REPO_ID).problem_note, None);
+    assert_eq!(h.last().summary.state, OverallState::Success);
+}
+
+/// PR 分支補抓的界線是排入的時間；重建後重新排入，照重新排入的時間：之前就完成的是補抓回來的舊結果，不通知。
+#[tokio::test]
+async fn 重建後重新排的PR分支補抓以重新排入的時間為界線() {
+    let seed = format!("/repos/{REPO_NAME}/actions/runs?head_sha={FEATURE_SHA}&per_page=30");
+    let h = EngineHarness::create(|h| {
+        h.main.runs.lock().push(success_a_day_ago());
+        h.main.pulls.lock().push(pull(17, "feature/login", FEATURE_SHA));
+        // 功能分支上 push 的 run，早就被擠出第 1 頁；第一次排入補抓之後、重建之前失敗。
+        let created = start() + TimeSpan::from_mins(1);
+        h.main.older_runs.lock().push(
+            run(9010, 43, "completed", Some("failure"), created)
+                .updated(created + TimeSpan::from_mins(1))
+                .branch("feature/login")
+                .sha(FEATURE_SHA),
+        );
+        h.github.override_error(&seed, 502, "Server Error");
+    });
+    h.drain().await;
+    assert_eq!(h.github.count(&seed), 1);
+    h.advance(TimeSpan::from_mins(5)).await;
+    h.github.remove_overrides(&seed);
+
+    rebuild_at_next_heartbeat(&h).await;
+    h.advance(tuning::NOTIFICATION_MERGE_WINDOW).await;
+
+    assert!(h.cache.contains(9010, 1, "failure").unwrap());
+    assert_eq!(h.last().summary.failing_count, 1);
+    assert!(h.toasts().is_empty());
 }
 
 /// 重建後的第一次失敗照第一次算，不接著之前加倍過的間隔。
@@ -400,6 +503,29 @@ async fn 退避期間沿用的快照換上目前的設定並保留無法更新�
 
     assert!(h.last().writes_enabled);
     assert_eq!(h.last().rows.len(), 1);
+}
+
+/// 同上，換上目前的連線與認證狀態：退避最長 10 分鐘，斷線或被登出不能等到重建成功才看得到。
+#[tokio::test]
+async fn 退避期間沿用的快照換上目前的連線與認證狀態() {
+    let h = EngineHarness::create(|h| h.change_settings(|settings| settings.auth_mode = AuthMode::Pat));
+    h.drain().await;
+    assert_eq!((h.last().auth, h.last().token_source), (AuthStatus::Ok, TokenSource::GhStored));
+    h.corrupt_table("status_snapshot");
+    let _other_program = File::open(h.database_path()).unwrap();
+
+    h.github.set_network_down(true);
+    h.advance(tuning::STATUS_HEARTBEAT_INTERVAL).await;
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+    assert!(h.last().offline);
+    assert_eq!(h.last().summary.issues, ConnectionIssue::OFFLINE);
+
+    h.tokens.returns_none();
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+
+    assert_eq!((h.last().auth, h.last().token_source), (AuthStatus::Unauthorized, TokenSource::None));
+    assert!(h.last().summary.issues.contains(ConnectionIssue::UNAUTHORIZED));
+    assert_eq!(h.engine().database_rebuild_count(), 0);
 }
 
 /// 還沒有上一份快照可以沿用：已經讀進記憶體的 repo 清單與計數照常，run 留空。
