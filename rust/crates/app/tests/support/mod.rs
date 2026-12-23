@@ -5,6 +5,7 @@
 #![allow(dead_code, reason = "每個使用的地方只用一部分")]
 
 pub mod data;
+pub mod dialogs;
 pub mod gallery;
 pub mod headless;
 pub mod picture;

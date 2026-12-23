@@ -144,7 +144,7 @@ impl App {
             repo_manager.refresh();
         }
         if let Some(toast) = &mut self.ui.toast
-            && let Err(error) = attempt(|| toast.refresh())
+            && let Err(error) = attempt(|| toast.refresh(&self.host))
         {
             self.toast_failed(&error);
         }
@@ -210,7 +210,7 @@ impl App {
                 if let Some(toast) = &mut self.ui.toast {
                     let shown = attempt(|| {
                         toast.logic.present(content);
-                        toast.refresh()
+                        toast.refresh(&self.host)
                     });
                     if let Err(error) = shown {
                         self.toast_failed(&error);

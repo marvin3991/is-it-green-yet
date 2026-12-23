@@ -1,23 +1,366 @@
 // repo 管理頁（Views/RepoManagerWindow.xaml）。Rust 那邊是 src/windows/repo_manager.rs。
 import { Look } from "theme.slint";
-import { TitleBar, WindowFrame } from "controls.slint";
+import { Badge, BodyText, CaptionText, CheckBox, Chip, ListView, TextField, TipArea, TitleBar, WindowFrame } from "controls.slint";
 
-// 資料與事件。
+// 一列。Rust 那邊是 src/windows/repo_manager.rs 的 `row_of`，兩邊的欄位要一起改。
+export struct RepoRow {
+    // repo id 是 64 位元，放不進 int。按鈕會改設定，不能像清單的選取那樣用第幾列回報：事件排隊期間列可能換了位置。
+    id: string,
+    // 整列的報讀名稱。
+    name: string,
+    full-name: string,
+    monitored: bool,
+    // 略過的原因或監看中的問題；沒有時是空字串，不佔位。
+    reason: string,
+    category: string,
+    status: string,
+    mute-text: string,
+    mute-name: string,
+    force-text: string,
+    force-name: string,
+    can-force: bool,
+    // 不能強制納入的原因。
+    force-tip: string,
+}
+
+// 右邊四欄各自可能出現的所有文字：欄寬只跟語言有關，不隨捲動改變（iigy_presenter 的 column_labels）。
+export struct RepoColumnLabels {
+    category: [string],
+    status: [string],
+    mute: [string],
+    force: [string],
+}
+
 export global RepoManagerData {
     in property <string> title;
     in property <string> close-label;
-    in-out property <bool> search-focused;
+    in property <string> search-name;
+    in property <string> search-placeholder;
+    in-out property <string> search-text;
+    in property <string> skipped-only-text;
+    in property <bool> skipped-only;
+    in property <string> count-text;
+    in property <string> list-name;
+    in property <[RepoRow]> rows;
+    in property <string> empty-text;
+    in property <bool> compact;
+    in property <RepoColumnLabels> column-labels;
+    // 選取的那一列的 id；空字串是沒有。選取只影響外觀，所以只記在畫面上，那一列不見時由 Rust 清掉。
+    in-out property <string> selected;
 
     callback close-clicked();
+    callback search-edited(string);
+    callback skipped-only-toggled();
+    callback mute-clicked(string);
+    callback force-clicked(string);
+    // 清單的寬度、看得到的寬度、捲軸出現時的寬度、每一列左右合計的內距與框線、右邊四欄合計（RepoListMetrics）。
+    callback metrics-changed(length, length, length, length, length);
+}
+
+// 量一欄要多寬：最寬的那個文字，加上小標的內距與框線。看不見、不佔位。
+component ColumnSizer {
+    in property <[string]> labels;
+    out property <length> column: ceil(texts.preferred-width / 1px) * 1px + 2 * (Look.padding-chip-x + Look.border-width);
+    width: 0;
+    height: 0;
+    visible: false;
+    texts := VerticalLayout {
+        for label in root.labels: Text {
+            text: label;
+            font-size: Look.font-caption;
+            font-weight: Look.emphasis;
+            accessible-role: none;
+        }
+    }
+}
+
+// Template.RepoRow。寬版：左邊名稱與原因，右邊四欄；窄版：名稱與原因佔滿整列，四欄換到下一行、靠右。
+component RepoItem {
+    in property <RepoRow> item;
+    in property <int> index;
+    in property <int> count;
+    in property <bool> compact;
+    in property <length> category-column;
+    in property <length> status-column;
+    in property <length> mute-column;
+    in property <length> force-column;
+    // 自己的上下緣在清單看得見的範圍裡的位置，以及那個範圍多高。
+    in property <length> top;
+    in property <length> view-height;
+    // 清單要這一列取得焦點：第幾列、是不是停在它的最後一顆按鈕上。
+    in property <int> wanted-row;
+    in property <bool> wanted-last;
+    in property <int> wanted-serial;
+    in property <bool> waiting;
+
+    callback mute-clicked();
+    callback force-clicked();
+    // 焦點到了這一列（或它的按鈕）：捲進看得見的範圍。
+    callback reveal();
+    callback focus-taken();
+    // 焦點移到第幾列；true 是停在那一列的最後一顆按鈕上。
+    callback go(int, bool);
+    // 從這一列往下（1）或往上（-1）一頁。
+    callback page(int);
+    // 這一列是看得見的範圍裡第一個、最後一個完整的（或緊鄰它的）時，回報是第幾列。
+    callback first-seen(int);
+    callback last-seen(int);
+
+    private property <bool> selected: RepoManagerData.selected == root.item.id;
+    private property <bool> has-reason: root.item.reason != "";
+    // 內距 10,8（Padding.Record）加上框線 1。
+    private property <length> inset-x: Look.padding-record-x + Look.border-width;
+    private property <length> inset-y: Look.padding-record-y + Look.border-width;
+    private property <length> columns: root.category-column + root.status-column + root.mute-column + root.force-column
+        + 4 * Look.gap-small;
+    private property <length> text-width: max(0px, root.width - 2 * root.inset-x - (root.compact ? 0px : root.columns));
+    // 原因在名稱下面 2（Margin.Row.Meta）。
+    private property <length> reason-height: root.has-reason ? 2px + reason.preferred-height : 0px;
+    // 寬版的四欄跨兩行：WPF 的 Grid 先把 28 平分給兩行，沒有原因時第二行就是 14（量過的列高見參考圖的說明）。
+    private property <length> second-line: root.compact ? root.reason-height : max(Look.chip-height / 2, root.reason-height);
+    private property <length> text-height: Look.line-body + root.second-line;
+    // 四欄上下置中；差奇數時 WPF 捨入到偶數。
+    private property <int> spare: (root.text-height - Look.chip-height) / 1px;
+    private property <length> chips-y: root.inset-y + (root.compact ? root.text-height + Look.gap-small
+        : (Math.mod(root.spare, 4) == 3 ? (root.spare + 1) / 2 : floor(root.spare / 2)) * 1px);
+    private property <length> chips-x: root.width - root.inset-x - root.columns + Look.gap-small;
+
+    height: 2 * root.inset-y + root.text-height + (root.compact ? Look.gap-small + Look.chip-height : 0px);
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-item-index: root.index;
+    accessible-item-count: root.count;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.select(); }
+
+    function select() { RepoManagerData.selected = root.item.id; }
+
+    // 點這一列的任何地方（按鈕除外）：選取並取得焦點。左右鍵都算，按下就算（同 WPF 的清單）。
+    function pressed(event: PointerEvent) {
+        if event.kind == PointerEventKind.down && event.button != PointerEventButton.middle {
+            root.select();
+            scope.focus();
+        }
+    }
+
+    function take-focus() {
+        if root.waiting && root.wanted-row == root.index {
+            root.focus-taken();
+            if !root.wanted-last {
+                scope.focus();
+            } else if root.item.can-force {
+                force.focus();
+            } else {
+                mute.focus();
+            }
+        }
+    }
+    changed wanted-serial => { root.take-focus(); }
+
+    // PageUp、PageDown 要知道看得見的範圍裡第一個與最後一個完整的列：只有壓在邊緣上的那一列算得出來。
+    // 位置有小數，差不到半個像素算對齊。剛建立、清單還沒排到它的列，位置是 0，不算。
+    private property <bool> placed: root.y != 0px || root.index == 0;
+    private property <length> bottom: root.top + root.height;
+    private property <int> first-mark: root.placed && root.top <= 0.5px && root.bottom > 0.5px
+        ? (root.top >= -0.5px ? root.index : root.index + 1) : -1;
+    private property <int> last-mark: !root.placed ? -1
+        : root.top < root.view-height - 0.5px && root.bottom >= root.view-height - 0.5px
+        ? (root.bottom <= root.view-height + 0.5px ? root.index : root.index - 1)
+        : root.index == root.count - 1 && root.bottom < root.view-height ? root.index : -1;
+    changed first-mark => { if root.first-mark >= 0 { root.first-seen(root.first-mark); } }
+    changed last-mark => { if root.last-mark >= 0 { root.last-seen(root.last-mark); } }
+
+    init => {
+        if root.first-mark >= 0 { root.first-seen(root.first-mark); }
+        if root.last-mark >= 0 { root.last-seen(root.last-mark); }
+        root.take-focus();
+    }
+
+    scope := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => {
+            // C# 版用 Tab 移過來時不選取，看不出焦點在哪裡；這裡焦點到哪一列就選哪一列，同主視窗的清單。
+            root.select();
+            root.reveal();
+        }
+        // 按鈕上的方向鍵、Tab 也會到這裡（按鈕自己不收）。
+        key-pressed(event) => {
+            if event.modifiers.control || event.modifiers.alt || event.modifiers.meta {
+                return EventResult.reject;
+            }
+            if event.text == Key.UpArrow {
+                root.go(max(0, root.index - 1), false);
+            } else if event.text == Key.DownArrow {
+                root.go(min(root.count - 1, root.index + 1), false);
+            } else if event.text == Key.Home {
+                root.go(0, false);
+            } else if event.text == Key.End {
+                root.go(root.count - 1, false);
+            } else if event.text == Key.PageUp {
+                root.page(-1);
+            } else if event.text == Key.PageDown {
+                root.page(1);
+            } else if event.text == Key.Space && scope.has-focus {
+                root.select();
+            } else if event.text == Key.Tab && root.index < root.count - 1
+                && (force.has-focus || (mute.has-focus && !root.item.can-force)) {
+                // 下一列可能還沒建立（清單只建立看得見的列），所以自己移，不交給 Slint。
+                root.go(root.index + 1, false);
+            } else if event.text == Key.Backtab && root.index > 0 && scope.has-focus {
+                root.go(root.index - 1, true);
+            } else {
+                return EventResult.reject;
+            }
+            EventResult.accept
+        }
+
+        touch := TouchArea {
+            pointer-event(event) => { root.pressed(event); }
+
+            // Style.ListBoxItem.Record
+            Rectangle {
+                background: touch.has-hover || root.selected ? Look.surface-hover : transparent;
+                border-width: Look.border-width;
+                border-color: root.selected ? Look.accent : transparent;
+                border-radius: Look.radius-button;
+            }
+
+            BodyText {
+                x: root.inset-x;
+                y: root.inset-y;
+                width: root.text-width;
+                height: Look.line-body;
+                text: root.item.full-name;
+                color: root.item.monitored ? Look.text : Look.text-muted;
+            }
+            // 名稱的提示：太長時截斷，這裡看得到全部。
+            TipArea {
+                x: root.inset-x;
+                y: root.inset-y;
+                width: root.text-width;
+                height: Look.line-body;
+                tip: root.item.full-name;
+                pointer-event(event) => { root.pressed(event); }
+            }
+            reason := CaptionText {
+                x: root.inset-x;
+                y: root.inset-y + Look.line-body + 2px;
+                width: root.text-width;
+                height: self.preferred-height;
+                visible: root.has-reason;
+                text: root.item.reason;
+                wrap: word-wrap;
+            }
+
+            category := Badge {
+                x: root.chips-x;
+                y: root.chips-y;
+                width: root.category-column;
+                text: root.item.category;
+            }
+            status := Badge {
+                x: category.x + category.width + Look.gap-small;
+                y: root.chips-y;
+                width: root.status-column;
+                text: root.item.status;
+            }
+            mute := Chip {
+                x: status.x + status.width + Look.gap-small;
+                y: root.chips-y;
+                width: root.mute-column;
+                text: root.item.mute-text;
+                accessible-name: root.item.mute-name;
+                clicked => { root.mute-clicked(); }
+                changed has-focus => { root.button-focused(self.has-focus && !self.hover); }
+            }
+            force := Chip {
+                x: mute.x + mute.width + Look.gap-small;
+                y: root.chips-y;
+                width: root.force-column;
+                text: root.item.force-text;
+                accessible-name: root.item.force-name;
+                enabled: root.item.can-force;
+                tip: root.item.force-tip;
+                clicked => { root.force-clicked(); }
+                // 停用時點的是底下的列。
+                passed-through(event) => { root.pressed(event); }
+                changed has-focus => { root.button-focused(self.has-focus && !self.hover); }
+            }
+        }
+    }
+
+    // 用滑鼠點到的不捲：按下之後按鈕移走，放開時就不在它上面，按了等於沒按。
+    function button-focused(by-key: bool) {
+        if by-key {
+            root.reveal();
+        }
+    }
 }
 
 export component RepoManagerDialog inherits Window {
     in property <string> window-title;
+    out property <bool> search-focused: search.has-focus;
 
     public function take-focus() { frame.take-focus(); }
 
     // 焦點移到搜尋框並選取全部文字。
-    public function focus-search() { }
+    public function focus-search() {
+        search.focus();
+        search.select-all();
+    }
+
+    private property <length> columns-width: category-sizer.column + status-sizer.column + mute-sizer.column + force-sizer.column
+        + 4 * Look.gap-small;
+
+    function report-metrics() {
+        RepoManagerData.metrics-changed(list.width, list.visible-width, Look.scroll-bar,
+            2 * (Look.padding-record-x + Look.border-width), root.columns-width);
+    }
+    changed columns-width => { root.report-metrics(); }
+    init => { root.report-metrics(); }
+
+    // ── 清單的焦點 ──────────────────────────────────────────────────
+    // 要移過去的那一列可能還沒建立：先捲過去，它建立好（或本來就在）時自己取得焦點。
+    private property <int> wanted-row: -1;
+    private property <bool> wanted-last;
+    private property <int> wanted-serial;
+    private property <bool> waiting;
+    // 看得見的範圍裡第一個與最後一個完整的列。
+    private property <int> first-seen;
+    private property <int> last-seen;
+    // 剛捲了一頁，等新的列排好再選；0 是沒有。
+    private property <int> paging;
+
+    function go(row: int, last: bool) {
+        root.paging = 0;
+        if row >= 0 && row < RepoManagerData.rows.length {
+            root.wanted-row = row;
+            root.wanted-last = last;
+            root.waiting = true;
+            list.ensure-row-visible(row, ScrollBehavior.instant);
+            root.wanted-serial += 1;
+        }
+    }
+
+    // 先到這一頁的最後（第一）個完整的列；已經在那裡時捲一頁，再到新的那一頁的（WPF 清單的 PageDown、PageUp）。
+    function page(from: int, step: int) {
+        if step > 0 && root.last-seen > from {
+            root.go(root.last-seen, false);
+        } else if step < 0 && root.first-seen < from {
+            root.go(root.first-seen, false);
+        } else if step < 0 && -list.content-y <= list.visible-height {
+            root.go(0, false);
+        } else if step > 0 && -list.content-y + 2 * list.visible-height >= list.content-height {
+            // 還沒建立的列只有估計的高度，捲到底不會剛好：直接到最後一列。
+            root.go(RepoManagerData.rows.length - 1, false);
+        } else {
+            root.paging = step;
+            list.scroll-to(-list.content-y + step * list.visible-height);
+        }
+    }
+    changed first-seen => { if root.paging < 0 { root.go(root.first-seen, false); } }
+    changed last-seen => { if root.paging > 0 { root.go(root.last-seen, false); } }
 
     title: root.window-title;
     no-frame: true;
@@ -32,13 +375,142 @@ export component RepoManagerDialog inherits Window {
 
     forward-focus: frame;
 
+    category-sizer := ColumnSizer { labels: RepoManagerData.column-labels.category; }
+    status-sizer := ColumnSizer { labels: RepoManagerData.column-labels.status; }
+    mute-sizer := ColumnSizer { labels: RepoManagerData.column-labels.mute; }
+    force-sizer := ColumnSizer { labels: RepoManagerData.column-labels.force; }
+
     frame := WindowFrame {
         window-width: root.width;
         window-height: root.height;
-        TitleBar {
-            text: RepoManagerData.title;
-            close-label: RepoManagerData.close-label;
-            close-clicked => { RepoManagerData.close-clicked(); }
+
+        // 標題列的 ✕ 與「只看略過」上的方向鍵（WPF 預設的方向鍵，實測的結果）；搜尋框與清單自己處理。
+        FocusScope {
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            key-pressed(event) => {
+                if event.modifiers.control || event.modifiers.alt || event.modifiers.shift || event.modifiers.meta {
+                    return EventResult.reject;
+                }
+                if skipped-only.has-focus {
+                    if event.text == Key.DownArrow {
+                        root.go(root.first-seen, false);
+                    } else if event.text == Key.LeftArrow {
+                        search.focus();
+                    } else if event.text == Key.UpArrow || event.text == Key.RightArrow {
+                        title-bar.focus-close();
+                    } else {
+                        return EventResult.reject;
+                    }
+                    return EventResult.accept;
+                }
+                if title-bar.close-has-focus {
+                    if event.text == Key.DownArrow {
+                        root.go(root.first-seen, false);
+                    } else if event.text == Key.UpArrow {
+                        root.go(RepoManagerData.rows.length - 1, false);
+                    } else if event.text == Key.LeftArrow {
+                        skipped-only.focus();
+                    } else if event.text == Key.RightArrow {
+                        search.focus();
+                    } else {
+                        return EventResult.reject;
+                    }
+                    return EventResult.accept;
+                }
+                EventResult.reject
+            }
+
+            title-bar := TitleBar {
+                text: RepoManagerData.title;
+                close-label: RepoManagerData.close-label;
+                close-clicked => { RepoManagerData.close-clicked(); }
+            }
+
+            // 頂端：搜尋、只看略過、數量。左右 12（Margin.Section），高度同 chip。
+            search := TextField {
+                x: Look.gap-medium;
+                y: Look.title-bar;
+                width: Look.search-box;
+                height: Look.chip-height;
+                fixed-height: Look.chip-height;
+                text <=> RepoManagerData.search-text;
+                placeholder: RepoManagerData.search-placeholder;
+                accessible-name: RepoManagerData.search-name;
+                edited(text) => { RepoManagerData.search-edited(text); }
+            }
+            skipped-only := CheckBox {
+                x: search.x + search.width + Look.gap-small;
+                y: search.y + (Look.chip-height - self.height) / 2;
+                width: self.preferred-width;
+                height: Look.check-box;
+                text: RepoManagerData.skipped-only-text;
+                checked: RepoManagerData.skipped-only;
+                toggled => { RepoManagerData.skipped-only-toggled(); }
+            }
+            count-text := CaptionText {
+                x: skipped-only.x + skipped-only.width + Look.gap-small;
+                y: search.y + (Look.chip-height - self.height) / 2;
+                width: max(0px, parent.width - Look.gap-medium - self.x);
+                height: Look.line-caption;
+                horizontal-alignment: right;
+                text: RepoManagerData.count-text;
+            }
+            TipArea {
+                // 只有字的範圍有提示，左邊空白的地方沒有。
+                width: min(count-text.width, count-text.preferred-width);
+                height: count-text.height;
+                x: count-text.x + count-text.width - self.width;
+                y: count-text.y;
+                tip: RepoManagerData.count-text;
+            }
+
+            // 左右與下面各 12（Margin.Section.Last），再加上 ListBox 自己的內距 1。
+            list := ListView {
+                x: Look.gap-medium + 1px;
+                y: search.y + Look.chip-height + Look.gap-small + 1px;
+                width: parent.width - 2 * self.x;
+                height: parent.height - self.y - Look.gap-medium - 1px;
+                accessible-name: RepoManagerData.list-name;
+                changed visible-width => { root.report-metrics(); }
+                changed width => { root.report-metrics(); }
+                for row[index] in RepoManagerData.rows: RepoItem {
+                    width: list.visible-width;
+                    item: row;
+                    index: index;
+                    count: RepoManagerData.rows.length;
+                    compact: RepoManagerData.compact;
+                    category-column: category-sizer.column;
+                    status-column: status-sizer.column;
+                    mute-column: mute-sizer.column;
+                    force-column: force-sizer.column;
+                    top: self.y + list.content-y;
+                    view-height: list.visible-height;
+                    wanted-row: root.wanted-row;
+                    wanted-last: root.wanted-last;
+                    wanted-serial: root.wanted-serial;
+                    waiting: root.waiting;
+                    mute-clicked => { RepoManagerData.mute-clicked(row.id); }
+                    force-clicked => { RepoManagerData.force-clicked(row.id); }
+                    reveal => { list.ensure-row-visible(index, ScrollBehavior.instant); }
+                    focus-taken => { root.waiting = false; }
+                    go(target, last) => { root.go(target, last); }
+                    page(step) => { root.page(index, step); }
+                    first-seen(row) => { root.first-seen = row; }
+                    last-seen(row) => { root.last-seen = row; }
+                }
+            }
+
+            // 清單是空的：在清單中間說明（載入中、沒有 repo、沒有符合的）。
+            if RepoManagerData.empty-text != "": CaptionText {
+                x: Look.gap-medium + Look.gap-large;
+                y: list.y;
+                width: parent.width - 2 * self.x;
+                height: list.height;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                text: RepoManagerData.empty-text;
+            }
         }
     }
 }

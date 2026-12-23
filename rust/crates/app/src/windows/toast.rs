@@ -3,25 +3,32 @@
 use iigy_core::Result;
 use iigy_core::notifications::ToastTone;
 use iigy_presenter::app_host::AppHost;
-use iigy_presenter::toast::{SHOW_FAILED_CONTEXT, ToastEffect, ToastView, ToastWindow};
+use iigy_presenter::toast::{
+    ICON_FAILED_CONTEXT, SHOW_FAILED_CONTEXT, ToastEffect, ToastView, ToastWindow, header_icon_frame,
+};
+use iigy_presenter::window_host::WindowHost;
 use iigy_win::custom_frame::FrameSpec;
-use iigy_win::tray_image::Color;
+use iigy_win::tray_image::{self, Color};
 use iigy_win::{HiddenWindow, UiTimer};
-use slint::Global;
+use slint::{ComponentHandle, Global, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
 
 use crate::app::App;
 use crate::app_window::{AppWindow, Placement, WindowId, WindowNotice, WindowSpec};
 use crate::events::{Event, Events, Opener};
 use crate::outside::Outside;
+use crate::shell::APP_ICON;
 use crate::ui;
 
 /// 使用者在提示上做的事。
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ToastEvent {
     HoverChanged(bool),
     /// 在空白處按下、放開左鍵。
     FramePressed,
     FrameReleased,
+    /// 點了第幾行。
+    LineClicked(usize),
+    CloseClicked,
 }
 
 /// 提示，不論有沒有顯示。
@@ -43,13 +50,17 @@ impl Toast {
         }
     }
 
-    pub fn refresh(&mut self) -> Result<()> {
+    pub fn refresh(&mut self, host: &AppHost) -> Result<()> {
         match self.logic.view() {
             Some(view) => {
                 let window = match &mut self.window {
                     Some(window) => window,
                     None => self.window.insert(ToastUi::new(&self.events)?),
                 };
+                // 讀不到圖示時不顯示圖示，提示照常。
+                if let Err(error) = window.refresh_icon() {
+                    host.error_log().write(ICON_FAILED_CONTEXT, &error);
+                }
                 window.refresh(&view);
             }
             None => self.window = None,
@@ -61,6 +72,9 @@ impl Toast {
 pub struct ToastUi {
     pub window: AppWindow<ui::ToastWindow>,
     shown: Option<ToastView>,
+    /// 上一次量文字與挑圖示時的縮放比例；移到比例不同的螢幕時要重來。
+    scale: f32,
+    icon_scale: Option<f32>,
 }
 
 impl ToastUi {
@@ -74,33 +88,90 @@ impl ToastUi {
             modal: false,
         };
         let window = AppWindow::new(events, spec, ui::ToastWindow::new)?;
-        let data = ui::ToastData::get(window.ui());
-        let send = |event: fn(bool) -> ToastEvent| {
-            let events = events.clone();
-            move |value| events.send(Event::Toast(event(value)))
-        };
-        data.on_hover_changed(send(ToastEvent::HoverChanged));
-        let pressed = send(|_| ToastEvent::FramePressed);
-        data.on_frame_pressed(move || pressed(true));
-        let released = send(|_| ToastEvent::FrameReleased);
-        data.on_frame_released(move || released(true));
-        Ok(Self { window, shown: None })
+        connect(window.ui(), events);
+        Ok(Self { window, shown: None, scale: 0.0, icon_scale: None })
+    }
+
+    /// 標頭的 App 圖示：照現在的縮放比例挑 app.ico 裡夠大的那一格，畫成剛好的大小，不會糊。失敗也只試一次。
+    pub fn refresh_icon(&mut self) -> Result<()> {
+        let scale = self.window.ui().window().scale_factor();
+        if self.icon_scale.replace(scale) == Some(scale) {
+            return Ok(());
+        }
+        let pixels = f64::from(ICON_SIDE * scale);
+        let Some(frame) = header_icon_frame(&tray_image::frame_sizes(APP_ICON)?, pixels) else { return Ok(()) };
+        let image = tray_image::render_frame(APP_ICON, frame, pixels.round() as i32)?;
+        let side = image.size() as u32;
+        let mut buffer = SharedPixelBuffer::<Rgba8Pixel>::new(side, side);
+        for (target, [blue, green, red, alpha]) in buffer.make_mut_slice().iter_mut().zip(image.pixels()) {
+            *target = Rgba8Pixel { r: *red, g: *green, b: *blue, a: *alpha };
+        }
+        ui::ToastData::get(self.window.ui()).set_icon(slint::Image::from_rgba8_premultiplied(buffer));
+        Ok(())
     }
 
     pub fn refresh(&mut self, view: &ToastView) {
-        if self.shown.as_ref() == Some(view) {
-            return;
-        }
         let ui = self.window.ui();
         let data = ui::ToastData::get(ui);
+        let scale = ui.window().scale_factor();
+        let old = self.shown.as_ref();
+        if old.is_none_or(|old| old.title != view.title) || self.scale != scale {
+            self.scale = scale;
+            data.set_title_width(title_width(ui, &view.title));
+        }
+        if old == Some(view) {
+            return;
+        }
         ui.set_window_title(view.app_name.into());
+        data.set_app_name(view.app_name.into());
+        data.set_icon_name(view.app_icon_name.into());
+        data.set_close_label(view.close_text.into());
         data.set_title((&view.title).into());
+        if old.is_none_or(|old| old.lines != view.lines) {
+            let lines = view.lines.iter().map(SharedString::from);
+            data.set_lines(ModelRc::new(VecModel::from_iter(lines)));
+        }
+        data.set_more_text(view.more_text.as_deref().unwrap_or_default().into());
         // 視窗自己的方角框線與 Windows 的圓角框線同色。
         let border = border_of(view.tone);
         ui.set_border_color(slint::Color::from_rgb_u8(border.red, border.green, border.blue));
         self.window.set_border(border);
         self.shown = Some(view.clone());
     }
+}
+
+fn connect(ui: &ui::ToastWindow, events: &Events) {
+    let data = ui::ToastData::get(ui);
+    let send = || {
+        let events = events.clone();
+        move |event| events.send(Event::Toast(event))
+    };
+    let hover = send();
+    data.on_hover_changed(move |over| hover(ToastEvent::HoverChanged(over)));
+    let pressed = send();
+    data.on_frame_pressed(move || pressed(ToastEvent::FramePressed));
+    let released = send();
+    data.on_frame_released(move || released(ToastEvent::FrameReleased));
+    let line = send();
+    data.on_line_clicked(move |index| line(ToastEvent::LineClicked(usize::try_from(index).unwrap_or_default())));
+    let close = send();
+    data.on_close_clicked(move || close(ToastEvent::CloseClicked));
+}
+
+/// 標頭圖示的邊長（ui/theme.slint 的 `Look.icon`）。
+const ICON_SIDE: f32 = 16.0;
+
+/// 標題要多寬：放得下一行時是那一行；放不下時照最大寬度換行，取最長的那一行，提示才會和 WPF 的 `SizeToContent` 一樣
+/// 貼著文字，右邊不多留。`.slint` 檔只問得到不換行的寬度，所以先找出第二行從哪裡開始，再分別量。
+fn title_width(ui: &ui::ToastWindow, title: &str) -> f32 {
+    let single = ui.invoke_measure_title(title.into());
+    // 單行的標題不論多寬都交給 `.slint` 檔限制在最大寬度。
+    let on_first_line =
+        |offset: usize| i32::try_from(offset).is_ok_and(|offset| ui.invoke_measure_line(title.into(), offset) <= 0.0);
+    let starts: Vec<usize> = title.char_indices().map(|(offset, _)| offset).collect();
+    let Some(second) = starts.get(starts.partition_point(|offset| on_first_line(*offset))) else { return single };
+    let (first, second) = title.split_at(*second);
+    [first.trim_end(), second].map(|line| ui.invoke_measure_title(line.into())).into_iter().fold(0.0, f32::max)
 }
 
 /// `Brush.Danger`、`Brush.Accent` 與 `Brush.Text.Muted`（ui/theme.slint）。
@@ -112,24 +183,25 @@ fn border_of(tone: ToastTone) -> Color {
     }
 }
 
+impl ToastEvent {
+    /// 交給畫面邏輯；回傳還要 App 做的。
+    pub fn apply(self, logic: &mut ToastWindow, host: &dyn WindowHost) -> Option<ToastEffect> {
+        match self {
+            Self::HoverChanged(true) => logic.pointer_entered(),
+            Self::HoverChanged(false) => logic.pointer_left(),
+            Self::FramePressed => logic.frame_pressed(),
+            Self::FrameReleased => return logic.frame_released(host),
+            Self::LineClicked(index) => return logic.line_clicked(host, index),
+            Self::CloseClicked => logic.close_clicked(host),
+        }
+        None
+    }
+}
+
 impl App {
     pub(crate) fn on_toast(&mut self, event: ToastEvent) {
         let Some(toast) = &mut self.ui.toast else { return };
-        let effect = match event {
-            ToastEvent::HoverChanged(true) => {
-                toast.logic.pointer_entered();
-                None
-            }
-            ToastEvent::HoverChanged(false) => {
-                toast.logic.pointer_left();
-                None
-            }
-            ToastEvent::FramePressed => {
-                toast.logic.frame_pressed();
-                None
-            }
-            ToastEvent::FrameReleased => toast.logic.frame_released(&self.host),
-        };
+        let effect = event.apply(&mut toast.logic, &self.host);
         if let Err(error) = self.run_toast(effect) {
             self.report(error);
         }

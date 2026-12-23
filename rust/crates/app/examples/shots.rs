@@ -9,19 +9,19 @@ mod support;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use iigy_app::app_window::Placement;
+use iigy_app::events::Event;
 use iigy_app::ui;
-use iigy_app::windows::{Confirm, ErrorWindow, Notices};
+use iigy_app::windows::RepoManagerEvent;
 use iigy_core::github::WriteAction;
-use iigy_core::localization::write_text::{self, ConfirmTarget};
-use iigy_core::localization::{self, AppLanguage};
-use iigy_presenter::dialogs::{ConfirmDialogView, ErrorDialogView, NoticesDialogView};
+use iigy_core::localization::write_text::ConfirmTarget;
+use iigy_core::localization::{self, AppLanguage, TextTable};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, LogicalPosition};
+use slint::{ComponentHandle, Global, LogicalPosition};
+use support::dialogs::{DialogStage, RepoStage, ToastStage};
 use support::gallery::Gallery;
 use support::picture::Picture;
-use support::stage::{HostStage, MainStage};
-use support::{data, headless};
+use support::stage::MainStage;
+use support::{data, dialogs, headless};
 
 type Scene = (&'static str, fn() -> Picture);
 
@@ -47,22 +47,130 @@ const SCENES: &[Scene] = &[
     ("main-1200x760", || main_window(AppLanguage::TraditionalChinese, "docs", 1200.0, 760.0)),
     ("main-few", || main_window(AppLanguage::TraditionalChinese, "few", 1000.0, 640.0)),
     ("main-states", || main_window(AppLanguage::TraditionalChinese, "states", 1000.0, 1190.0)),
-    ("confirm-rerunfailedjobs", || confirm(WriteAction::RerunFailedJobs)),
-    ("confirm-rerunall", || confirm(WriteAction::RerunAll)),
-    ("confirm-cancel", || confirm(WriteAction::Cancel)),
-    ("confirm-forcecancel", || confirm(WriteAction::ForceCancel)),
-    ("error-short", || error("無法開啟資料夾，詳細內容已記錄到 error.log。")),
-    ("error-rejected", || {
-        error(
-            "權限不足，沒有執行：缺少 Actions write（需要 actions=write）。這個 repo 的寫入已停用。\n\n\
-             GitHub 的訊息：Resource not accessible by personal access token",
-        )
+    ("confirm-rerunfailedjobs", || Picture::of(&confirm(WriteAction::RerunFailedJobs).ui)),
+    ("confirm-rerunfailedjobs-en", || {
+        Picture::of(&dialogs::confirm(AppLanguage::English, WriteAction::RerunFailedJobs, &dialogs::target()).ui)
     }),
-    ("error-scroll", || error(&"很長的訊息，一行接著一行。\n".repeat(60))),
+    ("confirm-rerunall", || Picture::of(&confirm(WriteAction::RerunAll).ui)),
+    ("confirm-cancel", || Picture::of(&confirm(WriteAction::Cancel).ui)),
+    ("confirm-forcecancel", || Picture::of(&confirm(WriteAction::ForceCancel).ui)),
+    ("confirm-long", || {
+        let target = ConfirmTarget {
+            repo_full_name: "octo-org/a-very-long-repository-name-for-layout-testing".to_owned(),
+            workflow: "Build and publish container images".to_owned(),
+            run_number: 12345,
+            attempt: 51,
+            branch: Some("feature/very-long-branch-name-for-testing-重新整理".to_owned()),
+        };
+        Picture::of(&dialogs::confirm(ZH, WriteAction::RerunFailedJobs, &target).ui)
+    }),
+    ("confirm-hover", || hovered_confirm(WriteAction::RerunAll)),
+    ("confirm-danger-hover", || hovered_confirm(WriteAction::Cancel)),
+    ("confirm-focused", || focused_confirm(WriteAction::RerunAll)),
+    ("confirm-danger-focused", || focused_confirm(WriteAction::Cancel)),
+    ("error-short", || Picture::of(&error(|text| text.common_folder_failed.to_owned()).ui)),
+    ("error-ok-focused", || {
+        let dialog = error(|text| text.common_folder_failed.to_owned());
+        headless::press(&dialog.ui, Key::Tab);
+        Picture::of(&dialog.ui)
+    }),
+    ("error-startup", || {
+        let path = r"C:\Users\octocat\AppData\Local\IsItGreenYet\cache.db";
+        let reason = "SQLite Error 26: 'file is not a database'.";
+        Picture::of(&error(|text| localization::format(text.startup_database_failed, &[&path, &reason])).ui)
+    }),
+    ("error-rejected", || {
+        let message = "權限不足，沒有執行：缺少 Actions write（需要 actions=write）。這個 repo 的寫入已停用。\n\n\
+                       GitHub 的訊息：Resource not accessible by personal access token";
+        Picture::of(&error(|_| message.to_owned()).ui)
+    }),
+    ("error-scroll", || {
+        let line = |line| format!("第 {line} 行：很長的例外訊息，超過最大高度 320 時在訊息區裡捲動");
+        let lines: Vec<String> = (1..=30).map(line).collect();
+        let log = r"C:\Users\octocat\AppData\Local\IsItGreenYet\error.log";
+        Picture::of(&error(|text| localization::format(text.error_unexpected_with_log, &[&log, &lines.join("\n")])).ui)
+    }),
     ("notices-top", || notices(720.0, 560.0, ui::ScrollStep::ToTop)),
     ("notices-bottom", || notices(720.0, 560.0, ui::ScrollStep::ToBottom)),
     ("notices-480x360", || notices(480.0, 360.0, ui::ScrollStep::ToTop)),
+    ("repos", || repos(ZH, 720.0, 560.0)),
+    ("repos-en", || repos(AppLanguage::English, 720.0, 560.0)),
+    ("repos-480x360", || repos(ZH, 480.0, 360.0)),
+    ("repos-480x360-en", || repos(AppLanguage::English, 480.0, 360.0)),
+    ("repos-tall", || repos(ZH, 720.0, 900.0)),
+    ("repos-tall-en", || repos(AppLanguage::English, 720.0, 900.0)),
+    ("repos-tall-480", || repos(ZH, 480.0, 1000.0)),
+    ("repos-tall-480-en", || repos(AppLanguage::English, 480.0, 1000.0)),
+    ("repos-539-wide", || repos(ZH, 539.0, 560.0)),
+    ("repos-538-compact", || repos(ZH, 538.0, 560.0)),
+    ("repos-627-wide-en", || repos(AppLanguage::English, 627.0, 560.0)),
+    ("repos-search", || searched_repos("octocat", false)),
+    ("repos-search-skipped", || searched_repos("octocat", true)),
+    ("repos-no-match", || searched_repos("zzz", true)),
+    ("repos-loading", || Picture::of(&RepoStage::new(ZH, || None, 720.0, 560.0).ui)),
+    ("repos-empty", || Picture::of(&RepoStage::new(ZH, || Some(data::empty()), 720.0, 560.0).ui)),
+    ("repos-row-hover", || {
+        changed_repos(|stage| {
+            // 列的空白處。
+            headless::hover(&stage.ui, 250.0, 200.0);
+        })
+    }),
+    ("repos-row-selected", || {
+        changed_repos(|stage| {
+            headless::click(&stage.ui, 250.0, 200.0, PointerEventButton::Left);
+            headless::hover(&stage.ui, 400.0, 60.0);
+        })
+    }),
+    ("repos-mute-hover", || changed_repos(|stage| headless::hover_on(&stage.ui, MUTE_SAMPLE_APP))),
+    ("repos-mute-focused", || {
+        changed_repos(|stage| {
+            // ✕、搜尋、只看略過、第 1 列與它的「靜音」、第 2 列與它的「靜音」。
+            for _ in 0..7 {
+                headless::press(&stage.ui, Key::Tab);
+            }
+        })
+    }),
+    ("repos-mute-pending", || {
+        changed_repos(|stage| {
+            headless::click_on(&stage.ui, MUTE_SAMPLE_APP);
+            headless::hover(&stage.ui, 400.0, 60.0);
+        })
+    }),
+    ("repos-search-focused", || changed_repos(|stage| headless::click_on(&stage.ui, "搜尋"))),
+    ("repos-tooltip-row2", || tooltip("強制納入 octo-org/sample-app")),
+    ("repos-tooltip-row6", || tooltip("強制納入 octo-org/docs_site")),
+    ("repos-tooltip-row9", || tooltip("強制納入 octocat/muted-repo")),
+    ("toast-failure", || toast(ZH, "failure")),
+    ("toast-failure-en", || toast(AppLanguage::English, "failure-en")),
+    ("toast-success", || toast(ZH, "success")),
+    ("toast-neutral", || toast(ZH, "neutral")),
+    ("toast-short", || toast(ZH, "short")),
+    ("toast-long", || toast(ZH, "long")),
+    ("toast-two", || toast(ZH, "two")),
+    ("toast-many", || toast(ZH, "many")),
+    ("toast-many-en", || toast(AppLanguage::English, "many-en")),
+    ("toast-many-success", || toast(ZH, "many-success")),
+    ("toast-locked", || toast(ZH, "locked")),
+    ("toast-locked-en", || toast(AppLanguage::English, "locked-en")),
+    ("toast-update", || toast(ZH, "update")),
+    ("toast-update-and-run", || toast(ZH, "update-and-run")),
+    ("toast-line-hover", || {
+        let stage = ToastStage::new(ZH, || dialogs::toast("many"));
+        headless::hover_on(stage.ui(), "成功：octo-org/sample-app · CI #202");
+        Picture::of(stage.ui())
+    }),
+    ("toast-tip", || {
+        let stage = ToastStage::new(ZH, || dialogs::toast("long"));
+        headless::hover(stage.ui(), 200.0, 50.0);
+        headless::wait(Duration::from_millis(1100));
+        Picture::of(stage.ui())
+    }),
+    ("toast-close-hover", || closing_toast(false)),
+    ("toast-close-pressed", || closing_toast(true)),
 ];
+
+const ZH: AppLanguage = AppLanguage::TraditionalChinese;
+const MUTE_SAMPLE_APP: &str = "靜音 octo-org/sample-app";
 
 /// 每個控制項一行：一般、滑過、按下、鍵盤焦點、鍵盤焦點又滑過。和參考圖的 `sheet-*` 對照。
 fn states() -> Picture {
@@ -119,44 +227,79 @@ fn main_window(language: AppLanguage, name: &str, width: f32, height: f32) -> Pi
     Picture::of(stage.ui())
 }
 
-/// 參考圖用的那一筆。
-fn confirm(action: WriteAction) -> Picture {
-    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
-    let target = ConfirmTarget {
-        repo_full_name: "octo-org/sample-app".to_owned(),
-        workflow: "CI".to_owned(),
-        run_number: 128,
-        attempt: 2,
-        branch: Some("feature/login".to_owned()),
-    };
-    let view = ConfirmDialogView::new(&write_text::confirm(action, &target, localization::current()));
-    let dialog = Confirm::new(&stage.events, Placement::CenterOfScreen, view).expect("a dialog");
-    content_sized(dialog.window.ui(), ui::ConfirmDialog::get_wanted)
+fn confirm(action: WriteAction) -> DialogStage<ui::ConfirmDialog> {
+    dialogs::confirm(ZH, action, &dialogs::target())
 }
 
-fn error(message: &str) -> Picture {
-    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
-    let view = ErrorDialogView::new("IsItGreenYet", message);
-    let dialog = ErrorWindow::new(&stage.events, Placement::CenterOfScreen, view).expect("a dialog");
-    content_sized(dialog.window.ui(), ui::ErrorDialog::get_wanted)
+fn hovered_confirm(action: WriteAction) -> Picture {
+    let dialog = confirm(action);
+    let label = dialog.ui.get_confirm_label();
+    headless::hover_on(&dialog.ui, &label);
+    Picture::of(&dialog.ui)
+}
+
+fn focused_confirm(action: WriteAction) -> Picture {
+    let dialog = confirm(action);
+    headless::press(&dialog.ui, Key::Tab);
+    // 焦點框只有 1 px 的按鈕矮一點，對話框跟著矮（同 C# 版）。
+    headless::show(&dialog.ui, 480.0, dialog.ui.get_wanted());
+    Picture::of(&dialog.ui)
+}
+
+fn error(message: impl FnOnce(&'static TextTable) -> String) -> DialogStage<ui::ErrorDialog> {
+    dialogs::error(ZH, || message(localization::of(localization::current())))
 }
 
 fn notices(width: f32, height: f32, step: ui::ScrollStep) -> Picture {
-    let stage = HostStage::new(AppLanguage::TraditionalChinese, |_| {});
-    let dialog = Notices::new(&stage.events, Placement::CenterOfScreen, NoticesDialogView::new()).expect("a dialog");
-    let ui = dialog.window.ui();
-    headless::show(ui, width, height);
-    ui.invoke_scroll_message(step);
+    let dialog = dialogs::notices(ZH, width, height);
+    dialog.ui.invoke_scroll_message(step);
     headless::settle();
-    Picture::of(ui)
+    Picture::of(&dialog.ui)
 }
 
-/// 高度由內容決定的對話框。
-fn content_sized<C: ComponentHandle>(window: &C, height: fn(&C) -> f32) -> Picture {
-    const WIDTH: f32 = 480.0;
-    headless::show(window, WIDTH, height(window));
-    headless::show(window, WIDTH, height(window));
-    Picture::of(window)
+fn repos(language: AppLanguage, width: f32, height: f32) -> Picture {
+    Picture::of(&RepoStage::new(language, || Some(dialogs::repos()), width, height).ui)
+}
+
+fn changed_repos(change: impl FnOnce(&RepoStage)) -> Picture {
+    let mut stage = RepoStage::new(ZH, || Some(dialogs::repos()), 720.0, 560.0);
+    change(&stage);
+    stage.pump();
+    Picture::of(&stage.ui)
+}
+
+fn searched_repos(text: &str, skipped_only: bool) -> Picture {
+    changed_repos(|stage| {
+        let send = |event| stage.host.events().send(Event::RepoManager(event));
+        send(RepoManagerEvent::SearchEdited(text.to_owned()));
+        ui::RepoManagerData::get(&stage.ui).set_search_text(text.into());
+        if skipped_only {
+            send(RepoManagerEvent::SkippedOnlyToggled);
+        }
+    })
+}
+
+fn tooltip(label: &str) -> Picture {
+    let stage = RepoStage::new(ZH, || Some(dialogs::repos()), 720.0, 560.0);
+    headless::hover_on(&stage.ui, label);
+    headless::wait(Duration::from_millis(1100));
+    Picture::of(&stage.ui)
+}
+
+fn toast(language: AppLanguage, name: &str) -> Picture {
+    Picture::of(ToastStage::new(language, || dialogs::toast(name)).ui())
+}
+
+fn closing_toast(pressed: bool) -> Picture {
+    let stage = ToastStage::new(ZH, || dialogs::toast("two"));
+    let (x, y) = headless::center(&headless::find(stage.ui(), "關閉"));
+    headless::hover(stage.ui(), x, y);
+    if pressed {
+        let (position, button) = (LogicalPosition::new(x, y), PointerEventButton::Left);
+        stage.ui().window().dispatch_event(WindowEvent::PointerPressed { position, button });
+        headless::settle();
+    }
+    Picture::of(stage.ui())
 }
 
 fn main() -> std::io::Result<()> {

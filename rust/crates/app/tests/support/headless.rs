@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use i_slint_backend_testing::{ElementHandle, ElementQuery, TestingBackend, TestingBackendOptions};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, TestingBackend, TestingBackendOptions};
 use iigy_app::fonts;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalSize, SharedString};
@@ -97,6 +97,32 @@ pub fn exists(window: &impl ComponentHandle, label: &str) -> bool {
 pub fn center(element: &ElementHandle) -> (f32, f32) {
     let (position, size) = (element.absolute_position(), element.size());
     (position.x + size.width / 2.0, position.y + size.height / 2.0)
+}
+
+/// 鍵盤焦點在哪個元件上：它的報讀名稱。沒有焦點，或在視窗本身上面時是空字串。
+pub fn focused(window: &impl ComponentHandle) -> String {
+    use slint::private_unstable_api::re_exports::WindowInner;
+    let Some(item) = WindowInner::from_pub(window.window()).focus_item.borrow().upgrade() else {
+        return String::new();
+    };
+    // Slint 只給得出畫面上的範圍：找剛好包住它的最小的元件。
+    let geometry = item.geometry();
+    let corner = item.map_to_window(geometry.origin);
+    let contains = |element: &ElementHandle| {
+        let (position, size) = (element.absolute_position(), element.size());
+        position.x <= corner.x + 0.5
+            && position.y <= corner.y + 0.5
+            && position.x + size.width >= corner.x + geometry.width() - 0.5
+            && position.y + size.height >= corner.y + geometry.height() - 0.5
+    };
+    const FOCUSABLE: [AccessibleRole; 4] =
+        [AccessibleRole::Button, AccessibleRole::Checkbox, AccessibleRole::TextInput, AccessibleRole::ListItem];
+    let elements = ElementQuery::from_root(window).match_descendants().find_all().into_iter();
+    let around = elements
+        .filter(|element| element.accessible_role().is_some_and(|role| FOCUSABLE.contains(&role)))
+        .filter(contains)
+        .min_by(|a, b| (a.size().width * a.size().height).total_cmp(&(b.size().width * b.size().height)));
+    around.and_then(|element| element.accessible_label()).unwrap_or_default().into()
 }
 
 /// 用滑鼠左鍵點這個元件的中心。
