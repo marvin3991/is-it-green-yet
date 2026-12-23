@@ -206,7 +206,7 @@ component RepoItem {
                 root.select();
             } else if event.text == Key.Tab && root.index < root.count - 1
                 && (force.has-focus || (mute.has-focus && !root.item.can-force)) {
-                // 下一列可能還沒建立（清單只建立看得見的列），所以自己移，不交給 Slint。
+                // 清單只建立看得見的列，上下兩列可能還沒建立：交給 Slint 的話會跳出清單，所以自己移。
                 root.go(root.index + 1, false);
             } else if event.text == Key.Backtab && root.index > 0 && scope.has-focus {
                 root.go(root.index - 1, true);

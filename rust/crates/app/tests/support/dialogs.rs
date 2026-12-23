@@ -155,19 +155,24 @@ impl RepoStage {
                 return;
             }
             for event in events {
-                let effect = match event {
-                    Event::RepoManager(event) => self.manager.borrow_mut().on_event(&self.host, event),
-                    Event::RepoManagerEffect(effect) => Some(effect),
-                    _ => None,
-                };
-                match effect {
-                    Some(RepoManagerEffect::FocusSearch) => self.manager.borrow().focus_search(),
-                    Some(RepoManagerEffect::Close) => self.closed = true,
-                    None => {}
-                }
+                self.handle(event);
             }
-            self.refresh();
         }
+    }
+
+    /// 處理一件事，然後重畫（同 `App::handle`）；後面的事件還排著。
+    pub fn handle(&mut self, event: Event) {
+        let effect = match event {
+            Event::RepoManager(event) => self.manager.borrow_mut().on_event(&self.host, event),
+            Event::RepoManagerEffect(effect) => Some(effect),
+            _ => None,
+        };
+        match effect {
+            Some(RepoManagerEffect::FocusSearch) => self.manager.borrow().focus_search(),
+            Some(RepoManagerEffect::Close) => self.closed = true,
+            None => {}
+        }
+        self.refresh();
     }
 
     /// 引擎發布了新的快照。

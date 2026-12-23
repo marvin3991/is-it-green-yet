@@ -325,9 +325,13 @@ fn 管理頁_搜尋與只看略過() {
 fn 管理頁_打字比處理快時不會掉字() {
     let mut stage = repos(720.0, 900.0);
     click_on(&stage.ui, "搜尋");
+    stage.pump();
     press(&stage.ui, 'a');
     press(&stage.ui, 'p');
+    let mut waiting = stage.host.events().take().into_iter();
+    stage.handle(waiting.next().expect("第一個字"));
     press(&stage.ui, 'i');
+    waiting.for_each(|event| stage.handle(event));
     stage.pump();
     assert_eq!(find(&stage.ui, "搜尋").accessible_value().as_deref(), Some("api"));
     assert_eq!(names(&stage), ["octocat/api-server"]);
@@ -440,6 +444,62 @@ fn 管理頁_tab_經過每一列與它的按鈕() {
         back.push(place(&stage));
     }
     assert_eq!(back, ["4 強制", "4 靜音", "4", "3 靜音", "3", "2 靜音", "2", "1 靜音", "1", "只看略過"]);
+
+    // 方向鍵移到第 3 列時，它的下緣剛好對齊看得見的範圍，第 4 列還沒建立。
+    press_keys(&mut stage, Key::Tab, 1);
+    assert_eq!(press_keys(&mut stage, Key::DownArrow, 2), ["2", "3"]);
+    assert_eq!(rows(&stage).len(), 3);
+    assert_eq!(press_keys(&mut stage, Key::Tab, 2), ["3 靜音", "4"]);
+}
+
+/// 很多 repo、各種高度的視窗：不管看得見的範圍剛好切在哪裡，Tab 都不會漏掉或跳出清單。
+#[test]
+fn 管理頁_tab_走得完很長的清單() {
+    let many = || {
+        let mut snapshot = dialogs::repos();
+        let repos = Arc::make_mut(&mut snapshot.repos);
+        for copy in 1..4 {
+            for index in 0..9 {
+                let mut row = repos[index].clone();
+                let mut repo = (*row.repo).clone();
+                repo.id += 1000 * copy;
+                repo.full_name = format!("{}-{copy}", repo.full_name);
+                row.repo = Arc::new(repo);
+                repos.push(row);
+            }
+        }
+        snapshot
+    };
+    for height in [360.0, 361.0, 400.0, 447.0, 560.0] {
+        let mut stage = RepoStage::new(ZH, || Some(many()), 480.0, height);
+        press_keys(&mut stage, Key::Tab, 3);
+        let mut seen: Vec<String> = Vec::new();
+        for _ in 0..200 {
+            let place = press_keys(&mut stage, Key::Tab, 1).remove(0);
+            if place == "關閉" {
+                break;
+            }
+            seen.push(place);
+        }
+        let rows: Vec<&String> = seen.iter().filter(|place| !place.contains(' ')).collect();
+        let expected: Vec<String> = (1..=36).map(|row| row.to_string()).collect();
+        assert_eq!(rows, expected.iter().collect::<Vec<_>>(), "高 {height}");
+        // 每一列都有「靜音」，9 個裡有 3 個能強制納入。
+        assert_eq!(seen.len(), 36 + 36 + 12, "高 {height}");
+
+        let mut back = Vec::new();
+        for _ in 0..200 {
+            press_with(&stage.ui, &[Key::Shift], Key::Backtab);
+            stage.pump();
+            let place = place(&stage);
+            if place == "只看略過" {
+                break;
+            }
+            back.push(place);
+        }
+        back.reverse();
+        assert_eq!(back, seen, "往回走，高 {height}");
+    }
 }
 
 /// 每一步的焦點、選取與捲動的位置都和 C# 版相同。
