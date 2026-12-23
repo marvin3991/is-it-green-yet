@@ -19,5 +19,6 @@ mod review_late;
 mod status;
 mod targets;
 mod update_check;
+mod user_actions;
 mod write;
 mod write_support;
