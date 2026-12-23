@@ -5,7 +5,6 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use iigy_app::windows::RunListState;
-use iigy_core::localization::AppLanguage;
 use iigy_core::time::TimeSpan;
 use iigy_win::display;
 use slint::Model;
@@ -212,6 +211,10 @@ fn 左鍵與右鍵按下就選取_報讀軟體也可以() {
     assert!(main.pump().is_empty());
     assert_eq!(selected(&main), Some(5007));
 
+    // 中鍵不選取。
+    click(&mut main, 480.0, 5.0, PointerEventButton::Middle);
+    assert_eq!(selected(&main), Some(5007));
+
     // 列下面的空白處：不選取。
     let mut few = showing(data::snapshot("few"));
     click(&mut few, 480.0, 400.0, PointerEventButton::Left);
@@ -380,6 +383,22 @@ fn 按鈕上的焦點在更新與捲動之後還在() {
     assert_eq!(selected(&main), Some(1));
 }
 
+/// 有焦點的分支因為視窗變窄藏起來：焦點回到那一列，按鍵還有人收。
+#[test]
+fn 有焦點的按鈕藏起來時焦點回到那一列() {
+    let mut main = showing(many(100));
+    click(&mut main, 480.0, ROW + 5.0, PointerEventButton::Left);
+    // 這些列的觸發說明不是連結：repo 的下一個就是分支。
+    key(&mut main, Key::Tab);
+    key(&mut main, Key::Tab);
+    assert!(opened(&key(&mut main, Key::Return)).contains("/tree/"), "焦點在分支上");
+    main.ui().window().set_size(slint::LogicalSize::new(800.0, 640.0));
+    assert!(main.pump().is_empty());
+    assert_eq!(focus(&main), Some(FocusTarget::RunRow(2)));
+    key(&mut main, Key::DownArrow);
+    assert_eq!(selected(&main), Some(3));
+}
+
 /// 收到系統匣時視窗整個丟掉；再打開時回到原本的地方，期間多了幾列也一樣。
 #[test]
 fn 視窗重建之後位置_選取與焦點都還在() {
@@ -391,10 +410,7 @@ fn 視窗重建之後位置_選取與焦點都還在() {
             }
         })
     };
-    let reopened = |snapshot, state: &RunListState| {
-        let language = AppLanguage::TraditionalChinese;
-        MainStage::reopened(language, state, snapshot, 776.0, 640.0)
-    };
+    let reopened = |snapshot, state: &RunListState| MainStage::reopened(LANGUAGE, state, snapshot, 776.0, 640.0);
 
     let mut main = sized(mixed(), 776.0, 640.0);
     scroll_to(&mut main, 5000.0);
@@ -437,7 +453,7 @@ fn 停在最上面的視窗重建之後還是在最上面() {
         let new = with_id(&rows[0], 900);
         rows.insert(0, new);
     });
-    let main = MainStage::reopened(AppLanguage::TraditionalChinese, &state, more, 1000.0, 640.0);
+    let main = MainStage::reopened(LANGUAGE, &state, more, 1000.0, 640.0);
     assert_eq!((offset(&main), main.window.list.run_at(0)), (0.0, Some(900)));
 }
 
@@ -448,7 +464,7 @@ fn 重建時還沒有列_等有了再回到原本的地方() {
     scroll_to(&mut main, 1234.0);
     let state = main.window.list.state(main.ui());
     drop(main);
-    let mut main = MainStage::reopened(AppLanguage::TraditionalChinese, &state, data::empty(), 1000.0, 640.0);
+    let mut main = MainStage::reopened(LANGUAGE, &state, data::empty(), 1000.0, 640.0);
     assert_eq!(offset(&main), 0.0);
     apply(&mut main, many(100));
     assert_eq!(offset(&main), 1234.0);

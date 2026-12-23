@@ -4,6 +4,8 @@
 #[path = "support/mod.rs"]
 mod support;
 
+#[path = "run_list/breakpoints.rs"]
+mod breakpoints;
 #[path = "run_list/layout.rs"]
 mod layout;
 #[path = "run_list/links.rs"]
@@ -30,6 +32,8 @@ use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Global, LogicalPosition};
 use support::headless::{self, center};
 use support::stage::MainStage;
+
+const LANGUAGE: AppLanguage = AppLanguage::TraditionalChinese;
 
 /// 有 chip 的列的高度。
 const ROW: f32 = 65.0;
@@ -209,5 +213,5 @@ fn showing(snapshot: MonitorSnapshot) -> MainStage {
 }
 
 fn sized(snapshot: MonitorSnapshot, width: f32, height: f32) -> MainStage {
-    MainStage::with(AppLanguage::TraditionalChinese, |_| {}, || Some(snapshot), width, height)
+    MainStage::with(LANGUAGE, |_| {}, || Some(snapshot), width, height)
 }

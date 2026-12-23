@@ -91,6 +91,13 @@ fn 用_tab_走進清單停在哪一列() {
     into_list(&mut main);
     assert_eq!((selected(&main), offset(&main)), (Some(11), 10.0 * ROW));
 
+    // 選取過、焦點沒進過清單。
+    let mut main = showing(many(100));
+    main.logic.select_run(4);
+    main.refresh();
+    into_list(&mut main);
+    assert_eq!(selected(&main), Some(4));
+
     // 沒有列的清單不是 Tab 停駐點。
     let mut main = showing(data::empty());
     for _ in 0..30 {

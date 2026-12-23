@@ -4,8 +4,8 @@
 //! cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60 window=20 tray=60
 //! ```
 //!
-//! 第一個參數是幾筆 run（預設 60），後面依序是「主視窗開著幾秒」與「收在系統匣幾秒」，做完就結束。每一步都印出來，
-//! 連同行程編號，量的人照著取樣。沒有步驟時主視窗一直開著，直到行程被結束。
+//! 第一個參數是幾筆 run（預設 60），後面依序是「主視窗開著幾秒」、「收在系統匣幾秒」與「scroll=連續轉滾輪幾秒」（主視窗要先開著），
+//! 做完就結束。每一步都印出來，連同行程編號，量的人照著取樣。沒有步驟時主視窗一直開著，直到行程被結束。
 //!
 //! 預設在看不到的桌面上跑（工作列也是假的），不會打擾使用電腦的人。加上 `--visible` 才會出現在螢幕上，用真的系統匣；
 //! 名稱與資料夾都和正式的不同，可以和安裝的那一份同時開著。
@@ -13,15 +13,17 @@
 #[path = "../tests/support/mod.rs"]
 mod support;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use iigy_app::app::App;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_app::startup;
+use iigy_app::ui;
 use iigy_app::windows::HeaderEvent;
 use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
@@ -29,7 +31,8 @@ use iigy_test_support::TempWorkspace;
 use iigy_win::SystemClock;
 use iigy_win::memory_guard::WaitingAllocator;
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop};
-use slint::Timer;
+use slint::platform::WindowEvent;
+use slint::{ComponentHandle, Global, LogicalPosition, Timer, TimerMode};
 use support::{stage, world};
 
 // 和正式的執行檔一樣，量出來的才準。
@@ -42,6 +45,7 @@ const DEFAULT_RUNS: usize = 60;
 enum Step {
     Window(Duration),
     Tray(Duration),
+    Scroll(Duration),
 }
 
 struct Plan {
@@ -58,6 +62,7 @@ impl Plan {
             match argument.split_once('=') {
                 Some(("window", text)) => plan.steps.push_back(Step::Window(seconds(text)?)),
                 Some(("tray", text)) => plan.steps.push_back(Step::Tray(seconds(text)?)),
+                Some(("scroll", text)) => plan.steps.push_back(Step::Scroll(seconds(text)?)),
                 None if argument == "--visible" => plan.visible = true,
                 None => plan.runs = argument.parse().map_err(|_| format!("看不懂 {argument}"))?,
                 Some(_) => return Err(format!("看不懂 {argument}")),
@@ -118,6 +123,10 @@ fn next_step(runtime: &Rc<Runtime>, steps: Rc<RefCell<VecDeque<Step>>>, started:
             runtime.send(Event::Header(HeaderEvent::CloseClicked));
             duration
         }
+        Some(Step::Scroll(duration)) => {
+            scroll(runtime, duration);
+            duration
+        }
         None => return runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit))),
     };
     let weak = Rc::downgrade(runtime);
@@ -125,5 +134,25 @@ fn next_step(runtime: &Rc<Runtime>, steps: Rc<RefCell<VecDeque<Step>>>, started:
         if let Some(runtime) = weak.upgrade() {
             next_step(&runtime, steps, started);
         }
+    });
+}
+
+/// 每 50 毫秒轉一格滾輪，到底就往回，像使用者一直捲。
+fn scroll(runtime: &Rc<Runtime>, duration: Duration) {
+    const EVERY: Duration = Duration::from_millis(50);
+    /// Slint 的一格。
+    const NOTCH: f32 = 60.0;
+    let (weak, timer, started) = (Rc::downgrade(runtime), Rc::new(Timer::default()), Instant::now());
+    let (keep, up) = (timer.clone(), Cell::new(false));
+    timer.start(TimerMode::Repeated, EVERY, move || {
+        let window = |app: &mut App| Some(app.ui.main.as_ref()?.window.as_ref()?.window.ui().clone_strong());
+        let ui = weak.upgrade().and_then(|runtime| runtime.with_app(window)).flatten();
+        let Some(ui) = ui.filter(|_| started.elapsed() < duration) else { return keep.stop() };
+        let list = ui::RunListData::get(&ui);
+        let bottom = list.get_content_height() - list.get_view_height();
+        up.set(if up.get() { list.get_offset() > 0.0 } else { list.get_offset() >= bottom });
+        let position = LogicalPosition::new(list.get_view_x() + 300.0, list.get_view_y() + 100.0);
+        let delta_y = if up.get() { NOTCH } else { -NOTCH };
+        ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
     });
 }

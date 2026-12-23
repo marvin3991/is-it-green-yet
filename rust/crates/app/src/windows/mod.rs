@@ -7,6 +7,8 @@
 //! 2. **事件**：一個 `…Event` 列舉。`connect(…)` 把 `.slint` 檔的 callback 接成 `events.send(…)`，不做別的事。
 //! 3. **處理**：`impl App` 裡的 `on_…`（事件）、`run_…`（畫面邏輯要的動作）與 `…_key_down`。
 //!    `refresh` 由 [`crate::app::App::handle`] 在每件事之後統一呼叫，這裡不必自己叫。
+//!
+//! 清單另外多一塊：捲動時當場決定要建立哪些列，見 [`main_list`] 的說明。
 
 mod confirm;
 mod error;

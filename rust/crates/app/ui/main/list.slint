@@ -189,8 +189,12 @@ component RunRowItem inherits FocusScope {
         if x + width + root.ellipsis <= root.meta-end {
             return width;
         }
+        // 前一段已經截斷了（剩下的連「…」都放不下）。
+        if root.meta-end - x < root.ellipsis {
+            return 0px;
+        }
         // 自己放得下、後面的「…」放不下：「…」要畫在這一段裡，寬度少給一點，Slint 才會截斷。
-        return max(0px, min(width - 2px, root.meta-end - x));
+        return min(width - 2px, root.meta-end - x);
     }
     // 「…」是一個半形字寬。
     private property <length> ellipsis: ellipsis-probe.preferred-width;
@@ -198,7 +202,9 @@ component RunRowItem inherits FocusScope {
     // ── 滑鼠停留提示：文字與圖示不收滑鼠事件，才點得到後面的列；所以看滑鼠的位置 ──
     private property <TipZone> zone: root.hovered && !root.over-target
         ? root.zone-at(root.pointer-x, root.pointer-y - root.y) : { };
-    private property <TipZone> shown-zone;
+    // 開著的那一個在視窗裡的位置：這一列之後可能移動，要用打開時的位置才認得出是自己的。
+    private property <length> tip-x: -1px;
+    private property <length> tip-y: -1px;
     pure function inside(x: length, y: length, left: length, top: length, width: length, height: length) -> bool {
         x >= left && x < left + width && y >= top && y < top + height
     }
@@ -232,14 +238,12 @@ component RunRowItem inherits FocusScope {
         return { };
     }
     changed zone => {
-        if root.shown-zone.text != "" {
-            Tips.leave(false, root.absolute-position.x + root.shown-zone.x, root.absolute-position.y + root.shown-zone.y);
-        }
+        Tips.leave(false, root.tip-x, root.tip-y);
+        root.tip-x = root.absolute-position.x + root.zone.x;
+        root.tip-y = root.absolute-position.y + root.zone.y;
         if root.zone.text != "" {
-            Tips.enter(root.zone.text, false, root.absolute-position.x + root.zone.x, root.absolute-position.y + root.zone.y,
-                root.zone.width, root.zone.height);
+            Tips.enter(root.zone.text, false, root.tip-x, root.tip-y, root.zone.width, root.zone.height);
         }
-        root.shown-zone = root.zone;
     }
 
     // ── 焦點 ──
@@ -450,6 +454,8 @@ export component ListArea {
         RunListData.offset = RunListData.arrange(RunListData.offset, view.height);
     }
     function scroll-to(target: length) {
+        // 底下的東西移走了，提示不能留在原地。
+        Tips.dismiss();
         RunListData.offset = max(0px, min(root.range, target));
         // 馬上建立新露出來的列：滾輪之後 Slint 立刻再看一次滑鼠底下是什麼。
         root.arrange();
@@ -457,9 +463,8 @@ export component ListArea {
 
     private property <bool> connected: RunListData.connected;
     changed connected => { root.arrange(); root.report-metrics(); }
-    // 底下的東西移走了，提示不能留在原地。
     private property <length> offset: RunListData.offset;
-    changed offset => { Tips.dismiss(); root.arrange(); }
+    changed offset => { root.arrange(); }
 
     private property <bool> focus-wanted: RunListData.focus-wanted && RunListData.focus-target == RowTarget.none;
     changed focus-wanted => {
@@ -527,7 +532,9 @@ export component ListArea {
             pointer-event(event) => {
                 if event.kind == PointerEventKind.down {
                     Tips.dismiss();
-                    if self.mouse-x < view.width && RunListData.pressed(self.mouse-y) {
+                    // 左鍵與右鍵都選取（ListBoxItem），中鍵不會。
+                    if (event.button == PointerEventButton.left || event.button == PointerEventButton.right)
+                        && self.mouse-x < view.width && RunListData.pressed(self.mouse-y) {
                         list.focus();
                     }
                 } else if event.kind == PointerEventKind.up && event.button == PointerEventButton.right && self.has-hover
@@ -537,7 +544,7 @@ export component ListArea {
                 }
             }
             // 按住左鍵拖過去：選取跟著滑鼠（ListBox 的行為）。
-            moved => { RunListData.dragged(self.mouse-y); }
+            moved => { if self.pressed { RunListData.dragged(self.mouse-y); } }
 
             // 只用來切掉超出範圍的部分，自己不捲：內容剛好一樣大。用 Flickable 是因為只有被它切掉的元件還留得住焦點
             // （Slint 遇到按鍵時，會把被別的東西切掉的元件當成看不見，拿走它的焦點）。

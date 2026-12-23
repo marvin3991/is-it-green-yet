@@ -15,7 +15,7 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_DOWN, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG,
@@ -298,6 +298,18 @@ pub fn press_escape(window: WindowHandle) {
     unsafe {
         PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
         PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
+    }
+}
+
+/// 按一下「下」方向鍵。
+pub fn press_arrow_down(window: WindowHandle) {
+    /// 掃描碼與「延伸鍵」（位元 24：不是數字鍵盤上的那一個），以及「放開」的兩個位元。
+    const SCAN_CODE: isize = 0x50 << 16 | 1 << 24;
+    const RELEASED: isize = 0xC000_0000;
+    // SAFETY: 同上。
+    unsafe {
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_DOWN), SCAN_CODE | 1);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_DOWN), RELEASED | SCAN_CODE | 1);
     }
 }
 

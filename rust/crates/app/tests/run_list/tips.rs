@@ -84,6 +84,21 @@ fn 停一秒才出現_捲動_按下_離開時收起() {
     assert!(!shown(&main) && tip(&main).is_empty());
 }
 
+/// 提示開著時上面多了一列、滑鼠底下換成空白處：提示要收起，不能留著上一列的。
+#[test]
+fn 列移走了提示就收起() {
+    let mut main = showing(many(100));
+    tip_of(&mut main, "title", 0);
+    assert!(!tip(&main).is_empty());
+    let inserted = with_rows(many(100), |rows| {
+        let mut untitled = with_id(&rows[0], 300);
+        change_run(&mut untitled, |run| run.display_title = String::new());
+        rows.insert(0, untitled);
+    });
+    apply(&mut main, inserted);
+    assert_eq!(tip(&main), "", "滑鼠底下變成沒有標題的列");
+}
+
 /// 沒有自己提示的幾段文字是同一塊：在裡面移動時提示不會一直重來。
 #[test]
 fn 同一行裡移動不會重新計時() {

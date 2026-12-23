@@ -157,10 +157,13 @@ impl ListState {
         if let Some(focused) = self.focused.filter(|run_id| !index.contains_key(run_id)) {
             self.resume_at = self.index_of(focused).unwrap_or_default();
             self.focused = None;
-            if self.focused_target.take().is_some() {
-                // 有焦點的按鈕跟著那一列不見了：焦點留在清單上，不然按鍵沒有人收。
-                self.wanted_focus = Some(ui::RowTarget::None);
-            }
+        }
+        let still_there = |(run_id, target): &(i64, ui::RowTarget)| {
+            index.get(run_id).is_some_and(|row| super::has_target(&rows[*row], *target))
+        };
+        if self.focused_target.take_if(|focused| !still_there(focused)).is_some() {
+            // 有焦點的按鈕不見了（那一列移除了，或視窗變窄、分支藏起來）：焦點留在清單上，不然按鍵沒有人收。
+            self.wanted_focus = Some(ui::RowTarget::None);
         }
         self.geometry = geometry;
         self.rows = rows.to_vec();

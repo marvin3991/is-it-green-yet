@@ -345,6 +345,15 @@ fn int(value: usize) -> i32 {
     i32::try_from(value).unwrap_or(i32::MAX)
 }
 
+/// 這一列現在有沒有這個可以點的東西。
+fn has_target(row: &RunRowView, target: ui::RowTarget) -> bool {
+    match target {
+        ui::RowTarget::Trigger => row.trigger_link.is_some(),
+        ui::RowTarget::Branch => row.show_branch_chip && row.branch_link.is_some(),
+        ui::RowTarget::None | ui::RowTarget::Repo | ui::RowTarget::More => true,
+    }
+}
+
 /// 第二行多高（C# 版的圖量出來的）。`.slint` 檔用它算那一行的東西放在哪裡。
 fn second_line(row: &RunRowView) -> f32 {
     /// 分支或「第 N 次嘗試」：28，上面留 2。

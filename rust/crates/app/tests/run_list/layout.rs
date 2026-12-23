@@ -1,14 +1,11 @@
-//! 每一列的版面：寬度斷點、列高、放不下時截斷、時間欄，以及斷點的量測。
+//! 每一列的版面：寬度斷點、列高、放不下時截斷、時間欄。
 
 use std::sync::Arc;
 
-use iigy_core::time::TimeSpan;
-use iigy_core::tracking::EtaInfo;
 use iigy_core::tuning;
 use slint::LogicalSize;
 
 use super::support::data;
-use super::support::headless::has_font;
 use super::*;
 
 /// 視窗寬度 − 列內容的寬度（C# 版量出來的：外框、邊距、捲軸、列的內距與框線）。
@@ -108,6 +105,36 @@ fn 第二行放不下時截斷_不會蓋到右邊的東西() {
     }
 }
 
+/// 第二行的四段文字看起來像一整行：只有一段會被截斷，它後面的都不見；截斷的那一段一定有「…」。
+#[test]
+fn 第二行只在一個地方截斷() {
+    const TEXTS: [&str; 4] = ["repo", "middle", "trigger", "actor"];
+    // 只有第 1 列；寬度是 0 的文字找不到。
+    let widths = |main: &MainStage| {
+        let bottom = rows(main)[0].absolute_position().y + ROW;
+        TEXTS.map(|id| {
+            let text = parts(main, id).into_iter().find(|text| text.absolute_position().y < bottom);
+            text.map_or(0.0, |text| text.size().width)
+        })
+    };
+    let mut main = sized(data::snapshot("long"), 2000.0, 640.0);
+    let whole = widths(&main);
+    assert!(whole.iter().all(|width| *width > 0.0), "{whole:?}");
+    let mut cut_at = [false; TEXTS.len()];
+    for width in (600..1900).step_by(7) {
+        resize(&mut main, width as f32, 640.0);
+        let shown = widths(&main);
+        // 觸發者被斷點藏起來時，它本來就沒有寬度。
+        let has_actor = !view(&main).rows[0].actor_segment.is_empty();
+        let count = if has_actor { TEXTS.len() } else { TEXTS.len() - 1 };
+        let Some(cut) = (0..count).find(|text| shown[*text] < whole[*text]) else { continue };
+        cut_at[cut] = true;
+        assert!(shown[cut] > 0.0, "寬 {width}：前一段後面放不下「…」，要截斷的是前一段 {shown:?}");
+        assert!(shown[cut + 1..].iter().all(|width| *width == 0.0), "寬 {width}：{shown:?}");
+    }
+    assert_eq!(cut_at, [true; TEXTS.len()], "每一段都碰得到");
+}
+
 #[test]
 fn 時間欄每一列一樣寬_跟著最寬的文字() {
     let main = sized(data::snapshot("docs"), 1200.0, 640.0);
@@ -116,52 +143,4 @@ fn 時間欄每一列一樣寬_跟著最寬的文字() {
     let widths: Vec<f32> = parts(&main, "duration").iter().map(|text| text.size().width).collect();
     assert!(widths.iter().all(|width| *width <= widths[1]), "{widths:?}");
     assert_eq!(part(&main, "duration", 1).absolute_position().x, edges[1] + 12.0);
-}
-
-// ── 斷點的量測（說明在 iigy_core::tuning 的 HIDE_ACTOR_BELOW）─────────────
-
-/// 每一種隱藏的狀態下，第二行不截斷需要的列內容寬度；資料和 C# 版的量測殼相同
-/// （docs/design-notes.md 的「寬度斷點的量測」：偏長的一列，加上一列兩位數分鐘的進行中）。
-///
-/// 字比 WPF 窄一點（WPF 每個字的寬度取整數），所以斷點沿用 C# 版的，這裡確認它們夠寬。
-#[test]
-fn 寬度斷點夠寬_三項都藏起來之前不會截斷() {
-    if !has_font("Consolas") || !has_font("Microsoft JhengHei UI") {
-        println!("沒有 Consolas 或微軟正黑體，量出來的寬度沒有意義，跳過");
-        return;
-    }
-    let median = TimeSpan::from_mins(57);
-    let eta = EtaInfo { elapsed: TimeSpan::ZERO, median: Some(median), remaining: None, overrun: None, progress: None };
-    let mut snapshot = with_rows(data::snapshot("docs"), |rows| {
-        change_run(&mut rows[0], |run| {
-            run.head_branch = Some("feature/login-重新整理".to_owned());
-            run.actor_login = Some("octocat".to_owned());
-            run.run_attempt = 2;
-        });
-        let started = data::now() - (TimeSpan::from_mins(12) + TimeSpan::from_secs(34));
-        change_run(&mut rows[1], |run| run.run_started_at = Some(started));
-    });
-    Arc::make_mut(&mut snapshot.eta).insert(5009, eta);
-
-    let mut main = sized(snapshot, 1200.0, 640.0);
-    assert_eq!(view(&main).rows[1].duration_text, "已執行 12m 34s · 約剩 45m");
-    let mut needed = [0.0; 4];
-    // 每一種狀態各選一個寬度：全部、藏觸發者、再藏分支、再藏時間細節。
-    let widths = [1200.0, LIMITS[0] as f32 + REST - 1.0, LIMITS[1] as f32 + REST - 1.0, LIMITS[2] as f32 + REST - 1.0];
-    for (needed, width) in needed.iter_mut().zip(widths) {
-        resize(&mut main, width, 640.0);
-        *needed = needed_width(&main);
-    }
-    println!("需要的列內容寬度（全部、藏觸發者、再藏分支、再藏時間細節）：{needed:?}");
-    for (needed, limit) in needed.into_iter().zip(LIMITS) {
-        assert!(f64::from(needed) <= limit, "需要 {needed}，斷點 {limit}");
-    }
-}
-
-/// 第 1 列的第二行剛好放得下時，列內容有多寬：現在的寬度扣掉文字右邊沒用到的。
-fn needed_width(main: &MainStage) -> f32 {
-    let text = right_edge(&part(main, "actor", 0)).max(right_edge(&part(main, "trigger", 0)));
-    let spare = part(main, "attempt", 0).absolute_position().x - 6.0 - text;
-    assert!(spare > 0.0, "這個寬度就已經截斷了");
-    list(main).get_view_width() - 22.0 - spare
 }
