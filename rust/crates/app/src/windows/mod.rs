@@ -27,7 +27,7 @@ pub use main_window::{Main, MainUi};
 pub use notices::{Notices, NoticesEvent};
 pub use repo_manager::{RepoManager, RepoManagerEvent};
 pub use settings::{Settings, SettingsEvent};
-pub use toast::{Toast, ToastEvent};
+pub use toast::{Toast, ToastEvent, ToastUi};
 
 use iigy_core::tuning;
 use iigy_win::custom_frame::{CaptionButtons, FrameSpec};
