@@ -366,6 +366,23 @@ async fn 檢查連線途中失敗時回已經數到的() {
     assert_eq!(check(&h).await, failed_check("無法驗證 token（狀態碼 500）"));
 }
 
+/// 啟動時的 E1 失敗、還在等重試：檢查連線用同一把 token 驗證成功，輪詢不必等到重試的時間。
+#[tokio::test]
+async fn 檢查連線驗證成功時等著重試驗證的輪詢立刻開始() {
+    let h = create(|h| {
+        h.github.override_times(USER_PATH, 1, |github, _| Ok(github.error(SERVER_ERROR, "Server Error", &[])));
+    });
+    h.drain().await;
+    assert_eq!(h.github.api_requests(), [USER_PATH]);
+
+    assert!(check(&h).await.ok);
+    h.drain().await;
+
+    assert_eq!(h.github.count(USER_PATH), 2);
+    assert!(h.last().repo_list_fetched);
+    assert_eq!(account_id(&h), Some(fake_data::MY_ID));
+}
+
 /// 同一把 token 的 E1 還在路上時輪詢收到 401 而進入未登入：E1 帶回來的帳號不能用（spec §13.2）。
 #[tokio::test]
 async fn 檢查連線途中進入未登入時不記下帳號() {
