@@ -21,7 +21,7 @@ use slint::{ComponentHandle, LogicalPosition};
 use support::gallery::Gallery;
 use support::picture::Picture;
 use support::stage::{HostStage, MainStage};
-use support::{data, headless};
+use support::{data, headless, settings_scenes};
 
 type Scene = (&'static str, fn() -> Picture);
 
@@ -165,7 +165,7 @@ fn main() -> std::io::Result<()> {
     let prefixes: Vec<String> = arguments.collect();
     let references = std::env::var_os("IIGY_REFERENCES").map(PathBuf::from);
     std::fs::create_dir_all(&folder)?;
-    for (name, draw) in SCENES {
+    for (name, draw) in SCENES.iter().chain(settings_scenes::SCENES) {
         if !prefixes.is_empty() && !prefixes.iter().any(|prefix| name.starts_with(prefix.as_str())) {
             continue;
         }
