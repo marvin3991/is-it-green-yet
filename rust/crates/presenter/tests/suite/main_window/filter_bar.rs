@@ -21,6 +21,9 @@ fn texts(world: &World, dropdown: Dropdown) -> Vec<(String, bool)> {
 fn 選項來自目前的清單() {
     let mut world = World::new();
     assert!(world.view().filter_bar.fields.iter().all(|field| !field.enabled));
+    // UI Automation 的 Toggle 可能不管按鈕停用：沒有選項就不打開。
+    world.main.toggle_dropdown(STATUS);
+    assert_eq!(world.view().dropdown, None);
     world.apply(snapshot(vec![failed(1), in_progress(2), failed(3)]));
     let fields = world.view().filter_bar.fields;
     assert_eq!(

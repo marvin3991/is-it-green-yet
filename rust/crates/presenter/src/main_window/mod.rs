@@ -695,11 +695,15 @@ impl MainWindow {
 
     /// 按下篩選或「自動更新」的按鈕：開它的下拉，已經開著時關掉。
     /// 滑鼠、鍵盤與 UI Automation 的 Toggle（報讀軟體的主要動作）都要走這裡。同時只會有一個下拉或選單開著。
+    /// 停用的按鈕（沒有選項的篩選）不做事。
     pub fn toggle_dropdown(&mut self, dropdown: Dropdown) {
-        if self.is_run_menu_open {
-            self.close_run_menu();
+        let opens = self.open_dropdown != Some(dropdown);
+        if opens && matches!(dropdown, Dropdown::Filter(field) if !self.view_model.filter().field(field).has_options())
+        {
+            return;
         }
-        self.open_dropdown = (self.open_dropdown != Some(dropdown)).then_some(dropdown);
+        self.close_popups();
+        self.open_dropdown = opens.then_some(dropdown);
     }
 
     /// 下拉關掉了（點外面、Esc）：按鈕回到未按下。
