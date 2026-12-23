@@ -583,6 +583,7 @@ async fn 清理只留下監看中repo用得到的舊run() {
     const WATCHED: i64 = 9703;
     const UNTRACKED: i64 = 9704;
     const MUTED: i64 = 9705;
+    const RECENT: i64 = 9709;
     let old = start() - TimeSpan::from_days(tuning::RUN_RETENTION_DAYS + 10);
     let run = |id: i64, status, conclusion, created| fake_data::run(id, id as i32, status, conclusion, created);
     let h = EngineHarness::create(|h| {
@@ -590,7 +591,7 @@ async fn 清理只留下監看中repo用得到的舊run() {
         h.main.workflows.lock().push(lint);
         h.main.runs.lock().extend([
             // CI：最新的是昨天取消的，最後的結論是很久以前的成功。Lint：只有很久以前取消的一筆。
-            run(9700, "completed", Some("cancelled"), yesterday()).sha("feedfacefeedfacefeedfacefeedfacefeedface"),
+            run(RECENT, "completed", Some("cancelled"), yesterday()).sha("feedfacefeedfacefeedfacefeedfacefeedface"),
             run(DECISIVE_ONLY, "completed", Some("success"), old),
             run(LATEST_ONLY, "completed", Some("cancelled"), old).workflow_id(LINT_ID),
             run(WATCHED, "in_progress", None, old).branch("feature/x").sha(fake_data::FEATURE_SHA),
@@ -603,7 +604,7 @@ async fn 清理只留下監看中repo用得到的舊run() {
     h.post_and_drain(EngineCommand::SetWatched { run_id: WATCHED, watched: true }).await;
     // 第 1 頁的 run 一律保留：舊的都離開第 1 頁。
     for repo in [&h.main, &other] {
-        let old: Vec<_> = repo.runs.lock().extract_if(.., |run| run.id() != 9700).collect();
+        let old: Vec<_> = repo.runs.lock().extract_if(.., |run| run.id() != RECENT).collect();
         repo.older_runs.lock().extend(old);
     }
     h.advance(tuning::QUIET_MAX).await;
@@ -613,12 +614,12 @@ async fn 清理只留下監看中repo用得到的舊run() {
         ids.sort_unstable();
         ids
     };
-    assert_eq!(stored(fake_data::REPO_ID), [9700, LATEST_ONLY, DECISIVE_ONLY, WATCHED, UNTRACKED]);
+    assert_eq!(stored(fake_data::REPO_ID), [LATEST_ONLY, DECISIVE_ONLY, WATCHED, UNTRACKED, RECENT]);
     assert_eq!(stored(OTHER_ID), [MUTED]);
 
     h.advance(tuning::CLEANUP_INTERVAL).await;
 
-    assert_eq!(stored(fake_data::REPO_ID), [9700, LATEST_ONLY, DECISIVE_ONLY, WATCHED]);
+    assert_eq!(stored(fake_data::REPO_ID), [LATEST_ONLY, DECISIVE_ONLY, WATCHED, RECENT]);
     // CI 的結論一直都在，不是刪掉之後才補抓回來的。
     assert_eq!(h.github.count(SEED_PATH), 0);
     assert!(stored(OTHER_ID).is_empty());
