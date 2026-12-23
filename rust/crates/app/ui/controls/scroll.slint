@@ -25,6 +25,12 @@ export component ScrollBar {
         root.scrolled(max(0px, min(root.range, target)));
     }
 
+    // 滑鼠在捲軸上面時滾輪一樣有作用（ScrollViewer）：捲軸在 Flickable 外面，要自己接。
+    function wheel(event: PointerScrollEvent) -> EventResult {
+        root.scroll-to(root.offset - event.delta-y);
+        return EventResult.accept;
+    }
+
     function page-towards-pointer() {
         if track.mouse-y < thumb.y {
             root.scroll-to(root.offset - root.page);
@@ -44,6 +50,7 @@ export component ScrollBar {
                 repeat.stop();
             }
         }
+        scroll-event(event) => { root.wheel(event) }
     }
     repeat := Timer {
         interval: 400ms;
@@ -65,6 +72,7 @@ export component ScrollBar {
             moved => {
                 root.scroll-to((thumb.y + self.mouse-y - self.pressed-y) / root.travel * root.range);
             }
+            scroll-event(event) => { root.wheel(event) }
         }
     }
 }

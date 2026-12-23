@@ -15,7 +15,8 @@ use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM}
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
+use windows_sys::Win32::UI::Input::Ime::{ImmAssociateContext, ImmCreateContext};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_STYLE, GWLP_USERDATA, GetWindowLongPtrW, MSG,
@@ -289,15 +290,36 @@ pub fn post_close(window: WindowHandle) {
     unsafe { PostMessageW(window.hwnd(), WM_CLOSE, 0, 0) };
 }
 
+/// 讓這個視窗有輸入法。測試桌面上沒有預設的那一個，所以另外建立一個；做不到時回 `false`。
+pub fn attach_input_method(window: WindowHandle) -> bool {
+    // SAFETY: 沒有前提；建立不了時是 null，交給視窗之後由它使用，行程結束時一起收掉。
+    unsafe {
+        let context = ImmCreateContext();
+        if context.is_null() {
+            return false;
+        }
+        ImmAssociateContext(window.hwnd(), context);
+    }
+    crate::input_method::is_enabled(window)
+}
+
 /// 按一下 Esc。
 pub fn press_escape(window: WindowHandle) {
-    /// 訊息裡的掃描碼（位元 16 到 23），以及「放開」的兩個位元。
-    const SCAN_CODE: isize = 0x01 << 16;
+    press_key(window, VK_ESCAPE);
+}
+
+/// 按一下這個鍵（`VK_…`；數字與字母是大寫的 ASCII）。
+pub fn press_key(window: WindowHandle, key: u16) {
+    /// 掃描碼在訊息的位元 16 到 23；「放開」是最上面兩個位元。
+    const SCAN_CODE_AT: u32 = 16;
     const RELEASED: isize = 0xC000_0000;
+    // SAFETY: 沒有前提。
+    let scan_code = unsafe { MapVirtualKeyW(u32::from(key), MAPVK_VK_TO_VSC) };
+    let details = (scan_code as isize) << SCAN_CODE_AT | 1;
     // SAFETY: 同上。
     unsafe {
-        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
-        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(key), details);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(key), RELEASED | details);
     }
 }
 
