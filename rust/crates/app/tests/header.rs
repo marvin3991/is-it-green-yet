@@ -462,12 +462,16 @@ fn 打得很快時一個字都不會少() {
     let stage = docs();
     press_with(&stage, Key::Control, 'f');
     let ui = stage.ui();
-    // 四個字都送進輸入框之後，App 才開始處理。
+    // 全部送進輸入框之後，App 才一個一個處理。
     for character in "eslint".chars() {
         headless::press(&ui, character);
     }
-    stage.settle();
-    assert_eq!(ui::HeaderData::get(&ui).get_search_text(), "eslint");
+    let events = stage.take_events();
+    assert_eq!(events.iter().filter(|event| matches!(event, Event::Header(HeaderEvent::SearchEdited(_)))).count(), 6);
+    for event in events {
+        stage.send(event);
+        assert_eq!(ui::HeaderData::get(&ui).get_search_text(), "eslint");
+    }
     assert_eq!(stage.logic().view_model().filter().search_text(), "eslint");
     assert_eq!(rows(&stage), 1);
     // 插入點也還在最後面。

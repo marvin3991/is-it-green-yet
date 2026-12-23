@@ -63,6 +63,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | `src/shell.rs` | 視窗、系統匣、提示與計時器的主人 |
 | `src/app_window.rs`、`platform.rs`、`fonts.rs` | 一個真的視窗：建立、擺位置、藏好再露出來、模態；Slint 的設定；字型 |
 | `src/windows/` | 每個視窗一個模組 |
+| `src/arrow_keys.rs` | 方向鍵把焦點移到那個方向的控制項：WPF 內建、Slint 沒有的行為，照 WPF 的算法 |
 | `ui/theme.slint`、`ui/controls/` | 顏色、尺寸，以及所有控制項（不用 Slint 現成的控制項：它們跟著 Windows 的強調色，樣子不同） |
 | `ui/*.slint`、`ui/main/` | 每個視窗的版面 |
 
@@ -127,14 +128,17 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - `Timer.restart()` 對沒在跑的計時器沒有作用，要用 `start()`。
 - 會換行的內容，高度看寬度；捲軸要不要出現不能直接綁在高度上（繞成一圈），用 `ScrollArea`。
 - 密碼框以外的輸入框，內容會交給 UI 自動化。
+- 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
 
 ### 測試
 
 | 檔案 | 測什麼 |
 |---|---|
 | `tests/controls.rs`、`tests/windows.rs` | 沒有視窗：滑鼠、鍵盤、焦點、報讀的名稱與狀態、事件 |
+| `tests/header.rs`、`tests/header_language.rs` | 主視窗清單以外的部分，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
 | `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
+| `tests/real_main_window.rs` | 同上，主視窗在 Windows 上的部分：拖曳與縮放的範圍、最大化、自動隱藏的工作列、最小的大小、置頂、記住位置 |
 
 ```powershell
 cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG
@@ -166,6 +170,7 @@ cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完�
 | 下拉、選單與滑鼠停留提示 | 獨立的彈出視窗，可以超出視窗 | 畫在視窗裡，放不下時翻面、往內移或捲動 | Slint 沒有不搶焦點的彈出視窗 |
 | 收到系統匣 | 視窗藏起來 | 視窗丟掉，再打開時重新建立 | 常駐時少用記憶體 |
 | 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
+| 輸入框的插入點 | 強調色 | 和字同色 | Slint 沒有這個選項 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試
