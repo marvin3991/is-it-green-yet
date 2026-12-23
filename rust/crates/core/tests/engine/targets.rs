@@ -6,7 +6,8 @@ use std::sync::Arc;
 use iigy_core::auth::AuthStatus;
 use iigy_core::cancel::Cancel;
 use iigy_core::discovery::SkipReason;
-use iigy_core::engine::{ActionBlock, EngineCommand};
+use iigy_core::engine::{ActionBlock, EngineCommand, LoadingProgress};
+use iigy_core::github::WriteAction;
 use iigy_core::models::{RefreshMode, RepoCategory, RepoOverride};
 use iigy_core::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use iigy_core::tuning;
@@ -21,6 +22,7 @@ use serde_json::json;
 use tokio::task::JoinHandle;
 
 use super::review_early::last_authorization;
+use super::write_support::{self, FAILED_DETAIL_PATH, FAILED_RUN_ID};
 
 const RATE_LIMIT_PATH: &str = "/rate_limit";
 const SECOND_PAGE: &str = "/user/repos?affiliation=owner,organization_member&per_page=100&page=2";
@@ -322,6 +324,29 @@ async fn 未登入期間重建資料庫後恢復登入會重新抓完整清單()
     assert_eq!(listed_repos(&h), [fake_data::REPO_ID]);
 }
 
+/// 換帳號時改讀新帳號存過的 push 權限（第二階段 spec §4.1）：換回來時清單不再帶權限，仍照上次存的停用。
+#[tokio::test]
+async fn 換回原本的帳號時讀回它存過的push權限() {
+    let h = EngineHarness::create(|h| {
+        h.change_settings(|settings| settings.allow_write_actions = true);
+        h.main.runs.lock().push(yesterday_success());
+        h.main.repo.set("permissions", json!({ "admin": false, "push": false, "pull": true }));
+    });
+    h.drain().await;
+    let rerun = |h: &EngineHarness| h.last().actions[&SUCCESS_ID].rerun_all;
+    let blocked = rerun(&h);
+    assert_ne!(blocked, ActionBlock::None);
+    h.main.repo.set("permissions", serde_json::Value::Null);
+    switch_to_bob(&h).await;
+    assert_eq!(rerun(&h), ActionBlock::None);
+
+    h.github.set_user(fake_data::user());
+    h.tokens.returns(FAKE_TOKEN);
+    h.post_and_drain(EngineCommand::RecheckAuth).await;
+
+    assert_eq!(rerun(&h), blocked);
+}
+
 /// 進行到一半的完整重抓混了舊帳號的分頁：換帳號時放棄，從第 1 頁重來。
 #[tokio::test]
 async fn 換帳號時放棄抓到一半的完整清單() {
@@ -381,6 +406,26 @@ async fn 額度查詢的內容用來更新額度() {
     h.advance_clock(tuning::OFFLINE_PROBE_MAX).await;
     h.step().await;
     assert_eq!(remaining(&h), Some(1234));
+}
+
+/// 離線探測每次失敗間隔加倍，最長 `OFFLINE_PROBE_MAX`（spec §6.4「從 30 秒起倍增到 300 秒」）。
+#[tokio::test]
+async fn 離線探測的間隔倍增到上限為止() {
+    let h = quiet();
+    h.drain().await;
+    h.github.set_network_down(true);
+    h.post_and_drain(EngineCommand::RefreshAll).await;
+    while !h.last().offline {
+        h.advance(secs(5)).await;
+    }
+
+    let mut intervals = Vec::new();
+    for _ in 0..6 {
+        intervals.push(until_next(&h, RATE_LIMIT_PATH).await);
+    }
+
+    // 第一個是從轉成離線起算。
+    assert_eq!(intervals, [30, 60, 120, 240, 300, 300].map(secs));
 }
 
 // ── E2：探測 ──────────────────────────────────────────────────────
@@ -710,7 +755,7 @@ async fn 清單b抓不完時下一輪再抓一次() {
     assert_eq!(h.github.count(LIST_B_PATH), 2);
 }
 
-/// 換帳號之後的第一輪抓不完：之後才看到的 repo 仍以換帳號的時間為界線（spec §9.3），換之前完成的失敗不通知。
+/// 換帳號之後的第一輪抓不完：之後才看到的 repo 仍以換帳號的時間為界線（spec §9.3），換之前完成的失敗不通知，之後完成的照常。
 #[tokio::test]
 async fn 換帳號後第一輪清單失敗時界線仍留到抓完一輪() {
     let h = quiet();
@@ -718,7 +763,9 @@ async fn 換帳號後第一輪清單失敗時界線仍留到抓完一輪() {
     h.github.override_path(PROBE_A_PATH, |github, _| Ok(forbidden(github)));
     h.drain().await;
     h.advance(mins(10)).await;
-    add_other_repo(&h).runs.lock().push(other_run(9301, "failure", h.clock.utc_now() - mins(5)));
+    let switched_at = h.clock.utc_now();
+    let failed = [other_run(9302, "failure", switched_at + mins(5)), other_run(9301, "failure", switched_at - mins(5))];
+    add_other_repo(&h).runs.lock().extend(failed);
     switch_to_bob(&h).await;
     link_first_page_once(&h, SECOND_PAGE);
     h.github.override_times(SECOND_PAGE, 1, |github, _| Ok(server_error(github)));
@@ -730,7 +777,7 @@ async fn 換帳號後第一輪清單失敗時界線仍留到抓完一輪() {
 
     assert!(h.repo_row(OTHER_ID).monitored);
     assert!(shown_runs(&h).contains(&9301));
-    assert_eq!(h.toasts(), []);
+    assert_eq!(toast_titles(&h), ["失敗：octo-org/other-app · CI #9302"]);
 }
 
 /// 執行中重建資料庫之後的第一輪抓不完：重建前的界線（取消靜音的時間）留到抓完一輪，靜音期間完成的失敗不通知。
@@ -861,19 +908,21 @@ async fn 換帳號後重查workflow才開始監看時界線仍是換帳號的時
     assert_eq!(h.toasts(), []);
 }
 
-/// 連續兩輪不見而移除的 repo 再出現時就是新的 repo：移除前的問題標示、PR 追蹤停用、補抓的時間都不沿用，每個目標立即重查。
+/// 連續兩輪不見而移除的 repo 再出現時就是新的 repo：移除前的問題標示、PR 追蹤停用、查過與補抓的時間都不沿用，每個目標立即重查。
 #[tokio::test]
 async fn 移除的repo再出現時像第一次看到一樣重新抓() {
-    // 兩個壞法：權限不足（問題標示、PR 追蹤停用），與 E5 正在 5xx 退避。
-    for broken in [[runs_path(OTHER), pulls_path(OTHER)], [seed_path(OTHER), pr_seed_path(OTHER)]] {
+    // 兩種壞法：權限不足（問題標示、PR 追蹤停用），與補抓正在 5xx 退避。
+    let forbidden = (403, [runs_path(OTHER), pulls_path(OTHER)]);
+    let failing = (500, [seed_path(OTHER), pr_seed_path(OTHER)]);
+    for (status, broken) in [forbidden, failing] {
         let h = quiet();
         let other = add_other_repo(&h);
         other.pulls.lock().push(fake_data::pull_of(5, "feature/x", fake_data::FEATURE_SHA, OTHER_ID, OTHER));
+        // 移除之前完成的 PR 分支失敗，只有補抓看得到。
+        let failed = other_run(9302, "failure", start() + hours(2)).branch("feature/x").sha(fake_data::FEATURE_SHA);
+        other.older_runs.lock().push(failed);
         let paths = [workflows_path(OTHER), runs_path(OTHER), pulls_path(OTHER), seed_path(OTHER)];
-        for path in &broken {
-            let status = if *path == broken[0] && broken[0] == seed_path(OTHER) { 500 } else { 403 };
-            h.github.override_error(path, status, FORBIDDEN_BY_POLICY);
-        }
+        broken.iter().for_each(|path| h.github.override_error(path, status, FORBIDDEN_BY_POLICY));
         h.drain().await;
         remove_from_list(&h, &other).await;
         let before = paths.each_ref().map(|path| h.github.count(path));
@@ -882,10 +931,50 @@ async fn 移除的repo再出現時像第一次看到一樣重新抓() {
         broken.iter().for_each(|path| h.github.remove_overrides(path));
         other.set_listed(true);
         h.advance(tuning::PROBE_INTERVAL).await;
+        h.advance(tuning::NOTIFICATION_MERGE_WINDOW).await;
 
         assert_eq!(h.repo_row(OTHER_ID).problem_note, None);
-        assert_eq!(paths.each_ref().map(|path| h.github.count(path)), before.map(|count| count + 1), "{broken:?}");
+        assert_eq!(paths.each_ref().map(|path| h.github.count(path)), before.map(|count| count + 1), "{status}");
+        // 補抓的界線從這一次排入算起：之前完成的不通知。
+        assert!(shown_runs(&h).contains(&9302));
+        assert_eq!(h.toasts(), []);
     }
+}
+
+/// 移除的 repo 再出現時，ETA 的樣本與「已經為它重查過 workflow 清單」的紀錄都不沿用；移除前的取消中也不再顯示。
+#[tokio::test]
+async fn 移除的repo再出現時不沿用耗時與取消中() {
+    let finished = |id, minutes| {
+        other_run(id, "success", yesterday() + mins(minutes)).with("run_started_at", fake_data::time(yesterday()))
+    };
+    let running = |id| {
+        let run = other_run(id, "success", start()).with("workflow_id", 999_999);
+        run.with("status", "in_progress").with("conclusion", None::<String>)
+    };
+    let h = EngineHarness::create(|h| {
+        h.change_settings(|settings| settings.allow_write_actions = true);
+        h.main.runs.lock().push(yesterday_success());
+    });
+    let other = add_other_repo(&h);
+    let finished = [finished(9301, 4), finished(9302, 5), finished(9303, 6)].map(|run| run.workflow_id(999_999));
+    other.runs.lock().push(running(9304));
+    other.runs.lock().extend(finished);
+    h.drain().await;
+    assert!(h.last().eta[&9304].median.is_some());
+    h.engine().send_write(WriteAction::Cancel, OTHER_ID, 9304, 1, &Cancel::none()).await.unwrap();
+    h.drain().await;
+    assert!(h.last().cancelling.contains_key(&9304));
+    remove_from_list(&h, &other).await;
+    let workflows = h.github.count(&workflows_path(OTHER));
+
+    *other.runs.lock() = vec![running(9304)];
+    other.set_listed(true);
+    h.advance(tuning::PROBE_INTERVAL).await;
+
+    assert_eq!(h.last().eta[&9304].median, None);
+    assert!(h.last().cancelling.is_empty());
+    // 第一次看到這個 repo 查一次，不認得的 workflow 再查一次。
+    assert_eq!(h.github.count(&workflows_path(OTHER)), workflows + 2);
 }
 
 /// 移除的 repo 再出現、還沒重新抓到 run 之前，不顯示移除之前的 run，也不算「無法更新」（從這次開始監看起算）。
@@ -906,6 +995,7 @@ async fn 移除的repo再出現時不沿用舊的run與更新時間() {
 
     assert!(h.repo_row(OTHER_ID).monitored);
     assert_eq!(shown_runs(&h), [SUCCESS_ID]);
+    assert_eq!(h.last().loading, LoadingProgress { completed: 1, total: 2 });
     assert_eq!(h.last().summary.stale_repo_count, 0);
 }
 
@@ -961,12 +1051,13 @@ async fn workflow清單回304也更新查過的時間() {
     assert_eq!(h.github.count(WORKFLOWS_PATH), 3);
 }
 
-/// 冷啟動的 E4 失敗時，預設分支的補抓不必等它：workflow 清單回來就排。
+/// 冷啟動的 E4 與 E7 都失敗時，預設分支的補抓不必等它們：workflow 清單回來就排。
 #[tokio::test]
 async fn workflow清單回來就排預設分支補抓() {
     let h = EngineHarness::create(|h| {
         h.main.older_runs.lock().push(yesterday_success());
         h.github.override_path(RUNS_PATH, |github, _| Ok(server_error(github)));
+        h.github.override_path(PULLS_PATH, |github, _| Ok(server_error(github)));
     });
 
     h.drain().await;
@@ -989,6 +1080,58 @@ async fn 暫停中重查workflow清單後不多送一次runs() {
 }
 
 // ── E6：單筆 run ──────────────────────────────────────────────────
+
+/// 權限錯誤的 E4、E6 重試成功之後清掉問題標示；E6 的內容沒變、只回 304 也一樣。
+#[tokio::test]
+async fn 重試成功後清掉runs與單筆查詢的問題標示() {
+    let stuck = stuck_feature_run();
+    let h = EngineHarness::create(|h| h.main.runs.lock().extend([stuck.clone(), yesterday_success()]));
+    h.drain().await;
+    h.main.runs.lock().remove(0);
+    h.main.older_runs.lock().push(stuck);
+    let forbid_once = |path| h.github.override_times(path, 1, |github, _| Ok(forbidden(github)));
+    h.advance_in_steps(mins(10), mins(1)).await;
+    let details = h.github.count(RUN_DETAIL_PATH);
+    assert!(details > 0);
+
+    forbid_once(RUN_DETAIL_PATH);
+    h.advance_in_steps(tuning::QUIET_MAX, mins(1)).await;
+    assert!(h.repo_row(fake_data::REPO_ID).problem_note.is_some());
+    h.advance_in_steps(tuning::PERMISSION_RETRY_INTERVAL, mins(5)).await;
+    let responses = h.github.responses();
+    let statuses: Vec<_> =
+        responses.iter().filter(|(path, _)| path == RUN_DETAIL_PATH).map(|(_, status)| *status).collect();
+    assert_eq!(statuses[details..], [403, 304]);
+    assert_eq!(h.repo_row(fake_data::REPO_ID).problem_note, None);
+
+    forbid_once(RUNS_PATH);
+    h.advance_in_steps(mins(10), mins(5)).await;
+    assert!(h.repo_row(fake_data::REPO_ID).problem_note.is_some());
+    h.advance_in_steps(tuning::PERMISSION_RETRY_INTERVAL, mins(5)).await;
+    assert_eq!(h.repo_row(fake_data::REPO_ID).problem_note, None);
+}
+
+/// 重新啟動後讀回的待確認重跑，本地可能早已是新的 attempt（刪除那一列之前就結束了）：E6 只回 304 也要結束追蹤。
+#[tokio::test]
+async fn 讀回的待確認重跑在單筆查詢回304時就結束追蹤() {
+    let h = write_support::create(|h| {
+        let rerun = h.main.runs.lock().remove(0).attempt(2);
+        h.main.older_runs.lock().push(rerun);
+    });
+    h.drain().await;
+
+    // 第一次查到完整內容，第二次帶著 ETag 只拿到 304。
+    for status in [200, 304] {
+        let row = write_support::pending_rerun(FAILED_RUN_ID, fake_data::REPO_ID, start());
+        h.cache.upsert_pending_rerun(&row).unwrap();
+        h.restart().await;
+        h.drain().await;
+
+        let detail = h.github.responses().into_iter().rfind(|(path, _)| path == FAILED_DETAIL_PATH);
+        assert_eq!(detail.map(|(_, status)| status), Some(status));
+        assert_eq!(write_support::pending_reruns(&h), []);
+    }
+}
 
 /// 被標記「完成時通知我」的 run 在 GitHub 上被刪掉：不會再有完成觀察，標記一起取消。
 #[tokio::test]
@@ -1257,6 +1400,29 @@ async fn 我觸發的pr成功不等pr清單就通知() {
     assert_eq!(toast_titles(&h), ["成功：octo-org/sample-app · CI #9010"]);
 }
 
+/// 等 PR 清單的期間按了暫停：E7 已經移出排程、不會再送，下一次處理這個 repo 時就照現有的清單判斷，不留到恢復之後（spec §9.1）。
+#[tokio::test]
+async fn 暫停移除了pr清單的查詢時不再等它() {
+    let h = write_support::create(write_support::add_running);
+    h.drain().await;
+    h.advance(mins(1)).await;
+    let runs = h.github.count(RUNS_PATH);
+    open_pull_request(&h);
+    h.main.runs.lock().insert(0, feature_failure(9010, h.clock.utc_now()).event("pull_request"));
+    h.engine().post(EngineCommand::RefreshAll);
+    h.step_until(|h| h.github.count(RUNS_PATH) == runs + 1).await;
+    h.post_and_drain(EngineCommand::SetRefreshMode(RefreshMode::Paused)).await;
+
+    // 取消另一筆 run：暫停中只送這一次操作後的查詢。
+    write_support::cancel_running(&h).await;
+    h.drain().await;
+    h.post_and_drain(EngineCommand::SetRefreshMode(RefreshMode::Auto)).await;
+    h.advance(tuning::NOTIFICATION_MERGE_WINDOW).await;
+
+    assert!(h.last().rows.iter().any(|row| row.run.id == 9010 && row.is_tracked_failure));
+    assert_eq!(h.toasts(), []);
+}
+
 /// 兩個 repo 各有一筆在等 PR 清單的失敗：另一個 repo 的 E7 回來時，這個 repo 的繼續等，不會照舊的清單判斷成沒有追蹤。
 #[tokio::test]
 async fn 另一個repo的pr清單回來時繼續等自己的() {
@@ -1309,7 +1475,7 @@ async fn 成功完成後下一筆的eta用到新的樣本() {
     assert!(h.last().eta[&9011].median.is_some());
 }
 
-/// 提示的合併視窗從第一則起算（spec §9.4）：之後又有完成的 run 不會一直往後延。
+/// 提示的合併視窗從第一則起算（spec §9.4）：之後又有完成的 run，背景迴圈醒來發提示的時間不往後延。
 #[tokio::test]
 async fn 提示的合併視窗從第一則起算() {
     let h = quiet();
@@ -1317,18 +1483,21 @@ async fn 提示的合併視窗從第一則起算() {
     other.runs.lock().push(other_run(9301, "success", yesterday()));
     h.drain().await;
     h.advance(mins(1)).await;
+    h.engine().start(&Cancel::none()).await.unwrap();
     h.main.runs.lock().insert(0, fake_data::run(9002, 43, "completed", Some("failure"), h.clock.utc_now()));
-    h.post_and_drain(EngineCommand::RefreshAll).await;
-    assert_eq!(h.toasts(), []);
+    h.engine().post(EngineCommand::RefreshAll);
+    settle().await;
 
     let half = tuning::NOTIFICATION_MERGE_WINDOW / 2.0;
     h.advance_clock(half).await;
     other.runs.lock().insert(0, other_run(9302, "failure", h.clock.utc_now()));
-    h.post_and_drain(EngineCommand::RefreshAll).await;
+    h.engine().post(EngineCommand::RefreshAll);
+    settle().await;
     assert_eq!(h.toasts(), []);
-    h.advance(half).await;
+    h.advance_clock(half).await;
 
-    assert_eq!(h.toasts().len(), 1);
+    assert_eq!(toast_titles(&h), ["2 筆執行有變化（2 失敗）"]);
+    h.engine().dispose().await;
 }
 
 /// 沒見過的 conclusion 每個值只寫一次 error.log（spec §7.1）。
@@ -1489,8 +1658,10 @@ fn link_first_page_once(h: &EngineHarness, next: &str) {
     h.github.override_times(LIST_A_PATH, 1, move |github, _| Ok(github.json(200, &body, &[("Link", &link)])));
 }
 
-/// repo 從清單消失，連續兩輪之後移除。
+/// repo 從清單消失，連續兩輪之後移除。清單的輪次和每小時一次的其他目標錯開半小時：移除時它們半小時前才送過。
 async fn remove_from_list(h: &EngineHarness, repo: &RepoWorld) {
+    h.advance_in_steps(mins(30), mins(5)).await;
+    h.post_and_drain(EngineCommand::RepoManagerOpened).await;
     repo.set_listed(false);
     h.advance_in_steps(tuning::REPO_LIST_REFRESH * f64::from(tuning::REMOVAL_CONFIRM_ROUNDS), mins(5)).await;
     assert!(!h.last().repos.iter().any(|row| row.repo.id == repo.id()));

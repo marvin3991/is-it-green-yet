@@ -27,6 +27,9 @@ const STUCK_NEXT_ID: i64 = 9101;
 const NEWEST_FAILURE_ID: i64 = 9602;
 const OLDER_FAILURE_ID: i64 = 9601;
 
+/// 第二個 workflow。
+const LINT_ID: i64 = 161_336;
+
 // ── 啟動與恢復 ────────────────────────────────────────────────────
 
 /// 重新啟動時，有 run 在跑的 repo 先查（spec §6.3 的優先序），不照 repo 的順序。
@@ -239,6 +242,20 @@ async fn 取消靜音不提前重送等權限重試的目標() {
     assert_eq!([WORKFLOWS_PATH, RUNS_PATH].map(|path| h.github.count(path)), before);
 }
 
+/// 第一次查 workflow 清單就權限不足的也一樣：取消靜音不當成「還沒查過」立即送。
+#[tokio::test]
+async fn 取消靜音不提前重送第一次就權限不足的workflow清單() {
+    let h = EngineHarness::create(|h| h.github.override_path(WORKFLOWS_PATH, |github, _| Ok(forbidden(github))));
+    h.drain().await;
+
+    h.post_and_drain(mute(fake_data::REPO_ID)).await;
+    h.post_and_drain(unmute(fake_data::REPO_ID)).await;
+    assert_eq!(h.github.count(WORKFLOWS_PATH), 1);
+
+    h.advance_in_steps(tuning::PERMISSION_RETRY_INTERVAL, mins(5)).await;
+    assert_eq!(h.github.count(WORKFLOWS_PATH), 2);
+}
+
 /// 靜音之後，這個 repo 的每一種請求都不再送（spec §11.1），包括已經排好的 E3、E5～E7 與退避中的 PR 分支補抓。
 #[tokio::test]
 async fn 靜音後不再送這個repo的任何請求() {
@@ -322,24 +339,63 @@ async fn 開始監看後不再送stale的首次檢查() {
     assert_eq!(h.github.count(&workflows_path(OTHER)), 2);
 }
 
-/// E3 回 404、等完整重抓確認的時候按了暫停：靜音再取消靜音不會在暫停中排入完整重抓；恢復之後才確認（spec §5.4、§6.2）。
+/// 回 404、等完整重抓確認的時候按了暫停：靜音再取消靜音不會在暫停中排入完整重抓；恢復之後才確認（spec §5.4、§6.2）。
+/// 監看中 repo 的 E3，與 stale 首次檢查的 E3、E4 都一樣。
 #[tokio::test]
 async fn 暫停中不為等確認的404排入完整重抓() {
+    let targets = [
+        (fake_data::REPO_ID, WORKFLOWS_PATH.to_owned()),
+        (OTHER_ID, workflows_path(OTHER)),
+        (OTHER_ID, runs_path(OTHER)),
+    ];
+    for (repo_id, path) in targets {
+        let h = quiet();
+        add_stale_repo(&h);
+        h.github.override_error(&path, 404, "Not Found");
+        h.step_until(|h| h.github.count(&path) == 1).await;
+        pause(&h).await;
+        let lists = h.github.count(LIST_A_PATH);
+
+        h.post_and_drain(mute(repo_id)).await;
+        h.post_and_drain(unmute(repo_id)).await;
+        h.advance(mins(1)).await;
+        assert_eq!(h.github.count(LIST_A_PATH), lists, "{path}");
+        assert_eq!(h.github.count(&path), 1, "{path}");
+
+        resume(&h).await;
+        assert_eq!(h.github.count(LIST_A_PATH), lists + 1, "{path}");
+        assert!(h.repo_row(repo_id).problem_note.is_some(), "{path}");
+    }
+}
+
+/// 暫停中改設定會重新分類，但不自動查 E4 與 E7（spec §6.2）。
+#[tokio::test]
+async fn 暫停中改設定不查runs與pr清單() {
     let h = quiet();
-    h.github.override_path(WORKFLOWS_PATH, |github, _| Ok(github.error(404, "Not Found", &[])));
-    h.step_until(|h| h.github.count(WORKFLOWS_PATH) == 1).await;
+    h.drain().await;
     pause(&h).await;
-    let lists = h.github.count(LIST_A_PATH);
 
-    h.post_and_drain(mute(fake_data::REPO_ID)).await;
-    h.post_and_drain(unmute(fake_data::REPO_ID)).await;
-    h.advance(mins(1)).await;
-    assert_eq!(h.github.count(LIST_A_PATH), lists);
-    assert_eq!(h.github.count(WORKFLOWS_PATH), 1);
+    h.save_settings(|settings| settings.include_forks = true);
+    h.drain().await;
 
+    assert_eq!([RUNS_PATH, PULLS_PATH].map(|path| h.github.count(path)), [1, 1]);
+}
+
+/// 執行中系統時間往回調，暫停再恢復時 workflow 清單照單調時鐘從上一次送出起算，不看牆鐘（spec §15）。
+#[tokio::test]
+async fn 執行中系統時間往回調後恢復時照單調時鐘重查workflow清單() {
+    let h = quiet();
+    h.drain().await;
+    h.advance_in_steps(mins(30), mins(5)).await;
+    pause(&h).await;
+    h.clock.set_utc_now(start() - hours(5));
     resume(&h).await;
-    assert_eq!(h.github.count(LIST_A_PATH), lists + 1);
-    assert!(h.repo_row(fake_data::REPO_ID).problem_note.is_some());
+
+    h.advance_in_steps(mins(25), mins(5)).await;
+    assert_eq!(h.github.count(WORKFLOWS_PATH), 1);
+    h.advance(mins(5)).await;
+
+    assert_eq!(h.github.count(WORKFLOWS_PATH), 2);
 }
 
 /// 系統時間往回調之後重新啟動：上次查的時間在未來，workflow 清單最晚一個間隔之後就重查（spec §15）。
@@ -442,6 +498,24 @@ async fn 暫停中查到404不接著查下一筆失敗() {
     assert_eq!(h.github.count(&path(OLDER_FAILURE_ID)), 0);
 }
 
+/// 同一組裡還有別的失敗在第 1 頁時，這一組一定還算失敗：已經不在第 1 頁的那一筆不必查。
+#[tokio::test]
+async fn 同一組有失敗在第1頁時不查另一筆() {
+    let failed = |id: i64, days| {
+        let created = start() - TimeSpan::from_days(days);
+        fake_data::run(id, id as i32, "completed", Some("failure"), created)
+    };
+    let newest = failed(NEWEST_FAILURE_ID, 1);
+    let h = EngineHarness::create(|h| h.main.runs.lock().extend([newest.clone(), failed(OLDER_FAILURE_ID, 2)]));
+    h.drain().await;
+    h.main.remove_run(&newest);
+    h.main.older_runs.lock().push(newest);
+
+    h.advance_in_steps(tuning::FAILING_RUN_RECHECK * 2.0, mins(5)).await;
+
+    assert_eq!(h.github.count(&RUN_DETAIL_PATH.replace("9100", &NEWEST_FAILURE_ID.to_string())), 0);
+}
+
 // ── E5：預設分支補抓 ──────────────────────────────────────────────
 
 /// 等著再查的預設分支補抓，在 E4 看到結論之後就不必送。
@@ -496,6 +570,56 @@ async fn 補抓過的預設分支滿一小時才再補抓() {
 
         assert_eq!(h.github.count(SEED_PATH), expected, "{elapsed:?}");
     }
+}
+
+// ── 清理 ──────────────────────────────────────────────────────────
+
+/// 超過保留期限的 run 只留還用得到的（spec §14.3）：監看中 repo 各鍵的 latest 與 lastDecisive 組、被標記的；
+/// 功能分支上沒有人追蹤的，與靜音中 repo 的都刪掉。
+#[tokio::test]
+async fn 清理只留下監看中repo用得到的舊run() {
+    const LATEST_ONLY: i64 = 9701;
+    const DECISIVE_ONLY: i64 = 9702;
+    const WATCHED: i64 = 9703;
+    const UNTRACKED: i64 = 9704;
+    const MUTED: i64 = 9705;
+    let old = start() - TimeSpan::from_days(tuning::RUN_RETENTION_DAYS + 10);
+    let run = |id: i64, status, conclusion, created| fake_data::run(id, id as i32, status, conclusion, created);
+    let h = EngineHarness::create(|h| {
+        let lint = fake_data::workflow_of(LINT_ID, "Lint", ".github/workflows/lint.yml", fake_data::REPO_NAME);
+        h.main.workflows.lock().push(lint);
+        h.main.runs.lock().extend([
+            // CI：最新的是昨天取消的，最後的結論是很久以前的成功。Lint：只有很久以前取消的一筆。
+            run(9700, "completed", Some("cancelled"), yesterday()).sha("feedfacefeedfacefeedfacefeedfacefeedface"),
+            run(DECISIVE_ONLY, "completed", Some("success"), old),
+            run(LATEST_ONLY, "completed", Some("cancelled"), old).workflow_id(LINT_ID),
+            run(WATCHED, "in_progress", None, old).branch("feature/x").sha(fake_data::FEATURE_SHA),
+            run(UNTRACKED, "completed", Some("success"), old).branch("feature/y").sha(fake_data::FEATURE_SHA),
+        ]);
+        add_other_repo(h).runs.lock().push(run(MUTED, "completed", Some("success"), old).in_repo(OTHER_ID, OTHER));
+    });
+    let other = h.github.world(OTHER);
+    h.drain().await;
+    h.post_and_drain(EngineCommand::SetWatched { run_id: WATCHED, watched: true }).await;
+    // 第 1 頁的 run 一律保留：舊的都離開第 1 頁。
+    for repo in [&h.main, &other] {
+        let old: Vec<_> = repo.runs.lock().extract_if(.., |run| run.id() != 9700).collect();
+        repo.older_runs.lock().extend(old);
+    }
+    h.advance(tuning::QUIET_MAX).await;
+    h.post_and_drain(mute(OTHER_ID)).await;
+    let stored = |repo_id| {
+        let mut ids: Vec<_> = h.cache.get_runs(repo_id).unwrap().iter().map(|run| run.id).collect();
+        ids.sort_unstable();
+        ids
+    };
+    assert_eq!(stored(fake_data::REPO_ID), [9700, LATEST_ONLY, DECISIVE_ONLY, WATCHED, UNTRACKED]);
+    assert_eq!(stored(OTHER_ID), [MUTED]);
+
+    h.advance(tuning::CLEANUP_INTERVAL).await;
+
+    assert_eq!(stored(fake_data::REPO_ID), [9700, LATEST_ONLY, DECISIVE_ONLY, WATCHED]);
+    assert!(stored(OTHER_ID).is_empty());
 }
 
 // ── 輔助 ──────────────────────────────────────────────────────────
