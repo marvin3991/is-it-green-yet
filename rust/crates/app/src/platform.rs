@@ -31,6 +31,14 @@ pub fn select(events: &Events) -> Result<()> {
     Ok(())
 }
 
+/// 捲動直接到位（同 WPF）。Slint 預設用一段動畫捲過去，每一格都要用 CPU 重畫整頁；只有 Windows 的「動畫效果」關著時不做。
+///
+/// Slint 啟動時與每次視窗變成用中時會重讀那個設定，所以這兩個時候都要呼叫。
+pub(crate) fn scroll_at_once(window: &slint::Window) {
+    let context = slint::private_unstable_api::re_exports::WindowInner::from_pub(window).context();
+    context.set_motion_preference(i_slint_core::MotionPreference::Reduced);
+}
+
 /// Slint 處理視窗訊息時（包括畫圖）如果 panic，winit 會結束訊息迴圈，而且同一個行程不能再開一個。
 /// 所以每一則都自己交給 Slint 處理、自己攔，錯誤排進佇列。
 struct Guard {

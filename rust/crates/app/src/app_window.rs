@@ -34,6 +34,7 @@ use slint::{ComponentHandle, PlatformError};
 
 use crate::events::{Event, Events};
 use crate::keys::KeyPress;
+use crate::platform;
 use crate::ui;
 
 /// exe 裡圖示的編號（build.rs 寫進去的）。
@@ -174,6 +175,7 @@ impl<C: FrameComponent> AppWindow<C> {
         let component = create().map_err(platform_error);
         NEXT_OWNER.set(None);
         let component = component?;
+        platform::scroll_at_once(component.window());
 
         if let Placement::At { bounds, .. } = &spec.placement {
             // 建立之前設好，Slint 才不會改成元件想要的大小。
@@ -436,6 +438,7 @@ impl<C: FrameComponent> AppWindow<C> {
             WindowNotice::Painted => self.reveal(),
             WindowNotice::Resized => self.sync_state(),
             WindowNotice::ActiveChanged(active) => {
+                platform::scroll_at_once(self.component.window());
                 self.component.chrome().set_active(*active);
                 if !active {
                     // 切到別的視窗時收起提示（同 WPF）。
