@@ -3,7 +3,7 @@
 //! 順序寫在 [`launch`] 與 [`shut_down`]，要碰視窗、系統匣與具名核心物件的地方交給 App 實作的 [`Shell`]。App 的主程式：
 //!
 //! 1. 最先做：記下啟動時間、目前目錄換成系統資料夾（gh 用裸檔名啟動，Windows 會找目前目錄，不能跑到那裡的 gh.exe）、
-//!    問 Windows 的顯示語言、`iigy_core::error::install_panic_hook`。
+//!    問 Windows 的顯示語言、裝上 panic 的處理（`iigy-win` 的 `process_info`）。
 //! 2. 建立 [`AppErrors`] 與自己的 [`Shell`]，呼叫 [`launch`]。
 //! 3. [`LaunchOutcome::Running`] 時跑訊息迴圈，直到 [`crate::unhandled_error_reporter::ErrorEffect::Quit`]、
 //!    `AppLifetime::main_window_closed` 回 `true`，或 Windows 登出、關機。
