@@ -128,6 +128,8 @@ export component MenuLayer {
     in property <length> anchor-y;
     in property <length> anchor-width;
     in property <length> anchor-height;
+    // 在上面那個範圍的正中間打開，不是下面（用鍵盤打開的右鍵選單，WPF 的 PlacementMode.Center）。
+    in property <bool> centered;
     // 用鍵盤打開時，一開始就停在第一個項目。
     in property <bool> from-keyboard;
     callback activated(int);
@@ -142,8 +144,8 @@ export component MenuLayer {
     private property <length> below: root.height - root.top - root.anchor-height;
     private property <length> wanted: min(rows.preferred-height, Look.dropdown-max-height) + root.frame;
     // 下面放得下就開在下面，否則開在比較大的那一邊；兩邊都不夠時捲動。
-    private property <bool> above: root.wanted > root.below && root.top > root.below;
-    private property <length> room: max(60px, root.above ? root.top : root.below);
+    private property <bool> above: !root.centered && root.wanted > root.below && root.top > root.below;
+    private property <length> room: root.centered ? root.height : max(60px, root.above ? root.top : root.below);
     private property <length> surface-height: min(root.wanted, root.room);
     private property <bool> scrolls: rows.preferred-height > root.surface-height - root.frame + 0.5px;
 
@@ -213,8 +215,10 @@ export component MenuLayer {
     }
 
     surface := Rectangle {
-        x: max(0px, min(root.left, root.width - self.width));
-        y: root.above ? root.top - self.height : min(root.top + root.anchor-height, root.height - self.height);
+        x: max(0px, min(root.left + (root.centered ? (root.anchor-width - self.width) / 2 : 0px), root.width - self.width));
+        y: root.above ? root.top - self.height
+            : root.centered ? max(0px, min(root.top + (root.anchor-height - self.height) / 2, root.height - self.height))
+            : min(root.top + root.anchor-height, root.height - self.height);
         width: min(root.width, rows.preferred-width + root.frame + (root.scrolls ? Look.scroll-bar : 0px));
         height: root.surface-height;
         background: Look.surface;
