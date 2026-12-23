@@ -635,6 +635,25 @@ async fn 寫入也計入每分鐘上限() {
     assert_eq!(h.github.api_requests().len(), tuning::MAX_REQUESTS_PER_MINUTE);
 }
 
+/// App 拿序號和收到的快照比較，判斷快照是不是寫入回傳之後的：要用回傳當下的，不是開始送的時候的。
+/// C# 沒有這個測試；期望值是拿同樣的情境問過 C# 版的引擎。
+#[tokio::test]
+async fn 結果帶回傳當下最後一份快照的序號() {
+    let h = create(|_| {});
+    h.drain().await;
+    let before = h.last().sequence;
+    let post = hold_posts(&h);
+    let write = start_rerun(&h).await;
+    guarded(post.seen()).await;
+    h.step().await;
+    post.release();
+
+    let result = finished(write).await;
+
+    assert_eq!(result.snapshot_sequence, h.last().sequence);
+    assert_eq!(result.snapshot_sequence, before + 1);
+}
+
 // ── 不重送：只有 401 換到新 token 重送一次（第二階段 spec §3.2、P1 §13.2）──
 
 #[tokio::test]

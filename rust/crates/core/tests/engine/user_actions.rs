@@ -276,6 +276,31 @@ async fn 限流暫停中不送而且寫出恢復時間() {
     assert_eq!(h.github.count(JOBS_PATH), 0);
 }
 
+/// 排在另一個使用者操作後面的：輪到的那一刻才看用哪一種語言、能不能送。
+#[tokio::test]
+async fn 排隊的操作輪到時才看語言與限流() {
+    let h = create(|_| {});
+    h.drain().await;
+    let verified = h.github.count(USER_PATH);
+    h.github.override_path(JOBS_PATH, |github, _| {
+        Ok(github.error(TOO_MANY_REQUESTS, "rate limited", &[("retry-after", "600")]))
+    });
+    let jobs = h.github.hold_path(JOBS_PATH);
+    let first = start_copy(&h);
+    guarded(jobs.seen()).await;
+    let second = start_check(&h);
+    settle().await;
+
+    h.save_settings(|settings| settings.language = AppLanguage::English);
+    h.step().await;
+    jobs.release();
+
+    assert_eq!(finished(first).await.unwrap(), failed_copy("拿不到這次 run 的 job 清單（狀態碼 429）"));
+    let paused = "Rate limited by GitHub. All requests are paused until 10:10; try again later.";
+    assert_eq!(finished(second).await.unwrap(), failed_check(paused));
+    assert_eq!(h.github.count(USER_PATH), verified);
+}
+
 /// 名額空著也一樣：呼叫時已經取消就不開始，「檢查連線」不會先清掉被拒的停用。
 #[tokio::test]
 async fn 呼叫時已經取消就什麼都不做() {
