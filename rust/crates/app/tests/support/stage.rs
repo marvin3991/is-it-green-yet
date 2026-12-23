@@ -132,7 +132,7 @@ pub struct HostStage {
     pub clock: Arc<ManualClock>,
     pub events: Events,
     // 最後才刪資料夾。
-    _workspace: TempWorkspace,
+    pub workspace: TempWorkspace,
 }
 
 impl HostStage {
@@ -166,7 +166,7 @@ impl HostStage {
             wake_ui: Arc::new(|| {}),
         };
         let host = AppHost::new(parts, platform).expect("a host");
-        Self { host, clock, events: Events::unattended(), _workspace: workspace }
+        Self { host, clock, events: Events::unattended(), workspace }
     }
 }
 

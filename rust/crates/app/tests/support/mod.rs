@@ -4,6 +4,7 @@
 //! 每個測試執行檔只用到一部分。
 #![allow(dead_code, reason = "每個使用的地方只用一部分")]
 
+pub mod app_stage;
 pub mod data;
 pub mod gallery;
 pub mod headless;

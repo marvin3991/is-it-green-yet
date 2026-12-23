@@ -3,6 +3,8 @@
 //! 圖的名稱和 C# 版的參考圖相同。環境變數 `IIGY_REFERENCES` 設成參考圖的資料夾時，另外比較：
 //! 印出差多少，並存一張 `<名稱>.compare.png`（參考圖在上、這裡畫的在下）。
 
+#[path = "shots/header.rs"]
+mod header;
 #[path = "../tests/support/mod.rs"]
 mod support;
 
@@ -165,7 +167,7 @@ fn main() -> std::io::Result<()> {
     let prefixes: Vec<String> = arguments.collect();
     let references = std::env::var_os("IIGY_REFERENCES").map(PathBuf::from);
     std::fs::create_dir_all(&folder)?;
-    for (name, draw) in SCENES {
+    for (name, draw) in SCENES.iter().chain(header::SCENES) {
         if !prefixes.is_empty() && !prefixes.iter().any(|prefix| name.starts_with(prefix.as_str())) {
             continue;
         }
