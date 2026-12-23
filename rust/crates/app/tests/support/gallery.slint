@@ -10,7 +10,7 @@ import {
 export { EditCommand, EditMenu, InputMethod, MenuEntry, Tips }
 
 export component Gallery inherits Window {
-    in property <styled-text> message;
+    in property <string> message;
     in-out property <bool> checked;
     in-out property <string> log;
     in-out property <string> search <=> search-field.text;

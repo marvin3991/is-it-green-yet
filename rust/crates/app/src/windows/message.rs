@@ -1,19 +1,20 @@
 //! 確認、錯誤與授權三個對話框共用的：訊息的狀態、鍵盤捲動與複製。
 
-use iigy_presenter::dialogs::{DialogEffect, MessageState, ScrollStep};
-use slint::StyledText;
+use iigy_presenter::dialogs::{DialogEffect, ScrollStep};
 
 use crate::ui;
 
-/// 訊息原文照寫，不解讀 Markdown 的記號。
-pub(super) fn text_of(message: &str) -> StyledText {
-    StyledText::from_plain_text(message)
+/// 按鍵當下訊息的樣子；三個對話框的 `.slint` 屬性相同。
+macro_rules! state_of {
+    ($ui:expr) => {
+        iigy_presenter::dialogs::MessageState {
+            scrollable: $ui.get_message_scrollable(),
+            focused: $ui.get_message_focused(),
+            has_selection: $ui.get_message_has_selection(),
+        }
+    };
 }
-
-/// Slint 的訊息失去焦點時會清掉選取範圍，所以有選取就是焦點在訊息上。
-pub(super) fn state_of(scrollable: bool, has_selection: bool) -> MessageState {
-    MessageState { scrollable, focused: has_selection, has_selection }
-}
+pub(super) use state_of;
 
 /// `.slint` 檔的捲動方式；不是捲動時是 `None`。
 pub(super) fn scroll_of(effect: &DialogEffect) -> Option<ui::ScrollStep> {

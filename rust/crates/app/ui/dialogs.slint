@@ -2,7 +2,7 @@
 // Rust 那邊是 src/windows/confirm.rs、error.rs、notices.rs。
 import { Look } from "theme.slint";
 import {
-    ButtonKind, MessageText, PushButton, ScrollStep, StatusGlyph, StatusIcon, StatusTone, TitleBar, TitleText, WindowFrame,
+    ButtonKind, MessageKeys, MessageText, PushButton, ScrollStep, StatusGlyph, StatusIcon, StatusTone, TitleBar, TitleText, WindowFrame,
 } from "controls.slint";
 
 // 按鈕列：另一層底色、上緣一條線，按鈕平分寬度、中間隔 12。只有一顆時佔右半邊。
@@ -20,7 +20,7 @@ component ButtonRow {
 export component ConfirmDialog inherits Window {
     in property <string> window-title;
     in property <string> heading;
-    in property <styled-text> message;
+    in property <string> message;
     in property <string> message-name;
     in property <string> cancel-label;
     in property <string> confirm-label;
@@ -28,6 +28,8 @@ export component ConfirmDialog inherits Window {
     out property <bool> cancel-focused: cancel-button.has-focus;
     out property <bool> confirm-focused: confirm-button.has-focus;
     out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
     out property <bool> message-has-selection: text.has-selection;
     callback answered(bool);
 
@@ -55,8 +57,23 @@ export component ConfirmDialog inherits Window {
         title-bar: false;
         steady-border: true;
         background: Look.surface;
-        // 在空白處按住可以拖曳（C# 的 DragMove）。
-        WindowMoveArea {
+        // 在空白處按住可以拖曳（C# 的 DragMove）。墊在內容下面，不包住內容：包住的話，在訊息上拖曳會變成移動視窗，選不到文字。
+        WindowMoveArea { }
+        keys := MessageKeys {
+            // 左右鍵在兩顆按鈕之間移動，到底了繞回來（WPF 預設的方向鍵）。
+            key-pressed(event) => {
+                if event.text == Key.LeftArrow || event.text == Key.RightArrow {
+                    if cancel-button.has-focus {
+                        confirm-button.focus-by-key();
+                        return EventResult.accept;
+                    }
+                    if confirm-button.has-focus {
+                        cancel-button.focus-by-key();
+                        return EventResult.accept;
+                    }
+                }
+                EventResult.reject
+            }
             body := VerticalLayout {
                 VerticalLayout {
                     padding: Look.padding-dialog;
@@ -66,6 +83,7 @@ export component ConfirmDialog inherits Window {
                         max-height: Look.message-max-height;
                         text: root.message;
                         accessible-name: root.message-name;
+                        tabbing: keys.tabbing;
                     }
                 }
                 ButtonRow {
@@ -89,10 +107,12 @@ export component ConfirmDialog inherits Window {
 export component ErrorDialog inherits Window {
     in property <string> window-title;
     in property <string> heading;
-    in property <styled-text> message;
+    in property <string> message;
     in property <string> message-name;
     in property <string> ok-label;
     out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
     out property <bool> message-has-selection: text.has-selection;
     callback close-clicked();
 
@@ -118,7 +138,8 @@ export component ErrorDialog inherits Window {
         title-bar: false;
         steady-border: true;
         background: Look.surface;
-        WindowMoveArea {
+        WindowMoveArea { }
+        keys := MessageKeys {
             body := VerticalLayout {
                 VerticalLayout {
                     padding: Look.padding-dialog;
@@ -143,6 +164,7 @@ export component ErrorDialog inherits Window {
                         max-height: Look.message-max-height;
                         text: root.message;
                         accessible-name: root.message-name;
+                        tabbing: keys.tabbing;
                     }
                 }
                 ButtonRow {
@@ -162,10 +184,12 @@ export component ErrorDialog inherits Window {
 export component NoticesDialog inherits Window {
     in property <string> window-title;
     in property <string> heading;
-    in property <styled-text> message;
+    in property <string> message;
     in property <string> message-name;
     in property <string> close-label;
     out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
     out property <bool> message-has-selection: text.has-selection;
     callback close-clicked();
 
@@ -187,27 +211,30 @@ export component NoticesDialog inherits Window {
     frame := WindowFrame {
         window-width: root.width;
         window-height: root.height;
-        TitleBar {
-            text: root.heading;
-            close-label: root.close-label;
-            close-clicked => { root.close-clicked(); }
-        }
-        text := MessageText {
-            x: Look.gap-medium;
-            y: Look.title-bar;
-            width: parent.width - 2 * self.x;
-            // 下面是按鈕，上下各隔 6 與 12。
-            height: close-button.y - self.y - Look.gap-small;
-            text: root.message;
-            accessible-name: root.message-name;
-            font-size: Look.font-caption;
-        }
-        close-button := PushButton {
-            x: parent.width - self.width - Look.gap-medium;
-            y: parent.height - self.height - Look.gap-medium;
-            kind: accent;
-            text: root.close-label;
-            clicked => { root.close-clicked(); }
+        keys := MessageKeys {
+            TitleBar {
+                text: root.heading;
+                close-label: root.close-label;
+                close-clicked => { root.close-clicked(); }
+            }
+            text := MessageText {
+                x: Look.gap-medium;
+                y: Look.title-bar;
+                width: parent.width - 2 * self.x;
+                // 下面是按鈕，上下各隔 6 與 12。
+                height: close-button.y - self.y - Look.gap-small;
+                text: root.message;
+                accessible-name: root.message-name;
+                font-size: Look.font-caption;
+                tabbing: keys.tabbing;
+            }
+            close-button := PushButton {
+                x: parent.width - self.width - Look.gap-medium;
+                y: parent.height - self.height - Look.gap-medium;
+                kind: accent;
+                text: root.close-label;
+                clicked => { root.close-clicked(); }
+            }
         }
     }
 }

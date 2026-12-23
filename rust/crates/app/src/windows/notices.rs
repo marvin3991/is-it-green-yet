@@ -33,7 +33,7 @@ impl Notices {
             modal: true,
         };
         let window = AppWindow::new(events, spec, ui::NoticesDialog::new)?;
-        window.ui().set_message(message::text_of(&view.message));
+        window.ui().set_message((&view.message).into());
         let events = events.clone();
         window.ui().on_close_clicked(move || events.send(Event::Notices(NoticesEvent::CloseClicked)));
         let dialog = Self { window, view };
@@ -52,6 +52,17 @@ impl Notices {
         ui.set_heading((&self.view.title).into());
         ui.set_message_name((&self.view.message_name).into());
         ui.set_close_label((&self.view.close_label).into());
+    }
+
+    pub fn key_down(&self, press: KeyPress) -> KeyOutcome<DialogEffect> {
+        let state = message::state_of!(self.window.ui());
+        self.view.key_down(press.key, press.modifiers, state)
+    }
+
+    pub fn scroll(&self, effect: &DialogEffect) {
+        if let Some(step) = message::scroll_of(effect) {
+            self.window.ui().invoke_scroll_message(step);
+        }
     }
 }
 
@@ -91,16 +102,14 @@ impl App {
 
     pub(crate) fn notices_key_down(&mut self, press: KeyPress) -> bool {
         let Some(notices) = &self.ui.notices else { return false };
-        let ui = notices.window.ui();
-        let state = message::state_of(ui.get_message_scrollable(), ui.get_message_has_selection());
-        let KeyOutcome { handled, effect } = notices.view.key_down(press.key, press.modifiers, state);
+        let KeyOutcome { handled, effect } = notices.key_down(press);
         self.ui.events.extend(effect.map(|effect| Event::DialogEffect(WindowId::Notices, effect)));
         handled
     }
 
     pub(crate) fn run_notices(&mut self, effect: DialogEffect) {
-        if let (Some(notices), Some(step)) = (&self.ui.notices, message::scroll_of(&effect)) {
-            notices.window.ui().invoke_scroll_message(step);
+        if let Some(notices) = &self.ui.notices {
+            notices.scroll(&effect);
         }
         match effect {
             DialogEffect::Copy(text) => self.copy_quietly(&text),

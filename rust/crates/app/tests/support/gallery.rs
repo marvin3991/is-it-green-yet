@@ -10,9 +10,10 @@ impl Gallery {
     pub fn shown(width: f32, height: f32) -> Self {
         super::headless::install();
         let gallery = Self::new().expect("the gallery");
-        gallery.set_message(slint::StyledText::from_plain_text(
-            "octo-org/sample-app · CI #128\n\n會用同一個 commit 重新執行失敗的 job。\n<b>這不是標記</b> *也不是* `程式`",
-        ));
+        gallery.set_message(
+            "octo-org/sample-app · CI #128\n\n會用同一個 commit 重新執行失敗的 job。\n<b>這不是標記</b> *也不是* `程式`"
+                .into(),
+        );
         EditMenu::get(&gallery).on_label(|command| {
             let text = match command {
                 EditCommand::Cut => "剪下",

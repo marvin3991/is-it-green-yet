@@ -32,7 +32,7 @@ impl Confirm {
         let ui = window.ui();
         ui.set_window_title((&view.title).into());
         ui.set_heading((&view.title).into());
-        ui.set_message(message::text_of(&view.message));
+        ui.set_message((&view.message).into());
         ui.set_message_name((&view.message_name).into());
         ui.set_cancel_label((&view.cancel_label).into());
         ui.set_confirm_label((&view.confirm_label).into());
@@ -50,6 +50,17 @@ impl Confirm {
             Some(ConfirmButton::Confirm)
         } else {
             None
+        }
+    }
+
+    pub fn key_down(&self, press: KeyPress) -> KeyOutcome<DialogEffect> {
+        let state = message::state_of!(self.window.ui());
+        self.view.key_down(press.key, press.modifiers, self.focused_button(), state)
+    }
+
+    pub fn scroll(&self, effect: &DialogEffect) {
+        if let Some(step) = message::scroll_of(effect) {
+            self.window.ui().invoke_scroll_message(step);
         }
     }
 }
@@ -97,17 +108,14 @@ impl App {
 
     pub(crate) fn confirm_key_down(&mut self, press: KeyPress) -> bool {
         let Some(confirm) = &self.ui.confirm else { return false };
-        let ui = confirm.window.ui();
-        let state = message::state_of(ui.get_message_scrollable(), ui.get_message_has_selection());
-        let KeyOutcome { handled, effect } =
-            confirm.view.key_down(press.key, press.modifiers, confirm.focused_button(), state);
+        let KeyOutcome { handled, effect } = confirm.key_down(press);
         self.ui.events.extend(effect.map(|effect| Event::DialogEffect(WindowId::Confirm, effect)));
         handled
     }
 
     pub(crate) fn run_confirm(&mut self, effect: DialogEffect) {
-        if let (Some(confirm), Some(step)) = (&self.ui.confirm, message::scroll_of(&effect)) {
-            confirm.window.ui().invoke_scroll_message(step);
+        if let Some(confirm) = &self.ui.confirm {
+            confirm.scroll(&effect);
         }
         match effect {
             DialogEffect::Copy(text) => self.copy_quietly(&text),

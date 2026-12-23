@@ -35,7 +35,7 @@ impl ErrorWindow {
         let ui = window.ui();
         ui.set_window_title((&view.title).into());
         ui.set_heading((&view.title).into());
-        ui.set_message(message::text_of(&view.message));
+        ui.set_message((&view.message).into());
         let events = events.clone();
         ui.on_close_clicked(move || events.send(Event::ErrorClosed));
         let mut dialog = Self { window, view };
@@ -55,14 +55,12 @@ impl ErrorWindow {
         ui.set_ok_label((&self.view.ok_label).into());
     }
 
-    /// 按鍵的動作；第二個值是有沒有處理。
-    pub(crate) fn key_down(&self, press: KeyPress) -> KeyOutcome<DialogEffect> {
-        let ui = self.window.ui();
-        let state = message::state_of(ui.get_message_scrollable(), ui.get_message_has_selection());
+    pub fn key_down(&self, press: KeyPress) -> KeyOutcome<DialogEffect> {
+        let state = message::state_of!(self.window.ui());
         self.view.key_down(press.key, press.modifiers, state)
     }
 
-    pub(crate) fn scroll(&self, effect: &DialogEffect) {
+    pub fn scroll(&self, effect: &DialogEffect) {
         if let Some(step) = message::scroll_of(effect) {
             self.window.ui().invoke_scroll_message(step);
         }
