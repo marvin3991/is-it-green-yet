@@ -986,6 +986,7 @@ async fn 移除的repo再出現時不沿用舊的run與更新時間() {
     h.drain().await;
     assert!(shown_runs(&h).contains(&9301));
     remove_from_list(&h, &other).await;
+    let requests = [workflows_path(OTHER), runs_path(OTHER)].map(|path| h.github.count(&path));
     for path in [workflows_path(OTHER), runs_path(OTHER), pulls_path(OTHER)] {
         h.github.override_path(&path, |github, _| Ok(server_error(github)));
     }
@@ -993,6 +994,9 @@ async fn 移除的repo再出現時不沿用舊的run與更新時間() {
     other.set_listed(true);
     h.advance(tuning::PROBE_INTERVAL).await;
 
+    // 半小時前才查過的 workflow 清單也重查；查到之前不送 E4。
+    let sent = [workflows_path(OTHER), runs_path(OTHER)].map(|path| h.github.count(&path));
+    assert_eq!(sent, [requests[0] + 1, requests[1]]);
     assert!(h.repo_row(OTHER_ID).monitored);
     assert_eq!(shown_runs(&h), [SUCCESS_ID]);
     assert_eq!(h.last().loading, LoadingProgress { completed: 1, total: 2 });

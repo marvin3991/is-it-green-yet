@@ -619,6 +619,8 @@ async fn 清理只留下監看中repo用得到的舊run() {
     h.advance(tuning::CLEANUP_INTERVAL).await;
 
     assert_eq!(stored(fake_data::REPO_ID), [9700, LATEST_ONLY, DECISIVE_ONLY, WATCHED]);
+    // CI 的結論一直都在，不是刪掉之後才補抓回來的。
+    assert_eq!(h.github.count(SEED_PATH), 0);
     assert!(stored(OTHER_ID).is_empty());
 }
 
