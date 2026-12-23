@@ -1,9 +1,8 @@
 use std::cell::RefCell;
 
-use windows_sys::Win32::Foundation::POINT;
+use windows_sys::Win32::Foundation::RECT;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetClientRect, GetMessagePos, HTCAPTION, SC_KEYMENU, SendMessageW, WM_NCLBUTTONDBLCLK, WM_SYSCOMMAND,
-    WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+    GetClientRect, HTCAPTION, SendMessageW, WM_NCLBUTTONDBLCLK, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
 };
 
 use super::*;
@@ -22,7 +21,8 @@ fn main_window() -> FrameSpec {
 }
 
 fn parts(spec: &FrameSpec, scale: f64, maximized: bool, points: &[(i32, i32)]) -> Vec<FramePart> {
-    let side = |length: f64| (length * scale) as i32;
+    // 往上取整：一半的像素算在後面那一個，和畫面上「從第幾個像素開始」一致。
+    let side = |length: f64| (length * scale).ceil() as i32;
     points
         .iter()
         .map(|(x, y)| Point { x: side(f64::from(*x)), y: side(f64::from(*y)) })
@@ -32,9 +32,7 @@ fn parts(spec: &FrameSpec, scale: f64, maximized: bool, points: &[(i32, i32)]) -
 
 #[test]
 fn 邊緣縮放_標題列拖曳_按鈕與內容給視窗自己() {
-    use FramePart::{
-        Bottom, BottomLeft, BottomRight, Caption, Client, Left, Right, Top, TopLeft, TopRight,
-    };
+    use FramePart::{Bottom, BottomLeft, BottomRight, Caption, Client, Left, Right, Top, TopLeft, TopRight};
     let points = [
         (0, 0),
         (200, 5),
@@ -55,8 +53,22 @@ fn 邊緣縮放_標題列拖曳_按鈕與內容給視窗自己() {
         (350, 41),
     ];
     let expected = [
-        TopLeft, Top, TopRight, Left, Right, BottomLeft, Bottom, BottomRight, Caption, Caption, Client, Caption,
-        Client, Client, Caption, Caption,
+        TopLeft,
+        Top,
+        TopRight,
+        Left,
+        Right,
+        BottomLeft,
+        Bottom,
+        BottomRight,
+        Caption,
+        Caption,
+        Client,
+        Caption,
+        Client,
+        Client,
+        Caption,
+        Caption,
     ];
     for scale in [1.0, 1.5, 2.0] {
         assert_eq!(parts(&main_window(), scale, false, &points), expected, "{scale}");
@@ -131,7 +143,10 @@ fn 沒有系統的邊框_標題列按兩下最大化而且不蓋住工作列() {
         while pump_one() {}
         assert_eq!(window_control::show_state(window), ShowState::Maximized);
         let monitor = display::monitor_of_window(window).unwrap();
-        assert_eq!(window_control::bounds(window), Some(display::maximized_area(&monitor)));
+        assert_eq!(window_control::client_bounds(window), Some(display::maximized_area(&monitor)));
+        // 標題列的位置照看得到的範圍算；最大化時最上面那幾個像素是拖曳，不是縮放。
+        assert_eq!(framed.hit(monitor.work_area.left + 300, monitor.work_area.top), HTCAPTION);
+        assert_eq!(framed.hit(monitor.work_area.left + 300, monitor.work_area.top + 45), HTCLIENT);
 
         framed.send(WM_NCLBUTTONDBLCLK, HTCAPTION as usize, 0);
         while pump_one() {}
@@ -205,52 +220,20 @@ fn alt空白鍵不經過下面的程序() {
 #[test]
 fn 視窗先摧毀或外框先丟掉都可以() {
     on_private_desktop(|| {
-        let mut first = framed(main_window());
-        drop(first.frame.take());
-        assert_eq!(first.hit(400, 300), HTCLIENT);
-        assert_ne!(first.client_size(), (600, 400), "回到系統的邊框之前，至少不能當掉");
+        let state_of = |framed: &Framed| Rc::downgrade(&framed.frame.as_ref().unwrap().state);
 
-        let Framed { frame, window, .. } = framed(main_window());
+        let mut first = framed(main_window());
+        let state = state_of(&first);
+        drop(first.frame.take());
+        assert_eq!(state.strong_count(), 0, "交給視窗的那一份也收回了");
+        assert_eq!(first.hit(400, 300), HTCLIENT);
+
+        let second = framed(main_window());
+        let state = state_of(&second);
+        let Framed { frame, window, .. } = second;
         drop(window);
+        assert_eq!(state.strong_count(), 1, "只剩 `frame` 自己的");
         drop(frame);
-    });
-}
-#[test]
-fn zz_probe() {
-    use windows_sys::Win32::UI::WindowsAndMessaging::*;
-    use windows_sys::Win32::UI::Input::Ime::*;
-    on_private_desktop(|| {
-        thread_local!(static DELTA: std::cell::Cell<(i32,i32,i32,i32)> = const { std::cell::Cell::new((0,0,0,0)) });
-        unsafe extern "system" fn sub(w: HWND, m: u32, wp: WPARAM, lp: LPARAM, _: usize, _: usize) -> LRESULT {
-            unsafe {
-                if m == WM_NCCALCSIZE && wp != 0 { return 0; }
-                let r = DefSubclassProc(w, m, wp, lp);
-                if m == WM_GETMINMAXINFO {
-                    let i = &mut *(lp as *mut MINMAXINFO);
-                    println!("  def pos {},{} size {},{} track {},{}", i.ptMaxPosition.x, i.ptMaxPosition.y, i.ptMaxSize.x, i.ptMaxSize.y, i.ptMaxTrackSize.x, i.ptMaxTrackSize.y);
-                    let d = DELTA.get();
-                    i.ptMaxPosition.x = d.0; i.ptMaxPosition.y = d.1; i.ptMaxSize.x = d.2; i.ptMaxSize.y = d.3;
-                }
-                r
-            }
-        }
-        for style in [WS_OVERLAPPEDWINDOW, WS_OVERLAPPEDWINDOW & !WS_CAPTION, WS_POPUP | WS_THICKFRAME | WS_MAXIMIZEBOX] {
-            for d in [(0,0,2560,1392), (0,0,2559,1392), (0,0,2560,1391), (0,0,2560,1440), (0,0,2560,1390), (10,10,1000,500)] {
-                DELTA.set(d);
-                let window = TestWindow::new("iigy-probe", style | WS_VISIBLE);
-                unsafe { SetWindowSubclass(window.0.hwnd(), Some(sub), 9, 0); ShowWindow(window.0.hwnd(), SW_MAXIMIZE); }
-                println!("{style:x} {d:?} -> {:?}", window_control::bounds(window.0));
-            }
-        }
-        let window = TestWindow::new("iigy-probe", WS_OVERLAPPEDWINDOW | WS_VISIBLE);
-        let h = window.0.hwnd();
-        unsafe {
-            let ctx = |s: &str| { let c = ImmGetContext(h); println!("{s}: {c:?}"); ImmReleaseContext(h, c); };
-            ctx("start");
-            println!("assoc null {}", ImmAssociateContextEx(h, std::ptr::null_mut(), 0)); ctx("after null");
-            println!("assoc default {}", ImmAssociateContextEx(h, std::ptr::null_mut(), IACE_DEFAULT)); ctx("after default");
-            println!("assoc children {}", ImmAssociateContextEx(h, std::ptr::null_mut(), IACE_CHILDREN)); ctx("after children");
-            println!("assoc default {}", ImmAssociateContextEx(h, std::ptr::null_mut(), IACE_DEFAULT)); ctx("after default");
-        }
+        assert_eq!(state.strong_count(), 0);
     });
 }

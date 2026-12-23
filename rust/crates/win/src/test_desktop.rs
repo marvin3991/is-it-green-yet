@@ -12,12 +12,15 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{IsWindowEnabled, VK_ESCAPE};
+use windows_sys::Win32::UI::Shell::{NIM_ADD, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWLP_USERDATA, GetWindowLongPtrW, MSG,
-    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW,
-    TranslateMessage, WINDOW_STYLE, WM_COPYDATA, WNDCLASSEXW, WNDPROC,
+    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SetWindowLongPtrW,
+    TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_KEYDOWN, WM_KEYUP, WNDCLASSEXW, WNDPROC,
 };
 
 use crate::hidden_window::HiddenWindow;
@@ -122,6 +125,10 @@ impl Recorder {
 
     pub fn len(&self) -> usize {
         self.0.borrow().len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.borrow().is_empty()
     }
 }
 
@@ -261,4 +268,54 @@ fn parse_tray_call(data: &[u8]) -> TrayCall {
         tooltip: until_nul(&tip),
         version: word(VERSION),
     }
+}
+
+impl FakeTaskbar {
+    /// 使用者按一下已經加入的圖示（第 4 版的通知）。
+    pub fn click_icon(&self) {
+        let added = self.state.calls.borrow().iter().find(|call| call.message == NIM_ADD).cloned().expect("an icon");
+        let window = added.window as HWND;
+        // 高 16 位元是圖示編號，低 16 位元是通知的種類。
+        let notification = (added.id << 16) | NIN_SELECT;
+        // SAFETY: 視窗屬於這個執行緒，訊息不帶指標。
+        unsafe { PostMessageW(window, added.callback, 0, notification as isize) };
+    }
+}
+
+/// 使用者按 Alt+F4，或別的程式要關掉它。
+pub fn post_close(window: WindowHandle) {
+    // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
+    unsafe { PostMessageW(window.hwnd(), WM_CLOSE, 0, 0) };
+}
+
+/// 按一下 Esc。
+pub fn press_escape(window: WindowHandle) {
+    /// 訊息裡的掃描碼（位元 16 到 23），以及「放開」的兩個位元。
+    const SCAN_CODE: isize = 0x01 << 16;
+    const RELEASED: isize = 0xC000_0000;
+    // SAFETY: 同上。
+    unsafe {
+        PostMessageW(window.hwnd(), WM_KEYDOWN, usize::from(VK_ESCAPE), SCAN_CODE | 1);
+        PostMessageW(window.hwnd(), WM_KEYUP, usize::from(VK_ESCAPE), RELEASED | SCAN_CODE | 1);
+    }
+}
+
+pub fn is_enabled(window: WindowHandle) -> bool {
+    // SAFETY: 只查詢。
+    unsafe { IsWindowEnabled(window.hwnd()) != 0 }
+}
+
+/// 藏著（`window_control::set_cloaked`）；問不到時當成沒有。
+pub fn is_cloaked(window: WindowHandle) -> bool {
+    let mut cloaked = 0u32;
+    // SAFETY: 指標指向有效的區域變數，大小就是它的大小。
+    unsafe {
+        DwmGetWindowAttribute(
+            window.hwnd(),
+            DWMWA_CLOAKED.cast_unsigned(),
+            (&raw mut cloaked).cast(),
+            size_of_val(&cloaked) as u32,
+        )
+    };
+    cloaked != 0
 }

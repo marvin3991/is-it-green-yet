@@ -16,7 +16,8 @@ use windows_sys::Win32::UI::Shell::{
     ABE_BOTTOM, ABE_LEFT, ABE_RIGHT, ABE_TOP, ABM_GETAUTOHIDEBAREX, APPBARDATA, SHAppBarMessage,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, MONITORINFOF_PRIMARY, SM_CXSMICON, SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+    GetCursorPos, GetSystemMetrics, MONITORINFOF_PRIMARY, SM_CXSMICON, SPI_GETCLIENTAREAANIMATION,
+    SystemParametersInfoW,
 };
 use windows_sys::core::BOOL;
 
@@ -110,6 +111,13 @@ pub fn monitor_of_window(window: WindowHandle) -> Option<Monitor> {
 pub fn monitor_at(point: Point) -> Option<Monitor> {
     // SAFETY: 沒有前提。
     monitor(unsafe { MonitorFromPoint(POINT { x: point.x, y: point.y }, MONITOR_DEFAULTTONEAREST) })
+}
+
+/// 滑鼠游標現在的位置；問不到時（例如鎖定畫面）是 `None`。
+pub fn cursor_position() -> Option<Point> {
+    let mut point = POINT::default();
+    // SAFETY: 指標指向有效的區域變數。
+    (unsafe { GetCursorPos(&mut point) } != 0).then_some(Point { x: point.x, y: point.y })
 }
 
 fn monitor(handle: HMONITOR) -> Option<Monitor> {

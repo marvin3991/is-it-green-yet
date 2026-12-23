@@ -10,12 +10,12 @@ use crate::window_handle::WindowHandle;
 
 /// `false` 時這個視窗打字不經過輸入法；`true` 換回系統預設的。在擁有視窗的執行緒上呼叫。
 ///
-/// UI 套件在輸入框取得焦點時會自己打開，所以關掉要排在那之後。視窗已經關掉、或系統沒有輸入法時沒有作用。
-pub fn set_enabled(window: WindowHandle, enabled: bool) {
+/// UI 套件在輸入框取得焦點時會自己打開，所以關掉要排在那之後。做不到時回 `false`（視窗已經關掉、系統沒有輸入法）。
+pub fn set_enabled(window: WindowHandle, enabled: bool) -> bool {
     // 沒有旗標、內容是 null：把視窗和它的輸入法拆開。
     let flags = if enabled { IACE_DEFAULT } else { 0 };
     // SAFETY: 視窗不對時只會失敗；內容是 null 是規格允許的值。
-    unsafe { ImmAssociateContextEx(window.hwnd(), std::ptr::null_mut(), flags) };
+    unsafe { ImmAssociateContextEx(window.hwnd(), std::ptr::null_mut(), flags) != 0 }
 }
 
 /// 這個視窗現在打字會不會經過輸入法。
@@ -51,11 +51,15 @@ mod tests {
                 println!("這台電腦沒有輸入法，跳過");
                 return;
             }
-            set_enabled(window.0, false);
-            assert!(!is_enabled(window.0));
-            set_enabled(window.0, false);
-            assert!(!is_enabled(window.0));
-            set_enabled(window.0, true);
+            for _ in 0..2 {
+                assert!(set_enabled(window.0, false));
+                assert!(!is_enabled(window.0));
+            }
+            // 執行緒的預設輸入法屬於原本的桌面，在測試桌面上連沒關過的視窗都換不回來（拒絕存取，2026-12-24 實測）。
+            if !set_enabled(window.0, true) {
+                println!("測試桌面不能換回預設的輸入法，「再打開」沒有測到");
+                return;
+            }
             assert!(is_enabled(window.0));
         });
     }

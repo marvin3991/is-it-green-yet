@@ -165,7 +165,7 @@ mod tests {
     #[test]
     fn 一次短缺合計只等三十秒_過去之後重新算() {
         let (started, last) = (AtomicU64::new(0), AtomicU64::new(0));
-        let mut asks = |now| may_wait(now, &started, &last);
+        let asks = |now| may_wait(now, &started, &last);
         assert!(asks(1_000));
         // 中間每隔幾秒又失敗一次，都算同一次短缺。
         for now in (5_000..=30_000).step_by(5_000) {

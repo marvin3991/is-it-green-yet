@@ -11,19 +11,19 @@ use std::rc::Rc;
 
 use iigy_core::error::attempt;
 use iigy_core::{CoreError, Result};
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_SPACE;
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, GWL_EXSTYLE, GetWindowLongPtrW, GetWindowRect, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION,
-    HTCLIENT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, IsZoomed, MINMAXINFO, STYLESTRUCT, SWP_FRAMECHANGED,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WINDOW_EX_STYLE,
-    WM_GETMINMAXINFO, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCHITTEST, WM_STYLECHANGING, WM_SYSKEYDOWN, WS_EX_APPWINDOW,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    DefWindowProcW, GWL_EXSTYLE, GetWindowLongPtrW, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLIENT, HTLEFT,
+    HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, IsZoomed, NCCALCSIZE_PARAMS, STYLESTRUCT, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WINDOW_EX_STYLE, WM_NCCALCSIZE,
+    WM_NCDESTROY, WM_NCHITTEST, WM_STYLECHANGING, WM_SYSKEYDOWN, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 
 use crate::display::{self, Point, Rect};
 use crate::os_error;
+use crate::window_control::{self, ShowState};
 use crate::window_handle::WindowHandle;
 
 /// 這個模組在視窗上的那一層的編號；只要和同一個程序位址的其他層不同就好。
@@ -146,11 +146,8 @@ struct State {
 impl CustomFrame {
     /// 在擁有視窗的執行緒上呼叫，最好在顯示之前。`on_error`：處理訊息時 panic，panic 不能穿過系統的回呼。
     pub fn install(window: WindowHandle, spec: FrameSpec, on_error: impl Fn(CoreError) + 'static) -> Result<Self> {
-        let state = Rc::new(State {
-            spec: RefCell::new(spec),
-            installed: Cell::new(true),
-            on_error: Box::new(on_error),
-        });
+        let state =
+            Rc::new(State { spec: RefCell::new(spec), installed: Cell::new(true), on_error: Box::new(on_error) });
         // SAFETY: 程序的簽章正確。這一份 `Rc` 交給視窗，由 WM_NCDESTROY 或 `drop` 收回。
         let installed = unsafe {
             SetWindowSubclass(
@@ -247,17 +244,12 @@ impl State {
     /// 參數要是系統送來的那一則訊息。
     unsafe fn handle(&self, window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         match message {
-            // 整個視窗都自己畫，沒有系統的標題列與邊框；最大化的大小由 WM_GETMINMAXINFO 決定，這裡不必再縮。
-            WM_NCCALCSIZE if wparam != 0 => Some(0),
-            WM_NCHITTEST => self.hit_test(window, lparam),
-            WM_GETMINMAXINFO => {
-                // 先讓下面的程序填好最小與最大的尺寸。
-                // SAFETY: 原樣往下傳。
-                let result = unsafe { DefSubclassProc(window, message, wparam, lparam) };
-                // SAFETY: 這則訊息的 `lparam` 一定指向 MINMAXINFO，這時沒有別人在用。
-                self.limit_maximized(window, unsafe { &mut *(lparam as *mut MINMAXINFO) });
-                Some(result)
+            WM_NCCALCSIZE if wparam != 0 => {
+                // SAFETY: `wparam` 不是 0 時 `lparam` 一定指向 NCCALCSIZE_PARAMS，這時沒有別人在用。
+                self.client_area(window, unsafe { &mut *(lparam as *mut NCCALCSIZE_PARAMS) });
+                Some(0)
             }
+            WM_NCHITTEST => self.hit_test(window, lparam),
             // UI 套件改樣式時會照自己的旗標整個重寫，沒有這兩個旗標；在這裡補上，就不會被洗掉。
             WM_STYLECHANGING if wparam as i32 == GWL_EXSTYLE => {
                 let required = self.spec.borrow().required_extended_style();
@@ -278,33 +270,33 @@ impl State {
     }
 
     fn hit_test(&self, window: HWND, lparam: LPARAM) -> Option<LRESULT> {
-        let mut bounds = RECT::default();
-        // SAFETY: 指標指向有效的區域變數；IsZoomed 只查詢。
-        let maximized = unsafe {
-            if GetWindowRect(window, &mut bounds) == 0 {
-                return None;
-            }
-            IsZoomed(window) != 0
-        };
-        let bounds = Rect::from(bounds);
+        let handle = WindowHandle::from_hwnd(window)?;
+        // 看得到的範圍，不是視窗的範圍：最大化時視窗的邊框在螢幕外面。
+        let area = window_control::client_bounds(handle)?;
         // 低 16 位元是 x、高 16 位元是 y。
         let coordinate = |shift: u32| i32::from((lparam >> shift) as u16 as i16);
-        let point = Point { x: coordinate(0) - bounds.left, y: coordinate(COORDINATE_BITS) - bounds.top };
-        let scale = WindowHandle::from_hwnd(window).map_or(1.0, display::window_scale);
-        let part = self.spec.borrow().part_at(point, bounds.width(), bounds.height(), scale, maximized);
+        let point = Point { x: coordinate(0) - area.left, y: coordinate(COORDINATE_BITS) - area.top };
+        let maximized = window_control::show_state(handle) == ShowState::Maximized;
+        let scale = display::window_scale(handle);
+        let part = self.spec.borrow().part_at(point, area.width(), area.height(), scale, maximized);
         Some(part.hit_test() as LRESULT)
     }
 
-    /// 最大化只佔工作區，否則會蓋住工作列（同 C# 版）。位置相對於視窗所在螢幕的左上角。
-    fn limit_maximized(&self, window: HWND, info: &mut MINMAXINFO) {
-        let resizable = self.spec.borrow().resize_border > 0.0;
-        let monitor = WindowHandle::from_hwnd(window).filter(|_| resizable).and_then(display::monitor_of_window);
-        let Some(monitor) = monitor else { return };
-        let area = display::maximized_area(&monitor);
-        info.ptMaxPosition.x = area.left - monitor.bounds.left;
-        info.ptMaxPosition.y = area.top - monitor.bounds.top;
-        info.ptMaxSize.x = area.width();
-        info.ptMaxSize.y = area.height();
+    /// 自己畫的範圍：平常是整個視窗，沒有系統的標題列與邊框。
+    ///
+    /// 最大化時 Windows 一律讓視窗比工作區大一圈（邊框推到螢幕外；就算在 WM_GETMINMAXINFO 填剛好的大小也一樣，
+    /// 2026-12-24 在 Windows 11 實測），所以在這裡縮回工作區，才不會蓋住工作列（同 C# 版）。
+    fn client_area(&self, window: HWND, area: &mut NCCALCSIZE_PARAMS) {
+        // SAFETY: 只查詢；處理這則訊息時最大化的旗標已經設好了。
+        if unsafe { IsZoomed(window) } == 0 {
+            return;
+        }
+        let proposed = Rect::from(area.rgrc[0]);
+        // 用新的位置找螢幕：視窗自己的位置還是舊的。
+        let middle = Point { x: proposed.left + proposed.width() / 2, y: proposed.top + proposed.height() / 2 };
+        if let Some(monitor) = display::monitor_at(middle) {
+            area.rgrc[0] = display::maximized_area(&monitor).into();
+        }
     }
 }
 

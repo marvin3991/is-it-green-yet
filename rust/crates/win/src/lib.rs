@@ -23,6 +23,7 @@ pub mod instance_names;
 pub mod memory_guard;
 pub mod message_box;
 pub mod os_error;
+pub mod patched_file;
 pub mod popup_menu;
 pub mod process_info;
 pub mod process_runner;

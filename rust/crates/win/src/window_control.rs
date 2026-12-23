@@ -4,15 +4,15 @@
 
 use std::ptr;
 
-use windows_sys::Win32::Foundation::{RECT, S_OK};
+use windows_sys::Win32::Foundation::{POINT, RECT, S_OK};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAK, DwmSetWindowAttribute};
-use windows_sys::Win32::Graphics::Gdi::InvalidateRect;
+use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect};
 use windows_sys::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetActiveWindow;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetActiveWindow, SetActiveWindow};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, GetWindowPlacement, GetWindowRect, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsIconic, IsWindowVisible,
-    IsZoomed, LR_SHARED, LoadImageW, MB_ICONERROR, SM_CXICON, SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE,
+    GetClientRect, GetSystemMetrics, GetWindowPlacement, GetWindowRect, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsIconic,
+    IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW, MB_ICONERROR, SM_CXICON, SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE,
     SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW, SetForegroundWindow, SetWindowPos, ShowWindow,
     WINDOWPLACEMENT, WM_SETICON,
 };
@@ -45,8 +45,8 @@ pub fn show_state(window: WindowHandle) -> ShowState {
 /// 換成這個狀態。隱藏的視窗會因此顯示，除了縮到最小也都會變成用中的視窗。
 pub fn set_show_state(window: WindowHandle, state: ShowState) {
     let command = match state {
-        ShowState::Normal if show_state(window) == ShowState::Normal => SW_SHOWNORMAL,
-        ShowState::Normal => SW_RESTORE,
+        // 不用 SW_RESTORE：最大化之後才縮到最小的，它會還原成最大化。
+        ShowState::Normal => SW_SHOWNORMAL,
         ShowState::Maximized => SW_MAXIMIZE,
         ShowState::Minimized => SW_MINIMIZE,
     };
@@ -70,6 +70,16 @@ pub fn bounds(window: WindowHandle) -> Option<Rect> {
     let mut rect = RECT::default();
     // SAFETY: 指標指向有效的區域變數。
     (unsafe { GetWindowRect(window.hwnd(), &mut rect) } != 0).then(|| rect.into())
+}
+
+/// 視窗裡自己畫的那一塊在螢幕上的範圍。用 `CustomFrame` 的視窗平常就是整個視窗，最大化時比視窗小一圈。
+pub fn client_bounds(window: WindowHandle) -> Option<Rect> {
+    let mut rect = RECT::default();
+    let mut origin = POINT::default();
+    // SAFETY: 指標都指向有效的區域變數。
+    let found =
+        unsafe { GetClientRect(window.hwnd(), &mut rect) != 0 && ClientToScreen(window.hwnd(), &mut origin) != 0 };
+    found.then(|| Rect { left: origin.x, top: origin.y, right: origin.x + rect.right, bottom: origin.y + rect.bottom })
 }
 
 /// 一般狀態的範圍：現在是一般狀態時就是現在的，最大化或縮到最小時是還原之後的（WPF 的 `RestoreBounds`）。
@@ -96,22 +106,18 @@ pub fn set_bounds(window: WindowHandle, bounds: Rect) {
     let flags = SWP_NOZORDER | SWP_NOACTIVATE;
     // SAFETY: 視窗不對時只會失敗。
     unsafe {
-        SetWindowPos(
-            window.hwnd(),
-            ptr::null_mut(),
-            bounds.left,
-            bounds.top,
-            bounds.width(),
-            bounds.height(),
-            flags,
-        )
+        SetWindowPos(window.hwnd(), ptr::null_mut(), bounds.left, bounds.top, bounds.width(), bounds.height(), flags)
     };
 }
 
-/// 變成前景視窗，鍵盤跟著過來。使用者正在用別的程式時，Windows 可能只讓工作列上的按鈕閃一下。
+/// 變成前景視窗，鍵盤跟著過來。使用者正在用別的程式時，Windows 可能只讓工作列上的按鈕閃一下；
+/// 這時它仍然是這個程式裡用中的視窗，使用者切過來時鍵盤就在它上面（同 WPF 的 `Window.Show`）。
 pub fn activate(window: WindowHandle) {
     // SAFETY: 視窗不對時只會失敗。
-    unsafe { SetForegroundWindow(window.hwnd()) };
+    unsafe {
+        SetForegroundWindow(window.hwnd());
+        SetActiveWindow(window.hwnd());
+    }
 }
 
 /// 整個視窗重畫一次。
