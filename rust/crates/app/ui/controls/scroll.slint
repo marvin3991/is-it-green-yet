@@ -4,10 +4,12 @@ import { Tips } from "input.slint";
 
 // Style.ScrollBar.Thin。只有直向；內容放得下時由使用端不要放它。
 export component ScrollBar {
-    // 已經捲過的距離，0 到 content - page。
-    in-out property <length> offset;
+    // 已經捲過的距離，0 到 content - page。這裡只回報要捲到哪裡（scrolled）：自己改 offset 的話，它就不再跟著內容走，
+    // 之後用滾輪或鍵盤捲動時拇指停在原地。
+    in property <length> offset;
     in property <length> content;
     in property <length> page;
+    callback scrolled(length);
 
     // WPF 的 Track：拇指最短是系統捲軸箭頭高度（17）的一半。
     private property <length> min-thumb: 8.5px;
@@ -20,7 +22,7 @@ export component ScrollBar {
     horizontal-stretch: 0;
 
     function scroll-to(target: length) {
-        root.offset = max(0px, min(root.range, target));
+        root.scrolled(max(0px, min(root.range, target)));
     }
 
     function page-towards-pointer() {
@@ -120,7 +122,7 @@ export component ScrollArea {
         content: flick.content-height;
         page: flick.height;
         offset: -flick.content-y;
-        changed offset => { flick.content-y = -self.offset; }
+        scrolled(target) => { flick.content-y = -target; }
     }
 }
 
@@ -163,6 +165,6 @@ export component ListView {
         content: flick.content-height;
         page: flick.height;
         offset: -flick.content-y;
-        changed offset => { flick.content-y = -self.offset; }
+        scrolled(target) => { flick.content-y = -target; }
     }
 }
