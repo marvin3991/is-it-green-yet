@@ -6,7 +6,7 @@ mod app_host_engine;
 mod app_lifetime;
 mod app_startup;
 mod dialogs;
-mod engine_feed;
+mod fake_host;
 mod golden_errors;
 mod golden_toast;
 mod golden_tray;

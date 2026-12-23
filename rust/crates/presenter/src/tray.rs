@@ -1,20 +1,20 @@
-//! 系統匣圖示、說明文字與選單的內容（TrayIconController.cs、TrayIconFactory.cs；spec §12）。
+//! 系統匣圖示、說明文字與選單的內容（TrayIconController.cs；spec §12）。
 //!
 //! 只在 UI 執行緒使用。圖示固定是 App 圖示 `Assets/app.ico`，不隨整體狀態改變（2026-12-05 起，見 docs/spec-deviations.md）；
-//! 有連線問題時右下角疊加角標（[`BADGE`]），不做動畫。
+//! 有連線問題時右下角疊加角標，不做動畫。畫圖示與角標（TrayIconFactory.cs）、加進系統匣是 `iigy-win` 的 `tray_image` 與 `tray_icon`。
 //!
-//! 系統匣不可用時降級成一般視窗，見 [`crate::app_startup::Shell::create_tray_icon`]。
+//! 系統匣不可用時降級成一般視窗，見 [`crate::app_startup::Shell::create_tray_icon`] 與 `MainWindow::tray_failed`。
 
 use std::sync::Arc;
 
 use iigy_core::engine::MonitorSnapshot;
 use iigy_core::localization::{self, AppLanguage};
-use iigy_core::models::ConnectionIssue;
+use iigy_core::models::{AppSettings, ConnectionIssue, RefreshMode};
 use iigy_core::time::{DateTimeOffset, TimeProvider};
 use iigy_core::tracking::{StatusSummary, status_aggregator};
-use iigy_core::tuning;
 
 use crate::app_startup::APP_TITLE;
+use crate::window_navigator::DialogWindow;
 
 /// 說明文字的長度上限（UTF-16 字元數）：`NOTIFYICONDATAW.szTip` 是 128 個字元，含結尾的 0。
 pub const MAX_TOOLTIP_LENGTH: usize = 127;
@@ -25,22 +25,26 @@ const ELLIPSIS: &str = "…";
 /// 截短處去掉的結尾字元：原因行之間的分隔「 · 」（spec §7.4）。
 const TRAILING_SEPARATORS: [char; 2] = [' ', '·'];
 
+/// 圖示加不進系統匣時 error.log 的標題。不跳訊息（spec §12、§15）。
+pub(crate) const TRAY_FAILED_CONTEXT: &str = "建立系統匣圖示失敗，改成一般視窗";
+
 /// 套用快照失敗時 error.log 的標題。快照會一直來，不能每次都跳對話框：App 用 `AppHost::report_background_error` 回報。
 pub const APPLY_FAILED_CONTEXT: &str = "更新系統匣圖示";
 
-/// 右鍵選單的動作；左鍵點圖示等同 [`Self::Open`]。
+/// 右鍵選單的動作；左鍵點圖示等同 [`Self::Open`]。選單關掉之後才執行，再開的對話框才不會疊在選單上。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrayAction {
-    /// 把主視窗叫到前景。
+    /// 把主視窗叫到前景：`MainWindow::bring_to_front`。
     Open,
-    /// 全量刷新。
+    /// 全量刷新：`MainWindow::refresh_now`。
     Refresh,
-    /// 暫停或恢復自動更新，由主視窗依 `previous_refresh_mode` 切換（spec §10.3）。
+    /// 暫停或恢復自動更新：`MainWindow::toggle_auto_refresh_paused`（spec §10.3）。
     TogglePause,
-    RepoManager,
-    Settings,
-    OpenFolder,
-    /// 真正結束程式：主視窗存好位置再關閉。
+    /// 開啟對話框：`WindowNavigator::open`。
+    OpenDialog(DialogWindow),
+    /// 用檔案總管開啟資料夾，結果交給 `AppErrors::finish_open_data_folder`。
+    OpenDataFolder,
+    /// 真正結束程式：`MainWindow::exit_application`，再關閉主視窗。
     Exit,
 }
 
@@ -108,8 +112,9 @@ impl TrayIconController {
         self.refresh()
     }
 
-    /// 選單的內容，每次開啟時呼叫。`is_paused`：現在是不是暫停自動更新，決定顯示「暫停」還是「恢復」。
-    pub fn menu(is_paused: bool) -> [TrayMenuEntry; 10] {
+    /// 選單的內容，每次開啟時用目前的設定呼叫：現在是不是暫停自動更新，決定顯示「暫停」還是「恢復」。
+    pub fn menu(settings: &AppSettings) -> [TrayMenuEntry; 10] {
+        let is_paused = settings.refresh_mode == RefreshMode::Paused;
         let text = localization::of(localization::current());
         let item = |text, action| TrayMenuEntry::Item { text, action };
         [
@@ -118,9 +123,9 @@ impl TrayIconController {
             item(text.tray_refresh, TrayAction::Refresh),
             item(if is_paused { text.tray_resume } else { text.tray_pause }, TrayAction::TogglePause),
             TrayMenuEntry::Separator,
-            item(text.common_repo_manager, TrayAction::RepoManager),
-            item(text.common_settings, TrayAction::Settings),
-            item(text.common_open_folder, TrayAction::OpenFolder),
+            item(text.common_repo_manager, TrayAction::OpenDialog(DialogWindow::RepoManager)),
+            item(text.common_settings, TrayAction::OpenDialog(DialogWindow::Settings)),
+            item(text.common_open_folder, TrayAction::OpenDataFolder),
             TrayMenuEntry::Separator,
             item(text.tray_exit, TrayAction::Exit),
         ]
@@ -196,55 +201,4 @@ fn truncate(text: &str, length: usize) -> &str {
         (used > length).then_some(at)
     });
     &text[..end.unwrap_or(text.len())]
-}
-
-// ── 角標的形狀 ────────────────────────────────────────────────────
-
-/// 一個圓：圓心與半徑，座標在邊長 [`tuning::TRAY_ICON_SIZE`] 的格線上，原點在左上角。
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Circle {
-    pub x: f32,
-    pub y: f32,
-    pub radius: f32,
-}
-
-/// 角標：依序畫 Warning 色的外圈、Window Background 色的圓、Warning 色的「!」（直線加點，不用文字）。
-/// 畫的時候整個乘以「圖示的邊長 ÷ 格線邊長」，要反鋸齒，像素中心在 (i + 0.5, i + 0.5)。
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Badge {
-    pub ring: Circle,
-    pub background: Circle,
-    /// 「!」的直線：上端、下端的 y（x 是圓心），兩端是圓頭。
-    pub mark_top: f32,
-    pub mark_bottom: f32,
-    pub mark_stroke: f32,
-    pub mark_dot: Circle,
-}
-
-const GRID: f32 = tuning::TRAY_ICON_SIZE as f32;
-
-const BADGE_RADIUS: f32 = 7.0;
-
-/// 角標外圈：在深色工作列上也看得出角標的輪廓，也和底下的圖示隔開。
-/// 用和「!」相同的 Warning 色：App 圖示的外框是 Accent 青色，青色外圈會和外框黏在一起。
-const BADGE_RING: f32 = 1.5;
-
-/// 圓心：外圈貼齊右下角。
-const BADGE_CENTER: f32 = GRID - BADGE_RADIUS - BADGE_RING;
-
-/// 含圓頭後直線佔格線 18–24、點佔 26–29，上下都離圓邊 1.5。中間空 2 格（24–26）：畫成 16×16 時一格是半個像素，
-/// 這 2 格剛好是一整列像素，直線和點才不會糊成一條；畫成 24×24 時也還有一列。
-pub const BADGE: Badge = Badge {
-    ring: Circle { x: BADGE_CENTER, y: BADGE_CENTER, radius: BADGE_RADIUS + BADGE_RING },
-    background: Circle { x: BADGE_CENTER, y: BADGE_CENTER, radius: BADGE_RADIUS },
-    mark_top: BADGE_CENTER - 4.0,
-    mark_bottom: BADGE_CENTER - 1.0,
-    mark_stroke: 3.0,
-    mark_dot: Circle { x: BADGE_CENTER, y: BADGE_CENTER + 4.0, radius: 1.5 },
-};
-
-/// `app.ico` 裡要用哪一格：大小最接近 `size`（系統小圖示的邊長，像素）的，一樣近時取前面的。
-/// 剛好同樣大小時系統匣不必再縮放，小尺寸的字形才清楚；沒有剛好的大小（自訂縮放比例）時才縮放。
-pub fn icon_frame(frame_sizes: &[u32], size: u32) -> Option<usize> {
-    (0..frame_sizes.len()).min_by_key(|index| frame_sizes[*index].abs_diff(size))
 }

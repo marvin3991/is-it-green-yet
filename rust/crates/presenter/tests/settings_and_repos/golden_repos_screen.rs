@@ -41,7 +41,7 @@ fn run(number: usize, line: &Value, language: &Language) {
         assert_eq!(json!(ids), step["ids"], "{place}");
 
         merge(&mut page, &step["set"]);
-        let mut found = differences(&page, &page_properties(&view));
+        let mut found = differences(&page, &page_properties(&view, &page["EmptyText"]));
 
         // 比對檔只寫上一步看得到的列有變的屬性；剛出現的列寫全部。
         rows.retain(|id, _| ids.contains(id));
@@ -116,15 +116,15 @@ fn read_row(fields: &Value) -> RepoStatusRow {
     }
 }
 
-/// C# 的 RepoManagerViewModel 的每一個公開屬性。
-fn page_properties(view: &RepoManagerView) -> Properties {
+/// C# 的 RepoManagerViewModel 的每一個公開屬性。空狀態的文字在有列的時候畫面上看不到，那時不比。
+fn page_properties(view: &RepoManagerView, hidden_empty_text: &Value) -> Properties {
     let values = json!({
         "SearchText": view.search_text,
-        "IsSearchEmpty": view.is_search_empty(),
+        "IsSearchEmpty": view.search_placeholder.is_some(),
         "SkippedOnly": view.skipped_only,
         "CountText": view.count_text,
-        "HasEmptyState": view.has_empty_state(),
-        "EmptyText": view.empty_text,
+        "HasEmptyState": view.empty_text.is_some(),
+        "EmptyText": view.empty_text.map_or_else(|| hidden_empty_text.clone(), Value::from),
     });
     let Value::Object(values) = values else { unreachable!() };
     values.into_iter().collect()

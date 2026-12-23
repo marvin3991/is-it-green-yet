@@ -1,7 +1,9 @@
 //! 設定頁與 repo 管理頁測試共用的假環境：記憶體裡的設定、登錄檔、認證管理員與帳號，記下每一次呼叫，可以逐次注入失敗。
 
+use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io;
+use std::path::Path;
 use std::sync::Arc;
 
 use iigy_core::auth::{AuthStatus, CredentialStore, TokenSource};
@@ -12,8 +14,8 @@ use iigy_core::models::{AccountInfo, AppSettings, AuthMode, ConnectionIssue, Ove
 use iigy_core::time::{DateTimeOffset, TimeSpan};
 use iigy_core::tracking::StatusSummary;
 use iigy_core::{CoreError, Result};
-use iigy_presenter::engine_feed::EngineFeed;
-use iigy_presenter::settings_view_model::SettingsDependencies;
+use iigy_presenter::app_host::StartupEntry;
+use iigy_presenter::window_host::{SettingsHost, WindowHost};
 use iigy_test_support::{ManualClock, TempWorkspace};
 use parking_lot::Mutex;
 
@@ -52,13 +54,13 @@ impl Faults {
     }
 }
 
+/// 設定以外的狀態。
 #[derive(Default)]
-pub struct World {
+pub struct Outside {
     /// 依序發生的事：`startup on`、`save …`、`write …`、`delete`、`read`、`post …`。
     pub calls: Vec<String>,
-    /// 交給引擎的背景錯誤回報（標題與種類）。
+    /// 回報的背景錯誤（標題與種類）。
     pub reported: Vec<String>,
-    pub settings: AppSettings,
     pub startup_enabled: bool,
     pub startup_legacy: bool,
     pub account: Option<String>,
@@ -69,129 +71,169 @@ pub struct World {
     pub credential_faults: Faults,
 }
 
-/// 可以複製，每一份都是同一個環境。
-#[derive(Clone)]
+/// 記下呼叫，再拿下一個注入的失敗。panic 在放開鎖之後才發生，之後還能繼續用。
+fn attempt(outside: &Mutex<Outside>, call: String, faults: fn(&mut Outside) -> &mut Faults) -> Result<()> {
+    let next = {
+        let mut outside = outside.lock();
+        outside.calls.push(call);
+        faults(&mut outside).0.pop_front().filter(|name| !name.is_empty())
+    };
+    next.map_or(Ok(()), |name| Err(fault(&name)))
+}
+
+/// 假的 `AppHost`。
 pub struct SettingsWorld {
-    state: Arc<Mutex<World>>,
-    workspace: Arc<TempWorkspace>,
-    pub feed: Arc<EngineFeed>,
-    error_log: Arc<ErrorLog>,
+    pub settings: AppSettings,
+    pub latest_snapshot: Option<Arc<MonitorSnapshot>>,
+    outside: Arc<Mutex<Outside>>,
+    credentials: FakeCredentials,
+    /// 第一次寫 error.log 時才建立資料夾：大部分的測試用不到，而這台機器建立檔案很慢。
+    error_log: OnceCell<(ErrorLog, TempWorkspace)>,
 }
 
 impl SettingsWorld {
     pub fn new() -> Self {
-        let state = Arc::new(Mutex::new(World::default()));
-        let (posted, reported) = (state.clone(), state.clone());
-        let feed = EngineFeed::new(
-            move |command| posted.lock().calls.push(format!("post {}", command_text(&command))),
-            move |context, error| reported.lock().reported.push(format!("{context}: {}", error.type_name())),
-        );
-        let workspace = Arc::new(TempWorkspace::new());
-        let clock = ManualClock::new(DateTimeOffset::new((2026, 10, 24), (2, 0, 0), TimeSpan::ZERO));
-        let error_log = Arc::new(ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), clock));
-        Self { state, workspace, feed, error_log }
-    }
-
-    /// 改或讀假環境的狀態。
-    pub fn with<T>(&self, change: impl FnOnce(&mut World) -> T) -> T {
-        change(&mut self.state.lock())
-    }
-
-    pub fn take_calls(&self) -> Vec<String> {
-        self.with(|world| std::mem::take(&mut world.calls))
-    }
-
-    pub fn dependencies(&self) -> SettingsDependencies {
-        let world = || self.clone();
-        let (settings, set_settings, save_settings) = (world(), world(), world());
-        let (is_startup_enabled, needs_rewrite, set_startup, read_account) = (world(), world(), world(), world());
-        SettingsDependencies {
-            settings: Box::new(move || settings.with(|world| world.settings.clone())),
-            set_settings: Box::new(move |value| set_settings.with(|world| world.settings = value)),
-            save_settings: Box::new(move || {
-                save_settings
-                    .attempt(|world| format!("save {}", settings_text(&world.settings)), |w| &mut w.save_faults)
-            }),
-            engine: self.feed.clone(),
-            credentials: Arc::new(FakeCredentials(self.clone())),
-            credential_target: TARGET.to_owned(),
-            is_startup_enabled: Box::new(move || is_startup_enabled.with(|world| world.startup_enabled)),
-            startup_needs_rewrite: Box::new(move || needs_rewrite.with(|world| world.startup_legacy)),
-            set_startup_enabled: Box::new(move |enabled| {
-                let name = if enabled { "startup on" } else { "startup off" };
-                set_startup.attempt(|_| name.to_owned(), |world| &mut world.startup_faults)?;
-                set_startup.with(|world| {
-                    world.startup_enabled = enabled;
-                    world.startup_legacy = false;
-                });
-                Ok(())
-            }),
-            read_account: Box::new(move || {
-                let (account, name) = read_account.with(|world| (world.account.clone(), world.account_fault.clone()));
-                if name.is_empty() {
-                    Ok(account.map(|login| AccountInfo { user_id: 1, login }))
-                } else {
-                    Err(fault(&name))
-                }
-            }),
-            error_log: self.error_log.clone(),
-            display_version: "9.8.7".to_owned(),
+        let outside: Arc<Mutex<Outside>> = Arc::default();
+        Self {
+            settings: AppSettings::default(),
+            latest_snapshot: None,
+            credentials: FakeCredentials(outside.clone()),
+            outside,
+            error_log: OnceCell::new(),
         }
     }
 
+    /// 改或讀設定以外的狀態。
+    pub fn with<T>(&self, change: impl FnOnce(&mut Outside) -> T) -> T {
+        change(&mut self.outside.lock())
+    }
+
+    pub fn take_calls(&self) -> Vec<String> {
+        self.with(|outside| std::mem::take(&mut outside.calls))
+    }
+
     pub fn log_text(&self) -> String {
-        let text = std::fs::read_to_string(self.workspace.file("error.log")).unwrap_or_default();
+        let path = self.error_log.get().map(|(_, workspace)| workspace.file("error.log"));
+        let text = path.and_then(|path| std::fs::read_to_string(path).ok()).unwrap_or_default();
         // 檔案開頭有 BOM，同 C# 版。
-        text.trim_start_matches('\u{FEFF}').to_owned()
+        text.trim_start_matches("\u{FEFF}").to_owned()
     }
 
     /// error.log 每一筆的標題。
     pub fn log_contexts(&self) -> Vec<String> {
         let text = self.log_text();
-        let entries = text.lines().filter(|line| line.starts_with('['));
+        let entries = text.lines().filter(|line| line.starts_with("["));
         entries.map(|line| line.split_once("] ").expect("timestamp").1.to_owned()).collect()
-    }
-
-    /// 記下呼叫，再拿下一個注入的失敗。
-    fn attempt(&self, name: impl FnOnce(&World) -> String, faults: fn(&mut World) -> &mut Faults) -> Result<()> {
-        let next = self.with(|world| {
-            let call = name(world);
-            world.calls.push(call);
-            faults(world).0.pop_front()
-        });
-        match next {
-            Some(name) if !name.is_empty() => Err(fault(&name)),
-            _ => Ok(()),
-        }
     }
 }
 
+impl WindowHost for SettingsWorld {
+    fn settings(&self) -> &AppSettings {
+        &self.settings
+    }
+
+    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings)) {
+        change(&mut self.settings);
+    }
+
+    fn save_settings(&self) -> Result<()> {
+        let call = format!("save {}", settings_text(&self.settings));
+        attempt(&self.outside, call, |outside| &mut outside.save_faults)
+    }
+
+    fn post(&self, command: EngineCommand) {
+        self.with(|outside| outside.calls.push(format!("post {}", command_text(&command))));
+    }
+
+    fn latest_snapshot(&self) -> Option<Arc<MonitorSnapshot>> {
+        self.latest_snapshot.clone()
+    }
+
+    fn error_log(&self) -> &ErrorLog {
+        let create = || {
+            let workspace = TempWorkspace::new();
+            let clock = ManualClock::new(DateTimeOffset::new((2026, 10, 24), (2, 0, 0), TimeSpan::ZERO));
+            (ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), clock), workspace)
+        };
+        &self.error_log.get_or_init(create).0
+    }
+
+    fn report_background_error(&self, context: &str, error: &CoreError) {
+        self.with(|outside| outside.reported.push(format!("{context}: {}", error.type_name())));
+    }
+}
+
+pub const FOLDER: &str = r"C:\Users\alice\AppData\Local\IsItGreenYet";
 const TARGET: &str = "IsItGreenYet.Presenter.Tests";
 
-struct FakeCredentials(SettingsWorld);
+impl SettingsHost for SettingsWorld {
+    fn read_account(&self) -> Result<Option<AccountInfo>> {
+        let (account, name) = self.with(|outside| (outside.account.clone(), outside.account_fault.clone()));
+        if name.is_empty() { Ok(account.map(|login| AccountInfo { user_id: 1, login })) } else { Err(fault(&name)) }
+    }
+
+    fn credentials(&self) -> &dyn CredentialStore {
+        &self.credentials
+    }
+
+    fn credential_target(&self) -> &str {
+        TARGET
+    }
+
+    fn startup_entry(&self) -> &dyn StartupEntry {
+        self
+    }
+
+    fn display_version(&self) -> &str {
+        "9.8.7"
+    }
+
+    fn data_folder(&self) -> &Path {
+        Path::new(FOLDER)
+    }
+}
+
+impl StartupEntry for SettingsWorld {
+    fn is_enabled(&self) -> bool {
+        self.with(|outside| outside.startup_enabled)
+    }
+
+    fn needs_rewrite(&self) -> bool {
+        self.with(|outside| outside.startup_legacy)
+    }
+
+    fn set_enabled(&self, enabled: bool) -> Result<()> {
+        let call = if enabled { "startup on" } else { "startup off" };
+        attempt(&self.outside, call.to_owned(), |outside| &mut outside.startup_faults)?;
+        self.with(|outside| (outside.startup_enabled, outside.startup_legacy) = (enabled, false));
+        Ok(())
+    }
+}
+
+struct FakeCredentials(Arc<Mutex<Outside>>);
 
 impl FakeCredentials {
-    fn attempt(&self, target: &str, name: String) -> Result<()> {
+    fn attempt(&self, target: &str, call: String) -> Result<()> {
         assert_eq!(target, TARGET);
-        self.0.attempt(|_| name, |world| &mut world.credential_faults)
+        attempt(&self.0, call, |outside| &mut outside.credential_faults)
     }
 }
 
 impl CredentialStore for FakeCredentials {
     fn read(&self, target: &str) -> Result<Option<String>> {
         self.attempt(target, "read".to_owned())?;
-        Ok(self.0.with(|world| world.stored.clone()))
+        Ok(self.0.lock().stored.clone())
     }
 
     fn write(&self, target: &str, secret: &str) -> Result<()> {
         self.attempt(target, format!("write {}", shorten(secret)))?;
-        self.0.with(|world| world.stored = Some(secret.to_owned()));
+        self.0.lock().stored = Some(secret.to_owned());
         Ok(())
     }
 
     fn delete(&self, target: &str) -> Result<()> {
         self.attempt(target, "delete".to_owned())?;
-        self.0.with(|world| world.stored = None);
+        self.0.lock().stored = None;
         Ok(())
     }
 }

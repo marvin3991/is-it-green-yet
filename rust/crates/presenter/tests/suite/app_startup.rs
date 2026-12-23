@@ -19,7 +19,7 @@ use crate::shell_support::{FAILURE, FakeShell, Setup};
 
 const CULTURE: Option<&str> = Some("zh-TW");
 
-const NORMAL_START: [&str; 10] = [
+const NORMAL_START: [&str; 9] = [
     "acquire_single_instance",
     "create_platform",
     "create_main_window",
@@ -27,8 +27,7 @@ const NORMAL_START: [&str; 10] = [
     "tray available",
     "create_toast",
     "listen_to_other_instances",
-    "subscribe_session_events",
-    "subscribe_network_changes",
+    "subscribe_system_events",
     "show_main_window",
 ];
 
@@ -94,8 +93,8 @@ fn 帶tray參數時不顯示主視窗_其他照舊() {
     let outcome = launch_and_exit(&mut shell, &mut setup, &["--other", "--TRAY"]);
 
     assert!(matches!(outcome, LaunchOutcome::Running));
-    assert_eq!(shell.calls[..9], NORMAL_START[..9]);
-    assert_eq!(shell.calls[9..], EXIT);
+    assert_eq!(shell.calls[..8], NORMAL_START[..8]);
+    assert_eq!(shell.calls[8..], EXIT);
 }
 
 #[test]
@@ -421,23 +420,21 @@ fn 建立系統匣時panic不算系統匣不可用() {
 
 #[test]
 fn 訂閱系統事件失敗不擋啟動_用橫幅提示() {
-    let mut setup = Setup::new();
-    let mut shell = FakeShell {
-        fails: Some("subscribe_session_events"),
-        panics: Some("subscribe_network_changes"),
-        ..FakeShell::default()
-    };
+    for (fails, panics) in [(Some("subscribe_system_events"), None), (None, Some("subscribe_system_events"))] {
+        let mut setup = Setup::new();
+        let mut shell = FakeShell { fails, panics, ..FakeShell::default() };
 
-    let options = setup.launch(CULTURE, &[]);
-    let mut launched = launch(&mut shell, options, &mut setup.errors);
+        let options = setup.launch(CULTURE, &[]);
+        let mut launched = launch(&mut shell, options, &mut setup.errors);
 
-    assert!(matches!(launched.outcome, LaunchOutcome::Running));
-    assert_eq!(shell.take_calls(), NORMAL_START);
-    let events = launched.host.as_mut().unwrap().take_events();
-    assert!(matches!(&events[..2], [HostEvent::BackgroundError(_), HostEvent::BackgroundError(_)]), "{events:?}");
-    let log = setup.error_log();
-    assert!(log.contains("訂閱系統事件失敗") && log.contains("訂閱網路狀態變化失敗"), "{log}");
-    shut_down(&mut shell, launched.host, &setup.errors);
+        assert!(matches!(launched.outcome, LaunchOutcome::Running));
+        assert_eq!(shell.take_calls(), NORMAL_START);
+        let events = launched.host.as_mut().unwrap().take_events();
+        assert!(matches!(&events[..1], [HostEvent::BackgroundError(_)]), "{events:?}");
+        let log = setup.error_log();
+        assert!(log.contains("訂閱系統事件失敗"), "{log}");
+        shut_down(&mut shell, launched.host, &setup.errors);
+    }
 }
 
 // ── 結束 ──────────────────────────────────────────────────────────

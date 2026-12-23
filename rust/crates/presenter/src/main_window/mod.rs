@@ -2,7 +2,6 @@
 //!
 //! 用法：
 //! - UI 執行緒收到快照、按鍵、點擊或計時器時呼叫對應的方法，做完回傳的 [`MainEffect`]，再讀 [`MainWindow::view`] 更新畫面。
-//! - 要用到設定、引擎與 error.log 的方法由呼叫端傳入 [`MainWindowHost`]（`AppHost`），這裡不持有它。
 //! - 計時器只有一個：每次呼叫之後讀 [`MainWindow::next_tick`]，時間到了呼叫 [`MainWindow::tick`]。
 //! - 要在引擎執行緒上做的事（複製失敗 log、寫入）也是 [`MainEffect`]，做完把結果交給 `finish_…`；不管成功、失敗、取消都要呼叫。
 
@@ -19,24 +18,28 @@ use iigy_core::display::web_links;
 use iigy_core::engine::{BannerInfo, CopyLogResult, EngineCommand, MonitorSnapshot, WriteResult};
 use iigy_core::error::attempt;
 use iigy_core::github::WriteAction;
-use iigy_core::localization::write_text::{self, ConfirmText};
+use iigy_core::localization::write_text;
 use iigy_core::localization::{self, TextTable, format};
-use iigy_core::logging::ErrorLog;
 use iigy_core::models::{AppSettings, RefreshMode, RepoOverride};
 use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::uri::Uri;
 use iigy_core::{CoreError, Result, tuning};
 
-use crate::app_host::{AppHost, StartupWarning};
-use crate::app_startup::APP_TITLE;
+use crate::app_host::StartupWarning;
+use crate::app_startup::{APP_TITLE, apply_language};
+use crate::dialogs::ConfirmDialogView;
 use crate::filter_view_model::{FilterChange, FilterViewModel};
+use crate::keyboard::{Key, KeyOutcome, Modifiers};
 use crate::main_view_model::{MainAction, MainViewModel, REFRESH_MODES, StartupBanner, refresh_mode_text};
 use crate::run_row_view_model::{RowLink, RunRowView};
+use crate::tray::TRAY_FAILED_CONTEXT;
+use crate::window_host::WindowHost;
+use crate::window_navigator::{DialogWindow, OPEN_DATA_FOLDER_FAILED_CONTEXT};
 use crate::window_placement::{DipRect, MainWindowPlacement, WindowState};
 
-use keyboard::{FocusTarget, Key, KeyIntent, Modifiers, key_intent};
+use keyboard::{FocusTarget, KeyIntent, key_intent};
 use list_width::ListMetrics;
-use run_menu::{RunCommand, RunMenuView};
+use run_menu::{RunCommand, RunMenuEntry, RunMenuView};
 use view::{
     Dropdown, DropdownChoice, DropdownItem, DropdownView, FilterBarView, FilterButtonView, MainView, RunListView,
     TitleBarView,
@@ -45,62 +48,25 @@ use view::{
 /// 設計選擇：訊息條停留的時間（同 SAM 主視窗的訊息條）。
 pub const SNACKBAR_DURATION: TimeSpan = TimeSpan::from_secs(4);
 
-/// 主視窗用到的 [`AppHost`]；測試換成假的，才看得到送給引擎的指令與存檔失敗。
-pub trait MainWindowHost {
-    fn settings(&self) -> &AppSettings;
-    /// 改目前的設定（只在記憶體）。
-    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings));
-    fn save_settings(&self) -> Result<()>;
-    fn post(&self, command: EngineCommand);
-    fn error_log(&self) -> &ErrorLog;
-    fn report_background_error(&self, context: &str, error: &CoreError);
-}
-
-impl MainWindowHost for AppHost {
-    fn settings(&self) -> &AppSettings {
-        self.settings()
-    }
-
-    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings)) {
-        self.change_settings(|settings, _| change(settings));
-    }
-
-    fn save_settings(&self) -> Result<()> {
-        self.save_settings()
-    }
-
-    fn post(&self, command: EngineCommand) {
-        self.post(command);
-    }
-
-    fn error_log(&self) -> &ErrorLog {
-        self.error_log()
-    }
-
-    fn report_background_error(&self, context: &str, error: &CoreError) {
-        self.report_background_error(context, error);
-    }
-}
-
-/// App 要做的事。
+/// 要 App 做的事。
 #[derive(Debug)]
+#[must_use]
 pub enum MainEffect {
-    /// 用預設瀏覽器開啟（`ShellExecuteW`，用 `Uri` 的文字，保留編碼）；失敗時呼叫 [`MainWindow::open_link_failed`]。
+    /// 用預設瀏覽器開啟（`Uri` 的文字，保留編碼），結果交給 [`MainWindow::finish_open_link`]。
     OpenLink(Uri),
     /// 放進剪貼簿：只試一次、不等待，結果交給 [`MainWindow::finish_clipboard`]，重試由它安排。
     SetClipboard(ClipboardWrite),
-    /// `MonitorEngine::copy_failed_log`，結果交給 [`MainWindow::finish_copy_failed_log`]。
+    /// `AppHost::copy_failed_log`，結果交給 [`MainWindow::finish_copy_failed_log`]。
     CopyFailedLog(CopyFailedLogRequest),
-    /// 開確認對話框，答案交給 [`MainWindow::answer_confirm`]。
-    ShowConfirm(ConfirmText),
-    /// `MonitorEngine::send_write`，結果交給 [`MainWindow::finish_send_write`]。
+    /// 以主視窗為 owner 開確認對話框，答案交給 [`MainWindow::answer_confirm`]。
+    ShowConfirm(ConfirmDialogView),
+    /// `AppHost::send_write`，結果交給 [`MainWindow::finish_send_write`]。
     SendWrite(SendWriteRequest),
-    /// 錯誤對話框（C# 的 `App.ShowError`）。
+    /// 顯示錯誤對話框：`AppErrors::show`。
     ShowError(String),
-    OpenRepoManager,
-    /// 按下儲存之後呼叫 [`MainWindow::apply_saved_settings`]。
-    OpenSettings,
-    /// `window_navigator::open_data_folder`；開不起來時呼叫 [`MainWindow::open_data_folder_failed`]。
+    /// 開啟對話框：`WindowNavigator::open`。
+    OpenDialog(DialogWindow),
+    /// 用檔案總管開啟資料夾（`AppPaths::root_directory`），結果交給 [`MainWindow::finish_open_data_folder`]。
     OpenDataFolder,
     /// 焦點移到搜尋框並選取全部文字。
     FocusSearch,
@@ -160,14 +126,6 @@ pub enum CloseDecision {
 pub struct BringToFront {
     pub restore_to: Option<WindowState>,
     pub topmost_after: bool,
-}
-
-/// 按鍵處理的結果。
-#[derive(Debug, Default)]
-pub struct KeyOutcome {
-    /// 已經處理，不要再交給焦點所在的元件。
-    pub handled: bool,
-    pub effect: Option<MainEffect>,
 }
 
 pub struct MainWindow {
@@ -336,7 +294,7 @@ impl MainWindow {
     // ── 快照（spec §10.8、§10.10）────────────────────────────────────
 
     /// 引擎發布的最新快照（`HostEvent::Snapshot`：已經轉到 UI 執行緒，連續好幾份只留最新的一份）。
-    pub fn on_snapshot(&mut self, host: &dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
+    pub fn on_snapshot(&mut self, host: &dyn WindowHost, snapshot: Arc<MonitorSnapshot>) {
         if self.is_detached {
             return;
         }
@@ -348,8 +306,8 @@ impl MainWindow {
         }
     }
 
-    /// 視窗顯示或隱藏（最小化仍算看得到，照常更新）。
-    pub fn set_visible(&mut self, host: &dyn MainWindowHost, is_visible: bool) {
+    /// 視窗顯示或隱藏（最小化仍算看得到，照常更新）。隱藏時開著的選單與下拉一起關掉。
+    pub fn set_visible(&mut self, host: &dyn WindowHost, is_visible: bool) {
         if self.is_visible == is_visible {
             return;
         }
@@ -362,13 +320,29 @@ impl MainWindow {
             // 收在系統匣期間計時器停著，回來時先補成現在的時間文字。
             self.view_model.on_relative_tick();
             self.view_model.on_elapsed_tick();
+        } else {
+            self.close_popups();
+            // 隱藏的視窗不一定收得到「滑鼠移開」，留著的話下次顯示時重排會白白延後。
+            self.view_model.set_pointer_over_button(false);
         }
         self.after_change();
     }
 
+    /// 視窗現在看不看得到：對話框與錯誤訊息要不要擺在它上面（`WindowNavigator::open`、`AppErrors` 的參數）。
+    pub fn is_visible(&self) -> bool {
+        self.is_visible
+    }
+
+    fn close_popups(&mut self) {
+        self.close_dropdown();
+        if self.is_run_menu_open {
+            self.close_run_menu();
+        }
+    }
+
     /// 套用一份快照。這裡每秒都會跑，失敗時不能交給未預期錯誤的對話框（每次都跳）：
     /// 改成寫 error.log，同一種錯誤 10 分鐘內只用橫幅提示一次（spec §15）。
-    fn apply_snapshot(&mut self, host: &dyn MainWindowHost, snapshot: Arc<MonitorSnapshot>) {
+    fn apply_snapshot(&mut self, host: &dyn WindowHost, snapshot: Arc<MonitorSnapshot>) {
         let applied = attempt(|| {
             self.view_model.apply(snapshot);
             Ok(())
@@ -397,6 +371,7 @@ impl MainWindow {
     }
 
     /// 執行已經到期的計時器；沒有到期時不做事。
+    #[must_use]
     pub fn tick(&mut self) -> Vec<MainEffect> {
         let now = self.time.timestamp();
         let is_due = |due: &mut Option<i64>| due.take_if(|due| *due <= now).is_some();
@@ -435,15 +410,24 @@ impl MainWindow {
 
     // ── 鍵盤（spec §10.12）──────────────────────────────────────────
 
+    /// 在交給焦點所在的元件之前呼叫。選單或下拉開著時按鍵屬於它們：這裡只處理 Esc（關掉），其他一律不處理。
     pub fn key_down(
         &mut self,
-        host: &mut dyn MainWindowHost,
+        host: &mut dyn WindowHost,
         key: Key,
         modifiers: Modifiers,
         focus: FocusTarget,
-    ) -> KeyOutcome {
+    ) -> KeyOutcome<MainEffect> {
+        if self.is_run_menu_open || self.open_dropdown.is_some() {
+            if key != Key::Escape {
+                return KeyOutcome::IGNORED;
+            }
+            self.close_popups();
+            return KeyOutcome::handled(None);
+        }
+
         let effect = match key_intent(key, modifiers, focus) {
-            None => return KeyOutcome::default(),
+            None => return KeyOutcome::IGNORED,
             Some(KeyIntent::RefreshNow) => {
                 self.refresh_now(host);
                 None
@@ -458,7 +442,7 @@ impl MainWindow {
                 return KeyOutcome { handled: self.open_run_menu(run_id), effect: None };
             }
         };
-        KeyOutcome { handled: true, effect }
+        KeyOutcome::handled(effect)
     }
 
     // ── 清單（spec §10.5、§10.9、§10.10）─────────────────────────────
@@ -482,12 +466,14 @@ impl MainWindow {
     }
 
     /// 在選取的列上按 Enter。
-    pub fn open_run(&mut self, host: &dyn MainWindowHost, run_id: i64) -> Option<MainEffect> {
+    #[must_use]
+    pub fn open_run(&mut self, host: &dyn WindowHost, run_id: i64) -> Option<MainEffect> {
         let link = self.view_model.row(run_id)?.run_link.clone();
         self.open_link(host, &link)
     }
 
-    pub fn open_row_link(&mut self, host: &dyn MainWindowHost, run_id: i64, part: RowPart) -> Option<MainEffect> {
+    #[must_use]
+    pub fn open_row_link(&mut self, host: &dyn WindowHost, run_id: i64, part: RowPart) -> Option<MainEffect> {
         let row = self.view_model.row(run_id)?;
         let link = match part {
             RowPart::Repo => row.repo_actions_link.clone(),
@@ -499,6 +485,7 @@ impl MainWindow {
 
     /// 右鍵、Shift+F10、選單鍵與 ⋯ 按鈕開的是同一個選單；⋯ 開在按鈕下方，其他照平台的慣例。這一列同時變成選取的列。
     /// 那一列已經不在畫面上（例如正在移除）時回 `false`，不要開選單，免得選單沒有對應的 run。
+    #[must_use]
     pub fn open_run_menu(&mut self, run_id: i64) -> bool {
         if !self.view_model.set_menu_row(run_id) {
             return false;
@@ -523,8 +510,18 @@ impl MainWindow {
     }
 
     /// 按下 run 選單的一個項目，作用在選單開著的那一筆；在 [`Self::close_run_menu`] 之前或之後呼叫都可以。
-    pub fn run_command(&mut self, host: &dyn MainWindowHost, command: RunCommand) -> Option<MainEffect> {
+    /// 快照可能剛好在按下之前停用或拿掉這個項目（例如別人重跑了、離線）：以現在的內容為準，不能用的不做事。
+    #[must_use]
+    pub fn run_command(&mut self, host: &dyn WindowHost, command: RunCommand) -> Option<MainEffect> {
         let row = self.view_model.menu_row()?.clone();
+        let is_offered = |entry: &RunMenuEntry| match entry {
+            RunMenuEntry::Item(item) => item.command == command && item.enabled,
+            RunMenuEntry::Separator => false,
+        };
+        if !RunMenuView::of(&row).entries.iter().any(is_offered) {
+            return None;
+        }
+
         match command {
             RunCommand::OpenRun => self.open_link(host, &row.run_link),
             RunCommand::OpenPullRequest => self.open_link(host, row.pull_request_link.as_ref()?),
@@ -549,7 +546,7 @@ impl MainWindow {
     }
 
     /// 「靜音此 repo」：寫入 repo_overrides，引擎下一步就從清單與計數移除（spec §10.9）。保留原本的強制納入值。
-    fn mute_repo(&mut self, host: &dyn MainWindowHost, row: &RunRowView) {
+    fn mute_repo(&mut self, host: &dyn WindowHost, row: &RunRowView) {
         let value = RepoOverride { muted: true, ..self.view_model.override_of(row.repo_id) };
         host.post(EngineCommand::SetOverride { repo_id: row.repo_id, value });
         self.show_message(format(texts().message_repo_muted, &[&row.repo_full_name]));
@@ -558,9 +555,10 @@ impl MainWindow {
     // ── 複製（spec §10.9）───────────────────────────────────────────
 
     /// 引擎取回失敗的 job log：放進剪貼簿，或顯示為什麼沒有。
+    #[must_use]
     pub fn finish_copy_failed_log(
         &mut self,
-        host: &dyn MainWindowHost,
+        host: &dyn WindowHost,
         result: Result<CopyLogResult>,
     ) -> Option<MainEffect> {
         match result {
@@ -589,7 +587,7 @@ impl MainWindow {
 
     /// App 試過一次剪貼簿的結果。作業系統回報失敗（`CoreError::Os`）是剪貼簿被其他程式佔用：
     /// 重試 `CLIPBOARD_RETRIES` 次，每次間隔 `CLIPBOARD_RETRY_DELAY`，由計時器再要求一次，等待時畫面照常更新。
-    pub fn finish_clipboard(&mut self, host: &dyn MainWindowHost, id: u64, result: Result<()>) {
+    pub fn finish_clipboard(&mut self, host: &dyn WindowHost, id: u64, result: Result<()>) {
         let Some(index) = self.copies.iter().position(|copy| copy.write.id == id) else {
             return;
         };
@@ -627,10 +625,12 @@ impl MainWindow {
             expected_attempt: row.run_attempt,
             cancel: self.cancel(),
         });
-        MainEffect::ShowConfirm(write_text::confirm(action, &row.confirm_target(), localization::current()))
+        let text = write_text::confirm(action, &row.confirm_target(), localization::current());
+        MainEffect::ShowConfirm(ConfirmDialogView::new(&text))
     }
 
-    /// 確認對話框關掉了；「不要」、Esc 都是 `false`。
+    /// 確認對話框關掉了；「不要」、Esc、開不起來都是 `false`。
+    #[must_use]
     pub fn answer_confirm(&mut self, is_confirmed: bool) -> Option<MainEffect> {
         let request = self.confirming.take()?;
         if !is_confirmed || self.lifetime.is_cancelled() {
@@ -642,9 +642,10 @@ impl MainWindow {
     }
 
     /// 已受理與未送出用訊息條，被拒與結果不確定用錯誤對話框；程式正在結束時不顯示（同複製失敗 log）。
+    #[must_use]
     pub fn finish_send_write(
         &mut self,
-        host: &dyn MainWindowHost,
+        host: &dyn WindowHost,
         run_id: i64,
         result: Result<WriteResult>,
     ) -> Option<MainEffect> {
@@ -674,19 +675,15 @@ impl MainWindow {
 
     // ── 篩選列、自動更新（spec §10.3、§10.4）─────────────────────────
 
-    pub fn set_search_text(&mut self, host: &mut dyn MainWindowHost, text: &str) {
+    pub fn set_search_text(&mut self, host: &mut dyn WindowHost, text: &str) {
         self.change_filter(host, |filter| filter.set_search_text(text));
     }
 
-    pub fn set_attention_only(&mut self, host: &mut dyn MainWindowHost, attention_only: bool) {
+    pub fn set_attention_only(&mut self, host: &mut dyn WindowHost, attention_only: bool) {
         self.change_filter(host, |filter| filter.set_attention_only(attention_only));
     }
 
-    fn change_filter(
-        &mut self,
-        host: &mut dyn MainWindowHost,
-        change: impl FnOnce(&mut FilterViewModel) -> FilterChange,
-    ) {
+    fn change_filter(&mut self, host: &mut dyn WindowHost, change: impl FnOnce(&mut FilterViewModel) -> FilterChange) {
         if self.view_model.change_filter(change) == FilterChange::Preferences {
             // 篩選偏好（不含搜尋文字）存進 settings.json（spec §10.4）。
             let preferences = self.view_model.filter().to_preferences();
@@ -737,7 +734,7 @@ impl MainWindow {
     }
 
     /// 按下下拉裡的一個項目：篩選切換勾選、下拉留著；自動更新套用並關閉。
-    pub fn choose(&mut self, host: &mut dyn MainWindowHost, choice: &DropdownChoice) {
+    pub fn choose(&mut self, host: &mut dyn WindowHost, choice: &DropdownChoice) {
         match choice {
             DropdownChoice::Filter { field, value } => {
                 let options = self.view_model.filter().field(*field).options();
@@ -754,7 +751,7 @@ impl MainWindow {
     }
 
     /// 「自動更新」的選擇（spec §10.3）：交給引擎、存進 settings.json；選「暫停」時記住前一個模式（previousRefreshMode）。
-    pub fn set_refresh_mode(&mut self, host: &mut dyn MainWindowHost, mode: RefreshMode) {
+    pub fn set_refresh_mode(&mut self, host: &mut dyn WindowHost, mode: RefreshMode) {
         self.view_model.show_refresh_mode(mode);
         if host.settings().refresh_mode == mode {
             return;
@@ -771,7 +768,7 @@ impl MainWindow {
     }
 
     /// 系統匣的「暫停自動更新／恢復自動更新」：暫停時設成 Paused，恢復時回到 previousRefreshMode（spec §10.3）。
-    pub fn toggle_auto_refresh_paused(&mut self, host: &mut dyn MainWindowHost) {
+    pub fn toggle_auto_refresh_paused(&mut self, host: &mut dyn WindowHost) {
         let settings = host.settings();
         let is_paused = settings.refresh_mode == RefreshMode::Paused;
         let mode = if is_paused { settings.previous_refresh_mode } else { RefreshMode::Paused };
@@ -781,20 +778,20 @@ impl MainWindow {
     // ── 標題列、橫幅、空狀態的按鈕 ───────────────────────────────────
 
     /// 橫幅、空狀態與篩選列的按鈕；標題列的 repo 管理與設定也用它。
-    pub fn perform(&mut self, host: &mut dyn MainWindowHost, action: MainAction) -> Option<MainEffect> {
+    #[must_use]
+    pub fn perform(&mut self, host: &mut dyn WindowHost, action: MainAction) -> Option<MainEffect> {
         match action {
             MainAction::RecheckAuth => host.post(EngineCommand::RecheckAuth),
             MainAction::RetryNow => self.refresh_now(host),
             MainAction::ClearFilters => self.change_filter(host, FilterViewModel::clear_all),
-            MainAction::OpenSettings => return Some(MainEffect::OpenSettings),
-            MainAction::OpenRepoManager => return Some(MainEffect::OpenRepoManager),
+            MainAction::OpenDialog(window) => return Some(MainEffect::OpenDialog(window)),
             MainAction::OpenDataFolder => return Some(MainEffect::OpenDataFolder),
         }
         None
     }
 
     /// 全量刷新（F5、橫幅與空狀態的「立即重試」、系統匣的「立即刷新」，spec §6.6）。
-    pub fn refresh_now(&self, host: &dyn MainWindowHost) {
+    pub fn refresh_now(&self, host: &dyn WindowHost) {
         host.post(EngineCommand::RefreshAll);
     }
 
@@ -802,25 +799,28 @@ impl MainWindow {
         self.view_model.dismiss_banner();
     }
 
-    pub fn toggle_pin(&mut self, host: &mut dyn MainWindowHost) {
+    pub fn toggle_pin(&mut self, host: &mut dyn WindowHost) {
         host.change_settings(&mut |settings| settings.always_on_top = !settings.always_on_top);
         self.try_save_settings(host);
     }
 
-    pub fn open_data_folder_failed(&mut self) {
-        self.show_message(texts().common_folder_failed);
+    /// [`MainEffect::OpenDataFolder`] 的結果：開不起來時寫 error.log 並提示。
+    pub fn finish_open_data_folder(&mut self, host: &dyn WindowHost, result: Result<()>) {
+        if let Err(error) = result {
+            host.error_log().write(OPEN_DATA_FOLDER_FAILED_CONTEXT, &error);
+            self.show_message(texts().common_folder_failed);
+        }
     }
 
-    /// 設定頁儲存之後即時套用：「視窗置頂」（spec §11.2）、✕ 的說明與介面語言。
+    /// 設定頁儲存成功、關掉之後即時套用：「視窗置頂」（spec §11.2）、✕ 的說明（這兩樣重讀 [`Self::view`] 就是新的）與介面語言。
     /// 換了語言時回 `true`：共用的目前語言已經換好、主視窗的文字也重算了，App 要再叫系統匣與其他開著的視窗重算。
+    #[must_use]
     pub fn apply_saved_settings(&mut self, settings: &AppSettings) -> bool {
-        let language = settings.language;
-        if language == localization::current() {
-            return false;
+        let changed = apply_language(settings.language);
+        if changed {
+            self.refresh_language();
         }
-        localization::set_current(language);
-        self.refresh_language();
-        true
+        changed
     }
 
     /// 目前語言改變之後重算文字。
@@ -832,7 +832,7 @@ impl MainWindow {
     // ── 連結（spec §10.7）───────────────────────────────────────────
 
     /// 只開 https://github.com/ 的網址；不符合就不開並寫 error.log。
-    fn open_link(&mut self, host: &dyn MainWindowHost, link: &RowLink) -> Option<MainEffect> {
+    fn open_link(&mut self, host: &dyn WindowHost, link: &RowLink) -> Option<MainEffect> {
         if let Some(uri) = link.uri.as_ref().filter(|uri| web_links::is_allowed(uri)) {
             return Some(MainEffect::OpenLink(uri.clone()));
         }
@@ -843,9 +843,12 @@ impl MainWindow {
         None
     }
 
-    pub fn open_link_failed(&mut self, host: &dyn MainWindowHost, error: &CoreError) {
-        host.error_log().write("開啟連結失敗", error);
-        self.show_message(texts().message_browser_failed);
+    /// [`MainEffect::OpenLink`] 的結果：開不起來時寫 error.log 並提示。
+    pub fn finish_open_link(&mut self, host: &dyn WindowHost, result: Result<()>) {
+        if let Err(error) = result {
+            host.error_log().write("開啟連結失敗", &error);
+            self.show_message(texts().message_browser_failed);
+        }
     }
 
     // ── 視窗（spec §10.1）───────────────────────────────────────────
@@ -853,6 +856,15 @@ impl MainWindow {
     /// 系統匣圖示是否可用。不可用時 ✕ 直接結束程式，而不是收到看不到的系統匣（spec §10.1、§12）。
     pub fn set_tray_available(&mut self, is_available: bool) {
         self.is_tray_available = is_available;
+    }
+
+    /// 啟動之後系統匣圖示才確定加不進去（重試的次數用完）：改成一般視窗，寫 error.log。
+    /// 回 `true` 時要顯示主視窗：它正收在系統匣，不顯示的話程式在背景跑、卻沒有任何地方叫得出來。
+    #[must_use]
+    pub fn tray_failed(&mut self, host: &dyn WindowHost, error: &CoreError) -> bool {
+        host.error_log().write(TRAY_FAILED_CONTEXT, error);
+        self.set_tray_available(false);
+        !self.is_visible
     }
 
     fn closes_to_tray(&self, settings: &AppSettings) -> bool {
@@ -884,9 +896,10 @@ impl MainWindow {
 
     /// 視窗要關閉（✕、Alt+F4、程式結束）：存好位置，決定是收到系統匣還是真的關閉。每次都讀當下的設定。
     /// `state` 與 `normal_bounds` 同 `MainWindowPlacement::save`。
+    #[must_use]
     pub fn close_requested(
         &mut self,
-        host: &mut dyn MainWindowHost,
+        host: &mut dyn WindowHost,
         state: WindowState,
         normal_bounds: Option<DipRect>,
     ) -> CloseDecision {
@@ -905,12 +918,7 @@ impl MainWindow {
     }
 
     /// 程式由別處結束（例如 Windows 登出）時，視窗可能沒有經過關閉的流程，在這裡補存位置。
-    pub fn shutdown_started(
-        &mut self,
-        host: &mut dyn MainWindowHost,
-        state: WindowState,
-        normal_bounds: Option<DipRect>,
-    ) {
+    pub fn shutdown_started(&mut self, host: &mut dyn WindowHost, state: WindowState, normal_bounds: Option<DipRect>) {
         if !self.is_closed {
             self.save_placement(host, state, normal_bounds);
         }
@@ -926,14 +934,14 @@ impl MainWindow {
     }
 
     /// 記住位置、大小與是否最大化（spec §10.1）。從沒顯示過（例如開機只在系統匣）時不覆蓋舊值。
-    fn save_placement(&mut self, host: &mut dyn MainWindowHost, state: WindowState, normal_bounds: Option<DipRect>) {
+    fn save_placement(&mut self, host: &mut dyn WindowHost, state: WindowState, normal_bounds: Option<DipRect>) {
         if let Some(placement) = self.placement.save(state, normal_bounds) {
             host.change_settings(&mut |settings| settings.window = placement.clone());
             self.try_save_settings(host);
         }
     }
 
-    fn try_save_settings(&mut self, host: &dyn MainWindowHost) {
+    fn try_save_settings(&mut self, host: &dyn WindowHost) {
         if let Err(error) = host.save_settings() {
             host.error_log().write("儲存設定失敗", &error);
             self.show_message(texts().message_settings_save_failed);
@@ -948,7 +956,7 @@ impl MainWindow {
         self.snackbar = Some(Snackbar { text: text.into(), hide_at });
     }
 
-    fn report_unexpected(&mut self, host: &dyn MainWindowHost, context: &str, error: &CoreError) {
+    fn report_unexpected(&mut self, host: &dyn WindowHost, context: &str, error: &CoreError) {
         host.error_log().write(context, error);
 
         // spec 沒有給文字的訊息用最短的說明。

@@ -1,10 +1,12 @@
 //! 主視窗的位置、大小與最大化（WindowPlacement.cs，以及 MainWindow.xaml.cs 的「視窗位置」；spec §10.1）。
 //!
 //! 只有計算，螢幕與視窗的資料由 App 問系統後傳進來：
-//! - 螢幕與視窗的座標是實體像素（[`PixelRect`]）。
+//! - 螢幕與視窗的座標是實體像素（[`PixelRect`]），螢幕的資料用 `iigy-win` 的 `display` 問。
 //! - 設定檔存的是系統 DPI 的邏輯單位（DIP，1/96 英吋；[`DipRect`]），和 C# 版相同，兩個版本看得懂對方存的位置。
 //!   `scale` 是系統 DPI ÷ 96。C# 版是 system-DPI-aware：它看到的像素一律以系統 DPI 計算。App 宣告成 per-monitor、
 //!   而且視窗在縮放比例不同的螢幕上時，像素和 C# 版看到的不同；存下來的值自己還原得回去，換回 C# 版時位置與大小會有出入。
+//!
+//! 無邊框的視窗最大化時不蓋住工作列（WindowPlacement.cs 的 `FilterMessage`）是 `iigy-win` 的 `display::maximized_area`。
 
 use iigy_core::models::WindowPlacement;
 use iigy_core::tuning;
@@ -186,52 +188,5 @@ impl MainWindowPlacement {
                 WindowState::Normal => false,
             },
         })
-    }
-}
-
-// ── 無邊框視窗的最大化 ────────────────────────────────────────────
-
-/// 設計選擇：自動隱藏的工作列那一邊留 2 個像素（至少要 1）。工作列自動隱藏時工作區等於整個螢幕，
-/// 無邊框視窗最大化會蓋滿螢幕，shell 會把它當成全螢幕視窗，自動隱藏的工作列就叫不出來（spec §10.1「不蓋住工作列」）。
-const AUTO_HIDE_TASKBAR_RESERVE: i32 = 2;
-
-/// 螢幕的一邊；值是 `SHAppBarMessage` 的 `ABE_*`。
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ScreenEdge {
-    Left = 0,
-    Top = 1,
-    Right = 2,
-    Bottom = 3,
-}
-
-/// 沒有系統框線的視窗最大化時的範圍（`WM_GETMINMAXINFO` 的 `ptMaxPosition` 與 `ptMaxSize`），相對於所在螢幕的左上角：
-/// 不限制的話會蓋住工作列。保留系統框線的視窗由 Windows 處理，不必呼叫。
-///
-/// 工作區貼齊螢幕邊緣、而那一邊有自動隱藏的工作列（或其他自動隱藏的 appbar，`has_auto_hide_bar`）時，那一邊內縮
-/// [`AUTO_HIDE_TASKBAR_RESERVE`]。一般的工作列已經從工作區扣掉，不必處理。
-pub fn maximized_bounds(
-    monitor: PixelRect,
-    work_area: PixelRect,
-    has_auto_hide_bar: impl Fn(ScreenEdge) -> bool,
-) -> PixelRect {
-    let mut work = work_area;
-    if work.left == monitor.left && has_auto_hide_bar(ScreenEdge::Left) {
-        work.left += AUTO_HIDE_TASKBAR_RESERVE;
-    }
-    if work.top == monitor.top && has_auto_hide_bar(ScreenEdge::Top) {
-        work.top += AUTO_HIDE_TASKBAR_RESERVE;
-    }
-    if work.right == monitor.right && has_auto_hide_bar(ScreenEdge::Right) {
-        work.right -= AUTO_HIDE_TASKBAR_RESERVE;
-    }
-    if work.bottom == monitor.bottom && has_auto_hide_bar(ScreenEdge::Bottom) {
-        work.bottom -= AUTO_HIDE_TASKBAR_RESERVE;
-    }
-
-    PixelRect {
-        left: work.left - monitor.left,
-        top: work.top - monitor.top,
-        right: work.right - monitor.left,
-        bottom: work.bottom - monitor.top,
     }
 }

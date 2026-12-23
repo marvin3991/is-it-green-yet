@@ -2,33 +2,7 @@
 //!
 //! 只決定「這個鍵在這裡是什麼意思」。清單裡的方向鍵、Home／End、Tab 與輸入框自己的按鍵由 UI 套件處理。
 
-/// 主視窗會處理的按鍵；其他的一律是 `Other`。
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Key {
-    F5,
-    F10,
-    F,
-    Enter,
-    Escape,
-    /// 鍵盤上的選單鍵（VK_APPS）。
-    Menu,
-    Other,
-}
-
-/// 按鍵當下按著的修飾鍵。
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Modifiers {
-    pub control: bool,
-    pub shift: bool,
-    pub alt: bool,
-    pub windows: bool,
-}
-
-impl Modifiers {
-    pub const NONE: Self = Self { control: false, shift: false, alt: false, windows: false };
-    pub const CONTROL: Self = Self { control: true, ..Self::NONE };
-    pub const SHIFT: Self = Self { shift: true, ..Self::NONE };
-}
+use crate::keyboard::{Key, Modifiers};
 
 /// 鍵盤焦點在哪裡。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,7 +27,7 @@ pub enum KeyIntent {
     OpenRunMenu(i64),
 }
 
-/// 在焦點所在的元件之前處理；`None` 時按鍵照常交給它。選單或下拉開著時按鍵屬於它們，不要呼叫這裡。
+/// 沒有選單或下拉開著時，這個鍵的意思；`None` 時按鍵照常交給焦點所在的元件。
 pub fn key_intent(key: Key, modifiers: Modifiers, focus: FocusTarget) -> Option<KeyIntent> {
     match (key, modifiers, focus) {
         (Key::F5, Modifiers::NONE, _) => Some(KeyIntent::RefreshNow),

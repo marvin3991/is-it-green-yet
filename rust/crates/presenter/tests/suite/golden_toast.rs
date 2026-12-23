@@ -3,15 +3,16 @@
 use std::sync::Arc;
 
 use iigy_core::CoreError;
-use iigy_core::logging::{ErrorLog, SecretRedactor};
+use iigy_core::engine::EngineCommand;
 use iigy_core::notifications::{ToastContent, ToastLine, ToastTone};
 use iigy_core::time::TimeSpan;
 use iigy_core::uri::Uri;
-use iigy_presenter::toast::{ToastEffect, ToastOutcome, ToastWindow, header_icon_frame, toast_position};
+use iigy_presenter::toast::{ToastEffect, ToastWindow, header_icon_frame, toast_position};
 use iigy_presenter::window_placement::PixelRect;
-use iigy_test_support::{ManualClock, TempWorkspace};
+use iigy_test_support::ManualClock;
 use serde_json::{Value, json};
 
+use crate::fake_host::FakeHost;
 use crate::shell_support::{LogReader, assert_no_differences, golden_lines, start};
 
 fn tone(value: &Value) -> ToastTone {
@@ -46,7 +47,7 @@ fn content(value: &Value) -> ToastContent {
 struct Script {
     toast: ToastWindow,
     clock: Arc<ManualClock>,
-    workspace: TempWorkspace,
+    host: FakeHost,
     log: LogReader,
     events: Vec<String>,
     launch_fails: bool,
@@ -54,22 +55,20 @@ struct Script {
 
 impl Script {
     fn new() -> Self {
-        let workspace = TempWorkspace::new();
         let clock = ManualClock::new(start());
-        let error_log = Arc::new(ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), clock.clone()));
         Self {
-            toast: ToastWindow::new(error_log, clock.clone()),
+            toast: ToastWindow::new(clock.clone()),
+            host: FakeHost::new(&clock),
             clock,
-            workspace,
             log: LogReader::default(),
             events: Vec::new(),
             launch_fails: false,
         }
     }
 
-    /// App 對一個結果要做的事。
-    fn follow(&mut self, outcome: ToastOutcome) {
-        match outcome.effect {
+    /// App 做完回傳的動作，再看提示是不是關掉了。
+    fn follow(&mut self, effect: Option<ToastEffect>) {
+        match effect {
             Some(ToastEffect::OpenMainWindow) => self.events.push("main".to_owned()),
             Some(ToastEffect::OpenLink(url)) => {
                 self.events.push(format!("open:{url}"));
@@ -78,12 +77,12 @@ impl Script {
                 } else {
                     Ok(())
                 };
-                let opened = self.toast.link_opened(result);
-                self.follow(opened);
+                self.toast.finish_open_link(&self.host, result);
             }
             None => {}
         }
-        if outcome.dismissed {
+        for command in self.host.take_posted() {
+            assert_eq!(command, EngineCommand::ToastDismissed);
             self.events.push("dismissed".to_owned());
         }
     }
@@ -92,44 +91,30 @@ impl Script {
         let value = step["value"].as_i64().unwrap();
         self.launch_fails = step["fails"].as_bool().unwrap();
         let visible = self.toast.is_visible();
-        let outcome = match step["op"].as_str().unwrap() {
-            "present" => {
-                self.toast.present(contents[value as usize].clone());
-                ToastOutcome::default()
-            }
+        let mut effect = None;
+        match step["op"].as_str().unwrap() {
+            "present" => self.toast.present(contents[value as usize].clone()),
             "advance" => {
                 self.clock.advance(TimeSpan::from_millis(value));
-                self.toast.on_tick()
+                self.toast.tick(&self.host);
             }
-            "wm_close" => self.toast.close_clicked(),
-            "shutdown" => {
-                self.toast.shut_down();
-                ToastOutcome::default()
-            }
+            "wm_close" => self.toast.close_clicked(&self.host),
+            "shutdown" => self.toast.shut_down(),
             // 隱藏的視窗收不到滑鼠事件。
-            _ if !visible => ToastOutcome::default(),
-            "enter" => {
-                self.toast.pointer_entered();
-                ToastOutcome::default()
-            }
-            "leave" => {
-                self.toast.pointer_left();
-                ToastOutcome::default()
-            }
-            "press" => {
-                self.toast.frame_pressed();
-                ToastOutcome::default()
-            }
-            "release" => self.toast.frame_released(),
+            _ if !visible => {}
+            "enter" => self.toast.pointer_entered(),
+            "leave" => self.toast.pointer_left(),
+            "press" => self.toast.frame_pressed(),
+            "release" => effect = self.toast.frame_released(&self.host),
             "click" => {
                 self.toast.frame_pressed();
-                self.toast.frame_released()
+                effect = self.toast.frame_released(&self.host);
             }
-            "line" => self.toast.line_clicked(value as usize),
-            "close" => self.toast.close_clicked(),
+            "line" => effect = self.toast.line_clicked(&self.host, value as usize),
+            "close" => self.toast.close_clicked(&self.host),
             other => panic!("{other}"),
-        };
-        self.follow(outcome);
+        }
+        self.follow(effect);
     }
 
     fn state(&mut self) -> Value {
@@ -142,7 +127,7 @@ impl Script {
             "tone": view.map(|view| format!("{:?}", view.tone)),
             "due": self.toast.next_tick().map(TimeSpan::ticks),
             "events": std::mem::take(&mut self.events),
-            "log": self.log.new_entries(&self.workspace.paths().error_log_path()),
+            "log": self.log.new_entries(&self.host.error_log_text()),
         })
     }
 }

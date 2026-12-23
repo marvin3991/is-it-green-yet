@@ -2,9 +2,7 @@
 //! 相交與置中的計算另外和 C# 版逐行比對（`golden_window_placement`）。
 
 use iigy_core::models::WindowPlacement;
-use iigy_presenter::window_placement::{
-    DipRect, MainWindowPlacement, PixelRect, ScreenEdge, Screens, WindowState, maximized_bounds,
-};
+use iigy_presenter::window_placement::{DipRect, MainWindowPlacement, PixelRect, Screens, WindowState};
 
 const fn pixels(left: i32, top: i32, right: i32, bottom: i32) -> PixelRect {
     PixelRect { left, top, right, bottom }
@@ -144,29 +142,4 @@ fn DPI問不到時當成百分之百() {
         assert_eq!(pixels(10, 20, 30, 50).to_dips(scale), dips(10.0, 20.0, 20.0, 30.0));
         assert_eq!(dips(10.0, 20.0, 20.0, 30.0).to_pixels(scale), pixels(10, 20, 30, 50));
     }
-}
-
-#[test]
-fn 最大化不蓋住工作列() {
-    // 副螢幕：範圍相對於它自己的左上角。
-    let monitor = pixels(-1920, 200, 0, 1280);
-    let work = pixels(-1920, 200, 0, 1232);
-
-    assert_eq!(maximized_bounds(monitor, work, |_| false), pixels(0, 0, 1920, 1032));
-    // 一般的工作列已經從工作區扣掉：那一邊沒有貼齊，不管回答什麼都不處理。
-    assert_eq!(maximized_bounds(monitor, work, |edge| edge == ScreenEdge::Bottom), pixels(0, 0, 1920, 1032));
-}
-
-#[test]
-fn 自動隱藏的工作列那一邊留兩個像素() {
-    let monitor = pixels(-1920, 200, 0, 1280);
-    for (edge, expected) in [
-        (ScreenEdge::Left, pixels(2, 0, 1920, 1080)),
-        (ScreenEdge::Top, pixels(0, 2, 1920, 1080)),
-        (ScreenEdge::Right, pixels(0, 0, 1918, 1080)),
-        (ScreenEdge::Bottom, pixels(0, 0, 1920, 1078)),
-    ] {
-        assert_eq!(maximized_bounds(monitor, monitor, |asked| asked == edge), expected, "{edge:?}");
-    }
-    assert_eq!(maximized_bounds(monitor, monitor, |_| true), pixels(2, 2, 1918, 1078));
 }

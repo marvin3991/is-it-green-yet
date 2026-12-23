@@ -12,11 +12,12 @@ fn os(code: i32) -> CoreError {
 
 #[test]
 fn 記憶體不足_無法復原() {
-    // ERROR_NOT_ENOUGH_MEMORY、ERROR_OUTOFMEMORY、E_OUTOFMEMORY。
-    for code in [8, 14, 0x8007_000E_u32.cast_signed()] {
+    // ERROR_NOT_ENOUGH_MEMORY、ERROR_OUTOFMEMORY、ERROR_NO_SYSTEM_RESOURCES、ERROR_COMMITMENT_LIMIT、E_OUTOFMEMORY。
+    for code in [8, 14, 1450, 1455, 0x8007_000E_u32.cast_signed()] {
         assert!(is_unrecoverable(&os(code)), "{code}");
     }
     assert!(is_unrecoverable(&CoreError::Io(io::Error::from(io::ErrorKind::OutOfMemory))));
+    assert!(is_unrecoverable(&CoreError::Io(io::Error::from_raw_os_error(1455))));
 }
 
 #[test]

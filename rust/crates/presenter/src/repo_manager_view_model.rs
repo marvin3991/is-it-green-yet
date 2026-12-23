@@ -1,11 +1,11 @@
 //! repo 管理頁（RepoManagerViewModel.cs 與 RepoManagerWindow.xaml.cs 的規則；spec §11.1）：
 //! 列出所有看得到的 repo（快照的 `repos`，清單 A＋B），頂端可篩「只看略過」與文字搜尋。
 //!
-//! [`RepoManagerWindow`] 是一個開著的管理頁：UI 把操作轉給它的方法，再用 [`RepoManagerWindow::view`] 重讀整頁的內容。
-//! [`RepoManagerViewModel`] 是裡面和視窗無關的規則。
+//! [`RepoManagerWindow`] 是一個開著的管理頁：UI 把操作轉給它的方法，做完回傳的 [`RepoManagerEffect`]，
+//! 再用 [`RepoManagerWindow::view`] 重讀整頁的內容。[`RepoManagerViewModel`] 是裡面和視窗無關的規則。
 //!
 //! 一列的版面：左邊是 repo 名稱（過長截斷，tooltip 全名），下面一行是原因，沒有就不佔位；
-//! 右邊四欄 `[類別][狀態][靜音][強制納入]`，每一列對齊（見 [`column_labels`]），窄版換到下一行（見 [`RepoListWidth`]）。
+//! 右邊四欄 `[類別][狀態][靜音][強制納入]`，每一列對齊（見 [`column_labels`]），窄版換到下一行（見 [`RepoListMetrics`]）。
 //! 略過的 repo 名稱用較淡的顏色（spec §16.2）。Tab 依序經過每一列與它的兩個按鈕，上下鍵在列之間移動。
 
 use std::collections::{HashMap, HashSet};
@@ -19,8 +19,8 @@ use iigy_core::filtering::ordinal_ignore_case;
 use iigy_core::localization::{self, TextTable};
 use iigy_core::models::{RepoCategory, RepoOverride};
 
-use crate::dialogs::{Key, Modifiers};
-use crate::engine_feed::{EngineFeed, SnapshotSubscription};
+use crate::keyboard::{Key, KeyOutcome, Modifiers};
+use crate::window_host::WindowHost;
 
 // ── 一列 ───────────────────────────────────────────────────────────
 
@@ -164,27 +164,34 @@ fn not_forcible_reason(row: &RepoStatusRow, effective: RepoOverride, text: &Text
 
 // ── 整頁 ───────────────────────────────────────────────────────────
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// 整頁的內容（RepoManagerWindow.xaml 裡的繫結與固定文字）。
+#[derive(Clone, Debug, PartialEq)]
 pub struct RepoManagerView {
-    /// 畫面上的列（已套用搜尋與「只看略過」），順序同快照（依名稱）。以 `repo_id` 為鍵更新清單，選取與捲動位置才不受影響。
-    pub rows: Vec<Rc<RepoRowView>>,
+    /// 視窗與標題列的文字。
+    pub title: &'static str,
+    /// ✕ 的 tooltip 與報讀名稱。
+    pub close_label: &'static str,
+
     pub search_text: String,
+    pub search_accessible_name: &'static str,
+    /// 搜尋框是空的時候顯示的提示。
+    pub search_placeholder: Option<&'static str>,
+    pub skipped_only_text: &'static str,
     pub skipped_only: bool,
     /// 「共 N 個 repo · 監看中 M · 略過 K」（不受搜尋與篩選影響），也是它的 tooltip。第一份快照之前是空字串。
     pub count_text: String,
-    /// 清單是空的時候顯示在清單中間。
-    pub empty_text: String,
-}
 
-impl RepoManagerView {
-    /// 搜尋框沒有文字：顯示提示字（`common_search_placeholder`）。
-    pub fn is_search_empty(&self) -> bool {
-        self.search_text.is_empty()
-    }
+    pub list_accessible_name: &'static str,
+    /// 畫面上的列（已套用搜尋與「只看略過」），順序同快照（依名稱）。以 `repo_id` 為鍵更新清單，選取與捲動位置才不受影響。
+    pub rows: Vec<Rc<RepoRowView>>,
+    /// 清單是空的時候顯示在清單中間；有列時是 `None`。
+    pub empty_text: Option<&'static str>,
 
-    pub fn has_empty_state(&self) -> bool {
-        self.rows.is_empty()
-    }
+    /// 窄版：每一列的名稱與原因佔滿整列，類別、狀態與兩個按鈕換到下一行、靠右，欄寬與對齊不變。
+    pub compact_rows: bool,
+    /// 每一列的最大寬度：清單的可見寬度；還沒量到之前是 `None`，不限制。
+    /// 只畫看得見的列、列寬又取最寬那一列的清單，視窗一次縮窄很多時需要它，否則右邊的按鈕會被切掉。
+    pub row_max_width: Option<f64>,
 }
 
 /// repo 管理頁和視窗無關的規則。畫面文字用目前的語言。
@@ -195,6 +202,8 @@ pub struct RepoManagerViewModel {
     rows: Vec<Rc<RepoRowView>>,
     search_text: String,
     skipped_only: bool,
+    compact_rows: bool,
+    row_max_width: Option<f64>,
 }
 
 impl RepoManagerViewModel {
@@ -203,17 +212,22 @@ impl RepoManagerViewModel {
     }
 
     pub fn view(&self) -> RepoManagerView {
+        let text = texts();
         RepoManagerView {
-            rows: self.rows.clone(),
+            title: text.common_repo_manager,
+            close_label: text.common_close,
             search_text: self.search_text.clone(),
+            search_accessible_name: text.common_search,
+            search_placeholder: self.search_text.is_empty().then_some(text.common_search_placeholder),
+            skipped_only_text: text.repos_skipped_only,
             skipped_only: self.skipped_only,
             count_text: self.count_text(),
-            empty_text: self.empty_text().to_owned(),
+            list_accessible_name: text.repos_list,
+            rows: self.rows.clone(),
+            empty_text: self.rows.is_empty().then(|| self.empty_text()),
+            compact_rows: self.compact_rows,
+            row_max_width: self.row_max_width,
         }
-    }
-
-    pub fn is_search_empty(&self) -> bool {
-        self.search_text.is_empty()
     }
 
     pub fn set_search_text(&mut self, text: impl Into<String>) {
@@ -335,74 +349,61 @@ pub fn column_labels() -> [Vec<&'static str>; 4] {
     ]
 }
 
-/// UI 量到的寬度（96 DPI 的邏輯單位），用來判斷窄版。
+/// 清單現在的尺寸，單位是 96 DPI 的邏輯像素（同主視窗的 `ListMetrics`）。
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RepoListWidth {
-    /// 整個清單（含捲軸）的寬度，還沒排版時是 0。
-    pub list: f64,
-    /// 清單左右的內距加起來。
+pub struct RepoListMetrics {
+    /// 整個清單（含捲軸）的寬度，還沒排版過時是 0。
+    pub list_width: f64,
+    /// 捲動區看得到的寬度；捲軸出現時已經扣掉捲軸。還沒排版過時是 0。
+    pub viewport_width: f64,
+    /// 清單的內距，左右合計。
     pub list_padding: f64,
-    /// 直向捲軸的寬度：一律扣掉，不看它當下有沒有出現。寬版與窄版的列高不同，捲軸會跟著出現或消失，
-    /// 看實際的寬度時，在門檻附近會來回切換（C# 版實測：同一次排版裡切了 7 次）。
-    pub scroll_bar: f64,
-    /// 每一列左右的內距與外框加起來。
-    pub row_chrome: f64,
-    /// 右邊四欄（含每一欄左邊的間隔）加起來，見 [`column_labels`]。
-    pub columns: f64,
+    /// 直向捲軸出現時占的寬度（含它的左右邊距），不管現在有沒有出現：窄版的判斷一律扣掉它。寬版與窄版的列高不同，
+    /// 捲軸會跟著出現或消失，看實際的寬度時，在門檻附近會來回切換（C# 版實測：同一次排版裡切了 7 次）。
+    pub scroll_bar_width: f64,
+    /// 每一列的內距與外框，左右合計。
+    pub row_insets: f64,
+    /// 右邊四欄（含每一欄左邊的間隔）合計，見 [`column_labels`]。
+    pub columns_width: f64,
 }
 
 /// 名稱欄能用的寬度比這個窄就用窄版（XAML 的 `Size.RepoRow.NameMinWidth`）：內文字級 20 個半形字。
 pub const NAME_MIN_WIDTH: f64 = 160.0;
 
-impl RepoListWidth {
+impl RepoListMetrics {
     /// 名稱欄能用的寬度；只看清單的寬度與語言。
     fn name_width(&self) -> f64 {
-        self.list - self.list_padding - self.scroll_bar - self.row_chrome - self.columns
+        self.list_width - self.list_padding - self.scroll_bar_width - self.row_insets - self.columns_width
     }
 }
 
 // ── 視窗 ────────────────────────────────────────────────────────────
 
-/// 按鍵之後要 UI 做的事。
+/// 要 UI 做的事。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[must_use]
 pub enum RepoManagerEffect {
-    /// 焦點移到搜尋框並全選。
+    /// 焦點移到搜尋框並選取全部文字。
     FocusSearch,
-    /// 搜尋文字清空了，把搜尋框的內容換成空的。
-    ClearSearch,
+    /// 關閉視窗。
     Close,
 }
 
-/// 一個開著的 repo 管理頁。同時只有一個；已經開著時再叫一次，只把開著的那一個叫到前景。
+/// 一個開著的 repo 管理頁，關閉時丟掉。同時只有一個（`WindowNavigator`）。
 ///
 /// 靜音與強制納入送 `SetOverride`：引擎寫入 DB、重新分類，下一份快照就反映在這裡與主清單（spec §11.1）。
-/// 丟掉這個物件就不再收快照。
 pub struct RepoManagerWindow {
-    engine: Arc<EngineFeed>,
-    snapshots: SnapshotSubscription,
     view_model: RepoManagerViewModel,
-    compact_rows: bool,
-    row_max_width: Option<f64>,
 }
 
 impl RepoManagerWindow {
-    /// `wake` 見 [`EngineFeed::subscribe`]：把 [`Self::apply_incoming_snapshot`] 排到 UI 執行緒。
-    /// 建立之後，開啟它的那一層（`WindowNavigator`）要送一次 `RepoManagerOpened`：引擎抓一次清單 B，才列得出所有看得到的
-    /// repo（spec §5.1、§11.1）；抓回來後由快照更新清單。
-    pub fn new(engine: Arc<EngineFeed>, wake: impl Fn() + Send + Sync + 'static) -> Self {
-        // 先訂閱再讀最新的一份：兩者之間發布的快照會在之後套用，不會漏掉。
-        let snapshots = engine.subscribe(wake);
-        let latest = engine.latest_snapshot();
-        let mut window = Self {
-            engine,
-            snapshots,
-            view_model: RepoManagerViewModel::new(),
-            compact_rows: false,
-            row_max_width: None,
-        };
-        if let Some(snapshot) = latest {
-            window.apply_snapshot(snapshot);
+    /// 開啟時請引擎抓一次清單 B，才列得出所有看得到的 repo（spec §5.1、§11.1）；抓回來後由快照更新清單。
+    pub fn new(host: &dyn WindowHost) -> Self {
+        let mut window = Self { view_model: RepoManagerViewModel::new() };
+        if let Some(snapshot) = host.latest_snapshot() {
+            window.on_snapshot(host, snapshot);
         }
+        host.post(EngineCommand::RepoManagerOpened);
         window
     }
 
@@ -410,14 +411,18 @@ impl RepoManagerWindow {
         self.view_model.view()
     }
 
-    /// `wake` 之後在 UI 執行緒上呼叫：套用最新的一份快照。
-    pub fn apply_incoming_snapshot(&mut self) {
-        if let Some(snapshot) = self.snapshots.take() {
-            self.apply_snapshot(snapshot);
+    /// 引擎發布的新快照（`HostEvent::Snapshot`）。套用失敗時不跳對話框：寫 error.log、橫幅提示（同主視窗，spec §15）。
+    pub fn on_snapshot(&mut self, host: &dyn WindowHost, snapshot: Arc<MonitorSnapshot>) {
+        let applied = attempt(|| {
+            self.view_model.apply(snapshot);
+            Ok(())
+        });
+        if let Err(error) = applied {
+            host.report_background_error("更新 repo 管理頁", &error);
         }
     }
 
-    /// 換語言之後呼叫；欄寬也要依 [`column_labels`] 重新量，再呼叫 [`Self::list_resized`]。
+    /// 換語言之後呼叫；欄寬也要依 [`column_labels`] 重新量，再呼叫 [`Self::set_list_metrics`]。
     pub fn refresh_language(&mut self) {
         self.view_model.refresh_language();
     }
@@ -430,65 +435,43 @@ impl RepoManagerWindow {
         self.view_model.set_skipped_only(skipped_only);
     }
 
-    pub fn toggle_mute(&mut self, repo_id: i64) {
+    pub fn toggle_mute(&mut self, host: &dyn WindowHost, repo_id: i64) {
         if let Some(value) = self.view_model.toggle_mute(repo_id) {
-            self.engine.post(EngineCommand::SetOverride { repo_id, value });
+            host.post(EngineCommand::SetOverride { repo_id, value });
         }
     }
 
-    pub fn toggle_force(&mut self, repo_id: i64) {
+    pub fn toggle_force(&mut self, host: &dyn WindowHost, repo_id: i64) {
         if let Some(value) = self.view_model.toggle_force(repo_id) {
-            self.engine.post(EngineCommand::SetOverride { repo_id, value });
+            host.post(EngineCommand::SetOverride { repo_id, value });
         }
     }
 
-    /// 在焦點所在的元件之前處理按鍵：Ctrl+F 到搜尋框；Esc 在搜尋框有文字時清空，否則關閉視窗（同 SAM 對話框的 Esc）。
-    /// 回 `None` 時按鍵照常交給焦點所在的元件。
-    pub fn key_pressed(&mut self, key: Key, modifiers: Modifiers, search_focused: bool) -> Option<RepoManagerEffect> {
+    /// 在交給焦點所在的元件之前呼叫：Ctrl+F 到搜尋框；Esc 在搜尋框有文字時清空，否則關閉視窗（同 SAM 對話框的 Esc）。
+    pub fn key_down(
+        &mut self,
+        key: Key,
+        modifiers: Modifiers,
+        is_search_focused: bool,
+    ) -> KeyOutcome<RepoManagerEffect> {
         match (key, modifiers) {
-            (Key::F, Modifiers::CONTROL) => Some(RepoManagerEffect::FocusSearch),
-            (Key::Escape, Modifiers::NONE) if search_focused && !self.view_model.is_search_empty() => {
+            (Key::F, Modifiers::CONTROL) => KeyOutcome::handled(RepoManagerEffect::FocusSearch),
+            (Key::Escape, Modifiers::NONE) if is_search_focused && !self.view_model.search_text.is_empty() => {
                 self.view_model.set_search_text("");
-                Some(RepoManagerEffect::ClearSearch)
+                KeyOutcome::handled(None)
             }
-            (Key::Escape, Modifiers::NONE) => Some(RepoManagerEffect::Close),
-            _ => None,
+            (Key::Escape, Modifiers::NONE) => KeyOutcome::handled(RepoManagerEffect::Close),
+            _ => KeyOutcome::IGNORED,
         }
     }
 
-    /// 窄版：每一列的名稱與原因佔滿整列，類別、狀態與兩個按鈕換到下一行、靠右，欄寬與對齊不變。
-    pub fn compact_rows(&self) -> bool {
-        self.compact_rows
-    }
-
-    /// 每一列的最大寬度：清單的可見寬度；還沒量到之前是 `None`，不限制。
-    /// 只畫看得見的列、列寬又取最寬那一列的清單，視窗一次縮窄很多時需要它，否則右邊的按鈕會被切掉。
-    pub fn row_max_width(&self) -> Option<f64> {
-        self.row_max_width
-    }
-
-    /// 清單的寬度或四欄的寬度（語言）變了：重新判斷窄版。還沒排版（寬度是 0）時維持原狀。
-    pub fn list_resized(&mut self, width: RepoListWidth) {
-        if width.list > 0.0 {
-            self.compact_rows = width.name_width() < NAME_MIN_WIDTH;
+    /// 清單的尺寸或四欄的寬度（語言）變了：重新判斷窄版與列的最大寬度。還沒排版（寬度是 0）的部分維持原狀。
+    pub fn set_list_metrics(&mut self, metrics: &RepoListMetrics) {
+        if metrics.list_width > 0.0 {
+            self.view_model.compact_rows = metrics.name_width() < NAME_MIN_WIDTH;
         }
-    }
-
-    /// 清單的可見寬度（不含捲軸）變了：拉視窗、直向捲軸出現或消失。
-    pub fn viewport_resized(&mut self, width: f64) {
-        if width > 0.0 {
-            self.row_max_width = Some(width);
-        }
-    }
-
-    /// 套用失敗時不跳對話框：寫 error.log、橫幅提示（同主視窗，spec §15）。
-    fn apply_snapshot(&mut self, snapshot: Arc<MonitorSnapshot>) {
-        let applied = attempt(|| {
-            self.view_model.apply(snapshot);
-            Ok(())
-        });
-        if let Err(error) = applied {
-            self.engine.report_error("更新 repo 管理頁", &error);
+        if metrics.viewport_width > 0.0 {
+            self.view_model.row_max_width = Some(metrics.viewport_width);
         }
     }
 }

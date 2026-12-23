@@ -1,3 +1,4 @@
+use iigy_core::CoreError;
 use iigy_presenter::main_window::{BringToFront, CloseDecision};
 use iigy_presenter::window_placement::{DipRect, WindowState};
 
@@ -34,7 +35,7 @@ fn 關閉鈕收到系統匣或結束() {
 fn 關閉時存好位置() {
     let mut world = World::new();
     world.main.set_tray_available(true);
-    close(&mut world);
+    let _ = close(&mut world);
     let saved = world.host.saved.borrow()[0].window.clone();
     assert_eq!((saved.left, saved.top, saved.width, saved.height), (Some(10.0), Some(20.0), 800.0, 500.0));
     assert!(!saved.maximized);
@@ -44,7 +45,7 @@ fn 關閉時存好位置() {
 #[test]
 fn 從沒顯示過的視窗不存位置() {
     let mut world = World::new();
-    world.main.close_requested(&mut world.host, WindowState::Normal, None);
+    let _ = world.main.close_requested(&mut world.host, WindowState::Normal, None);
     assert!(world.host.saved.borrow().is_empty());
 }
 
@@ -55,7 +56,7 @@ fn 程式由別處結束時補存位置只存一次() {
     assert!(world.host.saved.borrow()[0].window.maximized);
 
     let mut world = World::new();
-    close(&mut world);
+    let _ = close(&mut world);
     world.main.closed();
     world.main.shutdown_started(&mut world.host, WindowState::Normal, Some(BOUNDS));
     assert_eq!(world.host.saved.borrow().len(), 1);
@@ -90,4 +91,20 @@ fn 關掉之後沒有計時器() {
     world.main.show_message("hello");
     world.main.closed();
     assert_eq!(world.main.next_tick(), None);
+}
+
+/// 登入時工作列可能還沒準備好，圖示加不進去要重試一陣子才知道。這時視窗收在系統匣的話一定要叫出來。
+#[test]
+fn 啟動之後才知道系統匣不能用() {
+    let error = CoreError::Os { code: 1460, message: "timeout".into() };
+    let mut world = World::new();
+    world.main.set_tray_available(true);
+    assert!(!world.main.tray_failed(&world.host, &error), "已經看得到");
+    assert_eq!(world.view().title_bar.close_label, "結束");
+    assert_eq!(close(&mut world), CloseDecision::Close);
+    let log = world.host.error_log_text();
+    assert!(log.contains("建立系統匣圖示失敗，改成一般視窗") && log.contains("timeout"), "{log}");
+
+    world.main.set_visible(&world.host, false);
+    assert!(world.main.tray_failed(&world.host, &error));
 }

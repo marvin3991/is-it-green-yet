@@ -1,43 +1,16 @@
 //! 錯誤、確認與授權對話框的內容與按鍵（ErrorDialog、ConfirmDialog、NoticesDialog、DialogMessageKeys）。
 //!
 //! 三個對話框的訊息都是唯讀、可以選取複製的文字，不是 Tab 停駐點：Tab 只在按鈕之間移動，同系統 MessageBox。
+//! 按鍵都先交給對話框的 `key_down`，照回傳的 [`DialogEffect`] 做事。
 
 use iigy_core::NEW_LINE;
 use iigy_core::embedded_notices;
 use iigy_core::localization::write_text::ConfirmText;
 use iigy_core::localization::{self, TextTable};
 
+use crate::keyboard::{Key, KeyOutcome, Modifiers};
+
 // ── 按鍵 ───────────────────────────────────────────────────────────
-
-/// 畫面邏輯會處理的按鍵；其他的一律是 `Other`，交給焦點所在的元件。
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Key {
-    Up,
-    Down,
-    PageUp,
-    PageDown,
-    Home,
-    End,
-    Enter,
-    Escape,
-    C,
-    F,
-    Other,
-}
-
-/// 按鍵當下按著的修飾鍵（WPF 的 `ModifierKeys`）。
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Modifiers {
-    pub control: bool,
-    pub shift: bool,
-    pub alt: bool,
-    pub windows: bool,
-}
-
-impl Modifiers {
-    pub const NONE: Self = Self { control: false, shift: false, alt: false, windows: false };
-    pub const CONTROL: Self = Self { control: true, ..Self::NONE };
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScrollStep {
@@ -49,12 +22,15 @@ pub enum ScrollStep {
     ToBottom,
 }
 
+/// 對話框要 UI 做的事。
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DialogKeyAction {
+pub enum DialogEffect {
     /// 捲動訊息。
     Scroll(ScrollStep),
-    /// 把這段文字放進剪貼簿。剪貼簿被別的程式佔用時不顯示錯誤：對話框裡不再疊另一個錯誤，稍後再按一次即可。
+    /// 把這段文字放進剪貼簿。剪貼簿被別的程式佔用時不顯示錯誤、也不重試：對話框裡不再疊另一個錯誤，稍後再按一次即可。
     Copy(String),
+    /// 關閉對話框。確認對話框的 `true` 是執行、`false` 是「不要」；只有一顆按鈕的對話框一律是 `true`。
+    Close(bool),
 }
 
 /// 按鍵當下訊息的樣子。
@@ -68,27 +44,43 @@ pub struct MessageState {
     pub has_selection: bool,
 }
 
-/// 三個對話框共用的按鍵，在焦點所在的元件之前處理；回 `None` 時按鍵照常交給它。
+/// 三個對話框共用的按鍵；`None` 時按鍵照常交給焦點所在的元件。
 ///
 /// - ↑／↓ 捲一行、PageUp／PageDown 捲一頁、Home／End（含 Ctrl）到頭尾，不論焦點在按鈕還是訊息。訊息不是 Tab 停駐點，
 ///   開啟時焦點也在按鈕，只用鍵盤的人原本捲不到超出最大高度的部分。加 Shift 的鍵（延伸選取）照常交給訊息。
 /// - Ctrl+C 複製標題與整段訊息（同系統 MessageBox）；焦點在訊息、又有選取文字時，交給訊息複製選取的部分。
 ///   訊息失去焦點後選取範圍還在、但畫面上看不到，這時使用者以為沒有選取，所以也複製整段。
-pub fn message_key(
+fn message_key(
     key: Key,
     modifiers: Modifiers,
     title: &str,
     message: &str,
     state: MessageState,
-) -> Option<DialogKeyAction> {
+) -> Option<DialogEffect> {
     if state.scrollable
         && let Some(step) = scroll_step(key, modifiers)
     {
-        return Some(DialogKeyAction::Scroll(step));
+        return Some(DialogEffect::Scroll(step));
     }
 
     let copies_all = key == Key::C && modifiers == Modifiers::CONTROL && !(state.focused && state.has_selection);
-    copies_all.then(|| DialogKeyAction::Copy([title, NEW_LINE, message].concat()))
+    copies_all.then(|| DialogEffect::Copy([title, NEW_LINE, message].concat()))
+}
+
+/// 只有一顆按鈕的對話框：Enter 與 Esc 都關閉，不論焦點在哪裡（C# 的 IsDefault＋IsCancel）。
+fn single_button_key(
+    key: Key,
+    modifiers: Modifiers,
+    title: &str,
+    message: &str,
+    state: MessageState,
+) -> KeyOutcome<DialogEffect> {
+    let closes = || matches!(key, Key::Enter | Key::Escape).then_some(DialogEffect::Close(true));
+    outcome(message_key(key, modifiers, title, message, state).or_else(closes))
+}
+
+fn outcome(effect: Option<DialogEffect>) -> KeyOutcome<DialogEffect> {
+    KeyOutcome { handled: effect.is_some(), effect }
 }
 
 fn scroll_step(key: Key, modifiers: Modifiers) -> Option<ScrollStep> {
@@ -105,7 +97,7 @@ fn scroll_step(key: Key, modifiers: Modifiers) -> Option<ScrollStep> {
 
 // ── 錯誤對話框 ───────────────────────────────────────────────────────
 
-/// 錯誤對話框：取代系統 MessageBox，顯示失敗時 App 退回系統 MessageBox。
+/// 錯誤對話框：取代系統 MessageBox，由 `ErrorBox::dialog_view` 建立；顯示失敗時 App 退回系統 MessageBox。
 /// 只有一顆按鈕，開啟時焦點在它上面；Enter、Esc 與點按都關閉。第一次畫出來時播系統的錯誤音效（`MB_ICONERROR`）。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ErrorDialogView {
@@ -132,9 +124,8 @@ impl ErrorDialogView {
         *self = Self::new(std::mem::take(&mut self.title), std::mem::take(&mut self.message));
     }
 
-    /// 這個鍵會關閉對話框，不論焦點在哪裡。
-    pub fn closes_on(key: Key) -> bool {
-        matches!(key, Key::Enter | Key::Escape)
+    pub fn key_down(&self, key: Key, modifiers: Modifiers, state: MessageState) -> KeyOutcome<DialogEffect> {
+        single_button_key(key, modifiers, &self.title, &self.message, state)
     }
 }
 
@@ -149,13 +140,13 @@ pub enum ConfirmTone {
     Accent,
 }
 
+/// 確認對話框的兩顆按鈕。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ConfirmFocus {
+pub enum ConfirmButton {
     /// 左邊的「不要」；開啟時焦點在這裡，按 Enter 才不會誤觸執行。
     #[default]
     Cancel,
     Confirm,
-    Message,
 }
 
 /// 寫入的確認對話框（第二階段 spec §9.2）。不放錯誤圖示、不播音效。
@@ -185,14 +176,21 @@ impl ConfirmDialogView {
         }
     }
 
-    /// 按 Enter 或 Esc 的答案：`Some(true)` 是執行，`Some(false)` 是「不要」；其他情況是 `None`，對話框留著。
-    /// 執行按鈕不是預設按鈕：焦點在訊息上時按 Enter 沒有作用。
-    pub fn answer(key: Key, focus: ConfirmFocus) -> Option<bool> {
-        match (key, focus) {
-            (Key::Escape, _) | (Key::Enter, ConfirmFocus::Cancel) => Some(false),
-            (Key::Enter, ConfirmFocus::Confirm) => Some(true),
+    /// `focused` 是焦點所在的按鈕；焦點在訊息上時是 `None`，這時按 Enter 沒有作用（執行按鈕不是預設按鈕）。
+    /// Esc 一律是「不要」。
+    pub fn key_down(
+        &self,
+        key: Key,
+        modifiers: Modifiers,
+        focused: Option<ConfirmButton>,
+        state: MessageState,
+    ) -> KeyOutcome<DialogEffect> {
+        let answer = || match (key, focused) {
+            (Key::Escape, _) | (Key::Enter, Some(ConfirmButton::Cancel)) => Some(DialogEffect::Close(false)),
+            (Key::Enter, Some(ConfirmButton::Confirm)) => Some(DialogEffect::Close(true)),
             _ => None,
-        }
+        };
+        outcome(message_key(key, modifiers, &self.title, &self.message, state).or_else(answer))
     }
 }
 
@@ -220,9 +218,8 @@ impl NoticesDialogView {
         *self = Self::with_message(std::mem::take(&mut self.message));
     }
 
-    /// 這個鍵會關閉對話框，不論焦點在哪裡。
-    pub fn closes_on(key: Key) -> bool {
-        matches!(key, Key::Enter | Key::Escape)
+    pub fn key_down(&self, key: Key, modifiers: Modifiers, state: MessageState) -> KeyOutcome<DialogEffect> {
+        single_button_key(key, modifiers, &self.title, &self.message, state)
     }
 
     fn with_message(message: String) -> Self {

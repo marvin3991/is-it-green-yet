@@ -1,99 +1,26 @@
-//! 假的 `AppHost`、手寫的快照，以及一個接好的主視窗。
+//! 手寫的快照，以及一個接好的主視窗。
 
-use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::io;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use iigy_core::auth::{AuthStatus, TokenSource};
-use iigy_core::engine::{ActionBlock, EngineCommand, LoadingProgress, MonitorSnapshot, RunActions};
+use iigy_core::engine::{ActionBlock, LoadingProgress, MonitorSnapshot, RunActions};
 use iigy_core::filtering::RunRow;
 use iigy_core::localization::AppLanguage;
-use iigy_core::logging::{ErrorLog, SecretRedactor};
 use iigy_core::models::{AppSettings, ConnectionIssue, OverallState, RefreshMode, RepoCategory, RepoInfo, RunInfo};
 use iigy_core::time::{DateTimeOffset, TimeSpan};
 use iigy_core::tracking::{StatusSummary, map_run_in};
-use iigy_core::{CoreError, Result};
+use iigy_presenter::main_window::MainWindow;
 use iigy_presenter::main_window::view::MainView;
-use iigy_presenter::main_window::{MainWindow, MainWindowHost};
 use iigy_presenter::run_row_view_model::RunRowView;
 use iigy_presenter::window_placement::{MainWindowPlacement, PixelRect, Screens};
-use iigy_test_support::{ManualClock, TempWorkspace};
+use iigy_test_support::ManualClock;
+
+use crate::fake_host::FakeHost;
 
 pub fn now() -> DateTimeOffset {
     DateTimeOffset::new((2026, 10, 24), (2, 0, 0), TimeSpan::ZERO)
-}
-
-pub struct FakeHost {
-    pub settings: AppSettings,
-    pub posted: RefCell<Vec<EngineCommand>>,
-    /// 每次成功存檔的內容。
-    pub saved: RefCell<Vec<AppSettings>>,
-    pub fail_to_save: Cell<bool>,
-    pub reported: RefCell<Vec<String>>,
-    clock: Arc<ManualClock>,
-    /// 第一次寫 error.log 時才建立資料夾：大部分的測試用不到，而這台機器建立檔案很慢。
-    error_log: OnceCell<(ErrorLog, TempWorkspace)>,
-}
-
-impl FakeHost {
-    pub fn new(clock: &Arc<ManualClock>) -> Self {
-        Self {
-            settings: AppSettings::default(),
-            posted: RefCell::default(),
-            saved: RefCell::default(),
-            fail_to_save: Cell::new(false),
-            reported: RefCell::default(),
-            clock: clock.clone(),
-            error_log: OnceCell::new(),
-        }
-    }
-
-    /// error.log 目前的內容；還沒寫過是空字串。
-    pub fn error_log_text(&self) -> String {
-        let written = self.error_log.get().map(|(_, workspace)| workspace.file("error.log"));
-        written.and_then(|path| std::fs::read_to_string(path).ok()).unwrap_or_default()
-    }
-
-    /// 取出到目前為止送給引擎的指令。
-    pub fn take_posted(&self) -> Vec<EngineCommand> {
-        self.posted.take()
-    }
-}
-
-impl MainWindowHost for FakeHost {
-    fn settings(&self) -> &AppSettings {
-        &self.settings
-    }
-
-    fn change_settings(&mut self, change: &mut dyn FnMut(&mut AppSettings)) {
-        change(&mut self.settings);
-    }
-
-    fn save_settings(&self) -> Result<()> {
-        if self.fail_to_save.get() {
-            return Err(CoreError::Io(io::Error::other("disk full")));
-        }
-        self.saved.borrow_mut().push(self.settings.clone());
-        Ok(())
-    }
-
-    fn post(&self, command: EngineCommand) {
-        self.posted.borrow_mut().push(command);
-    }
-
-    fn error_log(&self) -> &ErrorLog {
-        let create = || {
-            let workspace = TempWorkspace::new();
-            (ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), self.clock.clone()), workspace)
-        };
-        &self.error_log.get_or_init(create).0
-    }
-
-    fn report_background_error(&self, context: &str, error: &CoreError) {
-        self.reported.borrow_mut().push(format!("{context}: {error}"));
-    }
 }
 
 /// 主視窗加上它的假環境；一開始看得到。

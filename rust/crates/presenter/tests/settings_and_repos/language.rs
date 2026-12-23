@@ -3,7 +3,7 @@ use iigy_core::localization::write_text::ConfirmText;
 use iigy_core::models::{AuthMode, ConnectionIssue};
 use iigy_presenter::dialogs::{ConfirmDialogView, ErrorDialogView, NoticesDialogView};
 use iigy_presenter::repo_manager_view_model::{RepoManagerWindow, column_labels};
-use iigy_presenter::settings_view_model::{PatText, SettingsWindow};
+use iigy_presenter::settings_view_model::{PatText, SettingsControl, SettingsWindow};
 use serde_json::json;
 
 use super::Language;
@@ -13,13 +13,14 @@ use super::settings_world::{SettingsWorld, auth_snapshot, repo_snapshot};
 #[test]
 fn 設定頁開著時換語言() {
     let language = Language::exclusive();
-    let world = SettingsWorld::new();
-    world.feed.publish(&auth_snapshot(AuthStatus::Unauthorized, TokenSource::None, ConnectionIssue::NONE));
-    let mut window = SettingsWindow::new(world.dependencies(), "", || {});
-    window.check_connection();
-    window.edit(|draft| draft.auth_mode = AuthMode::Pat);
-    window.save(None, || PatText::new("pat one".to_owned()));
+    let mut world = SettingsWorld::new();
+    world.latest_snapshot = Some(auth_snapshot(AuthStatus::Unauthorized, TokenSource::None, ConnectionIssue::NONE));
+    let mut window = SettingsWindow::new(&world);
+    assert!(window.press(SettingsControl::CheckConnection).is_some());
+    assert!(window.edit(|draft| draft.auth_mode = AuthMode::Pat).is_none());
+    assert!(window.save(&mut world, None, PatText::new("pat one".to_owned())).is_none());
     let before = window.view();
+    let labels = SettingsControl::TAB_ORDER.map(SettingsControl::label);
 
     language.switch(&json!("English"));
 
@@ -27,8 +28,12 @@ fn 設定頁開著時換語言() {
     assert_eq!(after.account_text, "Not signed in");
     assert_ne!(after.token_source_text, before.token_source_text);
     assert_ne!(after.pat_hint, before.pat_hint);
-    assert_ne!(after.log_tail_lines_label, before.log_tail_lines_label);
     assert_ne!(after.version_label, before.version_label);
+    assert_ne!((after.title, after.auth_method_text), (before.title, before.auth_method_text));
+    assert_ne!(SettingsControl::TAB_ORDER.map(SettingsControl::label), labels);
+    // 「語言／Language」兩種語言都看得懂，選項用自己的語言。
+    let own = [SettingsControl::English, SettingsControl::TraditionalChinese].map(SettingsControl::label);
+    assert_eq!(own, ["English", "繁體中文"]);
     assert_eq!(after.connection_text, before.connection_text);
     assert_eq!(after.error_text, before.error_text);
     assert_eq!(after.draft, before.draft);
@@ -38,9 +43,8 @@ fn 設定頁開著時換語言() {
 fn repo管理頁開著時換語言() {
     let language = Language::exclusive();
     let world = SettingsWorld::new();
-    let mut window = RepoManagerWindow::new(world.feed.clone(), || {});
-    world.feed.publish(&repo_snapshot(Vec::new(), true));
-    window.apply_incoming_snapshot();
+    let mut window = RepoManagerWindow::new(&world);
+    window.on_snapshot(&world, repo_snapshot(Vec::new(), true));
     let columns = column_labels();
 
     language.switch(&json!("English"));

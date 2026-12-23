@@ -16,6 +16,7 @@ use iigy_core::settings::SettingsService;
 use iigy_core::time::TimeSpan;
 use iigy_core::{BoxFuture, Result};
 use iigy_presenter::app_host::{AppHost, AppHostParts, AppHostPlatform, HostEvent};
+use iigy_presenter::settings_view_model::CheckConnectionRequest;
 use iigy_test_support::engine_harness::{RELEASE_PATH, RUNS_PATH};
 use iigy_test_support::{FAKE_TOKEN, FakeGitHub, ManualClock, TempWorkspace, fake_data};
 use parking_lot::Mutex;
@@ -121,6 +122,8 @@ fn 啟動後收到有資料的快照_結束時標示已停止並關好資料庫(
     world.host.start();
     let snapshot = world.wait_for_snapshot(|snapshot| !snapshot.rows.is_empty());
     assert_eq!(snapshot.rows[0].run.id, 9001);
+    // 剛打開的視窗拿到的至少和送來的一樣新。
+    assert!(world.host.latest_snapshot().is_some_and(|latest| latest.sequence >= snapshot.sequence));
 
     world.host.shut_down();
 
@@ -158,7 +161,7 @@ fn 檢查連線的結果回到UI執行緒_不影響監看() {
     world.host.start();
     world.wait_for_snapshot(|snapshot| !snapshot.rows.is_empty());
 
-    let checked = world.complete(world.host.check_connection(Cancel::none())).unwrap();
+    let checked = world.complete(world.host.check_connection(CheckConnectionRequest::new(Cancel::none()))).unwrap();
 
     assert!(checked.ok, "{}", checked.message);
     assert_eq!(checked.login.as_deref(), Some(fake_data::MY_LOGIN));

@@ -1,12 +1,15 @@
+use std::sync::Arc;
+
 use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::cancel::{Cancel, CancellationToken};
-use iigy_core::engine::ConnectionCheckResult;
+use iigy_core::engine::{ConnectionCheckResult, MonitorSnapshot};
 use iigy_core::github::{ApiOutcome, ApiResult};
 use iigy_core::localization::AppLanguage;
 use iigy_core::models::{AccountInfo, AppSettings, AuthMode, ConnectionIssue, RefreshMode};
 use iigy_core::{CoreError, Result};
 use iigy_presenter::settings_view_model::{
-    CheckConnectionRequest, PatText, SaveStart, SettingsDraft, SettingsView, SettingsViewModel, VerifyTokenRequest,
+    CheckConnectionRequest, PatText, SaveStart, SettingsControl, SettingsDraft, SettingsView, SettingsViewModel,
+    VerifyTokenRequest,
 };
 use serde_json::{Value, json};
 
@@ -25,21 +28,21 @@ fn 設定頁的每一步和csharp版相同() {
 fn run(number: usize, line: &Value, language: &Language) {
     let start = &line["start"];
     language.switch(&start["language"]);
-    let world = SettingsWorld::new();
+    let mut world = SettingsWorld::new();
+    world.settings = parse_settings(text(&start["settings"]));
     world.with(|world| {
-        world.settings = parse_settings(text(&start["settings"]));
         world.startup_enabled = flag(&start["startup"]);
         world.startup_legacy = flag(&start["legacy"]);
         world.account = maybe(&start["account"]);
         world.stored = maybe(&start["stored"]);
     });
     if !start["snapshot"].is_null() {
-        publish(&world, &start["snapshot"]);
+        world.latest_snapshot = Some(read_snapshot(&start["snapshot"]));
     }
 
     let mut screen = Screen {
-        model: SettingsViewModel::new(world.dependencies()),
-        world: world.clone(),
+        model: SettingsViewModel::new(&world),
+        world,
         lifetime: CancellationToken::new(),
         verify: None,
         check: None,
@@ -51,13 +54,13 @@ fn run(number: usize, line: &Value, language: &Language) {
 
         let place = format!("第 {number} 組第 {index} 步 {op}");
         assert_eq!(result.map_or(Value::Null, Value::from), step["result"], "{place}");
-        assert_eq!(json!(world.take_calls()), step["calls"], "{place}");
+        assert_eq!(json!(screen.world.take_calls()), step["calls"], "{place}");
         merge(&mut expected, &step["set"]);
         let differences = differences(&expected, &properties(&screen.model.view()));
         assert!(differences.is_empty(), "{place}\n{}", differences.join("\n"));
     }
-    assert_eq!(json!(world.log_contexts()), line["contexts"], "第 {number} 組");
-    assert_eq!(world.with(|world| settings_text(&world.settings)), line["settings"], "第 {number} 組");
+    assert_eq!(json!(screen.world.log_contexts()), line["contexts"], "第 {number} 組");
+    assert_eq!(settings_text(&screen.world.settings), line["settings"], "第 {number} 組");
 }
 
 struct Screen {
@@ -79,8 +82,9 @@ impl Screen {
                 self.model.draft_mut().auth_mode = if flag(&op["pat"]) { AuthMode::Pat } else { AuthMode::GhCli };
             }
             "snapshot" => {
-                publish(&self.world, op);
-                self.model.apply_snapshot(&self.world.feed.latest_snapshot().expect("snapshot"));
+                let snapshot = read_snapshot(op);
+                self.world.latest_snapshot = Some(snapshot.clone());
+                self.model.apply_snapshot(&self.world, &snapshot);
             }
             "clear" => self.model.request_clear_pat(),
             "keep" => self.model.cancel_clear_pat(),
@@ -90,25 +94,27 @@ impl Screen {
                 world.startup_faults.set(names("startup"));
                 world.credential_faults.set(names("credential"));
             }),
-            "outside" => self.world.with(|world| {
-                world.settings = parse_settings(text(&op["settings"]));
-                world.startup_enabled = flag(&op["startup"]);
-                world.startup_legacy = flag(&op["legacy"]);
-                world.account = maybe(&op["account"]);
-                world.account_fault = text(&op["accountFault"]).to_owned();
-            }),
+            "outside" => {
+                self.world.settings = parse_settings(text(&op["settings"]));
+                self.world.with(|world| {
+                    world.startup_enabled = flag(&op["startup"]);
+                    world.startup_legacy = flag(&op["legacy"]);
+                    world.account = maybe(&op["account"]);
+                    world.account_fault = text(&op["accountFault"]).to_owned();
+                });
+            }
             // 換語言之後不必呼叫任何方法：重讀一次就是新的語言。
             "language" => language.switch(&op["language"]),
             "check" => self.check = self.model.begin_check_connection(&cancel),
             "checked" => {
                 let id = self.check.take().expect("a running check").id;
-                self.model.finish_check_connection(id, check_result(op));
+                self.model.finish_check_connection(&self.world, id, check_result(op));
             }
             "cancel" => self.lifetime.cancel(),
-            "link" => self.model.report_link_failed(&CoreError::InvalidOperation("x".to_owned())),
+            "link" => self.model.report_link_failed(&self.world, &CoreError::InvalidOperation("x".to_owned())),
             "save" => {
                 let pat = PatText::new(expand(text(&op["pat"])));
-                return Some(match self.model.begin_save(pat, &cancel) {
+                return Some(match self.model.begin_save(&mut self.world, pat, &cancel) {
                     Ok(SaveStart::Verify(request)) => {
                         let call = format!("verify {}", shorten(request.token.as_str()));
                         self.world.with(|world| world.calls.push(call));
@@ -122,7 +128,7 @@ impl Screen {
             }
             "verified" => {
                 let id = self.verify.take().expect("a running verification").id;
-                return Some(match self.model.finish_save(id, verify_result(op)) {
+                return Some(match self.model.finish_save(&mut self.world, id, verify_result(op)) {
                     Ok(true) => "saved",
                     Ok(false) => "not saved",
                     Err(error) => error.type_name(),
@@ -165,7 +171,7 @@ fn edit(draft: &mut SettingsDraft, op: &Value) {
     }
 }
 
-fn publish(world: &SettingsWorld, op: &Value) {
+fn read_snapshot(op: &Value) -> Arc<MonitorSnapshot> {
     let auth = match text(&op["auth"]) {
         "Unknown" => AuthStatus::Unknown,
         "Ok" => AuthStatus::Ok,
@@ -180,7 +186,7 @@ fn publish(world: &SettingsWorld, op: &Value) {
         other => panic!("{other}"),
     };
     let issues = ConnectionIssue(op["issues"].as_u64().expect("issues") as u32);
-    world.feed.publish(&auth_snapshot(auth, source, issues));
+    auth_snapshot(auth, source, issues)
 }
 
 fn check_result(op: &Value) -> Result<ConnectionCheckResult> {
@@ -281,11 +287,11 @@ fn properties(view: &SettingsView) -> Properties {
         "HasScopesText": !view.scopes_text.is_empty(),
         "ClearPatRequested": view.clear_pat_requested,
         "PatHint": view.pat_hint,
-        "FailureToastLabel": view.failure_toast_label,
-        "SuccessToastLabel": view.success_toast_label,
-        "LogTailLinesLabel": view.log_tail_lines_label,
-        "CheckForUpdatesLabel": view.check_for_updates_label,
-        "ProjectRepoText": view.project_repo_text,
+        "FailureToastLabel": SettingsControl::FailureToastSeconds.label(),
+        "SuccessToastLabel": SettingsControl::SuccessToastSeconds.label(),
+        "LogTailLinesLabel": SettingsControl::LogTailLines.label(),
+        "CheckForUpdatesLabel": SettingsControl::CheckForUpdates.label(),
+        "ProjectRepoText": SettingsControl::ProjectLink.label(),
         "VersionLabel": view.version_label,
         "IsBusy": !view.can_save,
         "CanSave": view.can_save,

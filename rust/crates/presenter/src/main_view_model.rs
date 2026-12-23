@@ -18,6 +18,7 @@ use iigy_core::tuning;
 
 use crate::filter_view_model::{FilterChange, FilterViewModel};
 use crate::run_row_view_model::{RowLayout, RunRowExtras, RunRowView, RunRowViewModel};
+use crate::window_navigator::DialogWindow;
 
 const SEPARATOR: &str = " · ";
 
@@ -44,9 +45,8 @@ pub fn refresh_mode_text(mode: RefreshMode) -> &'static str {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MainAction {
     RecheckAuth,
-    OpenSettings,
     RetryNow,
-    OpenRepoManager,
+    OpenDialog(DialogWindow),
     OpenDataFolder,
     ClearFilters,
 }
@@ -64,15 +64,18 @@ impl From<MainAction> for ActionButton {
         let texts = localization::of(localization::current());
         let text = match action {
             MainAction::RecheckAuth => texts.common_recheck,
-            MainAction::OpenSettings => texts.common_open_settings,
             MainAction::RetryNow => texts.common_retry_now,
-            MainAction::OpenRepoManager => texts.common_open_repo_manager,
+            MainAction::OpenDialog(DialogWindow::Settings) => texts.common_open_settings,
+            MainAction::OpenDialog(DialogWindow::RepoManager) => texts.common_open_repo_manager,
             MainAction::OpenDataFolder => texts.common_open_folder,
             MainAction::ClearFilters => texts.common_clear_filters,
         };
         Self { action, text }
     }
 }
+
+const OPEN_SETTINGS: MainAction = MainAction::OpenDialog(DialogWindow::Settings);
+const OPEN_REPO_MANAGER: MainAction = MainAction::OpenDialog(DialogWindow::RepoManager);
 
 fn buttons(actions: &[MainAction]) -> Vec<ActionButton> {
     actions.iter().copied().map(ActionButton::from).collect()
@@ -258,9 +261,9 @@ impl MainViewModel {
                 _ => BannerTone::Warning,
             },
             buttons: buttons(match banner.kind {
-                BannerKind::Unauthorized => &[MainAction::RecheckAuth, MainAction::OpenSettings],
+                BannerKind::Unauthorized => &[MainAction::RecheckAuth, OPEN_SETTINGS],
                 BannerKind::Offline | BannerKind::ServerErrors => &[MainAction::RetryNow],
-                BannerKind::DatabaseRecovered => &[MainAction::OpenRepoManager],
+                BannerKind::DatabaseRecovered => &[OPEN_REPO_MANAGER],
                 BannerKind::UnexpectedError => &[MainAction::OpenDataFolder],
                 _ => &[],
             }),
@@ -290,7 +293,7 @@ impl MainViewModel {
             } else {
                 texts.empty_unauthorized_hint
             };
-            let actions = &[MainAction::RecheckAuth, MainAction::OpenSettings];
+            let actions = &[MainAction::RecheckAuth, OPEN_SETTINGS];
             return view(EmptyStateKind::NotLoggedIn, texts.empty_not_logged_in, detail, actions);
         }
         if snapshot.offline {
@@ -308,7 +311,7 @@ impl MainViewModel {
         }
         // 監看中 0 個 repo 時再加一句（spec §10.11）。
         let detail = if snapshot.loading.total == 0 { texts.empty_no_data_hint } else { "" };
-        view(EmptyStateKind::NoData, texts.empty_no_data, detail, &[MainAction::OpenRepoManager])
+        view(EmptyStateKind::NoData, texts.empty_no_data, detail, &[OPEN_REPO_MANAGER])
     }
 
     /// 每 `ELAPSED_REFRESH` 的計時器要不要跑：畫面上有進行中或排隊中的列（時間文字每秒變），
@@ -586,11 +589,12 @@ impl MainViewModel {
             return;
         };
 
+        // 套用快照到一半出錯時，快照裡的列不一定都建立了：還沒有的不顯示，等下一份快照。
         let mut seen = HashSet::new();
         let target: Vec<i64> = filtering::apply(&snapshot.rows, &self.filter.to_criteria())
             .into_iter()
             .map(|row| row.run.id)
-            .filter(|id| seen.insert(*id))
+            .filter(|id| seen.insert(*id) && self.rows_by_id.contains_key(id))
             .collect();
 
         // 已經不在快照裡的列不算相同，就算同一筆 run 又出現了。

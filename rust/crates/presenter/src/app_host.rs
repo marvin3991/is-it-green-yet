@@ -6,12 +6,15 @@
 //! - [`AppHost`] 只在 UI 執行緒使用（建立、改設定、收尾）。
 //! - 引擎跑在名為 `Engine` 的執行緒上，tokio 的單一執行緒執行環境。引擎的事件先放進信箱，再排一次 UI 執行緒的工作；
 //!   App 在 [`AppHostPlatform::events_ready`] 裡呼叫 [`AppHost::take_events`]。連續好幾份快照只留最新的一份。
-//! - C# 在 UI 執行緒 `await` 的操作（檢查連線、複製 log、寫入、驗證 PAT）是回傳 future 的方法，用 [`AppHost::run`] 在引擎的
-//!   執行緒上跑，結果回 UI 執行緒。
-//! - 其他執行緒要用的（單一實例的監聽、網路變化）拿可以搬走的把手：[`AppHost::refresh_signal`]、[`AppHost::activation_signal`]、
-//!   [`AppHost::command_poster`]、[`AppHost::background_errors`]。
+//! - C# 在 UI 執行緒 `await` 的操作（檢查連線、複製 log、寫入、驗證 PAT）是回傳 future 的方法，參數就是視窗回傳的請求；
+//!   用 [`AppHost::run`] 在引擎的執行緒上跑，結果回 UI 執行緒。
+//! - 其他執行緒要用的（單一實例的監聽）拿可以搬走的把手：[`AppHost::refresh_signal`]、[`AppHost::activation_signal`]、
+//!   [`AppHost::background_errors`]。
 //!
-//! 和 C# 版不同的地方：每秒一次的 `Tick` 由引擎的執行緒自己計時，不經過 UI 執行緒，程式閒置時 UI 執行緒就不會每秒醒來。
+//! 和 C# 版不同的地方：
+//! - 每秒一次的 `Tick` 由引擎的執行緒自己計時，不經過 UI 執行緒，程式閒置時 UI 執行緒就不會每秒醒來。
+//! - 快照只在這裡轉一次 UI 執行緒，由 App 分送給開著的視窗。C# 版的每個視窗各自訂閱、各自轉送（EngineFeed.cs），
+//!   這裡沒有對應的東西；剛打開的視窗用 [`AppHost::latest_snapshot`] 拿到最新的一份。
 
 use std::future::pending;
 use std::sync::Arc;
@@ -27,7 +30,7 @@ use iigy_core::engine::{
     MonitorSnapshot, UpdateCheckRecord, WriteResult,
 };
 use iigy_core::error::{attempt, attempt_async};
-use iigy_core::github::{ApiResult, GitHubApi, GitHubClient, HttpCacheEntry, HttpCacheStore, WriteAction};
+use iigy_core::github::{ApiResult, GitHubApi, GitHubClient, HttpCacheEntry, HttpCacheStore};
 use iigy_core::http::HttpTransport;
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::logging::{ApiLog, ErrorLog, SecretRedactor};
@@ -39,7 +42,9 @@ use iigy_core::{CoreError, Result, tuning};
 use parking_lot::Mutex;
 use tokio::runtime::{Builder, Handle};
 
+use crate::main_window::{CopyFailedLogRequest, SendWriteRequest};
 use crate::settings_token_provider::{SettingsTokenProvider, TokenSettings};
+use crate::settings_view_model::{CheckConnectionRequest, VerifyTokenRequest};
 
 /// User-Agent 的產品名稱（spec §4.1：`IsItGreenYet/<版本>`）。
 const USER_AGENT_PRODUCT: &str = "IsItGreenYet";
@@ -56,6 +61,18 @@ const ENGINE_THREAD_NAME: &str = "Engine";
 /// 要在 UI 執行緒上執行的工作。
 pub type UiTask = Box<dyn FnOnce() + Send>;
 
+/// 開機自動啟動的登記（C# 的 `StartupManager`；`iigy-win` 的同名型別）。
+pub trait StartupEntry {
+    /// 以系統的實際狀態為準，使用者可能在外面手動改過。
+    fn is_enabled(&self) -> bool;
+
+    /// 已啟用，但還是沒有 `--tray` 的舊格式。
+    fn needs_rewrite(&self) -> bool;
+
+    /// 寫不進去時回 `CoreError::InvalidOperation` 或 `CoreError::Context`，訊息可以直接顯示給使用者。
+    fn set_enabled(&self, enabled: bool) -> Result<()>;
+}
+
 /// `AppHost` 用到、每個平台自己提供的東西。
 #[derive(Clone)]
 pub struct AppHostPlatform {
@@ -67,6 +84,8 @@ pub struct AppHostPlatform {
     pub credential_target: String,
     /// 執行 gh。
     pub processes: Arc<dyn ProcessRunner>,
+    /// 設定頁用。
+    pub startup_entry: Arc<dyn StartupEntry>,
     pub time: Arc<dyn TimeProvider>,
     /// 完整的版本（`iigy_version::INFORMATIONAL_VERSION`），寫進狀態表給命令列讀（第二階段 spec §2、§10.3）。
     pub app_version: String,
@@ -134,7 +153,7 @@ impl StartupWarning {
 /// 交給 UI 執行緒的事件。
 #[derive(Clone, Debug, PartialEq)]
 pub enum HostEvent {
-    /// 引擎最新的快照：主視窗、系統匣，以及 repo 管理頁與設定頁看到的引擎都要。
+    /// 引擎最新的快照：交給系統匣、主視窗，以及開著的 repo 管理頁與設定頁。
     Snapshot(Arc<MonitorSnapshot>),
     /// 要顯示的提示（spec §9.4）。
     Toast(ToastContent),
@@ -226,6 +245,9 @@ pub struct AppHost {
     engine: Arc<MonitorEngine>,
     /// 設定頁驗證 PAT 用（[`Self::verify_token`]）：和引擎共用傳輸層、api.log 與 User-Agent，但不讀快取。
     verify_api: Arc<GitHubApi>,
+    credentials: Arc<dyn CredentialStore>,
+    credential_target: String,
+    startup_entry: Arc<dyn StartupEntry>,
     app_version: String,
     time: Arc<dyn TimeProvider>,
     /// 結束時取消。
@@ -243,6 +265,7 @@ impl AppHost {
             credentials,
             credential_target,
             processes,
+            startup_entry,
             time,
             app_version,
             post_to_ui,
@@ -266,8 +289,12 @@ impl AppHost {
             user_agent.clone(),
         ))));
         let cache = Arc::new(CacheRepository::new(paths.cache_db_path(), time.clone()));
-        let token_provider =
-            SettingsTokenProvider::new(shared.token_settings.clone(), processes, credentials, &credential_target);
+        let token_provider = SettingsTokenProvider::new(
+            shared.token_settings.clone(),
+            processes,
+            credentials.clone(),
+            &credential_target,
+        );
         let engine = MonitorEngine::new(EngineDependencies {
             time: time.clone(),
             transport,
@@ -304,6 +331,9 @@ impl AppHost {
             cache,
             engine,
             verify_api,
+            credentials,
+            credential_target,
+            startup_entry,
             app_version,
             time,
             shutdown: CancellationToken::new(),
@@ -338,6 +368,18 @@ impl AppHost {
         display_version(&self.app_version)
     }
 
+    pub fn credentials(&self) -> &dyn CredentialStore {
+        self.credentials.as_ref()
+    }
+
+    pub fn credential_target(&self) -> &str {
+        &self.credential_target
+    }
+
+    pub fn startup_entry(&self) -> &dyn StartupEntry {
+        self.startup_entry.as_ref()
+    }
+
     // ── 設定 ──────────────────────────────────────────────────────
 
     /// 目前的設定。
@@ -345,15 +387,14 @@ impl AppHost {
         &self.settings
     }
 
-    /// 改設定；要在同一個步驟裡存檔（失敗要改回來）時用傳進去的 [`SettingsService`]。所有存檔都在 UI 執行緒，它沒有鎖。
-    /// 引擎取 token 用的認證方式、語言跟著更新；其他設定引擎有自己的一份，設定頁儲存時另外送 `EngineCommand::SettingsChanged`。
-    pub fn change_settings<R>(&mut self, change: impl FnOnce(&mut AppSettings, &SettingsService) -> R) -> R {
-        let result = change(&mut self.settings, &self.settings_store);
+    /// 改記憶體裡的設定。引擎取 token 用的認證方式、語言跟著更新；其他設定引擎有自己的一份，
+    /// 設定頁儲存時另外送 `EngineCommand::SettingsChanged`。
+    pub fn change_settings(&mut self, change: impl FnOnce(&mut AppSettings)) {
+        change(&mut self.settings);
         *self.shared.token_settings.lock() = TokenSettings::from(&self.settings);
-        result
     }
 
-    /// 寫入失敗時由呼叫端決定怎麼提示。
+    /// 寫進 settings.json，失敗時由呼叫端決定怎麼提示。所有存檔都在 UI 執行緒：[`SettingsService`] 沒有鎖。
     pub fn save_settings(&self) -> Result<()> {
         self.settings_store.save(&self.settings)
     }
@@ -420,10 +461,9 @@ impl AppHost {
         self.engine.post(command);
     }
 
-    /// 同 [`Self::post`]，可以搬到別的執行緒、比 [`AppHost`] 的借用活得久（repo 管理頁與設定頁的 `EngineFeed` 用）。
-    pub fn command_poster(&self) -> impl Fn(EngineCommand) + Send + Sync + use<> {
-        let engine = self.engine.clone();
-        move |command| engine.post(command)
+    /// 引擎最近發布的快照，可能比 [`HostEvent::Snapshot`] 送來的還新；還沒有任何快照時是 `None`。
+    pub fn latest_snapshot(&self) -> Option<Arc<MonitorSnapshot>> {
+        self.engine.latest_snapshot()
     }
 
     /// 開始監看，並每 `ENGINE_TICK` 呼叫一次引擎的 `tick`（spec §3.1：睡眠偵測與喚醒迴圈都靠它）。
@@ -470,32 +510,24 @@ impl AppHost {
     /// 「複製失敗的 log」（spec §10.9）。
     pub fn copy_failed_log(
         &self,
-        repo_id: i64,
-        run_id: i64,
-        cancel: Cancel,
+        request: CopyFailedLogRequest,
     ) -> impl Future<Output = Result<CopyLogResult>> + Send + use<> {
         let engine = self.engine.clone();
-        async move { engine.copy_failed_log(repo_id, run_id, &cancel).await }
+        async move { engine.copy_failed_log(request.repo_id, request.run_id, &request.cancel).await }
     }
 
     /// 設定頁的「檢查連線」（spec §11.2）。
     pub fn check_connection(
         &self,
-        cancel: Cancel,
+        request: CheckConnectionRequest,
     ) -> impl Future<Output = Result<ConnectionCheckResult>> + Send + use<> {
         let engine = self.engine.clone();
-        async move { engine.check_connection(&cancel).await }
+        async move { engine.check_connection(&request.cancel).await }
     }
 
     /// 重跑或取消（第二階段 spec §5）。
-    pub fn send_write(
-        &self,
-        action: WriteAction,
-        repo_id: i64,
-        run_id: i64,
-        expected_attempt: i32,
-        cancel: Cancel,
-    ) -> impl Future<Output = Result<WriteResult>> + Send + use<> {
+    pub fn send_write(&self, request: SendWriteRequest) -> impl Future<Output = Result<WriteResult>> + Send + use<> {
+        let SendWriteRequest { action, repo_id, run_id, expected_attempt, cancel } = request;
         let engine = self.engine.clone();
         async move { engine.send_write(action, repo_id, run_id, expected_attempt, &cancel).await }
     }
@@ -505,15 +537,15 @@ impl AppHost {
     /// 不帶 If-None-Match，結果也不寫進快取。
     pub fn verify_token(
         &self,
-        token: String,
-        cancel: Cancel,
+        request: VerifyTokenRequest,
     ) -> impl Future<Output = Result<ApiResult<AccountInfo>>> + Send + use<> {
         let api = self.verify_api.clone();
         async move {
+            let token = request.token.as_str();
             if token.trim().is_empty() {
                 return Err(CoreError::Argument("the token must not be blank".to_owned()));
             }
-            api.get_user(Some(&token), &cancel).await
+            api.get_user(Some(token), &request.cancel).await
         }
     }
 

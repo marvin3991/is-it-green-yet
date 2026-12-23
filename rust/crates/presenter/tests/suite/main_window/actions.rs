@@ -1,8 +1,10 @@
+use iigy_core::CoreError;
 use iigy_core::engine::EngineCommand;
 use iigy_core::models::RefreshMode;
 use iigy_presenter::main_view_model::MainAction;
 use iigy_presenter::main_window::MainEffect;
 use iigy_presenter::main_window::view::{Dropdown, DropdownChoice};
+use iigy_presenter::window_navigator::DialogWindow;
 
 use super::support::World;
 
@@ -63,16 +65,24 @@ fn 橫幅與空狀態的按鈕() {
     assert_eq!(world.host.take_posted(), [EngineCommand::RecheckAuth, EngineCommand::RefreshAll]);
 
     let mut perform = |action| world.main.perform(&mut world.host, action);
-    assert!(matches!(perform(MainAction::OpenSettings), Some(MainEffect::OpenSettings)));
-    assert!(matches!(perform(MainAction::OpenRepoManager), Some(MainEffect::OpenRepoManager)));
+    for window in [DialogWindow::Settings, DialogWindow::RepoManager] {
+        let effect = perform(MainAction::OpenDialog(window));
+        assert!(matches!(effect, Some(MainEffect::OpenDialog(opened)) if opened == window), "{effect:?}");
+    }
     assert!(matches!(perform(MainAction::OpenDataFolder), Some(MainEffect::OpenDataFolder)));
 }
 
 #[test]
-fn 資料夾開不起來時提示() {
+fn 資料夾開不起來時寫記錄並提示() {
     let mut world = World::new();
-    world.main.open_data_folder_failed();
+    world.main.finish_open_data_folder(&world.host, Ok(()));
+    assert_eq!(world.snackbar(), None);
+
+    let refused = CoreError::Os { code: 5, message: "access denied".into() };
+    world.main.finish_open_data_folder(&world.host, Err(refused));
     assert_eq!(world.snackbar().as_deref(), Some("無法開啟資料夾，詳細內容已記錄到 error.log。"));
+    let log = world.host.error_log_text();
+    assert!(log.contains("開啟資料夾失敗") && log.contains("access denied"), "{log}");
 }
 
 /// 按鈕的文字說的是按下去會做什麼。

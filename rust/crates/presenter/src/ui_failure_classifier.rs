@@ -12,18 +12,27 @@ use std::io::ErrorKind;
 
 use iigy_core::CoreError;
 
-/// Win32 的 `ERROR_NOT_ENOUGH_MEMORY`。
-const ERROR_NOT_ENOUGH_MEMORY: i32 = 8;
-/// Win32 的 `ERROR_OUTOFMEMORY`。
-const ERROR_OUTOFMEMORY: i32 = 14;
-/// HRESULT 的 `E_OUTOFMEMORY`（0x8007000E）；.NET 也把它轉成 `OutOfMemoryException`。
-const E_OUTOFMEMORY: i32 = 0x8007_000E_u32.cast_signed();
+/// 作業系統回報記憶體不足的錯誤碼。
+const OUT_OF_MEMORY_CODES: [i32; 5] = [
+    // Win32 的 `ERROR_NOT_ENOUGH_MEMORY`、`ERROR_OUTOFMEMORY`。
+    8,
+    14,
+    // `ERROR_NO_SYSTEM_RESOURCES`：核心的資源用完，建不了視窗與點陣圖。
+    1450,
+    // `ERROR_COMMITMENT_LIMIT`：認可的記憶體到了上限（分頁檔用完）。
+    1455,
+    // HRESULT 的 `E_OUTOFMEMORY`；.NET 也把它轉成 `OutOfMemoryException`。
+    0x8007_000E_u32.cast_signed(),
+];
 
 /// 記憶體不足不論從哪裡來都算，這是設計選擇：寧可多判也不漏判。UI 執行緒上配置失敗多半代表記憶體已經用完，視窗也可能只建立了一半。
 pub fn is_unrecoverable(error: &CoreError) -> bool {
     match error {
-        CoreError::Os { code, .. } => matches!(*code, ERROR_NOT_ENOUGH_MEMORY | ERROR_OUTOFMEMORY | E_OUTOFMEMORY),
-        CoreError::Io(error) => error.kind() == ErrorKind::OutOfMemory,
+        CoreError::Os { code, .. } => OUT_OF_MEMORY_CODES.contains(code),
+        CoreError::Io(error) => {
+            error.kind() == ErrorKind::OutOfMemory
+                || error.raw_os_error().is_some_and(|code| OUT_OF_MEMORY_CODES.contains(&code))
+        }
         _ => false,
     }
 }

@@ -1,6 +1,8 @@
 use iigy_core::engine::EngineCommand;
+use iigy_presenter::keyboard::{Key, Modifiers};
 use iigy_presenter::main_window::MainEffect;
-use iigy_presenter::main_window::keyboard::{FocusTarget, Key, KeyIntent, Modifiers, key_intent};
+use iigy_presenter::main_window::keyboard::{FocusTarget, KeyIntent, key_intent};
+use iigy_presenter::main_window::view::Dropdown;
 
 use super::support::{World, snapshot, succeeded};
 
@@ -91,4 +93,30 @@ fn CtrlF把焦點移到搜尋框() {
     let mut world = World::new();
     let outcome = world.main.key_down(&mut world.host, Key::F, Modifiers::CONTROL, FocusTarget::Other);
     assert!(matches!(outcome.effect, Some(MainEffect::FocusSearch)));
+}
+
+/// 選單與下拉開著時按鍵屬於它們：只有 Esc 關掉，其他的主視窗不處理（C# 版的選單是另一個視窗，按鍵到不了主視窗）。
+#[test]
+fn 選單或下拉開著時只處理Esc() {
+    let mut world = World::showing(snapshot(vec![succeeded(1)]));
+    world.main.set_search_text(&mut world.host, "run");
+    let focus = FocusTarget::SearchBox;
+    for open_popup in [(|world: &mut World| assert!(world.main.open_run_menu(1))) as fn(&mut World), |world| {
+        world.main.toggle_dropdown(Dropdown::RefreshMode)
+    }] {
+        open_popup(&mut world);
+        for (key, modifiers) in
+            [(Key::F5, Modifiers::NONE), (Key::F, Modifiers::CONTROL), (Key::Enter, Modifiers::NONE)]
+        {
+            let outcome = world.main.key_down(&mut world.host, key, modifiers, focus);
+            assert!(!outcome.handled && outcome.effect.is_none(), "{key:?}");
+        }
+        assert!(world.host.take_posted().is_empty());
+        assert!(world.view().run_menu.is_some() || world.view().dropdown.is_some());
+
+        assert!(world.main.key_down(&mut world.host, Key::Escape, Modifiers::NONE, focus).handled);
+        assert!(world.view().run_menu.is_none() && world.view().dropdown.is_none());
+        // 這一次 Esc 是關選單，不是清空搜尋。
+        assert_eq!(world.view().filter_bar.search_text, "run");
+    }
 }

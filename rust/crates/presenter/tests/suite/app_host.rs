@@ -15,6 +15,7 @@ use iigy_core::settings::SettingsService;
 use iigy_core::time::TimeSpan;
 use iigy_core::{CoreError, Result};
 use iigy_presenter::app_host::{AppHost, AppHostParts, HostEvent, display_version};
+use iigy_presenter::settings_view_model::{PatText, VerifyTokenRequest};
 use iigy_test_support::{FAKE_TOKEN, FakeHttp, ManualClock, Reply, TempWorkspace};
 use parking_lot::Mutex;
 
@@ -127,7 +128,7 @@ fn 可以從別的執行緒回報_只排一次UI工作() {
 #[test]
 fn 橫幅用設定的語言() {
     let mut h = Harness::new();
-    h.host.change_settings(|settings, _| settings.language = AppLanguage::English);
+    h.host.change_settings(|settings| settings.language = AppLanguage::English);
 
     h.host.report_background_error("換了語言", &error("壞了"));
 
@@ -139,21 +140,15 @@ fn 橫幅用設定的語言() {
 #[test]
 fn 改設定與存檔() {
     let mut h = Harness::new();
-
-    // 存檔失敗要改回來的步驟在同一個呼叫裡做得到。
-    let saved = h.host.change_settings(|settings, store| {
-        settings.always_on_top = true;
-        store.save(settings)
-    });
-
-    saved.unwrap();
-    assert!(h.host.settings().always_on_top);
     let path = h.workspace.paths().settings_path();
-    assert!(std::fs::read_to_string(&path).unwrap().contains("\"alwaysOnTop\": true"));
 
-    h.host.change_settings(|settings, _| settings.always_on_top = false);
-    h.host.save_settings().unwrap();
-    assert!(std::fs::read_to_string(&path).unwrap().contains("\"alwaysOnTop\": false"));
+    for enabled in [true, false] {
+        h.host.change_settings(|settings| settings.always_on_top = enabled);
+        assert_eq!(h.host.settings().always_on_top, enabled);
+        h.host.save_settings().unwrap();
+        let saved = std::fs::read_to_string(&path).unwrap();
+        assert!(saved.contains(&format!("\"alwaysOnTop\": {enabled}")), "{saved}");
+    }
 }
 
 #[test]
@@ -219,6 +214,10 @@ fn 一個操作在等的時候別的操作照樣完成() {
 
 // ── 驗證 PAT ──────────────────────────────────────────────────────
 
+fn request(token: &str, cancel: Cancel) -> VerifyTokenRequest {
+    VerifyTokenRequest::new(Arc::new(PatText::new(token.to_owned())), cancel)
+}
+
 fn github_user() -> Arc<FakeHttp> {
     FakeHttp::new(|_| Ok(Reply::json(200, r#"{ "login": "alice", "id": 1001 }"#).header("ETag", "\"e\"")))
 }
@@ -229,7 +228,7 @@ fn 用候選的token單獨驗證一次() {
     let h = Harness::with_transport(github.clone());
 
     for _ in 0..2 {
-        let result = h.complete(h.host.verify_token(FAKE_TOKEN.to_owned(), Cancel::none())).unwrap();
+        let result = h.complete(h.host.verify_token(request(FAKE_TOKEN, Cancel::none()))).unwrap();
         assert_eq!((result.outcome, result.value.unwrap().login.as_str()), (ApiOutcome::Ok, "alice"));
     }
 
@@ -250,7 +249,7 @@ fn 空白的token不送請求() {
     let github = github_user();
     let h = Harness::with_transport(github.clone());
 
-    let result = h.complete(h.host.verify_token(" \u{3000}".to_owned(), Cancel::none()));
+    let result = h.complete(h.host.verify_token(request(" \u{3000}", Cancel::none())));
 
     assert!(matches!(result, Err(CoreError::Argument(_))), "{result:?}");
     assert!(github.requests().is_empty());
@@ -260,7 +259,7 @@ fn 空白的token不送請求() {
 fn 驗證可以取消() {
     let h = Harness::with_transport(FakeHttp::with_async(|_| Box::pin(std::future::pending())));
     let stop = CancellationToken::new();
-    let work = h.host.verify_token(FAKE_TOKEN.to_owned(), stop.clone().into());
+    let work = h.host.verify_token(request(FAKE_TOKEN, stop.clone().into()));
     stop.cancel();
 
     assert!(matches!(h.complete(work), Err(CoreError::Cancelled)));

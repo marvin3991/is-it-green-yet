@@ -3,9 +3,9 @@ use std::sync::Arc;
 use iigy_core::engine::{ActionBlock, MonitorSnapshot, NotSentReason, WriteOutcome, WriteResult};
 use iigy_core::filtering::RunRow;
 use iigy_core::github::{WriteAction, WriteRejectReason};
-use iigy_core::localization::write_text::ConfirmText;
 use iigy_core::models::RunInfo;
 use iigy_core::{CoreError, Result};
+use iigy_presenter::dialogs::{ConfirmDialogView, ConfirmTone};
 use iigy_presenter::main_window::run_menu::RunCommand;
 use iigy_presenter::main_window::{MainEffect, SendWriteRequest};
 
@@ -16,11 +16,11 @@ fn retried() -> RunRow {
     row(RunInfo { run_attempt: 2, ..run(1, "completed", Some("failure")) })
 }
 
-fn click(world: &mut World, action: WriteAction) -> ConfirmText {
-    world.main.open_run_menu(1);
+fn click(world: &mut World, action: WriteAction) -> ConfirmDialogView {
+    assert!(world.main.open_run_menu(1));
     world.main.close_run_menu();
     match world.main.run_command(&world.host, RunCommand::Write(action)) {
-        Some(MainEffect::ShowConfirm(text)) => text,
+        Some(MainEffect::ShowConfirm(view)) => view,
         other => panic!("{other:?}"),
     }
 }
@@ -56,13 +56,14 @@ fn finish(world: &mut World, result: Result<WriteResult>) -> Option<MainEffect> 
 #[test]
 fn 確認對話框寫明是哪一筆() {
     let mut world = World::showing(writable(vec![retried()]));
-    let text = click(&mut world, WriteAction::RerunAll);
-    assert_eq!(text.target, "octo-org/sample-app · CI #41\n第 2 次嘗試 · 分支 main");
-    assert!(!text.danger);
+    let view = click(&mut world, WriteAction::RerunAll);
+    let target = "octo-org/sample-app · CI #41\n第 2 次嘗試 · 分支 main\n\n";
+    assert!(view.message.starts_with(target), "{}", view.message);
+    assert_eq!(view.confirm_tone, ConfirmTone::Accent);
     assert_eq!(world.snackbar(), None);
 
     let mut world = World::showing(writable(vec![in_progress(1)]));
-    assert!(click(&mut world, WriteAction::Cancel).danger);
+    assert_eq!(click(&mut world, WriteAction::Cancel).confirm_tone, ConfirmTone::Danger);
 }
 
 #[test]

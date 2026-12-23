@@ -8,6 +8,7 @@ use iigy_core::time::TimeSpan;
 use iigy_core::tracking::EtaInfo;
 use iigy_presenter::main_view_model::{EmptyStateKind, MainAction};
 use iigy_presenter::run_row_view_model::status_icon::StatusRing;
+use iigy_presenter::window_navigator::DialogWindow;
 
 use super::support::{World, in_progress, now, row, run, snapshot, succeeded};
 
@@ -97,7 +98,10 @@ fn 沒有資料時可以開啟repo管理() {
     let shown = world.view().empty_state.expect("empty state");
     assert_eq!(shown.kind, EmptyStateKind::NoData);
     assert_eq!(shown.detail, "到 repo 管理看看哪些被略過");
-    assert_eq!(shown.buttons.iter().map(|button| button.action).collect::<Vec<_>>(), [MainAction::OpenRepoManager]);
+    assert_eq!(
+        shown.buttons.iter().map(|button| button.action).collect::<Vec<_>>(),
+        [MainAction::OpenDialog(DialogWindow::RepoManager)]
+    );
 }
 
 /// spec §15「既有資料不清空」。

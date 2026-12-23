@@ -1,19 +1,17 @@
-//! 開啟其他視窗與資料夾的入口（WindowNavigator.cs）：主畫面的標題列、橫幅、空狀態與系統匣選單都走這裡（spec §10、§12）。
+//! 開啟其他視窗的入口（WindowNavigator.cs）：主畫面的標題列、橫幅、空狀態與系統匣選單都走這裡（spec §10、§12）。
 //!
 //! repo 管理頁與設定頁都是對話框。已經開著時再叫一次（例如從系統匣），只把開著的那一個叫到前景。
+//! 兩個可以同時開著：對話框開著時其他視窗停用，但系統匣選單照樣能用。
 
-use std::path::Path;
-
-use iigy_core::Result;
-use iigy_core::engine::EngineCommand;
-use iigy_core::error::attempt;
-use iigy_core::logging::ErrorLog;
+/// 開啟資料夾失敗時 error.log 的標題（spec §10.2、§11.2、§12）。三個入口的提示不同：
+/// 主畫面是訊息條、設定頁是底部的錯誤、系統匣是錯誤對話框，各自的 `finish_open_data_folder` 決定。
+pub(crate) const OPEN_DATA_FOLDER_FAILED_CONTEXT: &str = "開啟資料夾失敗";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DialogWindow {
-    /// spec §11.1。
+    /// spec §11.1；用 `RepoManagerWindow::new` 建立。
     RepoManager,
-    /// spec §11.2。關掉之後如果存過設定，主視窗要套用。
+    /// spec §11.2；用 `SettingsWindow::new` 建立，關掉之後如果存過設定，主視窗要套用。
     Settings,
 }
 
@@ -32,13 +30,13 @@ impl DialogPlacement {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[must_use]
 pub enum Navigation {
     /// 已經開著：最小化時先還原，再叫到前景。
     BringToFront(DialogWindow),
     /// 開啟；關掉時（包括開到一半失敗）一定要呼叫 [`WindowNavigator::closed`]。
-    Open { window: DialogWindow, placement: DialogPlacement, command: Option<EngineCommand> },
+    Open(DialogWindow, DialogPlacement),
 }
 
 #[derive(Debug, Default)]
@@ -52,43 +50,22 @@ impl WindowNavigator {
         Self::default()
     }
 
-    /// 開啟 repo 管理頁時抓一次清單 B，才列得出所有看得到的 repo（spec §5.1、§11.1）：`command` 在顯示視窗之前交給引擎，
-    /// 抓回來後由快照更新清單。
-    pub fn open_repo_manager(&mut self, main_window_visible: bool) -> Navigation {
-        self.open(DialogWindow::RepoManager, main_window_visible, Some(EngineCommand::RepoManagerOpened))
-    }
-
-    pub fn open_settings(&mut self, main_window_visible: bool) -> Navigation {
-        self.open(DialogWindow::Settings, main_window_visible, None)
+    pub fn open(&mut self, window: DialogWindow, main_window_visible: bool) -> Navigation {
+        if std::mem::replace(self.slot(window), true) {
+            Navigation::BringToFront(window)
+        } else {
+            Navigation::Open(window, DialogPlacement::for_main_window(main_window_visible))
+        }
     }
 
     pub fn closed(&mut self, window: DialogWindow) {
         *self.slot(window) = false;
     }
 
-    fn open(&mut self, window: DialogWindow, main_window_visible: bool, command: Option<EngineCommand>) -> Navigation {
-        if std::mem::replace(self.slot(window), true) {
-            return Navigation::BringToFront(window);
-        }
-        Navigation::Open { window, placement: DialogPlacement::for_main_window(main_window_visible), command }
-    }
-
     fn slot(&mut self, window: DialogWindow) -> &mut bool {
         match window {
             DialogWindow::RepoManager => &mut self.repo_manager_open,
             DialogWindow::Settings => &mut self.settings_open,
-        }
-    }
-}
-
-/// 用檔案總管開啟 `%LOCALAPPDATA%\IsItGreenYet`（spec §10.2、§11.2、§12）。開不起來時回 `false`（已寫 error.log），
-/// 由呼叫端用 `common_folder_failed` 提示：主畫面是訊息條，系統匣是錯誤對話框。
-pub fn open_data_folder(folder: &Path, launch: impl FnOnce(&Path) -> Result<()>, error_log: &ErrorLog) -> bool {
-    match attempt(|| launch(folder)) {
-        Ok(()) => true,
-        Err(error) => {
-            error_log.write("開啟資料夾失敗", &error);
-            false
         }
     }
 }

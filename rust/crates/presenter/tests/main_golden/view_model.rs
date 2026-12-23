@@ -14,6 +14,7 @@ use iigy_presenter::filter_view_model::{FilterField, FilterViewModel};
 use iigy_presenter::main_view_model::{
     ActionButton, BannerTone, MainAction, MainViewModel, REFRESH_MODES, StartupBanner, refresh_mode_text,
 };
+use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::ManualClock;
 use serde_json::{Value, json};
 
@@ -198,9 +199,9 @@ fn show(main: &MainViewModel, repos: &[Arc<RepoInfo>]) -> Value {
             match banner.tone { BannerTone::Warning => "Warning", BannerTone::Danger => "Danger" },
             banner.dismiss_label.is_some(),
             has(&banner.buttons, MainAction::RecheckAuth),
-            has(&banner.buttons, MainAction::OpenSettings),
+            has(&banner.buttons, MainAction::OpenDialog(DialogWindow::Settings)),
             has(&banner.buttons, MainAction::RetryNow),
-            has(&banner.buttons, MainAction::OpenRepoManager),
+            has(&banner.buttons, MainAction::OpenDialog(DialogWindow::RepoManager)),
             has(&banner.buttons, MainAction::OpenDataFolder),
         ])),
         "empty": main.empty_state().map(|empty| json!([
@@ -209,9 +210,9 @@ fn show(main: &MainViewModel, repos: &[Arc<RepoInfo>]) -> Value {
             empty.detail,
             !empty.detail.is_empty(),
             has(&empty.buttons, MainAction::RecheckAuth),
-            has(&empty.buttons, MainAction::OpenSettings),
+            has(&empty.buttons, MainAction::OpenDialog(DialogWindow::Settings)),
             has(&empty.buttons, MainAction::RetryNow),
-            has(&empty.buttons, MainAction::OpenRepoManager),
+            has(&empty.buttons, MainAction::OpenDialog(DialogWindow::RepoManager)),
             has(&empty.buttons, MainAction::ClearFilters),
         ])),
         "tick": main.needs_elapsed_tick(),

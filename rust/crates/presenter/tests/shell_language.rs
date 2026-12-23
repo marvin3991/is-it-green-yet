@@ -1,25 +1,26 @@
 //! 換成英文時的啟動、系統匣、提示與錯誤訊息。會改整個行程共用的目前語言，所以自己一個測試執行檔，也一次只跑一個。
 #![allow(non_snake_case)]
 
+#[path = "suite/fake_host.rs"]
+mod fake_host;
 #[path = "suite/shell_support.rs"]
 mod shell_support;
 #[path = "suite/snapshots.rs"]
 mod snapshots;
 
 use std::fs;
-use std::sync::Arc;
 
 use iigy_core::CoreError;
 use iigy_core::app_paths::AppPaths;
 use iigy_core::localization::{self, AppLanguage};
-use iigy_core::logging::{ErrorLog, SecretRedactor};
-use iigy_core::models::ConnectionIssue;
+use iigy_core::models::{AppSettings, ConnectionIssue, RefreshMode};
 use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::time::TimeSpan;
 use iigy_presenter::app_startup::{LaunchOutcome, apply_language, launch, shut_down};
 use iigy_presenter::toast::ToastWindow;
 use iigy_presenter::tray::{TrayAction, TrayIconController, TrayMenuEntry, TrayUpdate};
-use iigy_test_support::{ManualClock, TAIPEI, TempWorkspace};
+use iigy_presenter::window_navigator::DialogWindow;
+use iigy_test_support::{ManualClock, TAIPEI};
 use parking_lot::{Mutex, MutexGuard};
 use serde_json::{Value, json};
 use shell_support::{FakeShell, Setup, assert_no_differences, golden_lines, start};
@@ -109,7 +110,8 @@ fn 系統匣的選單與說明文字() {
     let text = "IsItGreenYet\n2 in progress · 1 failed · Updated 02:07\n離線";
     assert_eq!((update.badge, update.tooltip.as_deref()), (None, Some(text)));
     let english = localization::of(AppLanguage::English);
-    let texts: Vec<&str> = TrayIconController::menu(true)
+    let paused = AppSettings { refresh_mode: RefreshMode::Paused, ..AppSettings::default() };
+    let texts: Vec<&str> = TrayIconController::menu(&paused)
         .iter()
         .filter_map(|entry| match entry {
             TrayMenuEntry::Item { text, .. } => Some(*text),
@@ -131,10 +133,7 @@ fn 系統匣的選單與說明文字() {
 #[test]
 fn 開著的提示只有標頭跟著換() {
     let _one = chinese();
-    let workspace = TempWorkspace::new();
-    let clock = ManualClock::new(updated_at());
-    let error_log = Arc::new(ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), clock.clone()));
-    let mut toast = ToastWindow::new(error_log, clock);
+    let mut toast = ToastWindow::new(ManualClock::new(updated_at()));
     toast.present(ToastContent {
         title: "有新版本：9.9.9".to_owned(),
         lines: Vec::new(),
@@ -195,7 +194,8 @@ fn 系統匣一連串操作之後的狀態相同() {
                     update = tray.refresh_language();
                 }
                 "menu" => {
-                    let entries = TrayIconController::menu(value.as_bool().unwrap());
+                    let refresh_mode = if value.as_bool().unwrap() { RefreshMode::Paused } else { RefreshMode::Auto };
+                    let entries = TrayIconController::menu(&AppSettings { refresh_mode, ..AppSettings::default() });
                     let menu: Vec<&str> = entries
                         .iter()
                         .map(|entry| match entry {
@@ -204,7 +204,7 @@ fn 系統匣一連串操作之後的狀態相同() {
                         })
                         .collect();
                     events.extend(entries.iter().filter_map(|entry| match entry {
-                        TrayMenuEntry::Item { action, .. } => Some(format!("{action:?}")),
+                        TrayMenuEntry::Item { action, .. } => Some(action_name(*action).to_owned()),
                         TrayMenuEntry::Separator => None,
                     }));
                     if step["menu"] != json!(menu) {
@@ -212,7 +212,7 @@ fn 系統匣一連串操作之後的狀態相同() {
                     }
                 }
                 // 左鍵等同「開啟」。
-                "click" => events.push(format!("{:?}", TrayAction::Open)),
+                "click" => events.push(action_name(TrayAction::Open).to_owned()),
                 other => panic!("{other}"),
             }
 
@@ -230,6 +230,19 @@ fn 系統匣一連串操作之後的狀態相同() {
         }
     }
     assert_no_differences(&differences);
+}
+
+/// C# 的事件名稱。
+fn action_name(action: TrayAction) -> &'static str {
+    match action {
+        TrayAction::Open => "Open",
+        TrayAction::Refresh => "Refresh",
+        TrayAction::TogglePause => "TogglePause",
+        TrayAction::OpenDialog(DialogWindow::RepoManager) => "RepoManager",
+        TrayAction::OpenDialog(DialogWindow::Settings) => "Settings",
+        TrayAction::OpenDataFolder => "OpenFolder",
+        TrayAction::Exit => "Exit",
+    }
 }
 
 fn golden_snapshot(value: &Value) -> iigy_core::engine::MonitorSnapshot {

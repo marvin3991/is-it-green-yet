@@ -13,7 +13,7 @@ use iigy_core::http::{HttpTransport, TransportError};
 use iigy_core::logging::SecretRedactor;
 use iigy_core::time::{DateTimeOffset, TimeProvider, TimeSpan};
 use iigy_core::{BoxFuture, CoreError, Result};
-use iigy_presenter::app_host::{AppHost, AppHostPlatform, UiTask};
+use iigy_presenter::app_host::{AppHost, AppHostPlatform, StartupEntry, UiTask};
 use iigy_presenter::app_startup::{Launch, Shell, Signal, SingleInstance};
 use iigy_presenter::unhandled_error_reporter::AppErrors;
 use iigy_test_support::{FakeHttp, ManualClock, TAIPEI, TempWorkspace};
@@ -100,6 +100,22 @@ impl CredentialStore for NoCredentials {
     }
 }
 
+struct NoStartupEntry;
+
+impl StartupEntry for NoStartupEntry {
+    fn is_enabled(&self) -> bool {
+        false
+    }
+
+    fn needs_rewrite(&self) -> bool {
+        false
+    }
+
+    fn set_enabled(&self, _: bool) -> Result<()> {
+        unreachable!("tests do not change the startup entry")
+    }
+}
+
 pub fn no_network() -> Arc<FakeHttp> {
     FakeHttp::new(|_| Err(TransportError::new("offline")))
 }
@@ -110,6 +126,7 @@ pub fn platform(ui: &Arc<FakeUi>, time: Arc<dyn TimeProvider>, transport: Arc<dy
         credentials: Arc::new(NoCredentials),
         credential_target: "iigy-tests:github.com".to_owned(),
         processes: Arc::new(NoGh),
+        startup_entry: Arc::new(NoStartupEntry),
         time,
         app_version: APP_VERSION.to_owned(),
         post_to_ui: {
@@ -222,12 +239,8 @@ impl Shell for FakeShell {
         Ok(())
     }
 
-    fn subscribe_session_events(&mut self) -> Result<()> {
-        self.call("subscribe_session_events")
-    }
-
-    fn subscribe_network_changes(&mut self) -> Result<()> {
-        self.call("subscribe_network_changes")
+    fn subscribe_system_events(&mut self, _: &mut AppHost) -> Result<()> {
+        self.call("subscribe_system_events")
     }
 
     fn show_main_window(&mut self) -> Result<()> {
@@ -295,7 +308,7 @@ impl Setup {
     }
 }
 
-fn read(path: &Path) -> String {
+pub fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
@@ -329,8 +342,7 @@ pub struct LogReader {
 }
 
 impl LogReader {
-    pub fn new_entries(&mut self, path: &Path) -> Vec<String> {
-        let text = read(path);
+    pub fn new_entries(&mut self, text: &str) -> Vec<String> {
         let entries: Vec<String> = text
             .trim_start_matches('\u{feff}')
             .split("\r\n\r\n")

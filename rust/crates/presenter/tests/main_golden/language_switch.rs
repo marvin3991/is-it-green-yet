@@ -49,14 +49,14 @@ fn 啟動提示跟著語言換而關掉的不再出現() {
     let chinese = main.view(&settings).banner.expect("banner").text;
 
     settings.language = AppLanguage::English;
-    main.apply_saved_settings(&settings);
+    assert!(main.apply_saved_settings(&settings));
     let banner = main.view(&settings).banner.expect("banner");
     assert_ne!(banner.text, chinese);
     assert_eq!((banner.text, banner.dismiss_label), (warning.banner(AppLanguage::English).text, Some("Close")));
 
     main.dismiss_banner();
     settings.language = AppLanguage::TraditionalChinese;
-    main.apply_saved_settings(&settings);
+    assert!(main.apply_saved_settings(&settings));
     assert_eq!(main.view(&settings).banner, None);
     super::start_in_chinese();
 }

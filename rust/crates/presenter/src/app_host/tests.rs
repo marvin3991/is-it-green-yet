@@ -28,6 +28,20 @@ impl CredentialStore for Unused {
     }
 }
 
+impl StartupEntry for Unused {
+    fn is_enabled(&self) -> bool {
+        false
+    }
+
+    fn needs_rewrite(&self) -> bool {
+        false
+    }
+
+    fn set_enabled(&self, _: bool) -> Result<()> {
+        Ok(())
+    }
+}
+
 impl ProcessRunner for Unused {
     fn run<'a>(
         &'a self,
@@ -75,6 +89,7 @@ impl Fixture {
             credentials: Arc::new(Unused),
             credential_target: "iigy-tests".to_owned(),
             processes: Arc::new(Unused),
+            startup_entry: Arc::new(Unused),
             time,
             app_version: "0.0.0-test".to_owned(),
             post_to_ui: {

@@ -112,7 +112,7 @@ fn 清除篩選只在有篩選時出現而且全部清掉() {
     world.main.set_attention_only(&mut world.host, true);
     assert_eq!(world.view().filter_bar.clear_filters_text, Some("清除篩選"));
 
-    world.main.perform(&mut world.host, MainAction::ClearFilters);
+    assert!(world.main.perform(&mut world.host, MainAction::ClearFilters).is_none());
     let bar = world.view().filter_bar;
     assert_eq!((bar.search_text.as_str(), bar.attention_only, bar.clear_filters_text), ("", false, None));
     assert_eq!(bar.search_placeholder, Some("搜尋（Ctrl+F）"));
@@ -144,7 +144,7 @@ fn 同時只有一個下拉或選單開著() {
     assert_eq!(world.view().dropdown, None);
 
     world.main.toggle_dropdown(STATUS);
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     assert_eq!(world.view().dropdown, None);
     world.main.toggle_dropdown(STATUS);
     assert_eq!(world.view().run_menu, None);

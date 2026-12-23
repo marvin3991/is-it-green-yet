@@ -2,6 +2,7 @@ use iigy_core::engine::{BannerInfo, BannerKind, MonitorSnapshot};
 use iigy_core::models::RefreshMode;
 use iigy_core::time::TimeSpan;
 use iigy_core::tuning;
+use iigy_presenter::main_window::view::Dropdown;
 
 use super::support::{World, failed, in_progress, now, snapshot, succeeded};
 
@@ -61,7 +62,7 @@ fn 滑鼠停在按鈕上時最多延後30秒() {
 #[test]
 fn 選單關了但滑鼠還在按鈕上時繼續延後() {
     let mut world = World::showing(snapshot(vec![succeeded(1)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     world.main.set_pointer_over_row_button(true);
     world.apply(snapshot(vec![succeeded(2)]));
     world.main.close_run_menu();
@@ -140,4 +141,39 @@ fn 摘要列一段一段而且接起來就是全文() {
     assert_eq!(summary.text, "2 筆執行 · 3 進行中 · 1 失敗 · 最後更新 02:00:00 · 2 個 repo 無法更新");
     assert_eq!(summary.parts[1], "3 進行中 · ");
     assert_eq!(summary.parts.concat(), summary.text);
+}
+
+/// 套用到一半出錯之後使用者改了搜尋：快照裡有、還沒建立的列不顯示（同 C# 版），不可以讓畫面一直畫不出來。
+#[test]
+fn 套用快照失敗之後改篩選_畫面照樣畫得出來() {
+    let mut world = World::showing(snapshot(vec![succeeded(1)]));
+    world.clock.before_utc_now(|| panic!("clock failed"));
+    world.apply(snapshot(vec![succeeded(2), succeeded(1)]));
+    world.clock.clear_before_utc_now();
+
+    world.main.set_search_text(&mut world.host, "run");
+
+    assert_eq!(world.view().run_list.rows.iter().map(|row| row.run_id).collect::<Vec<_>>(), [1]);
+    world.apply(snapshot(vec![succeeded(2), succeeded(1)]));
+    assert_eq!(world.row_ids(), [2, 1]);
+}
+
+/// 視窗藏起來時不一定收得到「選單關了」「滑鼠移開」：再顯示時不會看到舊的選單，重排也不會白白延後。
+#[test]
+fn 隱藏視窗時關掉選單並且不再延後重排() {
+    let mut world = World::showing(snapshot(vec![succeeded(1)]));
+    assert!(world.main.open_run_menu(1));
+    world.main.set_pointer_over_row_button(true);
+
+    world.main.set_visible(&world.host, false);
+    assert!(!world.main.is_visible());
+    world.apply(snapshot(vec![succeeded(2)]));
+    world.main.set_visible(&world.host, true);
+
+    assert_eq!(world.view().run_menu, None);
+    assert_eq!(world.row_ids(), [2]);
+
+    world.main.toggle_dropdown(Dropdown::RefreshMode);
+    world.main.set_visible(&world.host, false);
+    assert_eq!(world.view().dropdown, None);
 }

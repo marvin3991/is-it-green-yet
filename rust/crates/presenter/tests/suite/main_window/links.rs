@@ -86,7 +86,9 @@ fn repo網址解析不了時連結還在但不會開啟() {
 fn 瀏覽器開不起來時寫記錄並提示() {
     let mut world = World::new();
     let error = CoreError::Os { code: 1155, message: "no application".into() };
-    world.main.open_link_failed(&world.host, &error);
+    world.main.finish_open_link(&world.host, Ok(()));
+    assert_eq!(world.snackbar(), None);
+    world.main.finish_open_link(&world.host, Err(error));
     assert_eq!(world.snackbar().as_deref(), Some("無法開啟瀏覽器，詳細內容已記錄到 error.log。"));
     assert!(world.host.error_log_text().contains("開啟連結失敗"));
 }
@@ -97,7 +99,7 @@ fn 選單的開啟項目() {
     let pull = row(RunInfo { event: "pull_request".into(), ..run(1, "completed", Some("success")) });
     let mut world = World::showing(MonitorSnapshot { pull_request_numbers: pulls, ..snapshot(vec![pull]) });
     assert_eq!(world.row(1).trigger_tooltip.as_deref(), Some("Pull request #17、#18"));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     for (command, expected) in [
         (RunCommand::OpenRun, "actions/runs/1"),
         (RunCommand::OpenPullRequest, "pull/17"),

@@ -35,7 +35,7 @@ fn item(menu: &RunMenuView, command: RunCommand) -> RunMenuItem {
 fn 成功的run的選單() {
     use RunCommand as C;
     let mut world = World::showing(snapshot(vec![succeeded(1)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     let menu = menu(&world);
     assert_eq!(commands(&menu), [C::OpenRun, C::OpenCommit, C::CopyRunUrl, C::MuteRepo].map(Some));
     assert!(!menu.has_check_column);
@@ -45,7 +45,7 @@ fn 成功的run的選單() {
 #[test]
 fn 失敗的run可以複製失敗log() {
     let mut world = World::showing(snapshot(vec![failed(1)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     assert!(commands(&menu(&world)).contains(&Some(RunCommand::CopyFailedLog)));
 }
 
@@ -53,18 +53,18 @@ fn 失敗的run可以複製失敗log() {
 #[test]
 fn 未完成的run可以標記完成時通知() {
     let mut world = World::showing(snapshot(vec![in_progress(1)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     let before = item(&menu(&world), RunCommand::ToggleWatch);
     assert_eq!((before.checked, before.accessible_name), (false, "這筆完成時通知我"));
     assert!(menu(&world).has_check_column);
 
-    world.main.run_command(&world.host, RunCommand::ToggleWatch);
+    assert!(world.main.run_command(&world.host, RunCommand::ToggleWatch).is_none());
     // 選單開著的期間跟著快照更新；再點一次取消。
     world.apply(MonitorSnapshot { watched_run_ids: Arc::new([1].into()), ..snapshot(vec![in_progress(1)]) });
     let after = item(&menu(&world), RunCommand::ToggleWatch);
     assert_eq!((after.checked, after.text), (true, "這筆完成時通知我"));
     assert_eq!(after.accessible_name, "這筆完成時通知我，已標記");
-    world.main.run_command(&world.host, RunCommand::ToggleWatch);
+    assert!(world.main.run_command(&world.host, RunCommand::ToggleWatch).is_none());
     let watched = |watched| EngineCommand::SetWatched { run_id: 1, watched };
     assert_eq!(world.host.take_posted(), [watched(true), watched(false)]);
 }
@@ -75,7 +75,7 @@ fn 寫入項目的啟用與停用原因() {
     let mut world = World::new();
     let blocked = actions(|actions| actions.cancel = ActionBlock::Completed);
     world.apply(MonitorSnapshot { actions: Arc::new([(1, blocked)].into()), ..writable(vec![failed(1)]) });
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     let menu = menu(&world);
     let write = |action| Some(RunCommand::Write(action));
     let expected =
@@ -98,7 +98,7 @@ fn 強制取消只在引擎說可以出現時出現() {
         actions.force_cancel = ActionBlock::None;
     });
     world.apply(MonitorSnapshot { actions: Arc::new([(1, force)].into()), ..writable(vec![in_progress(1)]) });
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     assert!(item(&menu(&world), RunCommand::Write(WriteAction::ForceCancel)).enabled);
 }
 
@@ -106,7 +106,7 @@ fn 強制取消只在引擎說可以出現時出現() {
 #[test]
 fn 選單開著時那筆run消失也不會換成別筆() {
     let mut world = World::showing(snapshot(vec![succeeded(1), succeeded(2)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     world.apply(snapshot(vec![succeeded(2)]));
     world.advance(tuning::REORDER_FREEZE_MAX + TimeSpan::from_secs(1));
     assert_eq!(world.row_ids(), [2]);
@@ -114,7 +114,7 @@ fn 選單開著時那筆run消失也不會換成別筆() {
 
     // 選單先關掉，項目的動作才執行。
     world.main.close_run_menu();
-    world.main.run_command(&world.host, RunCommand::MuteRepo);
+    assert!(world.main.run_command(&world.host, RunCommand::MuteRepo).is_none());
     assert_eq!(world.host.take_posted().len(), 1);
     assert_eq!(world.view().run_menu, None);
 }
@@ -127,7 +127,7 @@ fn 正在移除的列也可以開選單() {
     world.apply(snapshot(vec![]));
     assert_eq!(world.row_ids(), [1]);
     assert!(world.main.open_run_menu(1));
-    world.main.run_command(&world.host, RunCommand::ToggleWatch);
+    assert!(world.main.run_command(&world.host, RunCommand::ToggleWatch).is_none());
     assert_eq!(world.host.take_posted(), [EngineCommand::SetWatched { run_id: 1, watched: true }]);
 }
 
@@ -155,9 +155,29 @@ fn 靜音repo保留強制納入的設定() {
         problem_note: None,
     };
     world.apply(MonitorSnapshot { repos: Arc::new(vec![status]), ..snapshot(vec![succeeded(1)]) });
-    world.main.open_run_menu(1);
-    world.main.run_command(&world.host, RunCommand::MuteRepo);
+    assert!(world.main.open_run_menu(1));
+    assert!(world.main.run_command(&world.host, RunCommand::MuteRepo).is_none());
     let value = RepoOverride { muted: true, force_included: true };
     assert_eq!(world.host.take_posted(), [EngineCommand::SetOverride { repo_id: 100, value }]);
     assert_eq!(world.snackbar().as_deref(), Some("已靜音 octo-org/sample-app，可到 repo 管理取消。"));
+}
+
+/// 快照剛好在按下之前停用或拿掉項目：不能用的不做事，不會送出引擎一定會擋下的寫入。
+#[test]
+fn 已經停用或不再出現的項目按了不做事() {
+    let mut world = World::showing(writable(vec![failed(1)]));
+    assert!(world.main.open_run_menu(1));
+    let rerun = RunCommand::Write(WriteAction::RerunAll);
+    let offline = actions(|actions| actions.rerun_all = ActionBlock::Offline);
+    world.apply(MonitorSnapshot { actions: Arc::new([(1, offline)].into()), ..writable(vec![failed(1)]) });
+    assert!(!item(&menu(&world), rerun).enabled);
+    assert!(world.main.run_command(&world.host, rerun).is_none());
+    assert!(world.main.run_command(&world.host, RunCommand::Write(WriteAction::ForceCancel)).is_none());
+    assert!(world.main.run_command(&world.host, RunCommand::OpenPullRequest).is_none());
+
+    // 別人重跑了：不再是失敗，沒有 log 可以複製，只能標記。
+    world.apply(writable(vec![in_progress(1)]));
+    assert!(world.main.run_command(&world.host, RunCommand::CopyFailedLog).is_none());
+    assert_eq!(world.snackbar(), None);
+    assert!(world.main.run_command(&world.host, rerun).is_some());
 }

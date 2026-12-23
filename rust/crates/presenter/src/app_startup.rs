@@ -23,6 +23,8 @@ use iigy_core::time::{DateTimeOffset, TimeProvider};
 use iigy_core::{CoreError, Result};
 
 use crate::app_host::{AppHost, AppHostParts, AppHostPlatform, StartupWarning, StartupWarningKind};
+use crate::session_monitor::SESSION_SUBSCRIPTION_FAILED_CONTEXT;
+use crate::tray::TRAY_FAILED_CONTEXT;
 use crate::unhandled_error_reporter::{AppErrors, ErrorBox};
 
 /// 視窗、對話框與系統匣圖示的名稱。
@@ -71,9 +73,11 @@ pub trait Shell {
     fn create_main_window(&mut self, host: &mut AppHost) -> Result<()>;
 
     /// 加入系統匣圖示，用 `TrayIconController::new` 的樣子。回錯誤時降級成一般視窗（寫 error.log、不跳訊息，spec §12、§15），啟動照常。
+    /// 還在重試（登入時工作列可能還沒準備好）時回 `Ok`，重試的次數用完才呼叫 `MainWindow::tray_failed`。
     fn create_tray_icon(&mut self, host: &mut AppHost) -> Result<()>;
 
-    /// 系統匣可不可用。不可用時 ✕ 直接結束程式，不收到看不到的系統匣（spec §10.1、§12），[`Self::remove_tray_icon`] 以外不再碰系統匣。
+    /// 系統匣可不可用（`MainWindow::set_tray_available`）。不可用時 ✕ 直接結束程式，不收到看不到的系統匣（spec §10.1、§12），
+    /// [`Self::remove_tray_icon`] 以外不再碰系統匣。
     fn set_tray_available(&mut self, available: bool);
 
     /// 建立提示視窗，先不顯示。
@@ -82,11 +86,9 @@ pub trait Shell {
     /// 開始監聽其他行程的啟動通知與命令列的刷新訊號；兩個訊號都可以在監聽執行緒上直接呼叫。
     fn listen_to_other_instances(&mut self, activation: Signal, refresh: Signal) -> Result<()>;
 
-    /// 訂閱鎖定、睡眠、時間改變。失敗時照常輪詢、照常通知，不擋啟動（spec §6.5）：鎖定偵測只用來省額度。
-    fn subscribe_session_events(&mut self) -> Result<()>;
-
-    /// 訂閱網路狀態的變化，並用現在的狀態呼叫 `SessionMonitor::start`。失敗同上。
-    fn subscribe_network_changes(&mut self) -> Result<()>;
+    /// 訂閱鎖定、睡眠、時間改變與網路恢復（`session_monitor`）。失敗時照常輪詢、照常通知，不擋啟動（spec §6.5）：
+    /// 鎖定偵測只用來省額度。只有一部分訂閱不到時回 `Ok`，另外回報（`session_monitor` 的 `…_FAILED_CONTEXT`）。
+    fn subscribe_system_events(&mut self, host: &mut AppHost) -> Result<()>;
 
     fn show_main_window(&mut self) -> Result<()>;
 
@@ -101,7 +103,6 @@ pub trait Shell {
     /// 不移除的話圖示會殘留在系統匣，直到滑鼠移過去。
     fn remove_tray_icon(&mut self);
 
-    /// `SessionMonitor::stop`，並取消訂閱。
     fn unsubscribe_system_events(&mut self) -> Result<()>;
 
     fn release_single_instance(&mut self);
@@ -208,7 +209,7 @@ fn start_shell(shell: &mut impl Shell, host: &mut AppHost, start_in_tray: bool) 
         Ok(()) => true,
         Err(error) => {
             // 系統匣不可用（例如沒有 Explorer）：降級為一般視窗，關閉即結束。
-            host.error_log().write("建立系統匣圖示失敗，改成一般視窗", &error);
+            host.error_log().write(TRAY_FAILED_CONTEXT, &error);
             false
         }
     };
@@ -217,11 +218,8 @@ fn start_shell(shell: &mut impl Shell, host: &mut AppHost, start_in_tray: bool) 
     shell.create_toast(host)?;
     shell.listen_to_other_instances(Box::new(host.activation_signal()), Box::new(host.refresh_signal()))?;
 
-    if let Err(error) = attempt(|| shell.subscribe_session_events()) {
-        host.report_background_error("訂閱系統事件失敗", &error);
-    }
-    if let Err(error) = attempt(|| shell.subscribe_network_changes()) {
-        host.report_background_error("訂閱網路狀態變化失敗", &error);
+    if let Err(error) = attempt(|| shell.subscribe_system_events(host)) {
+        host.report_background_error(SESSION_SUBSCRIPTION_FAILED_CONTEXT, &error);
     }
 
     // 系統匣不可用時 --tray 也照樣顯示視窗，否則程式會在背景跑、卻沒有任何地方叫得出來。

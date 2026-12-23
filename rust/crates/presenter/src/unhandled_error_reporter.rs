@@ -11,8 +11,10 @@ use iigy_core::localization;
 use iigy_core::logging::{ErrorLog, SecretRedactor};
 
 use crate::app_lifetime::AppLifetime;
+use crate::app_startup::APP_TITLE;
+use crate::dialogs::ErrorDialogView;
 use crate::ui_failure_classifier;
-use crate::window_navigator::DialogPlacement;
+use crate::window_navigator::{DialogPlacement, OPEN_DATA_FOLDER_FAILED_CONTEXT};
 
 /// [`UnhandledErrorReporter`] 記下錯誤之後，App 還要做什麼。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,12 +138,18 @@ pub struct ErrorBox {
     unexpected: bool,
 }
 
-/// 標題一律是 [`crate::app_startup::APP_TITLE`]。
+impl ErrorBox {
+    /// [`ErrorBoxKind::Dialog`] 的內容；標題一律是 [`APP_TITLE`]。
+    pub fn dialog_view(&self) -> ErrorDialogView {
+        ErrorDialogView::new(APP_TITLE, self.message.clone())
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ErrorBoxKind {
-    /// 自己的錯誤對話框。
+    /// 自己的錯誤對話框，內容是 [`ErrorBox::dialog_view`]。
     Dialog(DialogPlacement),
-    /// 系統訊息框（只有「確定」、錯誤圖示、沒有 owner），對話框不能用時的退路。
+    /// 系統訊息框（標題 [`APP_TITLE`]、只有「確定」、錯誤圖示、沒有 owner），對話框不能用時的退路。
     SystemMessageBox,
 }
 
@@ -208,9 +216,23 @@ impl AppErrors {
         Some(ErrorEffect::Show(self.open(message, main_window_visible, true)))
     }
 
-    /// 顯示一則錯誤訊息（啟動失敗、寫入被拒、開不了資料夾等）。主視窗看得到時擺在它上面，看不到時在螢幕置中並出現在工作列。
+    /// 顯示一則錯誤訊息（啟動失敗、寫入被拒等）。主視窗看得到時擺在它上面，看不到時在螢幕置中並出現在工作列。
     pub fn show(&mut self, message: impl Into<String>, main_window_visible: bool) -> ErrorBox {
         self.open(message.into(), main_window_visible, false)
+    }
+
+    /// 系統匣選單的「開啟資料夾」的結果：開不起來時寫 error.log，用錯誤對話框提示（這時主視窗通常收在系統匣，看不到訊息條）。
+    pub fn finish_open_data_folder(
+        &mut self,
+        result: Result<(), CoreError>,
+        main_window_visible: bool,
+    ) -> Option<ErrorBox> {
+        let error = result.err()?;
+        if let Some(error_log) = &self.error_log {
+            error_log.write(OPEN_DATA_FOLDER_FAILED_CONTEXT, &error);
+        }
+        let message = localization::of(localization::current()).common_folder_failed;
+        Some(self.show(message, main_window_visible))
     }
 
     pub fn closed(&mut self, error_box: ErrorBox) {

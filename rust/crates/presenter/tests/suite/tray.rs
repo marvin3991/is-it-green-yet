@@ -1,10 +1,11 @@
-//! TrayIconController.cs、TrayIconFactory.cs（C# 版沒有測試）；spec §7.3、§7.4、§12。截短規則另外和 C# 版逐行比對（`golden_tray`）。
+//! TrayIconController.cs（C# 版沒有測試）；spec §7.3、§7.4、§12。截短規則另外和 C# 版逐行比對（`golden_tray`）。
 
-use iigy_core::models::ConnectionIssue;
+use iigy_core::models::{AppSettings, ConnectionIssue, RefreshMode};
 use iigy_core::time::TimeSpan;
 use iigy_presenter::tray::{
-    BADGE, MAX_TOOLTIP_LENGTH, TrayAction, TrayIconController, TrayMenuEntry, TrayUpdate, fit_tooltip, icon_frame,
+    MAX_TOOLTIP_LENGTH, TrayAction, TrayIconController, TrayMenuEntry, TrayUpdate, fit_tooltip,
 };
+use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{ManualClock, TAIPEI};
 
 use crate::snapshots::{snapshot, summary, updated_at};
@@ -70,8 +71,8 @@ fn 有連線問題才有角標_只回報有變的部分() {
 
 #[test]
 fn 選單的項目與動作() {
-    fn items(is_paused: bool) -> Vec<(&'static str, Option<TrayAction>)> {
-        TrayIconController::menu(is_paused)
+    fn items(refresh_mode: RefreshMode) -> Vec<(&'static str, Option<TrayAction>)> {
+        TrayIconController::menu(&AppSettings { refresh_mode, ..AppSettings::default() })
             .into_iter()
             .map(|entry| match entry {
                 TrayMenuEntry::Item { text, action } => (text, Some(action)),
@@ -86,15 +87,15 @@ fn 選單的項目與動作() {
         ("立即刷新", Some(TrayAction::Refresh)),
         ("暫停自動更新", Some(TrayAction::TogglePause)),
         ("-", None),
-        ("repo 管理", Some(TrayAction::RepoManager)),
-        ("設定", Some(TrayAction::Settings)),
-        ("開啟資料夾", Some(TrayAction::OpenFolder)),
+        ("repo 管理", Some(TrayAction::OpenDialog(DialogWindow::RepoManager))),
+        ("設定", Some(TrayAction::OpenDialog(DialogWindow::Settings))),
+        ("開啟資料夾", Some(TrayAction::OpenDataFolder)),
         ("-", None),
         ("結束", Some(TrayAction::Exit)),
     ];
-    assert_eq!(items(false), expected);
+    assert_eq!(items(RefreshMode::Minutes5), expected);
 
-    let paused = items(true);
+    let paused = items(RefreshMode::Paused);
     assert_eq!(paused[3], ("恢復自動更新", Some(TrayAction::TogglePause)));
     assert_eq!(paused.iter().zip(&expected).filter(|(left, right)| left != right).count(), 1);
 }
@@ -124,23 +125,4 @@ fn 不把emoji切成兩半() {
         assert!(text.encode_utf16().count() <= MAX_TOOLTIP_LENGTH);
         assert!(text.ends_with("😀…"), "{text}");
     }
-}
-
-#[test]
-fn 角標貼齊右下角() {
-    assert_eq!((BADGE.ring.x + BADGE.ring.radius, BADGE.ring.y + BADGE.ring.radius), (32.0, 32.0));
-    // 含圓頭後直線佔 18–24、點佔 26–29。
-    let cap = BADGE.mark_stroke / 2.0;
-    assert_eq!((BADGE.mark_top - cap, BADGE.mark_bottom + cap), (18.0, 24.0));
-    let dot = BADGE.mark_dot;
-    assert_eq!((dot.y - dot.radius, dot.y + dot.radius), (26.0, 29.0));
-}
-
-#[test]
-fn 圖示取大小最接近的一格() {
-    let frames = [16, 20, 24, 32, 256];
-    for (size, expected) in [(16, 0), (20, 1), (24, 2), (28, 2), (29, 3), (40, 3), (1, 0), (300, 4)] {
-        assert_eq!(icon_frame(&frames, size), Some(expected), "{size}");
-    }
-    assert_eq!(icon_frame(&[], 16), None);
 }

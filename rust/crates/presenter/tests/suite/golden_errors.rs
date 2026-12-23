@@ -9,7 +9,7 @@ use iigy_presenter::unhandled_error_reporter::{AfterReport, UnhandledErrorReport
 use iigy_test_support::{ManualClock, TempWorkspace};
 use serde_json::{Value, json};
 
-use crate::shell_support::{LogReader, assert_no_differences, golden_lines, start};
+use crate::shell_support::{LogReader, assert_no_differences, golden_lines, read, start};
 
 fn ordinary(message: &str) -> CoreError {
     CoreError::InvalidOperation(message.to_owned())
@@ -53,7 +53,7 @@ impl Script {
 
     /// `message` 是剛剛回報的錯誤：記錄裡只比標題，訊息從這裡來。
     fn follow(&mut self, after: AfterReport, message: &str) {
-        for context in self.log.new_entries(&self.workspace.paths().error_log_path()) {
+        for context in self.log.new_entries(&read(&self.workspace.paths().error_log_path())) {
             self.events.push(match context.as_str() {
                 "未處理的例外" => format!("log:{message}"),
                 "無法復原的錯誤" => "unrecoverable".to_owned(),

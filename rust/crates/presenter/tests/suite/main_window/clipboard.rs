@@ -16,7 +16,7 @@ fn busy() -> Result<()> {
 
 fn world() -> World {
     let mut world = World::showing(snapshot(vec![failed(1)]));
-    world.main.open_run_menu(1);
+    assert!(world.main.open_run_menu(1));
     world.main.close_run_menu();
     world
 }

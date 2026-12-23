@@ -1,20 +1,20 @@
 //! 設定頁：讀入、驗證與整筆儲存（SettingsViewModel.cs 與 SettingsWindow.xaml.cs 的規則；spec §11.2）。
 //!
-//! [`SettingsWindow`] 是一個開著的設定頁：UI 把操作轉給它的方法，照回傳的 [`SettingsEffect`] 做事，再用
+//! [`SettingsWindow`] 是一個開著的設定頁：UI 把操作轉給它的方法，做完回傳的 [`SettingsEffect`]，再用
 //! [`SettingsWindow::view`] 重讀整頁的內容。[`SettingsViewModel`] 是裡面和視窗無關的規則。
 //!
 //! 按「儲存」才生效，「取消」、✕ 或 Esc 保持原樣（同 SAM）：所有變更（包含 PAT 的儲存與清除）都在儲存時才套用。
 //! PAT 的明文只在儲存期間存在（[`PatText`]），用完就清掉（spec §13.3、§13.4）；平常只在 UI 套件的輸入框裡。
 //!
-//! 固定的文字（區塊標題、核取方塊與按鈕的標籤）UI 直接讀目前語言的字串表，欄位名稱同 XAML 的 `{l:T 名稱}`；
-//! 算出來的文字都在 [`SettingsView`]。
+//! 整頁的版面：[`SettingsSection`] 是由上到下的卡片，每張卡片裡的元件依 [`SettingsControl::TAB_ORDER`] 的順序排，
+//! 元件的文字是 [`SettingsControl::label`]，其他文字都在 [`SettingsView`]。
 
 use std::fmt;
 use std::hint::black_box;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use iigy_core::auth::{AuthStatus, CredentialStore, TokenSource};
+use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::cancel::{Cancel, CancellationToken};
 use iigy_core::display::web_links;
 use iigy_core::engine::token_identity::TokenIdentity;
@@ -22,40 +22,14 @@ use iigy_core::engine::{ConnectionCheckResult, EngineCommand, MonitorSnapshot};
 use iigy_core::error::attempt;
 use iigy_core::github::{ApiOutcome, ApiResult};
 use iigy_core::localization::{self, AppLanguage, TextTable};
-use iigy_core::logging::ErrorLog;
 use iigy_core::models::{AccountInfo, AppSettings, AuthMode, ConnectionIssue};
 use iigy_core::uri::Uri;
 use iigy_core::{CoreError, Result, tuning};
 
-use crate::dialogs::{Key, Modifiers, NoticesDialogView};
-use crate::engine_feed::{EngineFeed, SnapshotSubscription};
-
-// ── 外部資源 ─────────────────────────────────────────────────────────
-
-/// 設定頁用到的外部資源與動作（spec §11.2）。App 接上真正的實作；測試換成假的，每一步的失敗都可以注入。
-/// 「檢查連線」與「驗證 PAT」要在引擎的執行緒上跑，不在這裡：見 [`CheckConnectionRequest`]、[`VerifyTokenRequest`]。
-pub struct SettingsDependencies {
-    /// 目前設定的複本。按「儲存」時才讀：設定頁開著的期間，自動更新模式、上次檢查新版本的時間等欄位可能已經改過，
-    /// 儲存時只能改設定頁上的欄位。
-    pub settings: Box<dyn Fn() -> AppSettings>,
-    /// 換掉目前的設定。引擎取 token 時讀的也是同一份，所以存檔失敗時會再呼叫一次改回原值。
-    pub set_settings: Box<dyn Fn(AppSettings)>,
-    /// 把目前的設定寫進 settings.json；失敗回 `CoreError::Io`（C# 的 IOException、UnauthorizedAccessException）。
-    pub save_settings: Box<dyn Fn() -> Result<()>>,
-    pub engine: Arc<EngineFeed>,
-    pub credentials: Arc<dyn CredentialStore>,
-    /// 正式的是 `tuning::CREDENTIAL_TARGET`。
-    pub credential_target: String,
-    pub is_startup_enabled: Box<dyn Fn() -> bool>,
-    pub startup_needs_rewrite: Box<dyn Fn() -> bool>,
-    /// 寫不進去時回 `CoreError::InvalidOperation` 或 `CoreError::Context`，訊息可以直接顯示。
-    pub set_startup_enabled: Box<dyn Fn(bool) -> Result<()>>,
-    /// 最近一次 E1 驗證成功的帳號（cache.db 的 account）；沒有時是 `None`。
-    pub read_account: Box<dyn Fn() -> Result<Option<AccountInfo>>>,
-    pub error_log: Arc<ErrorLog>,
-    /// 版本號，不含 `+` 後面的 build metadata。
-    pub display_version: String,
-}
+use crate::dialogs::NoticesDialogView;
+use crate::keyboard::{Key, KeyOutcome, Modifiers};
+use crate::window_host::SettingsHost;
+use crate::window_navigator::OPEN_DATA_FOLDER_FAILED_CONTEXT;
 
 // ── PAT 的明文 ──────────────────────────────────────────────────────
 
@@ -227,12 +201,24 @@ pub struct VerifyTokenRequest {
     pub cancel: Cancel,
 }
 
-/// 用目前的 token 送 E1 與 repo 清單：`MonitorEngine::check_connection`。
+impl VerifyTokenRequest {
+    pub fn new(token: Arc<PatText>, cancel: Cancel) -> Self {
+        Self { id: RequestId::next(), token, cancel }
+    }
+}
+
+/// 用目前的 token 送 E1 與 repo 清單：`AppHost::check_connection`。
 /// 不論成功、失敗、取消或 panic，結果都要交給 `finish_check_connection`。
 #[derive(Debug)]
 pub struct CheckConnectionRequest {
     pub id: RequestId,
     pub cancel: Cancel,
+}
+
+impl CheckConnectionRequest {
+    pub fn new(cancel: Cancel) -> Self {
+        Self { id: RequestId::next(), cancel }
+    }
 }
 
 /// 按下「儲存」當下的結果。
@@ -269,11 +255,20 @@ enum StartupChange {
 /// 整頁的內容。說明文字是空字串時不顯示，也不佔位。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SettingsView {
+    /// 視窗與標題列的文字。
+    pub title: &'static str,
     pub draft: SettingsDraft,
 
-    /// 目前登入的 login（spec §11.2）；未登入或還在驗證時寫狀態。接在 `settings_signed_in_as` 後面。
+    // ── 帳號 ──
+    /// 兩個認證方式上面的文字。
+    pub auth_method_text: &'static str,
+    /// 「目前登入：」，後面接 `account_text`，同一行。
+    pub signed_in_as_text: &'static str,
+    /// 目前登入的 login（spec §11.2）；未登入或還在驗證時寫狀態。
     pub account_text: String,
-    /// token 來源：gh 儲存的憑證或環境變數（spec §11.2、§13.1），或 PAT。接在 `settings_token_source` 後面。
+    /// 「token 來源：」，後面接 `token_source_text`，同一行。
+    pub token_source_label: &'static str,
+    /// token 來源：gh 儲存的憑證或環境變數（spec §11.2、§13.1），或 PAT。
     pub token_source_text: String,
     pub can_check_connection: bool,
     /// 「檢查連線」的結果：看得到幾個 repo、其中私有幾個（spec §11.2），或失敗原因。
@@ -282,35 +277,48 @@ pub struct SettingsView {
     pub scopes_text: String,
     /// 按了「清除」：儲存時從 Windows 認證管理員刪除 PAT。
     pub clear_pat_requested: bool,
-    pub pat_hint: String,
+    /// PAT 輸入框下面的說明。
+    pub pat_hint: &'static str,
 
-    /// 數字欄位上方的標籤，也是輸入框的報讀名稱。
-    pub failure_toast_label: String,
-    pub success_toast_label: String,
-    /// spec §11.2 原文「每個 job 保留的行數（20–5000）」，範圍取自 `tuning`。
-    pub log_tail_lines_label: String,
-    pub check_for_updates_label: String,
-
-    /// 專案連結的文字，用完整網址：不寫任何會暗示 GitHub 背書的字眼。
-    pub project_repo_text: String,
+    // ── 寫入操作、資料、最下方 ──
+    /// 「允許在 App 內重跑與取消」下面的說明。
+    pub allow_write_actions_hint: &'static str,
+    /// 資料夾的路徑（spec §11.2：`%LOCALAPPDATA%\IsItGreenYet`）。
+    pub data_folder: String,
+    /// 目前版本，和「授權與第三方聲明」同一列。
     pub version_label: String,
 
+    // ── 底部 ──
     /// 「儲存」可以按。
     pub can_save: bool,
     /// 內容整區可以改。驗證 PAT 期間（要等網路）停用：儲存用的是按下「儲存」那一刻的值，這段期間改的欄位不會生效。
     pub can_edit: bool,
     /// 儲存進行中的說明（正在驗證 PAT）。
     pub status_text: String,
-    /// 紅字的錯誤說明。
+    /// 紅字的錯誤說明，在進度說明上面。
     pub error_text: String,
+}
+
+impl SettingsView {
+    /// 這個元件現在能不能用。停用的元件收到的操作一律忽略。
+    pub fn is_enabled(&self, control: SettingsControl) -> bool {
+        match control {
+            SettingsControl::TitleClose | SettingsControl::Cancel => true,
+            SettingsControl::Save => self.can_save,
+            SettingsControl::PatBox => self.can_edit && self.draft.auth_mode == AuthMode::Pat,
+            SettingsControl::CheckConnection => self.can_edit && self.can_check_connection,
+            _ => self.can_edit,
+        }
+    }
 }
 
 // ── ViewModel ──────────────────────────────────────────────────────
 
 /// 設定頁和視窗無關的規則。畫面文字用目前的語言；檢查連線、儲存進度與錯誤的訊息是當時的結果，換語言後維持原本的語言。
 pub struct SettingsViewModel {
-    deps: SettingsDependencies,
     draft: SettingsDraft,
+    data_folder: String,
+    display_version: String,
 
     /// 這個對話框裡被 GitHub 回 401 的 PAT（只留識別，不留原文）：同一把不再送，避免連續送出無效憑證（spec §13.2）。
     rejected_pats: Vec<TokenIdentity>,
@@ -330,14 +338,15 @@ pub struct SettingsViewModel {
 }
 
 impl SettingsViewModel {
-    pub fn new(deps: SettingsDependencies) -> Self {
-        let mut draft = SettingsValues::of(&(deps.settings)()).to_draft();
+    pub fn new(host: &dyn SettingsHost) -> Self {
+        let mut draft = SettingsValues::of(host.settings()).to_draft();
         // 以登錄檔的實際狀態為準，使用者可能在外面手動改過（同 SAM）。
-        draft.run_at_startup = (deps.is_startup_enabled)();
+        draft.run_at_startup = host.startup_entry().is_enabled();
 
         let mut model = Self {
-            deps,
             draft,
+            data_folder: host.data_folder().display().to_string(),
+            display_version: host.display_version().to_owned(),
             rejected_pats: Vec::new(),
             auth: AuthStatus::Unknown,
             source: TokenSource::None,
@@ -350,9 +359,9 @@ impl SettingsViewModel {
             status_text: String::new(),
             error_text: String::new(),
         };
-        model.reload_account();
-        if let Some(snapshot) = model.deps.engine.latest_snapshot() {
-            model.apply_snapshot(&snapshot);
+        model.reload_account(host);
+        if let Some(snapshot) = host.latest_snapshot() {
+            model.apply_snapshot(host, &snapshot);
         }
         model
     }
@@ -360,13 +369,17 @@ impl SettingsViewModel {
     pub fn view(&self) -> SettingsView {
         let text = texts();
         SettingsView {
+            title: text.common_settings,
             draft: self.draft.clone(),
+            auth_method_text: text.settings_auth_method,
+            signed_in_as_text: text.settings_signed_in_as,
             account_text: match self.auth {
                 AuthStatus::Ok => self.login.as_deref().unwrap_or(text.settings_signed_in),
                 AuthStatus::Unauthorized => text.settings_not_signed_in,
                 AuthStatus::Unknown => text.settings_verifying,
             }
             .to_owned(),
+            token_source_label: text.settings_token_source,
             token_source_text: match self.source {
                 TokenSource::GhStored => text.settings_source_gh_stored,
                 TokenSource::GhEnvironment => text.settings_source_gh_environment,
@@ -374,53 +387,19 @@ impl SettingsViewModel {
                 TokenSource::None => text.settings_source_none,
             }
             .to_owned(),
-            can_check_connection: self.can_check_connection(),
+            can_check_connection: self.checking.is_none(),
             connection_text: self.connection_text.clone(),
             scopes_text: self.scopes_text.clone(),
             clear_pat_requested: self.clear_pat_requested,
-            pat_hint: self.pat_hint(text).to_owned(),
-            failure_toast_label: range_label(
-                text.settings_failure_toast_name,
-                tuning::FAILURE_TOAST_MIN_SECONDS,
-                tuning::FAILURE_TOAST_MAX_SECONDS,
-            ),
-            success_toast_label: range_label(
-                text.settings_success_toast_name,
-                tuning::SUCCESS_TOAST_MIN_SECONDS,
-                tuning::SUCCESS_TOAST_MAX_SECONDS,
-            ),
-            log_tail_lines_label: range_label(
-                text.settings_log_tail_lines_name,
-                tuning::LOG_TAIL_LINES_MIN,
-                tuning::LOG_TAIL_LINES_MAX,
-            ),
-            check_for_updates_label: localization::format(
-                text.settings_check_for_updates,
-                &[&tuning::UPDATE_CHECK_INTERVAL_DAYS.to_string()],
-            ),
-            project_repo_text: web_links::project_repo().to_string(),
-            version_label: localization::format(text.settings_version_label, &[&self.deps.display_version]),
-            can_save: self.can_save(),
-            can_edit: self.can_edit(),
+            pat_hint: self.pat_hint(text),
+            allow_write_actions_hint: text.settings_allow_write_actions_hint,
+            data_folder: self.data_folder.clone(),
+            version_label: localization::format(text.settings_version_label, &[&self.display_version]),
+            can_save: self.pending_save.is_none(),
+            can_edit: self.pending_save.is_none(),
             status_text: self.status_text.clone(),
             error_text: self.error_text.clone(),
         }
-    }
-
-    pub fn can_save(&self) -> bool {
-        self.pending_save.is_none()
-    }
-
-    pub fn can_edit(&self) -> bool {
-        self.pending_save.is_none()
-    }
-
-    pub fn can_check_connection(&self) -> bool {
-        self.checking.is_none()
-    }
-
-    pub fn draft(&self) -> &SettingsDraft {
-        &self.draft
     }
 
     pub fn draft_mut(&mut self) -> &mut SettingsDraft {
@@ -428,13 +407,13 @@ impl SettingsViewModel {
     }
 
     /// 引擎發布的新快照：更新登入狀態與 token 來源。
-    pub fn apply_snapshot(&mut self, snapshot: &MonitorSnapshot) {
+    pub fn apply_snapshot(&mut self, host: &dyn SettingsHost, snapshot: &MonitorSnapshot) {
         let became_ok = snapshot.auth == AuthStatus::Ok && self.auth != AuthStatus::Ok;
         self.auth = snapshot.auth;
         self.source = snapshot.token_source;
         if became_ok {
             // 剛驗證成功：引擎已經把帳號寫進 cache.db（可能換了帳號）。
-            self.reload_account();
+            self.reload_account(host);
         }
     }
 
@@ -443,8 +422,8 @@ impl SettingsViewModel {
     }
 
     /// 瀏覽器開不起來（同主視窗）：寫 error.log，設定頁底部顯示錯誤。
-    pub fn report_link_failed(&mut self, error: &CoreError) {
-        self.deps.error_log.write("開啟連結失敗", error);
+    pub fn report_link_failed(&mut self, host: &dyn SettingsHost, error: &CoreError) {
+        host.error_log().write("開啟連結失敗", error);
         self.show_error(texts().message_browser_failed);
     }
 
@@ -467,15 +446,20 @@ impl SettingsViewModel {
             return None;
         }
 
-        let id = RequestId::next();
-        self.checking = Some(id);
+        let request = CheckConnectionRequest::new(cancel.clone());
+        self.checking = Some(request.id);
         self.connection_text = texts().settings_checking.to_owned();
         self.scopes_text.clear();
-        Some(CheckConnectionRequest { id, cancel: cancel.clone() })
+        Some(request)
     }
 
     /// `id` 不是正在檢查的那一次時什麼都不做。
-    pub fn finish_check_connection(&mut self, id: RequestId, result: Result<ConnectionCheckResult>) {
+    pub fn finish_check_connection(
+        &mut self,
+        host: &dyn SettingsHost,
+        id: RequestId,
+        result: Result<ConnectionCheckResult>,
+    ) {
         if self.checking.take_if(|checking| *checking == id).is_none() {
             return;
         }
@@ -496,7 +480,7 @@ impl SettingsViewModel {
             // 視窗已經關閉，或程式正在結束（引擎已經停止）。
             Err(CoreError::Cancelled | CoreError::Disposed) => self.connection_text.clear(),
             Err(error) => {
-                self.deps.error_log.write("檢查連線", &error);
+                host.error_log().write("檢查連線", &error);
                 self.connection_text = texts().common_unexpected_error.to_owned();
             }
         }
@@ -510,7 +494,12 @@ impl SettingsViewModel {
     ///
     /// `pat_input` 是 PAT 輸入框的內容，呼叫端讀完就清空輸入框；gh CLI 模式下忽略。
     /// 回 `Err` 的是預期之外的錯誤，由呼叫端回報。
-    pub fn begin_save(&mut self, pat_input: PatText, cancel: &Cancel) -> Result<SaveStart> {
+    pub fn begin_save(
+        &mut self,
+        host: &mut dyn SettingsHost,
+        pat_input: PatText,
+        cancel: &Cancel,
+    ) -> Result<SaveStart> {
         if self.pending_save.is_some() {
             return Ok(SaveStart::NotSaved);
         }
@@ -523,46 +512,55 @@ impl SettingsViewModel {
 
         let Some(candidate) = candidate else {
             // 選 PAT 卻沒有可用的 PAT（沒貼上新的，而且沒有存好的或要清除）：存下去只會變成未登入，先擋下來。
-            if uses_pat && !self.keeps_stored_pat(clear_pat) {
+            if uses_pat && !self.keeps_stored_pat(host, clear_pat) {
                 return Ok(SaveStart::NotSaved);
             }
 
-            let saved = !cancel.is_cancelled() && self.commit(&values, None, clear_pat)?;
+            let saved = !cancel.is_cancelled() && self.commit(host, &values, None, clear_pat)?;
             return Ok(if saved { SaveStart::Saved } else { SaveStart::NotSaved });
         };
 
-        if let Some(problem) = pat_problem(&candidate).or_else(|| self.verify_blocked_reason(&candidate)) {
+        if let Some(problem) = pat_problem(&candidate).or_else(|| self.verify_blocked_reason(host, &candidate)) {
             self.show_error(problem);
             return Ok(SaveStart::NotSaved);
         }
 
         self.status_text = texts().settings_verifying_pat.to_owned();
-        let id = RequestId::next();
         let candidate = Arc::new(candidate);
-        let request = VerifyTokenRequest { id, token: candidate.clone(), cancel: cancel.clone() };
-        self.pending_save = Some(PendingSave { id, values, candidate, clear_pat, cancel: cancel.clone() });
+        let request = VerifyTokenRequest::new(candidate.clone(), cancel.clone());
+        self.pending_save = Some(PendingSave { id: request.id, values, candidate, clear_pat, cancel: cancel.clone() });
         Ok(SaveStart::Verify(request))
     }
 
     /// PAT 驗證完之後：通過就儲存，全部成功時回 `true`，視窗可以關閉。`id` 不是正在等的那一次時什麼都不做。
-    pub fn finish_save(&mut self, id: RequestId, result: Result<ApiResult<AccountInfo>>) -> Result<bool> {
+    pub fn finish_save(
+        &mut self,
+        host: &mut dyn SettingsHost,
+        id: RequestId,
+        result: Result<ApiResult<AccountInfo>>,
+    ) -> Result<bool> {
         let Some(pending) = self.pending_save.take_if(|pending| pending.id == id) else { return Ok(false) };
 
         self.status_text.clear();
-        if !self.accept_verification(&pending, result) {
+        if !self.accept_verification(host, &pending, result) {
             return Ok(false);
         }
-        self.commit(&pending.values, Some(&pending.candidate), pending.clear_pat)
+        self.commit(host, &pending.values, Some(&pending.candidate), pending.clear_pat)
     }
 
     /// 儲存前先用 E1 驗證候選的 PAT（spec §11.2、§13.3）；失敗就不儲存。
-    fn accept_verification(&mut self, pending: &PendingSave, result: Result<ApiResult<AccountInfo>>) -> bool {
+    fn accept_verification(
+        &mut self,
+        host: &dyn SettingsHost,
+        pending: &PendingSave,
+        result: Result<ApiResult<AccountInfo>>,
+    ) -> bool {
         let result = match result {
             Ok(result) => result,
             // 視窗已經關閉，或程式正在結束。
             Err(CoreError::Cancelled | CoreError::Disposed) => return false,
             Err(error) => {
-                self.log_error("驗證 PAT", &error, Some(&pending.candidate));
+                log_error(host, "驗證 PAT", &error, Some(&pending.candidate));
                 self.show_error(texts().common_unexpected_error);
                 return false;
             }
@@ -593,35 +591,38 @@ impl SettingsViewModel {
     /// 任何一步失敗就把前面已經套用的改回去，畫面顯示錯誤，「取消」關閉時一切維持原樣（spec §11.2）。
     /// 認證管理員排在設定檔之後：刪除 PAT 無法復原，所以設定檔存好了才刪；寫入或刪除失敗時設定檔改回原值，
     /// 不改變目前的認證方式（spec §15）。
-    fn commit(&mut self, updated: &SettingsValues<i32>, candidate: Option<&PatText>, clear_pat: bool) -> Result<bool> {
-        let startup = self.apply_startup(updated.run_at_startup)?;
+    fn commit(
+        &mut self,
+        host: &mut dyn SettingsHost,
+        updated: &SettingsValues<i32>,
+        candidate: Option<&PatText>,
+        clear_pat: bool,
+    ) -> Result<bool> {
+        let startup = self.apply_startup(host, updated.run_at_startup)?;
         if matches!(startup, StartupChange::Failed) {
             return Ok(false);
         }
 
-        let mut settings = (self.deps.settings)();
-        let previous = SettingsValues::of(&settings);
-        updated.apply_to(&mut settings);
-        (self.deps.set_settings)(settings.clone());
-        match (self.deps.save_settings)() {
+        // 只改設定頁上的欄位：設定頁開著的期間，自動更新模式、上次檢查新版本的時間等欄位可能已經改過。
+        let previous = SettingsValues::of(host.settings());
+        host.change_settings(&mut |settings| updated.apply_to(settings));
+        match host.save_settings() {
             Ok(()) => {}
             Err(error @ CoreError::Io(_)) => {
                 // 沒存進去就改回原值：引擎取 token 時讀的也是這一份。
-                previous.apply_to(&mut settings);
-                (self.deps.set_settings)(settings);
-                self.revert_startup(&startup)?;
-                self.deps.error_log.write("儲存設定失敗", &error);
+                host.change_settings(&mut |settings| previous.apply_to(settings));
+                revert_startup(host, &startup)?;
+                host.error_log().write("儲存設定失敗", &error);
                 self.show_error(localization::format(texts().settings_save_failed, &[&error.to_string()]));
                 return Ok(false);
             }
             Err(error) => return Err(error),
         }
 
-        if !self.apply_credential(candidate, clear_pat)? {
-            previous.apply_to(&mut settings);
-            (self.deps.set_settings)(settings);
-            self.restore_settings_file()?;
-            self.revert_startup(&startup)?;
+        if !self.apply_credential(host, candidate, clear_pat)? {
+            host.change_settings(&mut |settings| previous.apply_to(settings));
+            restore_settings_file(host)?;
+            revert_startup(host, &startup)?;
             return Ok(false);
         }
 
@@ -631,9 +632,9 @@ impl SettingsViewModel {
         let pat_changed = candidate.is_some() || clear_pat;
         let auth_changed =
             previous.auth_mode != updated.auth_mode || previous.ignore_gh_token_env != updated.ignore_gh_token_env;
-        self.deps.engine.post(EngineCommand::SettingsChanged(Box::new(settings)));
+        host.post(EngineCommand::SettingsChanged(Box::new(host.settings().clone())));
         if pat_changed && !auth_changed && updated.auth_mode == AuthMode::Pat {
-            self.deps.engine.post(EngineCommand::RecheckAuth);
+            host.post(EngineCommand::RecheckAuth);
         }
         Ok(true)
     }
@@ -677,7 +678,7 @@ impl SettingsViewModel {
     }
 
     /// PAT 模式、沒有貼上新的：已經存好的那一個可以繼續用。不行時顯示原因。
-    fn keeps_stored_pat(&mut self, clear_pat: bool) -> bool {
+    fn keeps_stored_pat(&mut self, host: &dyn SettingsHost, clear_pat: bool) -> bool {
         let text = texts();
         if clear_pat {
             self.show_error(text.settings_pat_clear_needs_gh_cli);
@@ -689,8 +690,7 @@ impl SettingsViewModel {
             return true;
         }
 
-        let deps = &self.deps;
-        let stored = attempt(|| Ok(deps.credentials.read(&deps.credential_target)?.map(PatText::new)));
+        let stored = attempt(|| Ok(host.credentials().read(host.credential_target())?.map(PatText::new)));
         match stored {
             Ok(Some(stored)) if !stored.as_str().trim().is_empty() => true,
             Ok(_) => {
@@ -698,7 +698,7 @@ impl SettingsViewModel {
                 false
             }
             Err(error) => {
-                self.log_error("讀取已存的 PAT 失敗", &error, None);
+                log_error(host, "讀取已存的 PAT 失敗", &error, None);
                 self.show_error(localization::format(text.auth_credential_read_failed, &[&describe(&error)]));
                 false
             }
@@ -710,13 +710,13 @@ impl SettingsViewModel {
     /// 驗證 PAT 的 E1 不經過引擎的節流器，所以要自己遵守引擎的停止條件：全域暫停（限流）期間所有請求都不送（spec §6.4），
     /// API 版本錯誤時也停止送出（spec §15）。依據是最新快照的角標：引擎在暫停結束時會醒來發布新的快照。
     /// 未登入不擋：PAT 模式未登入時，就是等你在這裡貼上新的 PAT（spec §13.2）。
-    fn verify_blocked_reason(&self, candidate: &PatText) -> Option<&'static str> {
+    fn verify_blocked_reason(&self, host: &dyn SettingsHost, candidate: &PatText) -> Option<&'static str> {
         let text = texts();
         if TokenIdentity::of(Some(candidate.as_str())).is_some_and(|identity| self.rejected_pats.contains(&identity)) {
             return Some(text.settings_pat_rejected_again);
         }
 
-        let issues = self.deps.engine.latest_snapshot()?.summary.issues;
+        let issues = host.latest_snapshot()?.summary.issues;
         if issues.contains(ConnectionIssue::VERSION_ERROR) {
             return Some(text.settings_pat_version_error);
         }
@@ -725,18 +725,19 @@ impl SettingsViewModel {
 
     /// 開機自啟（同 SAM，spec §11.2）：和登錄檔的實際狀態不同，或已啟用但還是沒有 --tray 的舊格式時才寫入。
     /// 寫入失敗時顯示錯誤，勾選回到登錄檔的實際狀態（spec §15）。
-    fn apply_startup(&mut self, run_at_startup: bool) -> Result<StartupChange> {
-        let enabled = (self.deps.is_startup_enabled)();
-        if run_at_startup == enabled && !(run_at_startup && (self.deps.startup_needs_rewrite)()) {
+    fn apply_startup(&mut self, host: &dyn SettingsHost, run_at_startup: bool) -> Result<StartupChange> {
+        let entry = host.startup_entry();
+        let enabled = entry.is_enabled();
+        if run_at_startup == enabled && !(run_at_startup && entry.needs_rewrite()) {
             return Ok(StartupChange::None);
         }
 
-        match (self.deps.set_startup_enabled)(run_at_startup) {
+        match entry.set_enabled(run_at_startup) {
             Ok(()) if run_at_startup == enabled => Ok(StartupChange::None),
             Ok(()) => Ok(StartupChange::From(enabled)),
             Err(error) if is_invalid_operation(&error) => {
-                self.deps.error_log.write("設定開機自動啟動失敗", &error);
-                self.draft.run_at_startup = (self.deps.is_startup_enabled)();
+                host.error_log().write("設定開機自動啟動失敗", &error);
+                self.draft.run_at_startup = entry.is_enabled();
                 self.show_error(error.to_string());
                 Ok(StartupChange::Failed)
             }
@@ -744,34 +745,14 @@ impl SettingsViewModel {
         }
     }
 
-    /// 後面的步驟失敗：開機自啟改回儲存前的狀態。勾選維持你的選擇，再按一次「儲存」就重試。
-    /// 改不回去時只寫 error.log：登錄檔停在新的狀態，正好和勾選一致。
-    fn revert_startup(&self, change: &StartupChange) -> Result<()> {
-        let StartupChange::From(before) = change else { return Ok(()) };
-        match (self.deps.set_startup_enabled)(*before) {
-            Err(error) if is_invalid_operation(&error) => {
-                self.deps.error_log.write("還原開機自動啟動失敗", &error);
-                Ok(())
-            }
-            result => result,
-        }
-    }
-
-    /// settings.json 已經存了新值、後面的步驟失敗：記憶體裡的設定已改回原值，再存一次。
-    /// 這次也失敗時只寫 error.log（畫面已經顯示後面那一步的錯誤）。
-    fn restore_settings_file(&self) -> Result<()> {
-        match (self.deps.save_settings)() {
-            Err(error @ CoreError::Io(_)) => {
-                self.deps.error_log.write("還原設定檔失敗", &error);
-                Ok(())
-            }
-            result => result,
-        }
-    }
-
     /// 新的 PAT 寫進認證管理員；按了「清除」就刪除。失敗時顯示錯誤（由呼叫端改回設定，不改變目前的認證方式，spec §15）。
-    fn apply_credential(&mut self, candidate: Option<&PatText>, clear_pat: bool) -> Result<bool> {
-        let (credentials, target) = (&self.deps.credentials, &self.deps.credential_target);
+    fn apply_credential(
+        &mut self,
+        host: &dyn SettingsHost,
+        candidate: Option<&PatText>,
+        clear_pat: bool,
+    ) -> Result<bool> {
+        let (credentials, target) = (host.credentials(), host.credential_target());
         let result = attempt(|| match candidate {
             Some(candidate) => credentials.write(target, candidate.as_str()),
             None if clear_pat => credentials.delete(target),
@@ -788,18 +769,18 @@ impl SettingsViewModel {
             Some(_) => ("儲存 PAT 失敗", text.settings_credential_write_failed),
             None => ("刪除已存的 PAT 失敗", text.settings_credential_delete_failed),
         };
-        self.log_error(context, &error, candidate);
+        log_error(host, context, &error, candidate);
         self.show_error(localization::format(message, &[&describe(&error)]));
         Ok(false)
     }
 
-    fn reload_account(&mut self) {
-        match attempt(|| (self.deps.read_account)()) {
+    fn reload_account(&mut self, host: &dyn SettingsHost) {
+        match attempt(|| host.read_account()) {
             Ok(Some(account)) => self.login = Some(account.login),
             Ok(None) => {}
             // 讀不到帳號只影響顯示，不擋設定頁。
             Err(error) => {
-                self.deps.error_log.write("讀取帳號", &error);
+                host.error_log().write("讀取帳號", &error);
             }
         }
     }
@@ -812,22 +793,97 @@ impl SettingsViewModel {
             (true, AuthMode::GhCli) => text.settings_pat_hint_clear,
         }
     }
+}
 
-    /// 寫 error.log。error.log 的遮罩只認得 GitHub token 的樣式，不認得還沒存的 PAT：
-    /// 錯誤訊息裡夾著它時只寫種類名稱（spec §13.4）。
-    fn log_error(&self, context: &str, error: &CoreError, secret: Option<&PatText>) {
-        let leaks = |error: &CoreError| {
-            secret.is_some_and(|secret| PatText::new(error.to_string()).as_str().contains(secret.as_str()))
-        };
-        if std::iter::successors(Some(error), |error| error.inner()).any(leaks) {
-            self.deps.error_log.write_message(context, error.type_name());
-        } else {
-            self.deps.error_log.write(context, error);
+/// 後面的步驟失敗：開機自啟改回儲存前的狀態。勾選維持你的選擇，再按一次「儲存」就重試。
+/// 改不回去時只寫 error.log：登錄檔停在新的狀態，正好和勾選一致。
+fn revert_startup(host: &dyn SettingsHost, change: &StartupChange) -> Result<()> {
+    let StartupChange::From(before) = change else { return Ok(()) };
+    match host.startup_entry().set_enabled(*before) {
+        Err(error) if is_invalid_operation(&error) => {
+            host.error_log().write("還原開機自動啟動失敗", &error);
+            Ok(())
         }
+        result => result,
     }
 }
 
-// ── 視窗 ────────────────────────────────────────────────────────────
+/// settings.json 已經存了新值、後面的步驟失敗：記憶體裡的設定已改回原值，再存一次。
+/// 這次也失敗時只寫 error.log（畫面已經顯示後面那一步的錯誤）。
+fn restore_settings_file(host: &dyn SettingsHost) -> Result<()> {
+    match host.save_settings() {
+        Err(error @ CoreError::Io(_)) => {
+            host.error_log().write("還原設定檔失敗", &error);
+            Ok(())
+        }
+        result => result,
+    }
+}
+
+/// 寫 error.log。error.log 的遮罩只認得 GitHub token 的樣式，不認得還沒存的 PAT：
+/// 錯誤訊息裡夾著它時只寫種類名稱（spec §13.4）。
+fn log_error(host: &dyn SettingsHost, context: &str, error: &CoreError, secret: Option<&PatText>) {
+    let leaks = |error: &CoreError| {
+        secret.is_some_and(|secret| PatText::new(error.to_string()).as_str().contains(secret.as_str()))
+    };
+    if std::iter::successors(Some(error), |error| error.inner()).any(leaks) {
+        host.error_log().write_message(context, error.type_name());
+    } else {
+        host.error_log().write(context, error);
+    }
+}
+
+// ── 元件 ────────────────────────────────────────────────────────────
+
+/// 內容區由上到下的卡片。沒有列在任何一張卡片裡的元件：`TitleClose` 在標題列，`ProjectLink` 與 `Notices` 在卡片下面，
+/// `Cancel` 與 `Save` 在固定的底部。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SettingsSection {
+    /// 帳號：認證方式、目前登入與 token 來源、檢查連線與它的結果、PAT 輸入框（標籤在上面）與清除、說明、忽略環境變數。
+    Account,
+    /// 監看範圍：包含 fork、包含協作 repo。
+    Scope,
+    /// 通知（spec §9.1 的 N1、N2、N3 與停留秒數）：三個核取方塊、兩個數字欄位（標籤在上面）。
+    Notifications,
+    /// 失敗 log：保留的行數。
+    FailedLog,
+    /// 寫入操作（第二階段 spec §9.5）：允許在 App 內重跑與取消，下面是說明。
+    WriteActions,
+    /// 一般：開機自動啟動、關閉時收到系統匣、視窗置頂、定期檢查新版本。
+    General,
+    /// 語言：兩個選項一律用自己的語言顯示，標題附上另一種語言，切錯語言時也找得到。
+    Language,
+    /// 資料：資料夾的路徑與「開啟資料夾」。
+    Data,
+}
+
+impl SettingsSection {
+    pub const ALL: [Self; 8] = [
+        Self::Account,
+        Self::Scope,
+        Self::Notifications,
+        Self::FailedLog,
+        Self::WriteActions,
+        Self::General,
+        Self::Language,
+        Self::Data,
+    ];
+
+    /// 卡片的標題，用目前的語言。
+    pub fn title(self) -> &'static str {
+        let text = texts();
+        match self {
+            Self::Account => text.settings_account,
+            Self::Scope => text.settings_scope,
+            Self::Notifications => text.settings_notifications,
+            Self::FailedLog => text.settings_failed_log,
+            Self::WriteActions => text.settings_write,
+            Self::General => text.settings_general,
+            Self::Language => text.settings_language,
+            Self::Data => text.settings_data,
+        }
+    }
+}
 
 /// 設定頁上拿得到鍵盤焦點的元件，依 Tab 的順序。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -894,6 +950,56 @@ impl SettingsControl {
         Self::Save,
     ];
 
+    /// 元件的文字，也是報讀名稱（用目前的語言）；✕ 的是 tooltip 與報讀名稱，輸入框的是上面的標籤與報讀名稱。
+    /// 原文照寫，不可以把底線當成快速鍵吃掉（`GH_TOKEN`）。
+    pub fn label(self) -> String {
+        let text = texts();
+        let label = match self {
+            Self::TitleClose => text.common_close,
+            Self::GhCli => "gh CLI",
+            Self::Pat => "PAT",
+            Self::CheckConnection => text.settings_check_connection,
+            Self::PatBox => text.settings_pat,
+            Self::ClearPat => text.settings_clear,
+            Self::IgnoreGhTokenEnv => text.settings_ignore_env,
+            Self::IncludeForks => text.settings_include_forks,
+            Self::IncludeCollaboratorRepos => text.settings_include_collaborators,
+            Self::NotifyTrackedFailure => text.settings_notify_failure,
+            Self::NotifyMyRunSuccess => text.settings_notify_success,
+            Self::NotifyWatchedRunDone => text.settings_notify_watched,
+            Self::FailureToastSeconds => {
+                let (min, max) = (tuning::FAILURE_TOAST_MIN_SECONDS, tuning::FAILURE_TOAST_MAX_SECONDS);
+                return range_label(text.settings_failure_toast_name, min, max);
+            }
+            Self::SuccessToastSeconds => {
+                let (min, max) = (tuning::SUCCESS_TOAST_MIN_SECONDS, tuning::SUCCESS_TOAST_MAX_SECONDS);
+                return range_label(text.settings_success_toast_name, min, max);
+            }
+            // spec §11.2 原文「每個 job 保留的行數（20–5000）」，範圍取自 `tuning`。
+            Self::LogTailLines => {
+                let (min, max) = (tuning::LOG_TAIL_LINES_MIN, tuning::LOG_TAIL_LINES_MAX);
+                return range_label(text.settings_log_tail_lines_name, min, max);
+            }
+            Self::AllowWriteActions => text.settings_allow_write_actions,
+            Self::RunAtStartup => text.settings_run_at_startup,
+            Self::MinimizeToTray => text.settings_minimize_to_tray,
+            Self::AlwaysOnTop => text.settings_always_on_top,
+            Self::CheckForUpdates => {
+                let days = tuning::UPDATE_CHECK_INTERVAL_DAYS.to_string();
+                return localization::format(text.settings_check_for_updates, &[&days]);
+            }
+            Self::English => text.settings_language_english,
+            Self::TraditionalChinese => text.settings_language_traditional_chinese,
+            Self::OpenDataFolder => text.common_open_folder,
+            // 連結文字用完整網址：不寫任何會暗示 GitHub 背書的字眼。
+            Self::ProjectLink => return web_links::project_repo().to_string(),
+            Self::Notices => text.settings_notices,
+            Self::Cancel => text.common_cancel,
+            Self::Save => text.common_save,
+        };
+        label.to_owned()
+    }
+
     /// 按鈕與連結：焦點在上面時，Enter 按的是它自己，不是預設按鈕。選項、核取方塊與輸入框不是。
     const fn takes_enter(self) -> bool {
         matches!(
@@ -910,36 +1016,39 @@ impl SettingsControl {
     }
 }
 
+// ── 視窗 ────────────────────────────────────────────────────────────
+
 /// 要 UI 做的事。
 #[derive(Debug)]
+#[must_use]
 pub enum SettingsEffect {
     /// 清空 PAT 輸入框（連同它的復原紀錄）。
     ClearPatBox,
-    /// 在引擎的執行緒上驗證，結果交給 [`SettingsWindow::finish_save`]。
+    /// 讀出 PAT 輸入框的內容、立刻清空輸入框（連同它的復原紀錄），再呼叫 [`SettingsWindow::save`]。
+    /// 之後不論成功或失敗，輸入框裡都不再留著 PAT，驗證失敗也一樣要重新貼上（spec §13.3、§13.4）。
+    Save,
+    /// `AppHost::verify_token`，結果交給 [`SettingsWindow::finish_save`]。
     VerifyToken(VerifyTokenRequest),
-    /// 在引擎的執行緒上檢查，結果交給 [`SettingsWindow::finish_check_connection`]。
+    /// `AppHost::check_connection`，結果交給 [`SettingsWindow::finish_check_connection`]。
     CheckConnection(CheckConnectionRequest),
-    /// 用檔案總管開啟資料夾；開不起來時（由開啟的那一層寫 error.log）呼叫 [`SettingsWindow::data_folder_failed`]。
+    /// 用檔案總管開啟資料夾（`AppPaths::root_directory`），結果交給 [`SettingsWindow::finish_open_data_folder`]。
     OpenDataFolder,
-    /// 用預設瀏覽器開啟；開不起來時呼叫 [`SettingsWindow::link_failed`]，視窗留著。
+    /// 用預設瀏覽器開啟，結果交給 [`SettingsWindow::finish_open_link`]。
     OpenLink(Uri),
-    /// 以設定頁為 owner 開啟對話框；開不起來時呼叫 [`SettingsWindow::notices_failed`]。
+    /// 以設定頁為 owner 開啟對話框，關掉（或開不起來）之後把結果交給 [`SettingsWindow::finish_show_notices`]。
     ShowNotices(NoticesDialogView),
     /// 把鍵盤焦點移到這個元件。
     Focus(SettingsControl),
-    /// 關閉視窗，然後呼叫 [`SettingsWindow::close`]。
+    /// 關閉視窗：清空 PAT 輸入框，再呼叫 [`SettingsWindow::close`]。
     Close,
 }
 
-/// 一個開著的設定頁。同時只有一個；已經開著時再叫一次，只把開著的那一個叫到前景。
+/// 一個開著的設定頁。同時只有一個（`WindowNavigator`）。
 ///
-/// PAT 的明文留在 UI 的輸入框裡，這裡只說什麼時候清空它：[`SettingsEffect::ClearPatBox`]、按下「儲存」時
-/// （[`Self::save`] 的 `take_pat`），以及視窗關閉時。
+/// PAT 的明文留在 UI 的輸入框裡，這裡只說什麼時候清空它：[`SettingsEffect::ClearPatBox`]、[`SettingsEffect::Save`]，
+/// 以及視窗關閉時。
 pub struct SettingsWindow {
     view_model: SettingsViewModel,
-    engine: Arc<EngineFeed>,
-    snapshots: SnapshotSubscription,
-    data_folder: String,
 
     /// 視窗關閉時取消進行中的檢查連線與 PAT 驗證。
     lifetime: CancellationToken,
@@ -950,22 +1059,9 @@ pub struct SettingsWindow {
 }
 
 impl SettingsWindow {
-    /// `data_folder` 是資料夾的路徑（spec §11.2：`%LOCALAPPDATA%\IsItGreenYet`）。
-    /// `wake` 見 [`EngineFeed::subscribe`]：把 [`Self::apply_incoming_snapshot`] 排到 UI 執行緒。
-    pub fn new(
-        dependencies: SettingsDependencies,
-        data_folder: impl Into<String>,
-        wake: impl Fn() + Send + Sync + 'static,
-    ) -> Self {
-        let engine = dependencies.engine.clone();
-        // 登入狀態與 token 來源跟著快照更新（例如「檢查連線」或儲存後引擎重新驗證）。
-        // 先訂閱，建立 ViewModel 時才讀最新的一份：兩者之間發布的快照不會漏掉。
-        let snapshots = engine.subscribe(wake);
+    pub fn new(host: &dyn SettingsHost) -> Self {
         Self {
-            view_model: SettingsViewModel::new(dependencies),
-            engine,
-            snapshots,
-            data_folder: data_folder.into(),
+            view_model: SettingsViewModel::new(host),
             lifetime: CancellationToken::new(),
             focused_before: None,
             saved: false,
@@ -976,33 +1072,60 @@ impl SettingsWindow {
         self.view_model.view()
     }
 
-    /// 「資料」區塊顯示的路徑。
-    pub fn data_folder(&self) -> &str {
-        &self.data_folder
+    fn is_enabled(&self, control: SettingsControl) -> bool {
+        self.view().is_enabled(control)
     }
 
-    /// 這個元件現在能不能用。停用的元件收到的操作一律忽略。
-    pub fn is_enabled(&self, control: SettingsControl) -> bool {
-        match control {
-            SettingsControl::TitleClose | SettingsControl::Cancel => true,
-            SettingsControl::Save => self.view_model.can_save(),
-            SettingsControl::PatBox => self.view_model.can_edit() && self.view_model.draft().auth_mode == AuthMode::Pat,
-            SettingsControl::CheckConnection => self.view_model.can_edit() && self.view_model.can_check_connection(),
-            _ => self.view_model.can_edit(),
+    /// 引擎發布的新快照（`HostEvent::Snapshot`）：登入狀態與 token 來源跟著更新，例如「檢查連線」或儲存後引擎重新驗證。
+    pub fn on_snapshot(&mut self, host: &dyn SettingsHost, snapshot: &MonitorSnapshot) {
+        let applied = attempt(|| {
+            self.view_model.apply_snapshot(host, snapshot);
+            Ok(())
+        });
+        if let Err(error) = applied {
+            host.report_background_error("更新設定頁", &error);
         }
     }
 
-    /// 改了選項、核取方塊或數字欄位。只留在這一頁，按「儲存」才生效。
+    /// 改了選項、核取方塊或數字欄位。只留在這一頁，按「儲存」才生效；內容停用的期間不做事。
     /// 改回 gh CLI 時 PAT 輸入框停用，裡面還沒存的 PAT 也一併清掉。
+    #[must_use]
     pub fn edit(&mut self, change: impl FnOnce(&mut SettingsDraft)) -> Option<SettingsEffect> {
-        if !self.view_model.can_edit() {
+        if self.view_model.pending_save.is_some() {
             return None;
         }
 
-        let before = self.view_model.draft().auth_mode;
-        change(self.view_model.draft_mut());
-        let back_to_gh = before != AuthMode::GhCli && self.view_model.draft().auth_mode == AuthMode::GhCli;
+        let before = self.view_model.draft.auth_mode;
+        change(&mut self.view_model.draft);
+        let back_to_gh = before != AuthMode::GhCli && self.view_model.draft.auth_mode == AuthMode::GhCli;
         back_to_gh.then_some(SettingsEffect::ClearPatBox)
+    }
+
+    /// 按下按鈕或連結（滑鼠、鍵盤、UI Automation 都走這裡）。停用的不做事；選項、核取方塊與輸入框的改變用 [`Self::edit`]。
+    #[must_use]
+    pub fn press(&mut self, control: SettingsControl) -> Option<SettingsEffect> {
+        if !self.is_enabled(control) {
+            return None;
+        }
+
+        match control {
+            SettingsControl::TitleClose | SettingsControl::Cancel => Some(SettingsEffect::Close),
+            SettingsControl::Save => Some(SettingsEffect::Save),
+            SettingsControl::CheckConnection => {
+                let request = self.view_model.begin_check_connection(&Cancel::from(self.lifetime.clone()))?;
+                Some(SettingsEffect::CheckConnection(request))
+            }
+            // 清空輸入框，儲存時再從 Windows 認證管理員刪除（「取消」保持原樣）。
+            SettingsControl::ClearPat => {
+                self.view_model.request_clear_pat();
+                Some(SettingsEffect::ClearPatBox)
+            }
+            SettingsControl::OpenDataFolder => Some(SettingsEffect::OpenDataFolder),
+            SettingsControl::ProjectLink => Some(SettingsEffect::OpenLink(web_links::project_repo())),
+            // 關閉後回到設定頁，不影響尚未儲存的變更。
+            SettingsControl::Notices => Some(SettingsEffect::ShowNotices(NoticesDialogView::new())),
+            _ => None,
+        }
     }
 
     /// PAT 輸入框的內容變了。「清除」之後又貼上新的 PAT：以新的為準，不再刪除。只看有沒有內容，不要把內容讀成字串。
@@ -1012,138 +1135,116 @@ impl SettingsWindow {
         }
     }
 
-    /// 「清除」：清空輸入框，儲存時再從 Windows 認證管理員刪除（「取消」保持原樣）。
-    pub fn clear_pat(&mut self) -> Option<SettingsEffect> {
-        if !self.is_enabled(SettingsControl::ClearPat) {
-            return None;
-        }
-
-        self.view_model.request_clear_pat();
-        Some(SettingsEffect::ClearPatBox)
-    }
-
-    /// 「儲存」。`focused` 是按下之前焦點所在的元件，沒有（焦點在視窗本身）時是 `None`。
-    ///
-    /// `take_pat` 讀出 PAT 輸入框的內容並立刻清空：之後不論成功或失敗，輸入框裡都不再留著 PAT，
-    /// 驗證失敗也一樣要重新貼上（spec §13.3、§13.4）。不能儲存時不會呼叫。
+    /// [`SettingsEffect::Save`] 之後呼叫。`focused` 是按下「儲存」之前焦點所在的元件，沒有（焦點在視窗本身）時是 `None`；
+    /// `pat_input` 是 PAT 輸入框剛才的內容，gh CLI 模式下忽略。
+    #[must_use]
     pub fn save(
         &mut self,
+        host: &mut dyn SettingsHost,
         focused: Option<SettingsControl>,
-        take_pat: impl FnOnce() -> PatText,
+        pat_input: PatText,
     ) -> Option<SettingsEffect> {
-        if !self.view_model.can_save() {
+        if self.view_model.pending_save.is_some() {
             return None;
         }
 
         // 驗證 PAT 期間內容整區停用，鍵盤焦點會離開原本的欄位；沒存成功時要還給它
         // （例如在 PAT 輸入框按 Enter 收到 401 之後，可以直接貼上下一把）。
         self.focused_before = focused;
-        let pat_input = take_pat();
         let cancel = Cancel::from(self.lifetime.clone());
-        match attempt(|| self.view_model.begin_save(pat_input, &cancel)) {
+        match attempt(|| self.view_model.begin_save(host, pat_input, &cancel)) {
             Ok(SaveStart::Verify(request)) => Some(SettingsEffect::VerifyToken(request)),
             Ok(SaveStart::Saved) => Some(self.saved()),
             // 沒有停用過任何元件，焦點還在原處。
             Ok(SaveStart::NotSaved) => None,
             Err(error) => {
-                self.save_failed(&error);
+                self.save_failed(host, &error);
                 None
             }
         }
     }
 
     /// PAT 驗證完之後呼叫，不論結果是成功、失敗、取消或 panic。
-    /// `focused` 是現在焦點所在的元件，`window_active` 是設定頁在不在前景。
+    /// `focused` 是現在焦點所在的元件，`is_active` 是設定頁在不在前景。
+    #[must_use]
     pub fn finish_save(
         &mut self,
+        host: &mut dyn SettingsHost,
         id: RequestId,
         result: Result<ApiResult<AccountInfo>>,
         focused: Option<SettingsControl>,
-        window_active: bool,
+        is_active: bool,
     ) -> Option<SettingsEffect> {
-        let was_waiting = !self.view_model.can_save();
-        match attempt(|| self.view_model.finish_save(id, result)) {
+        let was_waiting = self.view_model.pending_save.is_some();
+        match attempt(|| self.view_model.finish_save(host, id, result)) {
             Ok(true) => return Some(self.saved()),
             Ok(false) => {}
-            Err(error) => self.save_failed(&error),
+            Err(error) => self.save_failed(host, &error),
         }
 
         // 上一頁遲來的結果，或還在等另一次：焦點不動。
-        let finished = was_waiting && self.view_model.can_save();
-        let target = finished.then(|| self.focus_to_restore(focused, window_active)).flatten()?;
+        let finished = was_waiting && self.view_model.pending_save.is_none();
+        let target = finished.then(|| self.focus_to_restore(focused, is_active)).flatten()?;
         Some(SettingsEffect::Focus(target))
     }
 
-    pub fn check_connection(&mut self) -> Option<SettingsEffect> {
-        if !self.is_enabled(SettingsControl::CheckConnection) {
-            return None;
-        }
-
-        let request = self.view_model.begin_check_connection(&Cancel::from(self.lifetime.clone()))?;
-        Some(SettingsEffect::CheckConnection(request))
-    }
-
     /// 檢查連線完成之後呼叫，不論結果是成功、失敗、取消或 panic。
-    pub fn finish_check_connection(&mut self, id: RequestId, result: Result<ConnectionCheckResult>) {
-        self.view_model.finish_check_connection(id, result);
+    pub fn finish_check_connection(
+        &mut self,
+        host: &dyn SettingsHost,
+        id: RequestId,
+        result: Result<ConnectionCheckResult>,
+    ) {
+        self.view_model.finish_check_connection(host, id, result);
     }
 
-    pub fn open_data_folder(&self) -> Option<SettingsEffect> {
-        self.is_enabled(SettingsControl::OpenDataFolder).then_some(SettingsEffect::OpenDataFolder)
-    }
-
-    pub fn data_folder_failed(&mut self) {
-        self.view_model.show_error(texts().common_folder_failed);
-    }
-
-    pub fn open_project_link(&self) -> Option<SettingsEffect> {
-        let enabled = self.is_enabled(SettingsControl::ProjectLink);
-        enabled.then(|| SettingsEffect::OpenLink(web_links::project_repo()))
-    }
-
-    pub fn link_failed(&mut self, error: &CoreError) {
-        self.view_model.report_link_failed(error);
-    }
-
-    /// 「授權與第三方聲明」。關閉後回到設定頁，不影響尚未儲存的變更。
-    pub fn show_notices(&self) -> Option<SettingsEffect> {
-        let enabled = self.is_enabled(SettingsControl::Notices);
-        enabled.then(|| SettingsEffect::ShowNotices(NoticesDialogView::new()))
-    }
-
-    pub fn notices_failed(&mut self, error: &CoreError) {
-        self.engine.report_error("顯示授權與第三方聲明", error);
-        self.view_model.show_error(texts().settings_notices_failed);
-    }
-
-    /// 在焦點所在的元件之前處理按鍵：Esc 等於「取消」（spec §11.2），不論焦點在哪個欄位，驗證 PAT 期間也一樣。
-    /// 回 `None` 時按鍵照常交給焦點所在的元件。
-    pub fn key_pressed(&self, key: Key, modifiers: Modifiers) -> Option<SettingsEffect> {
-        (key == Key::Escape && modifiers == Modifiers::NONE).then_some(SettingsEffect::Close)
-    }
-
-    /// 按 Enter 時按下的是哪一顆：焦點在按鈕或連結上就是它自己，其他情況是預設按鈕「儲存」；停用時是 `None`。
-    pub fn pressed_by_enter(&self, focused: Option<SettingsControl>) -> Option<SettingsControl> {
-        let control = focused.filter(|control| control.takes_enter()).unwrap_or(SettingsControl::Save);
-        Some(control).filter(|control| self.is_enabled(*control))
-    }
-
-    /// `wake` 之後在 UI 執行緒上呼叫：套用最新的一份快照。
-    pub fn apply_incoming_snapshot(&mut self) {
-        let Some(snapshot) = self.snapshots.take() else { return };
-        let applied = attempt(|| {
-            self.view_model.apply_snapshot(&snapshot);
-            Ok(())
-        });
-        if let Err(error) = applied {
-            self.engine.report_error("更新設定頁", &error);
+    /// 資料夾開不起來時寫 error.log，底部顯示錯誤。
+    pub fn finish_open_data_folder(&mut self, host: &dyn SettingsHost, result: Result<()>) {
+        if let Err(error) = result {
+            host.error_log().write(OPEN_DATA_FOLDER_FAILED_CONTEXT, &error);
+            self.view_model.show_error(texts().common_folder_failed);
         }
     }
 
-    /// 視窗關閉（「儲存」成功、「取消」、✕ 或 Esc）：取消進行中的檢查連線與 PAT 驗證，不再收快照。
+    /// 瀏覽器開不起來時寫 error.log，底部顯示錯誤，視窗留著。
+    pub fn finish_open_link(&mut self, host: &dyn SettingsHost, result: Result<()>) {
+        if let Err(error) = result {
+            self.view_model.report_link_failed(host, &error);
+        }
+    }
+
+    /// 授權對話框開不起來時回報，底部顯示錯誤。
+    pub fn finish_show_notices(&mut self, host: &dyn SettingsHost, result: Result<()>) {
+        if let Err(error) = result {
+            host.report_background_error("顯示授權與第三方聲明", &error);
+            self.view_model.show_error(texts().settings_notices_failed);
+        }
+    }
+
+    /// 在交給焦點所在的元件之前呼叫：
+    /// - Esc 等於「取消」（spec §11.2），不論焦點在哪個欄位，驗證 PAT 期間也一樣。
+    /// - Enter 按下焦點所在的按鈕或連結；焦點在其他地方時按下預設按鈕「儲存」。那一顆停用時不處理。
+    pub fn key_down(
+        &mut self,
+        key: Key,
+        modifiers: Modifiers,
+        focused: Option<SettingsControl>,
+    ) -> KeyOutcome<SettingsEffect> {
+        match key {
+            Key::Escape if modifiers == Modifiers::NONE => KeyOutcome::handled(SettingsEffect::Close),
+            Key::Enter => {
+                let control = focused.filter(|control| control.takes_enter()).unwrap_or(SettingsControl::Save);
+                let effect = self.press(control);
+                KeyOutcome { handled: effect.is_some(), effect }
+            }
+            _ => KeyOutcome::IGNORED,
+        }
+    }
+
+    /// 視窗關閉（「儲存」成功、「取消」、✕ 或 Esc）：取消進行中的檢查連線與 PAT 驗證。
     ///
-    /// 回傳「儲存」有沒有全部成功。是 `true` 時，UI 丟掉這個物件之後讓主視窗套用目前的設定：
-    /// 「視窗置頂」、✕ 的說明（「關閉時收到系統匣」）與語言；引擎已經由 `SettingsChanged` 通知。
+    /// 回傳「儲存」有沒有全部成功。是 `true` 時要呼叫 `MainWindow::apply_saved_settings`：「視窗置頂」、
+    /// ✕ 的說明（「關閉時收到系統匣」）與語言即時套用；引擎已經由 `SettingsChanged` 通知。
     #[must_use]
     pub fn close(self) -> bool {
         self.saved
@@ -1155,8 +1256,8 @@ impl SettingsWindow {
     }
 
     /// 儲存途中預期之外的錯誤（spec 沒有給文字，同主視窗的訊息）。
-    fn save_failed(&mut self, error: &CoreError) {
-        self.engine.report_error("儲存設定", error);
+    fn save_failed(&mut self, host: &dyn SettingsHost, error: &CoreError) {
+        host.report_background_error("儲存設定", error);
         self.view_model.show_error(texts().common_unexpected_error);
     }
 
@@ -1164,10 +1265,10 @@ impl SettingsWindow {
     /// 視窗不在前景時不動，免得搶走使用者正在用的視窗。
     /// 使用者在驗證期間自己移到「取消」或 ✕ 等可用的元件，就不搶回來，免得按 Enter 時觸發的是預設的「儲存」
     /// 而不是使用者想按的那一個。
-    fn focus_to_restore(&self, focused: Option<SettingsControl>, window_active: bool) -> Option<SettingsControl> {
+    fn focus_to_restore(&self, focused: Option<SettingsControl>, is_active: bool) -> Option<SettingsControl> {
         let before = self.focused_before.filter(|control| self.is_enabled(*control))?;
         let moved_by_user = focused.is_some_and(|control| control != before && self.is_enabled(control));
-        (window_active && !moved_by_user).then_some(before)
+        (is_active && !moved_by_user).then_some(before)
     }
 }
 

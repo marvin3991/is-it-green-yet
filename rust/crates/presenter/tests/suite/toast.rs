@@ -3,18 +3,22 @@
 use std::sync::Arc;
 
 use iigy_core::CoreError;
-use iigy_core::logging::{ErrorLog, SecretRedactor};
+use iigy_core::engine::EngineCommand;
 use iigy_core::notifications::{ToastContent, ToastLine, ToastTone};
 use iigy_core::time::TimeSpan;
 use iigy_core::uri::Uri;
-use iigy_presenter::toast::{ToastEffect, ToastOutcome, ToastWindow, header_icon_frame, toast_position};
+use iigy_presenter::toast::{ToastEffect, ToastWindow, header_icon_frame, toast_position};
 use iigy_presenter::window_placement::PixelRect;
-use iigy_test_support::{ManualClock, TempWorkspace};
+use iigy_test_support::ManualClock;
 
+use crate::fake_host::FakeHost;
 use crate::snapshots::updated_at;
 
-const NOTHING: ToastOutcome = ToastOutcome { effect: None, dismissed: false };
-const DISMISSED: ToastOutcome = ToastOutcome { effect: None, dismissed: true };
+/// 一個操作之後：要 App 做的事，以及提示是不是因此關掉、通知了引擎。
+type Outcome = (Option<ToastEffect>, bool);
+
+const NOTHING: Outcome = (None, false);
+const DISMISSED: Outcome = (None, true);
 
 fn run_url(id: i64) -> Uri {
     Uri::parse(&format!("https://github.com/octo-org/sample-app/actions/runs/{id}")).unwrap()
@@ -49,15 +53,13 @@ fn summary(seconds: i64) -> ToastContent {
 struct Harness {
     toast: ToastWindow,
     clock: Arc<ManualClock>,
-    workspace: TempWorkspace,
+    host: FakeHost,
 }
 
 impl Harness {
     fn new() -> Self {
-        let workspace = TempWorkspace::new();
         let clock = ManualClock::new(updated_at());
-        let error_log = Arc::new(ErrorLog::new(workspace.root(), Arc::new(SecretRedactor::new()), clock.clone()));
-        Self { toast: ToastWindow::new(error_log, clock.clone()), clock, workspace }
+        Self { toast: ToastWindow::new(clock.clone()), host: FakeHost::new(&clock), clock }
     }
 
     fn showing(content: ToastContent) -> Self {
@@ -66,24 +68,70 @@ impl Harness {
         h
     }
 
-    /// 經過這麼久，計時器到了就觸發。
-    fn after(&mut self, seconds: f64) -> ToastOutcome {
-        self.clock.advance(TimeSpan::from_secs_f64(seconds));
-        self.toast.on_tick()
+    /// 關掉的提示一定剛好通知引擎一次（spec §9.4），沒關掉就不通知。
+    #[track_caller]
+    fn outcome(&self, was_visible: bool, effect: Option<ToastEffect>) -> Outcome {
+        let dismissed = was_visible && !self.toast.is_visible();
+        let expected: &[EngineCommand] = if dismissed { &[EngineCommand::ToastDismissed] } else { &[] };
+        assert_eq!(self.host.take_posted(), expected);
+        (effect, dismissed)
     }
 
-    fn click_blank(&mut self) -> ToastOutcome {
+    #[track_caller]
+    fn tick(&mut self) -> Outcome {
+        let was_visible = self.toast.is_visible();
+        self.toast.tick(&self.host);
+        self.outcome(was_visible, None)
+    }
+
+    /// 經過這麼久，計時器到了就觸發。
+    #[track_caller]
+    fn after(&mut self, seconds: f64) -> Outcome {
+        self.clock.advance(TimeSpan::from_secs_f64(seconds));
+        self.tick()
+    }
+
+    #[track_caller]
+    fn click_blank(&mut self) -> Outcome {
         self.toast.frame_pressed();
-        self.toast.frame_released()
+        self.release()
+    }
+
+    #[track_caller]
+    fn release(&mut self) -> Outcome {
+        let was_visible = self.toast.is_visible();
+        let effect = self.toast.frame_released(&self.host);
+        self.outcome(was_visible, effect)
+    }
+
+    #[track_caller]
+    fn click_line(&mut self, index: usize) -> Outcome {
+        let was_visible = self.toast.is_visible();
+        let effect = self.toast.line_clicked(&self.host, index);
+        self.outcome(was_visible, effect)
+    }
+
+    #[track_caller]
+    fn close(&mut self) -> Outcome {
+        let was_visible = self.toast.is_visible();
+        self.toast.close_clicked(&self.host);
+        self.outcome(was_visible, None)
+    }
+
+    #[track_caller]
+    fn opened(&mut self, result: Result<(), CoreError>) -> Outcome {
+        let was_visible = self.toast.is_visible();
+        self.toast.finish_open_link(&self.host, result);
+        self.outcome(was_visible, None)
     }
 
     fn log(&self) -> String {
-        std::fs::read_to_string(self.workspace.paths().error_log_path()).unwrap_or_default()
+        self.host.error_log_text()
     }
 }
 
-fn open(url: Uri) -> ToastOutcome {
-    ToastOutcome { effect: Some(ToastEffect::OpenLink(url)), dismissed: false }
+fn open(url: Uri) -> Outcome {
+    (Some(ToastEffect::OpenLink(url)), false)
 }
 
 #[test]
@@ -119,8 +167,8 @@ fn 時間到就關掉() {
     assert_eq!(h.after(0.1), DISMISSED);
     assert_eq!((h.toast.view(), h.toast.next_tick()), (None, None));
     // 隱藏中不會再關一次。
-    assert_eq!(h.toast.on_tick(), NOTHING);
-    assert_eq!(h.toast.close_clicked(), NOTHING);
+    assert_eq!(h.tick(), NOTHING);
+    assert_eq!(h.close(), NOTHING);
 }
 
 #[test]
@@ -161,7 +209,7 @@ fn 移進時時間已經用完_移開後立刻關掉() {
     h.toast.pointer_left();
 
     assert_eq!(h.toast.next_tick(), Some(TimeSpan::ZERO));
-    assert_eq!(h.toast.on_tick(), DISMISSED);
+    assert_eq!(h.tick(), DISMISSED);
 }
 
 #[test]
@@ -193,7 +241,7 @@ fn 關掉之後再顯示一律計時() {
     // 上一則是滑鼠停著時按 ✕ 關掉的，沒有「移開」的事件。
     let mut h = Harness::showing(single(12));
     h.toast.pointer_entered();
-    assert_eq!(h.toast.close_clicked(), DISMISSED);
+    assert_eq!(h.close(), DISMISSED);
 
     h.toast.present(single(5));
     assert_eq!(h.toast.next_tick(), Some(TimeSpan::from_secs(5)));
@@ -220,25 +268,24 @@ fn 單筆點空白處開那筆run_開起來才關掉() {
     assert!(h.toast.is_visible());
 
     let error = CoreError::Os { code: 1155, message: "沒有應用程式與這個檔案關聯".to_owned() };
-    assert_eq!(h.toast.link_opened(Err(error)), NOTHING);
+    assert_eq!(h.opened(Err(error)), NOTHING);
     assert!(h.toast.is_visible());
     assert!(h.log().contains("開啟連結失敗"), "{}", h.log());
 
-    assert_eq!(h.toast.link_opened(Ok(())), DISMISSED);
+    assert_eq!(h.opened(Ok(())), DISMISSED);
 }
 
 #[test]
 fn 彙總點某一行開那筆_點空白處開主視窗() {
     let mut h = Harness::showing(summary(12));
-    assert_eq!(h.toast.line_clicked(2), open(run_url(3)));
-    assert_eq!(h.toast.link_opened(Ok(())), DISMISSED);
+    assert_eq!(h.click_line(2), open(run_url(3)));
+    assert_eq!(h.opened(Ok(())), DISMISSED);
 
     h.toast.present(summary(12));
-    let main_window = ToastOutcome { effect: Some(ToastEffect::OpenMainWindow), dismissed: true };
-    assert_eq!(h.click_blank(), main_window);
+    assert_eq!(h.click_blank(), (Some(ToastEffect::OpenMainWindow), true));
     assert!(!h.toast.is_visible());
     // 已經換掉的內容的行。
-    assert_eq!(h.toast.line_clicked(0), NOTHING);
+    assert_eq!(h.click_line(0), NOTHING);
 }
 
 #[test]
@@ -248,7 +295,7 @@ fn 不是github的網址不開_提示留著() {
         content.lines[0].url = url.clone();
         let mut h = Harness::showing(content);
 
-        assert_eq!(h.toast.line_clicked(0), NOTHING);
+        assert_eq!(h.click_line(0), NOTHING);
 
         assert!(h.toast.is_visible());
         let shown = url.map_or_else(|| "about:blank".to_owned(), |url| url.to_string());
@@ -264,16 +311,16 @@ fn 不是github的網址不開_提示留著() {
 fn 要在框上按下又放開才算點空白處() {
     let mut h = Harness::showing(summary(12));
     // 在別的地方按下、移進來放開。
-    assert_eq!(h.toast.frame_released(), NOTHING);
+    assert_eq!(h.release(), NOTHING);
     // 按下之後移出去才放開。
     h.toast.frame_pressed();
     h.toast.pointer_left();
-    assert_eq!(h.toast.frame_released(), NOTHING);
+    assert_eq!(h.release(), NOTHING);
     // 按下之後時間到。
     h.toast.frame_pressed();
     assert_eq!(h.after(12.0), DISMISSED);
     h.toast.present(summary(12));
-    assert_eq!(h.toast.frame_released(), NOTHING);
+    assert_eq!(h.release(), NOTHING);
 }
 
 #[test]
@@ -285,7 +332,7 @@ fn 程式結束之後不再顯示() {
     h.toast.present(single(12));
 
     assert!(!h.toast.is_visible());
-    assert_eq!(h.toast.close_clicked(), NOTHING);
+    assert_eq!(h.close(), NOTHING);
 }
 
 #[test]

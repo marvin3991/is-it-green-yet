@@ -4,21 +4,24 @@
 //! 這裡整份換掉。App 的視窗要：不搶焦點（顯示時不啟用、點了也不啟用）、最上層、不出現在工作列、大小跟著內容，
 //! 先量好大小、移到 [`toast_position`] 再顯示，不可以先顯示再移動（會在預設位置閃一下）。
 //!
-//! 用法：每次呼叫 `&mut self` 的方法之後執行回傳的 [`ToastEffect`]，再讀 [`ToastWindow::view`] 重畫、
+//! 用法：每次呼叫 `&mut self` 的方法之後先執行回傳的 [`ToastEffect`]，再讀 [`ToastWindow::view`] 重畫（`None` 時隱藏視窗）、
 //! 讀 [`ToastWindow::next_tick`] 重設計時器。只在 UI 執行緒使用。
+//!
+//! 提示關掉時（時間到、✕、點了開啟）這裡自己交給引擎 `EngineCommand::ToastDismissed`：之後的通知另起一則，不再併入（spec §9.4）。
 
 use std::sync::Arc;
 
 use iigy_core::CoreError;
 use iigy_core::display::web_links;
+use iigy_core::engine::EngineCommand;
 use iigy_core::localization;
-use iigy_core::logging::ErrorLog;
 use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::tuning;
 use iigy_core::uri::Uri;
 
 use crate::app_startup::APP_TITLE;
+use crate::window_host::WindowHost;
 use crate::window_placement::PixelRect;
 
 /// 停留時間的合理範圍：失敗與成功兩種可調範圍的聯集（spec §9.4：2–120 秒）。
@@ -52,32 +55,17 @@ pub struct ToastView {
     pub tone: ToastTone,
 }
 
-/// 事件之後 App 要做的事。
+/// 要 App 做的事。
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use]
 pub enum ToastEffect {
-    /// 用瀏覽器開啟（網址已經檢查過），做完把結果交給 [`ToastWindow::link_opened`]。
+    /// 用預設瀏覽器開啟（網址已經檢查過），結果交給 [`ToastWindow::finish_open_link`]。
     OpenLink(Uri),
     /// 把主視窗叫到前景。提示已經關掉。
     OpenMainWindow,
 }
 
-/// 某個操作的結果：要做的事，以及提示是不是因此關掉了。
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[must_use]
-pub struct ToastOutcome {
-    pub effect: Option<ToastEffect>,
-    /// 提示關掉了（時間到、✕、點了開啟）：App 隱藏視窗，並交給引擎 `EngineCommand::ToastDismissed`，
-    /// 之後的通知另起一則，不再併入（spec §9.4）。先執行 `effect`。
-    pub dismissed: bool,
-}
-
-impl ToastOutcome {
-    const NOTHING: Self = Self { effect: None, dismissed: false };
-}
-
 pub struct ToastWindow {
-    /// 連結不是 https://github.com/、或瀏覽器開不起來時寫一筆（spec §15）。
-    error_log: Arc<ErrorLog>,
     /// 停留計時用單調時鐘。
     time: Arc<dyn TimeProvider>,
     /// 有內容就是正在顯示。
@@ -93,9 +81,8 @@ pub struct ToastWindow {
 }
 
 impl ToastWindow {
-    pub fn new(error_log: Arc<ErrorLog>, time: Arc<dyn TimeProvider>) -> Self {
+    pub fn new(time: Arc<dyn TimeProvider>) -> Self {
         Self {
-            error_log,
             time,
             content: None,
             remaining: TimeSpan::ZERO,
@@ -144,16 +131,15 @@ impl ToastWindow {
 
     // ── 停留計時 ──────────────────────────────────────────────────
 
-    /// 多久之後要呼叫 [`Self::on_tick`]；`None` 時不必開計時器。
+    /// 多久之後要呼叫 [`Self::tick`]；`None` 時不必開計時器。
     pub fn next_tick(&self) -> Option<TimeSpan> {
         self.countdown_started_at.map(|started| self.left_since(started))
     }
 
     /// 停留時間到了就關掉。計時器提早觸發時不做事，App 依 [`Self::next_tick`] 再設一次。
-    pub fn on_tick(&mut self) -> ToastOutcome {
-        match self.next_tick() {
-            Some(left) if left <= TimeSpan::ZERO => self.dismiss(),
-            _ => ToastOutcome::NOTHING,
+    pub fn tick(&mut self, host: &dyn WindowHost) {
+        if self.next_tick().is_some_and(|left| left <= TimeSpan::ZERO) {
+            self.dismiss(host);
         }
     }
 
@@ -177,16 +163,14 @@ impl ToastWindow {
     // ── 點擊（spec §9.4）──────────────────────────────────────────
 
     /// 按了 ✕，或別的程式要關掉這個視窗（`WM_CLOSE`）：一律只是隱藏，關掉的視窗不能再用，下一則提示就出不來。
-    pub fn close_clicked(&mut self) -> ToastOutcome {
-        self.dismiss()
+    pub fn close_clicked(&mut self, host: &dyn WindowHost) {
+        self.dismiss(host);
     }
 
     /// 點了某一行（彙總的一筆，或單筆的內文）：開那筆 run。
-    pub fn line_clicked(&mut self, index: usize) -> ToastOutcome {
-        match self.content.as_ref().and_then(|content| content.lines.get(index)) {
-            Some(line) => self.open_link(line.url.clone()),
-            None => ToastOutcome::NOTHING,
-        }
+    pub fn line_clicked(&mut self, host: &dyn WindowHost, index: usize) -> Option<ToastEffect> {
+        let line = self.content.as_ref()?.lines.get(index)?;
+        open_link(host, line.url.clone())
     }
 
     /// 在空白處（包括標頭與「還有 N 筆」）按下左鍵。行與 ✕ 是按鈕，不會走到這裡。
@@ -195,29 +179,23 @@ impl ToastWindow {
     }
 
     /// 在空白處放開左鍵：單筆開啟該 run；彙總（或單筆沒有可開的網址）開主視窗。
-    pub fn frame_released(&mut self) -> ToastOutcome {
-        if !self.frame_pressed {
-            return ToastOutcome::NOTHING;
-        }
-        let Some(content) = &self.content else {
-            return ToastOutcome::NOTHING;
-        };
-
+    pub fn frame_released(&mut self, host: &dyn WindowHost) -> Option<ToastEffect> {
+        let content = self.content.as_ref().filter(|_| self.frame_pressed)?;
         self.frame_pressed = false;
         if let Some(url) = content.open_url.clone() {
-            return self.open_link(Some(url));
+            return open_link(host, Some(url));
         }
 
-        ToastOutcome { effect: Some(ToastEffect::OpenMainWindow), ..self.dismiss() }
+        self.dismiss(host);
+        Some(ToastEffect::OpenMainWindow)
     }
 
     /// [`ToastEffect::OpenLink`] 的結果：開得起來才關掉提示，開不起來時寫 error.log、提示留著。
-    pub fn link_opened(&mut self, result: Result<(), CoreError>) -> ToastOutcome {
+    pub fn finish_open_link(&mut self, host: &dyn WindowHost, result: Result<(), CoreError>) {
         match result {
-            Ok(()) => self.dismiss(),
+            Ok(()) => self.dismiss(host),
             Err(error) => {
-                self.error_log.write("開啟連結失敗", &error);
-                ToastOutcome::NOTHING
+                host.error_log().write("開啟連結失敗", &error);
             }
         }
     }
@@ -229,21 +207,6 @@ impl ToastWindow {
         self.content = None;
     }
 
-    /// 只開 https://github.com/ 的網址（spec §10.7、§15）；不符合就不開、寫 error.log，提示留著。
-    fn open_link(&self, url: Option<Uri>) -> ToastOutcome {
-        match url {
-            Some(url) if web_links::is_allowed(&url) => {
-                ToastOutcome { effect: Some(ToastEffect::OpenLink(url)), dismissed: false }
-            }
-            refused => {
-                // 網址不合法的 run 在 C# 版是 about:blank，這裡沒有網址（ARCHITECTURE.md），記錄寫成一樣的。
-                let url = refused.map_or_else(|| "about:blank".to_owned(), |url| url.to_string());
-                self.error_log.write_message("開啟連結", &format!("網址不是 https://github.com/，不開啟：{url}"));
-                ToastOutcome::NOTHING
-            }
-        }
-    }
-
     fn start_countdown(&mut self) {
         self.countdown_started_at = Some(self.time.timestamp());
     }
@@ -252,11 +215,26 @@ impl ToastWindow {
         (self.remaining - self.time.elapsed_since(started)).max(TimeSpan::ZERO)
     }
 
-    fn dismiss(&mut self) -> ToastOutcome {
+    fn dismiss(&mut self, host: &dyn WindowHost) {
         self.countdown_started_at = None;
         self.frame_pressed = false;
         self.pointer_over = false;
-        ToastOutcome { effect: None, dismissed: self.content.take().is_some() }
+        if self.content.take().is_some() {
+            host.post(EngineCommand::ToastDismissed);
+        }
+    }
+}
+
+/// 只開 https://github.com/ 的網址（spec §10.7、§15）；不符合就不開、寫 error.log，提示留著。
+fn open_link(host: &dyn WindowHost, url: Option<Uri>) -> Option<ToastEffect> {
+    match url {
+        Some(url) if web_links::is_allowed(&url) => Some(ToastEffect::OpenLink(url)),
+        refused => {
+            // 網址不合法的 run 在 C# 版是 about:blank，這裡沒有網址（ARCHITECTURE.md），記錄寫成一樣的。
+            let url = refused.map_or_else(|| "about:blank".to_owned(), |url| url.to_string());
+            host.error_log().write_message("開啟連結", &format!("網址不是 https://github.com/，不開啟：{url}"));
+            None
+        }
     }
 }
 

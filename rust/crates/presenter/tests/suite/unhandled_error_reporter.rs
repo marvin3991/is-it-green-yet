@@ -9,6 +9,7 @@ use iigy_core::CoreError;
 use iigy_core::logging::{ErrorLog, SecretRedactor};
 use iigy_core::time::{DateTimeOffset, TimeSpan};
 use iigy_presenter::app_lifetime::AppLifetime;
+use iigy_presenter::dialogs::ErrorDialogView;
 use iigy_presenter::unhandled_error_reporter::{
     AfterReport, AppErrors, ErrorBox, ErrorBoxKind, ErrorEffect, UnhandledErrorReporter,
 };
@@ -498,4 +499,19 @@ fn 沒有無法復原的錯誤時結束不通知() {
 
     assert_eq!(errors.run_queued(true), None);
     assert_eq!(errors.exit_notice(), None);
+}
+
+#[test]
+fn 系統匣的開啟資料夾失敗時寫記錄並用錯誤對話框() {
+    let mut log = Log::new();
+    let mut errors = app_errors(&log);
+
+    assert_eq!(errors.finish_open_data_folder(Ok(()), false), None);
+    let shown = errors.finish_open_data_folder(Err(error("存取被拒")), false).expect("a box");
+
+    assert_eq!(shown.message, "無法開啟資料夾，詳細內容已記錄到 error.log。");
+    assert_eq!(shown.kind, ErrorBoxKind::Dialog(DialogPlacement::CenterOfScreenInTaskbar));
+    assert_eq!(shown.dialog_view(), ErrorDialogView::new("IsItGreenYet", shown.message.clone()));
+    let contexts: Vec<String> = log.new_entries().into_iter().map(|(context, _)| context).collect();
+    assert_eq!(contexts, ["開啟資料夾失敗"]);
 }
