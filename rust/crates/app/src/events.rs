@@ -95,6 +95,8 @@ struct Queue {
     woken: Cell<bool>,
     wake: Box<dyn Fn()>,
     key_handler: RefCell<Option<KeyHandler>>,
+    /// 使用者最近一次用的是鍵盤，不是滑鼠（WPF 的 `MostRecentInputDevice`）。
+    keyboard_used_last: Cell<bool>,
 }
 
 impl fmt::Debug for Events {
@@ -111,6 +113,7 @@ impl Events {
             woken: Cell::new(false),
             wake: Box::new(wake),
             key_handler: RefCell::new(None),
+            keyboard_used_last: Cell::new(false),
         }))
     }
 
@@ -152,6 +155,15 @@ impl Events {
     /// 按鍵先問畫面邏輯；回 `true` 是它處理掉了，不要再交給有焦點的元件。
     pub fn key_down(&self, window: WindowId, press: KeyPress) -> bool {
         self.0.key_handler.borrow().as_ref().is_some_and(|handler| handler(window, press))
+    }
+
+    /// 程式替使用者設定焦點時要不要畫焦點框，看他最近用的是什麼。
+    pub fn is_keyboard_used_last(&self) -> bool {
+        self.0.keyboard_used_last.get()
+    }
+
+    pub(crate) fn set_keyboard_used_last(&self, keyboard: bool) {
+        self.0.keyboard_used_last.set(keyboard);
     }
 
     /// 處理常式裡不可以再呼叫 Slint 會送出按鍵的函式。

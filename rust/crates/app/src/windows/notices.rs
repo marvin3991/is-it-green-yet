@@ -34,6 +34,9 @@ impl Notices {
         };
         let window = AppWindow::new(events, spec, ui::NoticesDialog::new)?;
         window.ui().set_message((&view.message).into());
+        if events.is_keyboard_used_last() {
+            window.ui().invoke_show_focus();
+        }
         let events = events.clone();
         window.ui().on_close_clicked(move || events.send(Event::Notices(NoticesEvent::CloseClicked)));
         let dialog = Self { window, view };

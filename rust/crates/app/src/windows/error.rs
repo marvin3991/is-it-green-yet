@@ -36,6 +36,9 @@ impl ErrorWindow {
         ui.set_window_title((&view.title).into());
         ui.set_heading((&view.title).into());
         ui.set_message((&view.message).into());
+        if events.is_keyboard_used_last() {
+            ui.invoke_show_focus();
+        }
         let events = events.clone();
         ui.on_close_clicked(move || events.send(Event::ErrorClosed));
         let mut dialog = Self { window, view };

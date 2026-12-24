@@ -1,6 +1,11 @@
 // 滑鼠、鍵盤焦點與滑鼠停留提示：每個可以按的控制項都用這裡的 Press。
 import { Look } from "../theme.slint";
 
+// 使用者用滑鼠按了按鈕或連結；最近一次用的是滑鼠還是鍵盤由 Rust 記，所有視窗共用（WPF 的 MostRecentInputDevice）。
+export global LastInput {
+    callback pointer-used();
+}
+
 // 滑鼠停留提示（ToolTip）的狀態，一個視窗一份；畫在 TooltipLayer。
 export global Tips {
     // 滑鼠在視窗裡的位置，由 WindowFrame 更新。
@@ -70,7 +75,8 @@ export component TipArea inherits TouchArea {
 //
 // 焦點框什麼時候畫（focus-visible）：
 // - Tab 移過來、程式設定焦點時畫；用滑鼠點到的不畫。
-// - strict 是 FocusVisualStyle 的控制項（強調色按鈕、連結）：只有 Tab 移過來才畫，程式設定焦點時不畫。
+// - strict 是 FocusVisualStyle 的控制項（強調色按鈕、連結）：Tab 移過來才畫。程式設定焦點時平常不畫；
+//   最近一次用的是鍵盤時，由 Rust 呼叫 focus-by-key。
 export component Press {
     in property <bool> active: true;
     in property <bool> focusable: true;
@@ -94,11 +100,12 @@ export component Press {
     // 右鍵，座標是視窗裡的位置。
     callback secondary(length, length);
 
-    // 處理方向鍵時把焦點移過來：同 Tab，strict 的也畫焦點框。
+    // 使用者用的是鍵盤時把焦點移過來：同 Tab，strict 的也畫焦點框。焦點本來就在這裡時只補畫焦點框。
     public function focus-by-key() {
         root.by-key = true;
         scope.focus();
         root.by-key = false;
+        root.ring = true;
     }
 
     // 一定要寫：自己的元件不放在版面裡時，沒寫大小就是 0，不是填滿，什麼都按不到。
@@ -127,6 +134,7 @@ export component Press {
         pointer-event(event) => {
             if event.kind == PointerEventKind.down {
                 Tips.dismiss();
+                LastInput.pointer-used();
             }
             if !root.active {
                 root.passed-through(event);
