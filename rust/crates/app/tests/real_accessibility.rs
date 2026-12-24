@@ -14,14 +14,15 @@ use iigy_app::runtime::Runtime;
 use iigy_app::ui;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::TempWorkspace;
-use iigy_win::SystemClock;
+use iigy_win::display::Rect;
 use iigy_win::test_desktop::ui_automation::{
     self as outside_view, BUTTON, CHECK_BOX, CUSTOM, Client, EDIT, Element, GROUP, LIST_ITEM, RADIO_BUTTON, WINDOW,
 };
 use iigy_win::test_desktop::{
     FakeTaskbar, is_enabled, on_private_desktop, post_activation, press_escape, press_key, stop_flashing,
 };
-use slint::Global;
+use iigy_win::{SystemClock, window_control};
+use slint::{Global, Model};
 use support::real::{self, Which, gone, main_ui, main_window, open, open_dialog, repo_manager, settings, shown};
 use support::script::Script;
 use support::{stage, world};
@@ -161,8 +162,21 @@ fn script() -> Script {
     in_the_settings(script)
 }
 
+/// 看得見的最後一列露出來多少：1 是整列。
+fn shown_part_of_last_row(runtime: &Runtime) -> f32 {
+    let ui = main_ui(runtime).expect("the main window");
+    let list = ui::RunListData::get(&ui);
+    let bottom = list.get_offset() + list.get_view_height();
+    let rows = list.get_rows();
+    let visible = rows.iter().filter(|row| row.top < bottom);
+    let last = visible.max_by(|a, b| a.top.total_cmp(&b.top)).expect("a visible row");
+    ((bottom - last.top) / last.height).min(1.0)
+}
+
 /// 焦點每次移動，報讀軟體都聽得到移到哪裡，選單裡也是。
 fn in_the_list(script: Script, names: &Rc<RefCell<Vec<String>>>) -> Script {
+    /// 露出來的不到一半時，連那一列的正中間都看不見。
+    const HALF: f32 = 0.5;
     let ears: Rc<RefCell<Option<Ears>>> = Rc::default();
     let start = ears.clone();
     let listen = |name: &'static str| {
@@ -176,10 +190,34 @@ fn in_the_list(script: Script, names: &Rc<RefCell<Vec<String>>>) -> Script {
         }
     };
     let stop = ears.clone();
+    let last = {
+        let (ears, names) = (ears.clone(), names.clone());
+        move |_: &Runtime| {
+            let names = names.borrow();
+            let last = names.last().expect("the rows on screen");
+            ears.borrow().as_ref().expect("listening").heard(|heard| heard.starts_with(last))
+        }
+    };
     script
         .step("開始聽焦點", |_| true, move |_| *start.borrow_mut() = Some(Ears::open()))
-        .step("聽得到了", listen(""), from_outside(main_window, |client, window| client.focus_first(window, LIST_ITEM)))
-        .step("報讀軟體把焦點放到第一列", row(0), |runtime| {
+        .step("聽得到了", listen(""), |runtime| {
+            // 第 8 列原本露出 51 px（一列 65），縮矮 40 之後剩 11。
+            const SHORTER: f64 = 40.0;
+            let window = open(runtime, main_window);
+            let area = real::bounds(window);
+            let bottom = area.bottom - real::pixels(window, SHORTER);
+            window_control::set_bounds(window, Rect { bottom, ..area });
+        })
+        .step(
+            "最後一列只露出上面一點點",
+            |runtime| shown_part_of_last_row(runtime) < HALF,
+            from_outside(main_window, |client, window| client.focus_last(window, LIST_ITEM)),
+        )
+        .step("報讀軟體把焦點放到那一列", last, |runtime| {
+            settle(runtime, main_window);
+            from_outside(main_window, |client, window| client.focus_first(window, LIST_ITEM))(runtime);
+        })
+        .step("放到第一列", row(0), |runtime| {
             settle(runtime, main_window);
             press(main_window, DOWN)(runtime);
         })

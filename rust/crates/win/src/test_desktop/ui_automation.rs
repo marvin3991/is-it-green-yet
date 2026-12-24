@@ -167,6 +167,16 @@ impl Client {
         }
     }
 
+    /// 同 [`Self::focus_first`]，最後一個。
+    pub fn focus_last(&self, window: WindowHandle, kind: Kind) -> Result<()> {
+        // SAFETY: 同上；一個都沒有時是錯誤。
+        unsafe {
+            let kind = self.automation.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(kind.0))?;
+            let found = self.automation.ElementFromHandle(HWND(window.hwnd()))?.FindAll(TreeScope_Subtree, &kind)?;
+            found.GetElement(found.Length()? - 1)?.SetFocus()
+        }
+    }
+
     /// 每次焦點移動都送出得到焦點的元件的名稱，直到 `until` 的另一端丟掉。先送一個空字串，表示開始聽了。
     pub fn listen(&self, focused: Sender<String>, until: &Receiver<()>) -> Result<()> {
         let started = focused.clone();
