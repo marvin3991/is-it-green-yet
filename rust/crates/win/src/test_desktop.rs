@@ -28,11 +28,11 @@ use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIM
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, DispatchMessageW, FindWindowW, GW_OWNER,
     GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HMENU, HTCAPTION, MINMAXINFO, MSG,
-    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW,
-    SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION, WM_GETMINMAXINFO,
-    WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST,
-    WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WNDCLASSEXW, WNDPROC,
-    WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SC_MOVE,
+    SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION,
+    WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE,
+    WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WM_SYSCOMMAND,
+    WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -446,6 +446,12 @@ pub fn end_session(window: WindowHandle) {
         assert_eq!(SendMessageW(window.hwnd(), WM_QUERYENDSESSION, 0, 0), 1, "不擋登出");
         SendMessageW(window.hwnd(), WM_ENDSESSION, 1, 0);
     }
+}
+
+/// 使用者抓著標題列：在系統自己的移動迴圈裡，到 [`press_escape`] 為止。
+pub fn start_moving(window: WindowHandle) {
+    // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
+    unsafe { PostMessageW(window.hwnd(), WM_SYSCOMMAND, SC_MOVE as usize, 0) };
 }
 
 /// 視窗被摧毀了，不管是誰的：之後用它的系統呼叫都會失敗。

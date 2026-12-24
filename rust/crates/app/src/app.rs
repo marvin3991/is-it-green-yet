@@ -15,7 +15,7 @@ use iigy_presenter::tray::{APPLY_FAILED_CONTEXT, TrayAction, TrayIconController}
 use iigy_presenter::unhandled_error_reporter::{AppErrors, ErrorBox, ErrorEffect};
 use iigy_presenter::window_navigator::DialogPlacement;
 use iigy_win::session_monitor::SubscriptionKind;
-use iigy_win::{SessionEvent, TrayEvent, clipboard};
+use iigy_win::{SessionEvent, TrayEvent, clipboard, window_control};
 
 use crate::app_window::{Placement, WindowId, WindowNotice};
 use crate::events::{Event, Opener};
@@ -34,7 +34,7 @@ pub struct App {
     pub(crate) showing_error: Option<ErrorBox>,
     /// 系統自己的訊息迴圈（選單、訊息框）開了幾層。
     native_loops: i32,
-    /// 上面那段期間來的提示。
+    /// 那段期間（以及移動、縮放視窗時）來的提示。
     waiting_toasts: Vec<HostEvent>,
     drawing_failures: DrawingFailures,
 }
@@ -83,6 +83,7 @@ impl App {
         if let Err(error) = attempt(|| self.dispatch(event)) {
             self.report(error);
         }
+        self.show_waiting_toasts();
         if let Err(error) = attempt(|| self.refresh()) {
             // 每個事件之後都會重畫，一直失敗時跳對話框的話，關掉又跳：只寫記錄，用橫幅提示一次。
             self.host.report_background_error(REFRESH_FAILED_CONTEXT, &error);
@@ -207,9 +208,8 @@ impl App {
                     main.logic.on_snapshot(&self.host, snapshot);
                 }
             }
-            // 系統的選單或訊息框開著時建不了新視窗（Slint 要回到自己的訊息迴圈）：先留著，
-            // 否則提示還沒出現就開始倒數。
-            HostEvent::Toast(content) if self.native_loops > 0 => self.waiting_toasts.push(HostEvent::Toast(content)),
+            // 先留著，否則提示還沒出現就開始倒數。
+            HostEvent::Toast(content) if self.in_native_loop() => self.waiting_toasts.push(HostEvent::Toast(content)),
             HostEvent::Toast(content) => {
                 if let Some(toast) = &mut self.ui.toast {
                     let shown = attempt(|| {
@@ -352,11 +352,21 @@ impl App {
 
     pub(crate) fn native_loops_changed(&mut self, change: i32) {
         self.native_loops += change;
-        if self.native_loops == 0 {
-            for toast in std::mem::take(&mut self.waiting_toasts) {
-                if let Err(error) = attempt(|| self.on_host_event(toast)) {
-                    self.report(error);
-                }
+    }
+
+    /// 系統的選單或訊息框開著，或使用者正抓著視窗：這時建不了新視窗，Slint 要回到自己的訊息迴圈。
+    fn in_native_loop(&self) -> bool {
+        self.native_loops > 0 || window_control::in_system_loop()
+    }
+
+    /// 上面那些結束之後才顯示。引擎每秒都有快照，所以最多晚一秒。
+    fn show_waiting_toasts(&mut self) {
+        if self.waiting_toasts.is_empty() || self.in_native_loop() {
+            return;
+        }
+        for toast in std::mem::take(&mut self.waiting_toasts) {
+            if let Err(error) = attempt(|| self.on_host_event(toast)) {
+                self.report(error);
             }
         }
     }

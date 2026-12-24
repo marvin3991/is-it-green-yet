@@ -30,6 +30,7 @@ use iigy_core::models::AppSettings;
 use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::settings::SettingsService;
 use iigy_core::time::{TimeProvider, TimeSpan};
+use iigy_core::tuning;
 use iigy_presenter::app_startup::TRAY_ARGUMENT;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
@@ -686,6 +687,43 @@ fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
             .step("設定頁關得掉", gone(settings), |runtime| {
                 assert!(test_desktop::is_enabled(open(runtime, main_window)));
             });
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 移動視窗時 Windows 跑自己的訊息迴圈，提示的視窗要等它結束才建得起來：那之前不可以開始倒數。
+#[test]
+fn 抓著視窗時來的提示_放開之後才開始倒數() {
+    one_after_another(&[("抓著視窗", |paths| {
+        const SHORTEST: i32 = tuning::FAILURE_TOAST_MIN_SECONDS;
+        save_settings(&paths, |settings| settings.failure_toast_seconds = SHORTEST);
+        let (setup, world) = arrange(&paths, FEW);
+        let _taskbar = taskbar();
+        let grabbed = Rc::new(Cell::new(None::<Instant>));
+        let since = grabbed.clone();
+        let script = Script::default()
+            .step("抓住標題列", loaded(FEW), |runtime| test_desktop::start_moving(open(runtime, main_window)))
+            .step(
+                "抓著的時候一筆失敗了",
+                |_| window_control::in_system_loop(),
+                move |runtime| {
+                    since.set(Some(Instant::now()));
+                    fail_the_running_one(runtime, &world);
+                },
+            )
+            .step(
+                "抓得比提示的停留時間久，放開",
+                move |_| {
+                    let long = Duration::from_secs(SHORTEST.unsigned_abs().into()) * 2;
+                    grabbed.get().is_some_and(|since| since.elapsed() > long)
+                },
+                move |runtime| {
+                    assert!(gone(toast)(runtime) && window_control::in_system_loop());
+                    press_escape(open(runtime, main_window));
+                },
+            )
+            .step("提示這時才出現", shown(toast), |_| assert!(!window_control::in_system_loop()))
+            .step("時間到自己關掉", gone(toast), |_| {});
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
     })]);
 }

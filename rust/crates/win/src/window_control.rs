@@ -10,12 +10,14 @@ use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAK, DwmSetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect};
 use windows_sys::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetActiveWindow, SetActiveWindow};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, GetClientRect, GetSystemMetrics, GetWindowPlacement, GetWindowRect, ICON_BIG,
-    ICON_SMALL, IMAGE_ICON, IsIconic, IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW, MB_ICONERROR, SM_CXICON,
-    SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW,
-    SetForegroundWindow, SetWindowPos, ShowWindow, WINDOWPLACEMENT, WM_SETICON, WS_POPUP,
+    CreateWindowExW, DestroyWindow, GUI_INMENUMODE, GUI_INMOVESIZE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE,
+    GUITHREADINFO, GUITHREADINFO_FLAGS, GetClientRect, GetGUIThreadInfo, GetSystemMetrics, GetWindowPlacement,
+    GetWindowRect, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsIconic, IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW,
+    MB_ICONERROR, SM_CXICON, SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER,
+    SendMessageW, SetForegroundWindow, SetWindowPos, ShowWindow, WINDOWPLACEMENT, WM_SETICON, WS_POPUP,
 };
 use windows_sys::core::{BOOL, w};
 
@@ -148,6 +150,14 @@ pub fn check_creation() -> Result<()> {
         unsafe { DestroyWindow(window) };
     }
     result
+}
+
+/// 這個執行緒正在系統自己的移動、縮放或選單的訊息迴圈裡（使用者抓著標題列、系統選單開著）。
+pub fn in_system_loop() -> bool {
+    const LOOPS: GUITHREADINFO_FLAGS = GUI_INMOVESIZE | GUI_INMENUMODE | GUI_POPUPMENUMODE | GUI_SYSTEMMENUMODE;
+    let mut info = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+    // SAFETY: 結構填好了大小。
+    unsafe { GetGUIThreadInfo(GetCurrentThreadId(), &mut info) != 0 && info.flags & LOOPS != 0 }
 }
 
 /// 變成前景視窗，鍵盤跟著過來。使用者正在用別的程式時，Windows 可能只讓工作列上的按鈕閃一下；
