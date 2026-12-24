@@ -126,8 +126,8 @@ jobs:
   rust:
     name: Rust 版（建置與測試）
     runs-on: windows-latest
-    # 2026-12-24 第一次在 runner 上跑：靜態檢查 8 分 32 秒，測試（含編譯）約 14 分鐘。上限抓 60 分鐘。
-    timeout-minutes: 60
+    # 2026-12-24 前兩次在 runner 上跑：靜態檢查 5～9 分鐘，測試（含編譯）約 23 分鐘，後面還有發行建置。上限抓 90 分鐘。
+    timeout-minutes: 90
     defaults:
       run:
         shell: pwsh
