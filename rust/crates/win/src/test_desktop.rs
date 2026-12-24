@@ -454,6 +454,9 @@ pub fn end_session(window: WindowHandle) {
 }
 
 /// 使用者抓著標題列：在系統自己的移動迴圈裡，到 [`press_escape`] 為止。
+///
+/// 盡快放開：這段期間，使用者在自己桌面上的滑鼠訊息也送到這個視窗（2026-12-24 從訊息紀錄看到的），
+/// 他點一下，移動就提早結束。
 pub fn start_moving(window: WindowHandle) {
     // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
     unsafe { PostMessageW(window.hwnd(), WM_SYSCOMMAND, SC_MOVE as usize, 0) };

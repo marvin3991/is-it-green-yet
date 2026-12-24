@@ -26,7 +26,7 @@ use iigy_app::ui::{self, SettingsItem};
 use iigy_app::windows::HeaderEvent;
 use iigy_core::app_paths::AppPaths;
 use iigy_core::localization::AppLanguage;
-use iigy_core::models::AppSettings;
+use iigy_core::models::{AppSettings, DisplayState};
 use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::settings::SettingsService;
 use iigy_core::time::{TimeProvider, TimeSpan};
@@ -254,6 +254,15 @@ fn fail_the_running_one(runtime: &Runtime, world: &World) {
     // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
     fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
     tray(runtime, TrayAction::Refresh);
+}
+
+/// 畫面上那一筆已經是失敗了。
+fn is_failure_known(runtime: &Runtime) -> bool {
+    let known = |app: &mut App| {
+        let list = app.ui.main.as_ref()?.logic.view(app.host.settings()).run_list;
+        Some(list.rows.iter().any(|row| row.run_id == RUNNING && row.state.display == DisplayState::Failure))
+    };
+    runtime.with_app(known).flatten() == Some(true)
 }
 
 // ── 選單、寫入、篩選 ────────────────────────────────────────────────────
@@ -751,31 +760,33 @@ fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
 #[test]
 fn 抓著視窗時來的提示_放開之後才開始倒數() {
     one_after_another(&[("抓著視窗", |paths| {
-        const SHORTEST: i32 = tuning::FAILURE_TOAST_MIN_SECONDS;
-        save_settings(&paths, |settings| settings.failure_toast_seconds = SHORTEST);
+        save_settings(&paths, |settings| settings.failure_toast_seconds = tuning::FAILURE_TOAST_MIN_SECONDS);
         let (setup, world) = arrange(&paths, FEW);
         let _taskbar = taskbar();
-        let grabbed = Rc::new(Cell::new(None::<Instant>));
-        let since = grabbed.clone();
+        // 引擎先等一下有沒有別的可以合併，之後的那一步才送出提示。
+        let until_sent = (tuning::NOTIFICATION_MERGE_WINDOW + tuning::ENGINE_TICK).to_duration();
+        let mut known_since = None;
         let script = Script::default()
             .step("抓住標題列", loaded(FEW), |runtime| test_desktop::start_moving(open(runtime, main_window)))
             .step(
                 "抓著的時候一筆失敗了",
                 |_| window_control::in_system_loop(),
-                move |runtime| {
-                    since.set(Some(Instant::now()));
-                    fail_the_running_one(runtime, &world);
-                },
+                move |runtime| fail_the_running_one(runtime, &world),
             )
             .step(
-                "抓得比提示的停留時間久，放開",
-                move |_| {
-                    let long = Duration::from_secs(SHORTEST.unsigned_abs().into()) * 2;
-                    grabbed.get().is_some_and(|since| since.elapsed() > long)
-                },
+                "提示已經來了：還沒開始倒數，放開",
                 move |runtime| {
-                    assert!(gone(toast)(runtime) && window_control::in_system_loop());
-                    press_escape(open(runtime, main_window));
+                    let is_sent = is_failure_known(runtime)
+                        && known_since.get_or_insert_with(Instant::now).elapsed() > until_sent;
+                    is_sent || !window_control::in_system_loop()
+                },
+                |runtime| {
+                    // 使用者剛好點了滑鼠的話，移動已經結束了（見 `start_moving`）：同樣是放開。
+                    if window_control::in_system_loop() {
+                        let counting = |app: &mut App| app.ui.toast.as_ref().map(|toast| toast.logic.view().is_some());
+                        assert_eq!(runtime.with_app(counting).flatten(), Some(false), "還看不到就開始倒數");
+                        press_escape(open(runtime, main_window));
+                    }
                 },
             )
             .step("提示這時才出現", shown(toast), |_| assert!(!window_control::in_system_loop()))
@@ -849,13 +860,14 @@ fn 記憶體不夠時打不開設定頁_主視窗照樣能用() {
                     open_dialog(runtime, DialogWindow::Settings);
                 },
             )
+            // 其他的配置會等記憶體還回來再繼續，等到了就是打得開。
             .step(
-                "說明原因：自己的對話框，也開不了時是系統訊息框",
-                move |runtime| explained.get() || shown(real::error)(runtime),
+                "說明原因（自己的對話框，也開不了時是系統訊息框），或者打開了",
+                move |runtime| explained.get() || shown(real::error)(runtime) || shown(settings)(runtime),
                 |runtime| {
-                    if handle(runtime, real::error).is_some() {
-                        press_escape(open(runtime, real::error));
-                    }
+                    let opened = [real::error, settings].map(|dialog| real::visible(runtime, dialog));
+                    println!("　　　　　錯誤對話框 {}、設定頁 {}", opened[0].is_some(), opened[1].is_some());
+                    opened.into_iter().flatten().for_each(press_escape);
                 },
             )
             .step(
