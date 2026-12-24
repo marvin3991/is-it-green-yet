@@ -3,6 +3,7 @@
 mod support;
 
 use std::ptr;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use iigy_core::CoreError;
 use iigy_core::auth::CredentialStore;
@@ -16,12 +17,18 @@ use windows_sys::Win32::Security::Credentials::{
 /// blob 的上限，wincred.h 的 CRED_MAX_CREDENTIAL_BLOB_SIZE。
 const MAX_BLOB_BYTES: usize = 2560;
 
+/// 別的執行緒同時新增或刪除其他筆時，剛寫完的偶爾讀到寫之前的樣子，過一下就好了（2026-12-24 同時跑八條執行緒、
+/// 各一百次，有 3 次；300 毫秒後再讀都是對的）。App 一次只動一筆，所以測試也一個一個來。
+static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
 /// 測試專用的目標，丟掉時刪除。
-struct Target(String);
+struct Target(String, #[expect(dead_code, reason = "丟掉時才放開")] MutexGuard<'static, ()>);
 
 impl Target {
     fn new() -> Self {
-        Self(format!("IsItGreenYet{}", unique_suffix()))
+        // 前一個測試失敗了也照樣做下一個。
+        let alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        Self(format!("IsItGreenYet{}", unique_suffix()), alone)
     }
 
     /// 直接用系統的函式寫，不經過要測的程式。
