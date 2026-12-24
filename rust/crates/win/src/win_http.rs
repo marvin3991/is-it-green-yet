@@ -24,6 +24,7 @@ use iigy_core::{BoxFuture, tuning};
 use parking_lot::Mutex;
 use windows_sys::Win32::Networking::WinHttp::*;
 
+use crate::environment_proxy;
 use crate::os_error;
 use crate::wide::wide;
 
@@ -61,16 +62,21 @@ pub struct WinHttpTransport {
 
 impl WinHttpTransport {
     pub fn new() -> iigy_core::Result<Self> {
-        Self::open(WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, None)
+        Self::with_environment(|name| std::env::var(name).ok())
     }
 
-    /// `proxy` 只有 `WINHTTP_ACCESS_TYPE_NAMED_PROXY` 時才有，測試用。
-    fn open(access: WINHTTP_ACCESS_TYPE, proxy: Option<&str>) -> iigy_core::Result<Self> {
-        let proxy = proxy.map(wide);
-        let proxy = proxy.as_ref().map_or(ptr::null(), |proxy| proxy.as_ptr());
+    /// `read` 讀環境變數：指定了代理時照它，否則用 Windows 的設定。
+    fn with_environment(read: impl Fn(&str) -> Option<String>) -> iigy_core::Result<Self> {
+        let proxy = environment_proxy::find(read);
+        let access =
+            if proxy.is_some() { WINHTTP_ACCESS_TYPE_NAMED_PROXY } else { WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY };
+        let bypass = proxy.as_ref().and_then(|proxy| proxy.bypass.as_deref()).map(wide);
+        let server = proxy.as_ref().map(|proxy| wide(&proxy.server));
+        let pointer = |text: &Option<Vec<u16>>| text.as_ref().map_or(ptr::null(), |text| text.as_ptr());
         // 不給 User-Agent：由請求的標頭決定，沒有就不送。
         // SAFETY: 三個字串都可以是 null，不是的以 0 結尾。
-        let session = unsafe { WinHttpOpen(ptr::null(), access, proxy, ptr::null(), WINHTTP_FLAG_ASYNC) };
+        let session =
+            unsafe { WinHttpOpen(ptr::null(), access, pointer(&server), pointer(&bypass), WINHTTP_FLAG_ASYNC) };
         let session = Handle::new(session).ok_or_else(os_error::last)?;
 
         let timeout = i32::try_from(SAFETY_TIMEOUT.ticks() / TimeSpan::TICKS_PER_MILLISECOND).expect("minutes");
@@ -655,6 +661,7 @@ mod tests {
     use std::thread;
 
     use iigy_core::uri::Uri;
+    use windows_sys::Win32::Foundation::GlobalFree;
 
     use super::*;
 
@@ -706,6 +713,55 @@ mod tests {
         (address, received)
     }
 
+    /// 環境變數寫著 `proxy`、`no_proxy`。
+    fn through(proxy: &str, no_proxy: &str) -> WinHttpTransport {
+        WinHttpTransport::with_environment(|name| match name {
+            "HTTPS_PROXY" => Some(proxy.to_owned()),
+            "NO_PROXY" => Some(no_proxy.to_owned()),
+            _ => None,
+        })
+        .unwrap()
+    }
+
+    fn send(transport: &WinHttpTransport, request: HttpRequest) -> Result<u16, TransportError> {
+        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        runtime.block_on(transport.send(request)).map(|response| response.status)
+    }
+
+    /// 這個 session 用的代理與不經過代理的主機；用 Windows 的設定時是 `None`。
+    fn named_proxy(transport: &WinHttpTransport) -> Option<(String, String)> {
+        let mut info = WINHTTP_PROXY_INFO::default();
+        let mut length = size_of::<WINHTTP_PROXY_INFO>() as u32;
+        // SAFETY: 這個選項的值是 WINHTTP_PROXY_INFO，長度就是它的大小。
+        let read = unsafe {
+            WinHttpQueryOption(transport.session.raw(), WINHTTP_OPTION_PROXY, (&raw mut info).cast(), &mut length)
+        };
+        assert_ne!(read, 0, "{}", os_error::last_code());
+        let take = |text: *mut u16| {
+            if text.is_null() {
+                return String::new();
+            }
+            // SAFETY: 不是 null 時是以 0 結尾的字串，由呼叫端用 GlobalFree 釋放。
+            unsafe {
+                let length = (0..).take_while(|index| *text.add(*index) != 0).count();
+                let copy = String::from_utf16_lossy(std::slice::from_raw_parts(text, length));
+                GlobalFree(text.cast());
+                copy
+            }
+        };
+        let (proxy, bypass) = (take(info.lpszProxy), take(info.lpszProxyBypass));
+        (info.dwAccessType == WINHTTP_ACCESS_TYPE_NAMED_PROXY).then_some((proxy, bypass))
+    }
+
+    /// C# 版（.NET）與 `gh` 都照這些環境變數連線；只靠它們上網的人換過來也要連得上。
+    #[test]
+    fn 環境變數指定了代理就用它_沒有時用windows的設定() {
+        let proxy = named_proxy(&through("proxy.test:3128", "a.test,.b.test"));
+        assert_eq!(proxy, Some(("https=proxy.test:3128".to_owned(), "a.test;b.test;*.b.test".to_owned())));
+        assert_eq!(named_proxy(&through("proxy.test:3128", "")).map(|(_, bypass)| bypass).as_deref(), Some(""));
+        assert_eq!(named_proxy(&WinHttpTransport::with_environment(|_| None).unwrap()), None);
+    }
+
     /// 代理伺服器說的話沒有加密，也不是 GitHub 說的：401 不能當成 token 無效，404 不能當成 run 不見了。
     /// 名稱是拿同樣的代理伺服器實測 `SocketsHttpHandler` 得到的 `HttpRequestError`。
     #[test]
@@ -720,16 +776,12 @@ mod tests {
             let reply: &'static str = format!("{reply}Content-Length: 2\r\n\r\n{{}}").leak();
             for method in [Method::Get, Method::Post] {
                 let (proxy, received) = proxy_replying(reply);
-                let transport = WinHttpTransport::open(WINHTTP_ACCESS_TYPE_NAMED_PROXY, Some(&proxy)).unwrap();
+                let transport = through(&proxy, "");
                 let url = Uri::parse("https://api.test.invalid/user").unwrap();
                 let headers = [("Authorization", "Bearer fake"), ("User-Agent", "agent")].into_iter().collect();
 
-                let result = tokio::runtime::Builder::new_current_thread()
-                    .build()
-                    .unwrap()
-                    .block_on(transport.send(HttpRequest { method, url, headers }));
+                let result = send(&transport, HttpRequest { method, url, headers });
 
-                let result = result.map(|response| response.status);
                 assert_eq!(result, Err(TransportError::new("ProxyTunnelError")), "{method:?} {reply}");
                 let requests: Vec<String> = received.try_iter().collect();
                 assert_eq!(
