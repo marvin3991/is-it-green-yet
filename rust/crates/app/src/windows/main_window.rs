@@ -234,7 +234,11 @@ impl App {
     pub(crate) fn on_main_window_notice(&mut self, serial: u32, notice: &WindowNotice) -> Result<()> {
         let Some(main) = &mut self.ui.main else { return Ok(()) };
         let Some(window) = main.window.as_mut().filter(|window| window.window.is(serial)) else { return Ok(()) };
-        window.window.on_notice(notice)?;
+        if let Err(error) = window.window.on_notice(notice) {
+            // 顯示不出來：留著的話，之後的「開啟」只會叫它到前景。收掉，下次重新建立。
+            self.hide_main_window();
+            return Err(error);
+        }
         match notice {
             WindowNotice::CloseRequested => self.close_main_window(),
             WindowNotice::Resized => main.logic.window_state_changed(window.window.state()),

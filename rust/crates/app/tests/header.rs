@@ -1004,3 +1004,21 @@ fn 沒有作用中時只有外框變淡() {
     assert_eq!(edge(&stage), [0x22, 0x2D, 0x36]);
     stage.ui().window().dispatch_event(WindowEvent::WindowActiveChanged(true));
 }
+
+// ── 出錯的時候 ──────────────────────────────────────────────────────────
+
+/// 留著它的話，系統匣的「開啟」只會叫它到前景，主視窗就再也出不來。
+#[test]
+fn 主視窗顯示不出來就收掉_下次重新建立() {
+    let stage = docs();
+    // 這裡沒有 Windows 的視窗，顯示一定失敗。
+    let notice = WindowNotice::Ready;
+    stage.send(Event::Window { window: WindowId::Main, serial: stage.window_serial(), notice });
+    assert!(!stage.is_open() && !stage.logic().is_visible());
+    assert!(stage.app().ui.error.is_some(), "說明原因");
+
+    stage.send(Event::ErrorClosed);
+    stage.open();
+    assert!(stage.is_open() && stage.logic().is_visible());
+    assert_eq!(rows(&stage), 11);
+}
