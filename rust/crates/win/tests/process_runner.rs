@@ -88,25 +88,27 @@ fn exits_within(process: &OwnedHandle, milliseconds: u32) -> bool {
     unsafe { WaitForSingleObject(process.as_raw_handle(), milliseconds) == WAIT_OBJECT_0 }
 }
 
-/// 父行程是 `parent` 的行程。
-fn children_of(parent: u32) -> Vec<u32> {
+/// `parent` 啟動的 ping。只認名稱：Windows 替主控台程式開的 conhost.exe 也掛在它下面，而且會跟著它結束，不能算進來。
+fn pings_of(parent: u32) -> Vec<u32> {
     // SAFETY: 沒有指標參數。
     let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
     assert_ne!(snapshot, INVALID_HANDLE_VALUE);
     // SAFETY: 剛剛成功取得，由這裡擁有，用 CloseHandle 關閉。
     let snapshot = unsafe { OwnedHandle::from_raw_handle(snapshot) };
     let mut entry = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..PROCESSENTRY32W::default() };
-    let mut children = Vec::new();
+    let mut pings = Vec::new();
     // SAFETY: `entry` 是有效的區域變數，`dwSize` 已經填好。
     let mut found = unsafe { Process32FirstW(snapshot.as_raw_handle(), &mut entry) } != 0;
     while found {
-        if entry.th32ParentProcessID == parent {
-            children.push(entry.th32ProcessID);
+        let name = String::from_utf16_lossy(&entry.szExeFile);
+        let name = name.split('\0').next().unwrap_or_default();
+        if entry.th32ParentProcessID == parent && name.eq_ignore_ascii_case("ping.exe") {
+            pings.push(entry.th32ProcessID);
         }
         // SAFETY: 同上。
         found = unsafe { Process32NextW(snapshot.as_raw_handle(), &mut entry) } != 0;
     }
-    children
+    pings
 }
 
 fn run_with(
@@ -231,7 +233,7 @@ fn 逾時會結束整個行程樹() {
             move || {
                 while !finished.load(Ordering::SeqCst) {
                     if started.any() {
-                        let found: Vec<OwnedHandle> = children_of(started.id()).into_iter().filter_map(open).collect();
+                        let found: Vec<OwnedHandle> = pings_of(started.id()).into_iter().filter_map(open).collect();
                         if !found.is_empty() {
                             return found;
                         }
@@ -268,11 +270,12 @@ fn 正常結束時不碰它留在背景的行程() {
     let result =
         run_with(&started.runner(), "powershell.exe", &arguments, &[], GENEROUS_TIMEOUT, &Cancel::none()).unwrap();
 
-    assert_eq!(result.exit_code, 0);
-    let left: Vec<OwnedHandle> = children_of(started.id()).into_iter().filter_map(open).collect();
-    assert!(!left.is_empty(), "ping was never started");
+    // 2026-12 有一次失敗沒有留下原因，之後重跑 260 次（同時跑 5 到 16 個）都沒有再出現：訊息要分得出是哪一種。
+    assert_eq!((result.exit_code, result.timed_out), (0, false), "PowerShell 啟動不了 ping，或逾時");
+    let left: Vec<OwnedHandle> = pings_of(started.id()).into_iter().filter_map(open).collect();
+    assert!(!left.is_empty(), "找不到 ping：跟著 PowerShell 一起結束了，或沒有掛在它下面");
     for process in &left {
-        assert!(!has_exited(process));
+        assert!(!has_exited(process), "ping 剛剛才結束");
         // SAFETY: 控制代碼有效，而且有 PROCESS_TERMINATE 權限。
         unsafe { TerminateProcess(process.as_raw_handle(), 0) };
     }

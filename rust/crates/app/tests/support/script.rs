@@ -38,7 +38,8 @@ impl Script {
     }
 
     pub fn start(self, runtime: &Rc<Runtime>, outcome: Rc<RefCell<Outcome>>) {
-        /// 只有程式真的寫錯時才會等滿；剛建好的 exe 第一次執行可能很慢。
+        /// 只有程式真的寫錯時才會等滿。平常一步不到一秒；磁碟很忙時（例如旁邊在編譯），SQLite 等一次寫入落地實測過 8 秒，
+        /// 第一份快照要寫好幾次。
         const LIMIT: Duration = Duration::from_secs(120);
         let (timer, steps, runtime) = (Rc::new(Timer::default()), RefCell::new(self.0), Rc::downgrade(runtime));
         let (keep, waiting_since) = (timer.clone(), Cell::new(Instant::now()));
@@ -64,13 +65,33 @@ impl Script {
                 Ok(Some(step)) if waiting_since.get().elapsed() <= LIMIT => {
                     return steps.borrow_mut().push_front(step);
                 }
-                Ok(Some(_)) => outcome.borrow_mut().problem = Some(format!("等不到：{name}")),
+                Ok(Some(_)) => {
+                    outcome.borrow_mut().problem = Some(format!("等不到：{name}\n{}", describe(&runtime)));
+                }
                 Err(_) => outcome.borrow_mut().problem = Some(format!("失敗：{name}（訊息在上面）")),
             }
             keep.stop();
             runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
         });
     }
+}
+
+/// 等不到的時候，主視窗現在是什麼樣子：猜得出是哪裡卡住。
+fn describe(runtime: &Runtime) -> String {
+    let describe = |app: &mut App| {
+        let main = app.ui.main.as_ref()?;
+        let list = main.logic.view(app.host.settings()).run_list;
+        let window = main.window.as_ref();
+        let focus = window.map(|window| (window.list.focus_target(window.window.ui()), window.window.is_active()));
+        let dialogs = [app.ui.settings.is_some(), app.ui.repo_manager.is_some(), app.ui.error.is_some()];
+        Some(format!(
+            "看得到 {}、{} 筆、選取 {:?}、（清單的焦點, 用中）{focus:?}、（設定, 管理, 錯誤）{dialogs:?}",
+            main.logic.is_visible(),
+            list.rows.len(),
+            list.selected_run_id,
+        ))
+    };
+    runtime.with_app(describe).flatten().unwrap_or_else(|| "正在處理事件，或已經結束".to_owned())
 }
 
 #[derive(Default)]

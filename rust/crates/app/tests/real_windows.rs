@@ -243,11 +243,8 @@ fn is_cloaked(window: WindowHandle) -> bool {
 }
 
 fn rows(runtime: &Runtime) -> usize {
-    let count = runtime.with_app(|app| {
-        let window = app.ui.main.as_ref()?.window.as_ref()?;
-        usize::try_from(ui::RunListData::get(window.window.ui()).get_row_count()).ok()
-    });
-    count.flatten().unwrap_or(0)
+    let count = |app: &mut App| Some(stage::row_count(app.ui.main.as_ref()?.window.as_ref()?.window.ui()));
+    runtime.with_app(count).flatten().unwrap_or(0)
 }
 
 /// 用滑鼠點第 `row` 列標題右邊的空白處。
@@ -350,8 +347,10 @@ fn 從啟動到結束() {
 
         startup::run_with(setup, time.utc_now(), |runtime| {
             RUNTIME.set(Rc::downgrade(runtime));
-            script(taskbar).start(runtime, ended);
+            script(taskbar.clone()).start(runtime, ended);
         });
+        // 步驟用完就丟掉；工作列要留到最後，不然系統匣會說圖示不見了。
+        drop(taskbar);
 
         let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
         let outcome = outcome.borrow();
