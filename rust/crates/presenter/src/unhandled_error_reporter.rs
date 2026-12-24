@@ -200,16 +200,19 @@ impl AppErrors {
     }
 
     /// UI 執行緒攔到的未預期錯誤。
+    #[must_use]
     pub fn report(&mut self, error: CoreError) -> Option<ErrorEffect> {
         effect_of(self.reporter.report(error, &mut self.lifetime))
     }
 
     /// UI 層判定畫面引擎已經不能用。
+    #[must_use]
     pub fn report_unrecoverable(&mut self, error: &CoreError) -> Option<ErrorEffect> {
         effect_of(self.reporter.report_unrecoverable(error, &mut self.lifetime))
     }
 
     /// [`ErrorEffect::QueueDialog`] 輪到了。
+    #[must_use]
     pub fn run_queued(&mut self, main_window_visible: bool) -> Option<ErrorEffect> {
         let error = self.reporter.next_dialog(&self.lifetime)?;
         let message = self.unexpected_message(&error);
@@ -222,6 +225,7 @@ impl AppErrors {
     }
 
     /// 系統匣選單的「開啟資料夾」的結果：開不起來時寫 error.log，用錯誤對話框提示（這時主視窗通常收在系統匣，看不到訊息條）。
+    #[must_use]
     pub fn finish_open_data_folder(
         &mut self,
         result: Result<(), CoreError>,
@@ -244,6 +248,7 @@ impl AppErrors {
     }
 
     /// 顯示不出來。自己的對話框失敗時改用系統訊息框；系統訊息框也失敗就當成未預期的錯誤。
+    #[must_use]
     pub fn failed(&mut self, error_box: ErrorBox, error: CoreError) -> Option<ErrorEffect> {
         self.release(&error_box);
         if error_box.kind == ErrorBoxKind::SystemMessageBox {

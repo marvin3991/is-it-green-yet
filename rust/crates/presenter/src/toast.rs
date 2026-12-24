@@ -168,6 +168,7 @@ impl ToastWindow {
     }
 
     /// 點了某一行（彙總的一筆，或單筆的內文）：開那筆 run。
+    #[must_use]
     pub fn line_clicked(&mut self, host: &dyn WindowHost, index: usize) -> Option<ToastEffect> {
         let line = self.content.as_ref()?.lines.get(index)?;
         open_link(host, line.url.clone())
@@ -179,6 +180,7 @@ impl ToastWindow {
     }
 
     /// 在空白處放開左鍵：單筆開啟該 run；彙總（或單筆沒有可開的網址）開主視窗。
+    #[must_use]
     pub fn frame_released(&mut self, host: &dyn WindowHost) -> Option<ToastEffect> {
         let content = self.content.as_ref().filter(|_| self.frame_pressed)?;
         self.frame_pressed = false;
