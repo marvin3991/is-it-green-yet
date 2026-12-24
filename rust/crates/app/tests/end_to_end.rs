@@ -40,6 +40,7 @@ use iigy_win::test_desktop::{
     self, FakeTaskbar, MemoryLimit, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape,
     press_key,
 };
+use iigy_win::window_control::ShowState;
 use iigy_win::{InstanceNames, SystemClock, WindowHandle, display, window_control};
 use slint::{Global, Model};
 use support::real::{
@@ -683,6 +684,32 @@ fn 每個視窗都開著時換語言_全部跟著換() {
                 },
             )
             .step("關掉 repo 管理", gone(repo_manager), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 縮到最小的視窗在螢幕外面，不能照著它置中（WPF 的 `CenterOwner` 這時也改在螢幕中間）。
+#[test]
+fn 主視窗縮到最小時從系統匣開設定頁_出現在螢幕中間() {
+    one_after_another(&[("縮到最小", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let script = Script::default()
+            .step("縮到最小", loaded(RUNS), |runtime| {
+                window_control::set_show_state(open(runtime, main_window), ShowState::Minimized);
+            })
+            .step(
+                "開設定頁",
+                |runtime| window_control::show_state(open(runtime, main_window)) == ShowState::Minimized,
+                |runtime| open_dialog(runtime, DialogWindow::Settings),
+            )
+            .step("在螢幕中間，仍然屬於主視窗", shown(settings), |runtime| {
+                let window = open(runtime, settings);
+                let work = display::monitor_of_window(window).expect("a monitor").work_area;
+                assert_eq!(center(real::bounds(window)), center(work));
+                assert_eq!(test_desktop::owner_of(window), handle(runtime, main_window));
+            });
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
     })]);
 }

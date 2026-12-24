@@ -82,7 +82,7 @@ pub enum WindowNotice {
 pub enum Placement {
     /// 指定的位置（實際像素）；`maximized` 時在那個位置所在的螢幕最大化。
     At { bounds: PixelRect, maximized: bool },
-    /// 在這個視窗上面置中，不超出那個螢幕的工作區（WPF 的 `CenterOwner`）。
+    /// 在這個視窗上面置中，不超出那個螢幕的工作區；它縮到最小時同 [`Self::CenterOfScreen`]（WPF 的 `CenterOwner`）。
     CenterOver(WindowHandle),
     /// 在滑鼠所在的螢幕置中（WPF 的 `CenterScreen`）。
     CenterOfScreen,
@@ -392,12 +392,13 @@ impl<C: FrameComponent> AppWindow<C> {
         let at = |left: i32, top: i32| Rect { left, top, right: left + width, bottom: top + height };
         match &self.spec.placement {
             Placement::At { bounds, .. } => Some(rect_of(*bounds)),
-            Placement::CenterOver(owner) => {
+            Placement::CenterOver(owner) if window_control::show_state(*owner) != ShowState::Minimized => {
                 let area = window_control::bounds(*owner)?;
                 let work = display::monitor_of_window(*owner)?.work_area;
                 Some(centered(area, work, width, height))
             }
-            Placement::CenterOfScreen => {
+            // 縮到最小的視窗在螢幕外面，不能照著它擺（WPF 的 `CenterOwner` 這時也改在螢幕中間）。
+            Placement::CenterOver(_) | Placement::CenterOfScreen => {
                 let monitor = display::cursor_position().and_then(display::monitor_at);
                 let work = monitor.or_else(display::primary_monitor)?.work_area;
                 Some(centered(work, work, width, height))
