@@ -187,5 +187,12 @@ jobs:
               dotnet run --project "rust/tools/$($run[0])" -c Release -- @arguments
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          git diff --stat --exit-code -- rust/crates/*/tests/golden
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # 樣式要寫到檔案為止：git 拿整個路徑去比，只寫到資料夾時一個檔案都對不到，永遠算相同。
+          $golden = ':(glob)rust/crates/*/tests/golden/**'
+          if (-not (git ls-files -- $golden)) { throw "找不到標準答案：$golden" }
+          $changed = git status --porcelain -- $golden
+          if ($changed) {
+              $changed
+              git diff --stat -- $golden
+              throw '標準答案和 C# 版不同：重新產生並讓 Rust 版跟上，見 rust/ARCHITECTURE.md 的「和 C# 版比對」。'
+          }
