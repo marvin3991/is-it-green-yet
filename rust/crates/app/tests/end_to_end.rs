@@ -18,24 +18,31 @@ use std::time::{Duration, Instant};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use iigy_app::app::App;
+use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_app::setup::Setup;
 use iigy_app::startup;
 use iigy_app::ui::{self, SettingsItem};
+use iigy_app::windows::HeaderEvent;
 use iigy_core::app_paths::AppPaths;
 use iigy_core::localization::AppLanguage;
-use iigy_core::models::AppSettings;
+use iigy_core::models::{AppSettings, DisplayState};
 use iigy_core::notifications::{ToastContent, ToastTone};
 use iigy_core::settings::SettingsService;
 use iigy_core::time::{TimeProvider, TimeSpan};
+use iigy_core::tuning;
 use iigy_presenter::app_startup::TRAY_ARGUMENT;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
+use iigy_win::display::Point;
+use iigy_win::memory_guard::WaitingAllocator;
 use iigy_win::test_desktop::{
-    self, FakeTaskbar, on_private_desktop, post_click, post_right_click, press_escape, press_key,
+    self, FakeTaskbar, MemoryLimit, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape,
+    press_key,
 };
-use iigy_win::{InstanceNames, SystemClock, WindowHandle, window_control};
+use iigy_win::window_control::ShowState;
+use iigy_win::{InstanceNames, SystemClock, TrayEvent, WindowHandle, display, window_control};
 use slint::{Global, Model};
 use support::real::{
     self, center, click_label, confirm, gone, handle, main_ui, main_window, open, open_dialog, pixels, repo_manager,
@@ -44,8 +51,21 @@ use support::real::{
 use support::script::Script;
 use support::{headless, stage, world};
 
+// 和正式的執行檔一樣：記憶體不夠的那幾段靠它。
+#[global_allocator]
+static ALLOCATOR: WaitingAllocator = WaitingAllocator;
+
 /// 60 筆分在 3 個 repo。
 const RUNS: usize = 60;
+
+/// 進行中的只有一筆，提示才是單獨一則。
+const FEW: usize = 11;
+
+/// 進行中的那一筆。
+const RUNNING: i64 = 9_000_002;
+
+/// 這個程式的視窗類別。
+const CLASS: &str = "IsItGreenYet.Window";
 
 /// 虛擬鍵碼：空白鍵、「下」、選單鍵。
 const SPACE: u16 = 0x20;
@@ -81,7 +101,7 @@ fn start_part(folder: &Path, part: &str) -> Child {
 fn finish(part: &str, child: Child) {
     let output = child.wait_with_output().expect("the process ended");
     let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
-    println!("── {part} ──\n{}{}", text(&output.stdout), text(&output.stderr));
+    println!("── {part}（{}）──\n{}{}", output.status, text(&output.stdout), text(&output.stderr));
     assert!(output.status.success(), "「{part}」失敗，內容在上面");
 }
 
@@ -149,6 +169,12 @@ fn is_database_closed(paths: &AppPaths) -> bool {
 
 fn loaded(runs: usize) -> impl Fn(&Runtime) -> bool {
     move |runtime| shown(main_window)(runtime) && rows(runtime) == runs
+}
+
+/// 從輪到這一步起過了 `time`。
+fn waited(time: Duration) -> impl FnMut(&Runtime) -> bool {
+    let mut started = None;
+    move |_| started.get_or_insert_with(Instant::now).elapsed() >= time
 }
 
 /// 在第 `row` 列標題右邊的空白處按右鍵。
@@ -224,6 +250,24 @@ fn click_close(runtime: &Runtime) {
     click(runtime, &label);
 }
 
+/// 進行中的那一筆失敗了，馬上重抓。
+fn fail_the_running_one(runtime: &Runtime, world: &World) {
+    let repo = world.github.world(fake_data::REPO_NAME);
+    let run = repo.runs.lock().iter().find(|run| run.id() == RUNNING).cloned().expect("a running run");
+    // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
+    fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
+    tray(runtime, TrayAction::Refresh);
+}
+
+/// 畫面上那一筆已經是失敗了。
+fn is_failure_known(runtime: &Runtime) -> bool {
+    let known = |app: &mut App| {
+        let list = app.ui.main.as_ref()?.logic.view(app.host.settings()).run_list;
+        Some(list.rows.iter().any(|row| row.run_id == RUNNING && row.state.display == DisplayState::Failure))
+    };
+    runtime.with_app(known).flatten() == Some(true)
+}
+
 // ── 選單、寫入、篩選 ────────────────────────────────────────────────────
 
 #[test]
@@ -285,8 +329,6 @@ fn rerunning(script: Script, world: &World) -> Script {
 
 /// 取消進行中的那一筆：第一次按「不要」，第二次才真的取消。
 fn cancelling(script: Script, world: &World) -> Script {
-    /// 進行中的那一筆。
-    const RUNNING: i64 = 9_000_002;
     let list = |runtime: &Runtime| {
         let list = |app: &mut App| app.ui.main.as_ref().map(|main| main.logic.view(app.host.settings()).run_list);
         runtime.with_app(list).flatten().expect("the run list")
@@ -378,13 +420,11 @@ fn filtering(script: Script) -> Script {
 #[test]
 fn 從系統匣啟動_提示不搶焦點_點了開連結_收起來再結束() {
     one_after_another(&[("系統匣", |paths| {
-        // 只有 11 筆，進行中的只有一筆，提示才是單獨一則。
-        const FEW: usize = 11;
         save_settings(&paths, |_| {});
         let (mut setup, world) = arrange(&paths, FEW);
         setup.arguments = vec![TRAY_ARGUMENT.to_owned()];
         let taskbar = taskbar();
-        let (github, urls, icon) = (world.github.clone(), world.urls.clone(), taskbar.clone());
+        let (urls, icon) = (world.urls.clone(), taskbar.clone());
         let snapshot = |runtime: &Runtime| {
             let count = |app: &mut App| app.host.latest_snapshot().map_or(0, |snapshot| snapshot.rows.len());
             runtime.with_app(count) == Some(FEW)
@@ -392,11 +432,7 @@ fn 從系統匣啟動_提示不搶焦點_點了開連結_收起來再結束() {
         let script = Script::default()
             .step("引擎抓到資料，沒有任何視窗", snapshot, move |runtime| {
                 assert!(gone(main_window)(runtime));
-                let world = github.world(fake_data::REPO_NAME);
-                let run = world.runs.lock().iter().find(|run| run.id() == 9_000_002).cloned().expect("a running run");
-                // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
-                fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
-                tray(runtime, TrayAction::Refresh);
+                fail_the_running_one(runtime, &world);
             })
             .step(
                 "進行中的那一筆失敗了：跳提示，不搶焦點，主視窗沒有出來",
@@ -466,7 +502,7 @@ fn 收起來再打開三十次_資源沒有增加() {
 }
 
 #[test]
-fn 登出時當場收尾() {
+fn 登出時當場收尾_然後自己結束() {
     one_after_another(&[("登出", |paths| {
         save_settings(&paths, |_| {});
         let (setup, _) = arrange(&paths, RUNS);
@@ -484,12 +520,62 @@ fn 登出時當場收尾() {
                 assert!(runtime.with_app(|_| ()).is_none(), "收尾了");
                 assert!(is_database_closed(&checked));
                 assert_eq!(saved_settings(&checked).window.width, 900.0, "視窗的位置存好了");
-                // 真的登出時行程就此結束；這裡要自己離開訊息迴圈。
-                slint::quit_event_loop().expect("a running loop");
+                // 安裝程式請程式關掉時（Restart Manager）送的訊息一樣，但 Windows 不會替它結束行程。
             })
             .ends_by_itself();
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
         assert_eq!(taskbar.take().last().map(|call| call.message), Some(test_desktop::ICON_REMOVED));
+    })]);
+}
+
+/// 選單有自己的訊息迴圈，不關掉的話程式要等使用者來關才結束。
+#[test]
+fn 登出時系統匣選單開著_一樣自己結束() {
+    one_after_another(&[("選單開著時登出", |paths| {
+        /// 沒有人會來關選單：程式自己關不掉的話，隔這麼久替它關，測試才會結束。
+        const ENOUGH: Duration = Duration::from_secs(20);
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let (closed_for_it, closes) = std::sync::mpsc::channel();
+        let script = Script::default()
+            .step("打開系統匣選單", loaded(RUNS), |runtime| {
+                runtime.send(Event::Tray(TrayEvent::MenuRequested { anchor: Point::default() }));
+            })
+            .step(
+                "選單開著時登出",
+                |_| window_control::in_system_loop(),
+                move |runtime| {
+                    let window = runtime.with_app(|app| app.ui.hidden_window().handle()).expect("still running");
+                    std::thread::spawn(move || {
+                        std::thread::sleep(ENOUGH);
+                        // 收的那一邊不在了，就是已經結束了。
+                        let _ = closed_for_it.send(());
+                        press_escape(window);
+                    });
+                    test_desktop::end_session(window);
+                },
+            )
+            .ends_by_itself();
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+        assert!(closes.try_recv().is_err(), "選單一直開著");
+    })]);
+}
+
+#[test]
+fn 存下來的大小大得離譜_主視窗照樣打得開() {
+    one_after_another(&[("離譜的大小", |paths| {
+        const ABSURD: f64 = 1e9;
+        save_settings(&paths, |settings| {
+            settings.window.left = Some(0.0);
+            settings.window.top = Some(0.0);
+            settings.window.width = ABSURD;
+            settings.window.height = ABSURD;
+        });
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let script = Script::default().step("主視窗出現", loaded(RUNS), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
     })]);
 }
 
@@ -618,7 +704,7 @@ fn 每個視窗都開著時換語言_全部跟著換() {
                     app.ui.toast.as_mut().expect("the toast").logic.present(lasting());
                 };
                 runtime.with_app(present).expect("still running");
-                runtime.send(iigy_app::events::Event::HostEvents);
+                runtime.send(Event::HostEvents);
             })
             .step("四個視窗都在，選英文", shown(toast), move |runtime| {
                 assert_eq!((title(runtime).as_str(), toast_button(runtime).as_str()), ("repo 管理", "關閉"));
@@ -645,6 +731,249 @@ fn 每個視窗都開著時換語言_全部跟著換() {
             )
             .step("關掉 repo 管理", gone(repo_manager), |_| {});
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 縮到最小的視窗在螢幕外面，不能照著它置中（WPF 的 `CenterOwner` 這時也改在螢幕中間）。
+#[test]
+fn 主視窗縮到最小時從系統匣開設定頁_出現在螢幕中間() {
+    one_after_another(&[("縮到最小", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let script = Script::default()
+            .step("縮到最小", loaded(RUNS), |runtime| {
+                window_control::set_show_state(open(runtime, main_window), ShowState::Minimized);
+            })
+            .step(
+                "開設定頁",
+                |runtime| window_control::show_state(open(runtime, main_window)) == ShowState::Minimized,
+                |runtime| open_dialog(runtime, DialogWindow::Settings),
+            )
+            .step("在螢幕中間，仍然屬於主視窗", shown(settings), |runtime| {
+                let window = open(runtime, settings);
+                let work = display::monitor_of_window(window).expect("a monitor").work_area;
+                assert_eq!(center(real::bounds(window)), center(work));
+                assert_eq!(test_desktop::owner_of(window), handle(runtime, main_window));
+            });
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+// ── 事情擠在一起 ────────────────────────────────────────────────────────
+
+/// 電腦很忙時，點了「設定」又馬上關掉主視窗：兩件事在同一輪處理完，輪到真的建立設定頁的視窗時，它的擁有者已經不在了。
+#[test]
+fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
+    one_after_another(&[("擠在一起", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let script = Script::default()
+            .step("開設定頁，同時收起主視窗", loaded(RUNS), |runtime| {
+                open_dialog(runtime, DialogWindow::Settings);
+                runtime.send(Event::Header(HeaderEvent::CloseClicked));
+            })
+            .step(
+                "設定頁在螢幕中間，主視窗收起來了",
+                |runtime| shown(settings)(runtime) && gone(main_window)(runtime),
+                move |runtime| {
+                    let window = open(runtime, settings);
+                    let work = display::monitor_of_window(window).expect("a monitor").work_area;
+                    assert_eq!(center(real::bounds(window)), center(work));
+                    assert!(window_control::is_active(window));
+                    taskbar.click_icon();
+                },
+            )
+            .step("主視窗又叫得出來", loaded(RUNS), |runtime| press_escape(open(runtime, settings)))
+            .step("設定頁關得掉", gone(settings), |runtime| {
+                assert!(test_desktop::is_enabled(open(runtime, main_window)));
+            });
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 移動視窗時 Windows 跑自己的訊息迴圈，提示的視窗要等它結束才建得起來：那之前不可以開始倒數。
+#[test]
+fn 抓著視窗時來的提示_放開之後才開始倒數() {
+    one_after_another(&[("抓著視窗", |paths| {
+        save_settings(&paths, |settings| settings.failure_toast_seconds = tuning::FAILURE_TOAST_MIN_SECONDS);
+        let (setup, world) = arrange(&paths, FEW);
+        let _taskbar = taskbar();
+        // 引擎先等一下有沒有別的可以合併，之後的那一步才送出提示。
+        let until_sent = (tuning::NOTIFICATION_MERGE_WINDOW + tuning::ENGINE_TICK).to_duration();
+        let mut known_since = None;
+        let script = Script::default()
+            .step("抓住標題列", loaded(FEW), |runtime| test_desktop::start_moving(open(runtime, main_window)))
+            .step(
+                "抓著的時候一筆失敗了",
+                |_| window_control::in_system_loop(),
+                move |runtime| fail_the_running_one(runtime, &world),
+            )
+            .step(
+                "提示已經來了：還沒開始倒數，放開",
+                move |runtime| {
+                    let is_sent = is_failure_known(runtime)
+                        && known_since.get_or_insert_with(Instant::now).elapsed() > until_sent;
+                    is_sent || !window_control::in_system_loop()
+                },
+                |runtime| {
+                    // 使用者剛好點了滑鼠的話，移動已經結束了（見 `start_moving`）：同樣是放開。
+                    if window_control::in_system_loop() {
+                        let counting = |app: &mut App| app.ui.toast.as_ref().map(|toast| toast.logic.view().is_some());
+                        assert_eq!(runtime.with_app(counting).flatten(), Some(false), "還看不到就開始倒數");
+                        press_escape(open(runtime, main_window));
+                    }
+                },
+            )
+            .step("提示這時才出現", shown(toast), |_| assert!(!window_control::in_system_loop()))
+            .step("時間到自己關掉", gone(toast), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 收在系統匣時記憶體不夠，使用者點了好幾次：還回來之後只打開一次，關掉就是關掉。
+#[test]
+fn 記憶體不夠時點了好幾次_之後只打開一次() {
+    one_after_another(&[("記憶體不夠", |paths| {
+        /// 收著時夠用，但不夠畫一格（1000 × 640，加上預留的大約 4 MB）。
+        const LEFT: usize = 2 * 1024 * 1024;
+        /// 每次隔這麼久點：和重試的間隔錯開，才會落在不同的時刻。
+        const APART: Duration = Duration::from_millis(230);
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let shortage = Rc::new(RefCell::new(None));
+        let (begins, ends) = (shortage.clone(), shortage);
+        let mut script = Script::default().step("收到系統匣", loaded(RUNS), click_close).step(
+            "記憶體不夠了",
+            |_| test_desktop::find_window(CLASS).is_none(),
+            move |_| drop(begins.replace(Some(MemoryLimit::begin(LEFT)))),
+        );
+        for _ in 0..4 {
+            let icon = taskbar.clone();
+            script = script.step("隔一下點一次", waited(APART), move |_| icon.click_icon());
+        }
+        let script = script
+            .step("還是打不開", waited(Duration::from_secs(1)), move |runtime| {
+                assert!(gone(main_window)(runtime));
+                drop(ends.take());
+            })
+            .step("放開之後自己打開，馬上關掉", loaded(RUNS), click_close)
+            .step("不會又跳出來", waited(Duration::from_secs(2)), |runtime| assert!(gone(main_window)(runtime)));
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 對話框在顯示的途中就要畫第一格；畫不出來時不可以留下一個看不到的對話框，主視窗還被它停用著。
+#[test]
+fn 記憶體不夠時打不開設定頁_主視窗照樣能用() {
+    one_after_another(&[("記憶體不夠", |paths| {
+        /// 不夠畫設定頁的第一格（720 × 560，每個像素 4 個位元組，1.5 MB），其他的都夠。
+        const LEFT: usize = 1024 * 1024;
+        const SHORTAGE: Duration = Duration::from_secs(2);
+        save_settings(&paths, |_| {});
+        let (mut setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let explained = Rc::new(Cell::new(false));
+        let told = explained.clone();
+        setup.outside.show_message = Box::new(move |_, _| told.set(true));
+        let script = Script::default()
+            .step("主視窗出現", loaded(RUNS), |_| {})
+            // 剛啟動時系統還在替這個行程開執行緒，那時不夠的話 Windows 會直接結束它。
+            .step(
+                "安靜下來之後，記憶體不夠時開設定頁",
+                waited(Duration::from_secs(2)),
+                move |runtime| {
+                    // 由別的執行緒放開：配置失敗時整個 UI 執行緒都在等，做不了下一步。先開好執行緒，它的堆疊也要記憶體。
+                    let (limited, ready) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let limit = MemoryLimit::begin(LEFT);
+                        limited.send(()).expect("still waiting");
+                        std::thread::sleep(SHORTAGE);
+                        drop(limit);
+                    });
+                    ready.recv().expect("a limit");
+                    open_dialog(runtime, DialogWindow::Settings);
+                },
+            )
+            // 其他的配置會等記憶體還回來再繼續，等到了就是打得開。
+            .step(
+                "說明原因（自己的對話框，也開不了時是系統訊息框），或者打開了",
+                move |runtime| explained.get() || shown(real::error)(runtime) || shown(settings)(runtime),
+                |runtime| {
+                    let opened = [real::error, settings].map(|dialog| real::visible(runtime, dialog));
+                    println!("　　　　　錯誤對話框 {}、設定頁 {}", opened[0].is_some(), opened[1].is_some());
+                    opened.into_iter().flatten().for_each(press_escape);
+                },
+            )
+            .step(
+                "設定頁收掉了，主視窗能用",
+                |runtime| gone(settings)(runtime) && gone(real::error)(runtime),
+                |runtime| assert!(test_desktop::is_enabled(open(runtime, main_window))),
+            )
+            .step("記憶體夠了再開一次", waited(SHORTAGE), |runtime| {
+                open_dialog(runtime, DialogWindow::Settings)
+            })
+            .step("打得開", shown(settings), |runtime| press_escape(open(runtime, settings)))
+            .step("關掉", gone(settings), |_| {});
+        real::run(setup, |_| script);
+    })]);
+}
+
+/// 開資料夾之類的動作自己也可能出錯：之後的提示不可以一直等它結束。
+#[test]
+fn 開資料夾途中panic_之後的提示照樣出現() {
+    one_after_another(&[("開資料夾", |paths| {
+        save_settings(&paths, |_| {});
+        let (mut setup, world) = arrange(&paths, FEW);
+        setup.outside.open_folder = Box::new(|_| panic!("測試用的開資料夾錯誤"));
+        let _taskbar = taskbar();
+        let script = Script::default()
+            .step("從系統匣開資料夾", loaded(FEW), |runtime| tray(runtime, TrayAction::OpenDataFolder))
+            .step("說明原因", shown(real::error), |runtime| press_escape(open(runtime, real::error)))
+            .step("一筆失敗了", gone(real::error), move |runtime| fail_the_running_one(runtime, &world))
+            .step("提示出現", shown(toast), |_| {});
+        let log = real::run(setup, |_| script);
+        assert!(log.contains("測試用的開資料夾錯誤"), "{log}");
+    })]);
+}
+
+/// 系統的視窗資源用完了：開不了的就是開不了，程式留著，之後照常。
+#[test]
+fn 建不了視窗時不結束程式_之後打得開() {
+    one_after_another(&[("建不了視窗", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let shortage = Rc::new(RefCell::new(None));
+        let (begins, ends) = (shortage.clone(), shortage);
+        let script = Script::default()
+            .step("收到系統匣", loaded(RUNS), click_close)
+            // 等 Windows 的視窗真的收掉：它還回來的也要用完。
+            .step(
+                "用完之後點系統匣圖示，又要開設定頁",
+                |_| test_desktop::find_window(CLASS).is_none(),
+                move |runtime| {
+                    begins.replace(Some(NoMoreWindows::begin()));
+                    taskbar.click_icon();
+                    open_dialog(runtime, DialogWindow::Settings);
+                },
+            )
+            // 每秒一份快照，中間會處理好幾個事件。
+            .step("過幾秒程式還在", waited(Duration::from_secs(3)), move |runtime| {
+                assert!(gone(main_window)(runtime) && gone(settings)(runtime));
+                drop(ends.take());
+                tray(runtime, TrayAction::Open);
+            })
+            .step("還回來之後打得開", loaded(RUNS), |runtime| open_dialog(runtime, DialogWindow::Settings))
+            .step("設定頁也是", shown(settings), |runtime| press_escape(open(runtime, settings)))
+            .step("關掉", gone(settings), |_| {});
+        let log = real::run(setup, |_| script);
+        assert!(log.contains("建不了視窗"), "{log}");
+        // 一直失敗的時候不可以一直寫。
+        const A_FEW: usize = 20;
+        assert!(log.matches("未處理的例外").count() < A_FEW, "{log}");
     })]);
 }
 
@@ -675,7 +1004,7 @@ fn 再執行一次_把收在系統匣的視窗叫出來() {
         let (setup, _) = arrange(&paths, RUNS);
         let time = setup.time.clone();
         startup::run_with(setup, time.utc_now(), |_| panic!("不可以再開一份"));
-        assert_eq!(test_desktop::find_window("IsItGreenYet.Window").map(WindowHandle::raw), None, "沒有任何視窗");
+        assert_eq!(test_desktop::find_window(CLASS).map(WindowHandle::raw), None, "沒有任何視窗");
     });
     if run_part(&[first, second]) {
         return;
@@ -809,7 +1138,7 @@ fn fails_to_start(paths: &AppPaths) {
     // 音效在畫好之後才播：這時對話框一定在畫面上。
     setup.outside.play_error_sound = Box::new(move || {
         count.set(count.get() + 1);
-        press_escape(test_desktop::find_window("IsItGreenYet.Window").expect("自己的對話框"));
+        press_escape(test_desktop::find_window(CLASS).expect("自己的對話框"));
     });
     setup.outside.show_message = Box::new(|_, message| panic!("用了系統訊息框：{message}"));
     let time = setup.time.clone();

@@ -3,6 +3,7 @@
 //! 它們執行的時候，其他訊息照樣進來、佇列照樣有人處理，所以 App 不可以還被借用著：處理事件的途中只登記
 //! （[`Outside`]），處理完、放開 App 之後才由 [`crate::runtime`] 執行，結果再以事件送回來。
 
+use iigy_core::error::attempt;
 use iigy_core::uri::Uri;
 use iigy_presenter::app_startup::APP_TITLE;
 use iigy_presenter::tray::{TrayAction, TrayMenuEntry};
@@ -23,19 +24,24 @@ pub enum Outside {
 }
 
 impl Outside {
+    /// 不管怎麼結束都回傳結果，panic 也是：畫面邏輯在等它，`Runtime` 也要知道這一層的訊息迴圈結束了。
     pub(crate) fn run(self, setup: &Setup, window: &HiddenWindow) -> Event {
         match self {
-            Self::TrayMenu { entries, anchor } => match show_menu(window, &entries, anchor) {
+            Self::TrayMenu { entries, anchor } => match attempt(|| show_menu(window, &entries, anchor)) {
                 Ok(action) => Event::TrayMenuClosed(action),
                 Err(error) => Event::Failed(error),
             },
             Self::SystemMessage(error_box) => {
-                (setup.outside.show_message)(APP_TITLE, &error_box.message);
+                // 這已經是最後的退路，顯示不出來也沒有別的辦法。
+                let _ = attempt(|| {
+                    (setup.outside.show_message)(APP_TITLE, &error_box.message);
+                    Ok(())
+                });
                 Event::SystemMessageClosed(error_box)
             }
-            Self::OpenLink(opener, uri) => Event::LinkOpened(opener, (setup.outside.open_url)(&uri)),
+            Self::OpenLink(opener, uri) => Event::LinkOpened(opener, attempt(|| (setup.outside.open_url)(&uri))),
             Self::OpenDataFolder(opener) => {
-                Event::FolderOpened(opener, (setup.outside.open_folder)(setup.paths.root_directory()))
+                Event::FolderOpened(opener, attempt(|| (setup.outside.open_folder)(setup.paths.root_directory())))
             }
         }
     }

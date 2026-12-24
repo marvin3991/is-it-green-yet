@@ -11,7 +11,7 @@ use std::ptr;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use windows_sys::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateDIBSection, DIB_RGB_COLORS, DeleteObject,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject,
 };
 use windows_sys::Win32::System::SystemInformation::GetTickCount64;
 use windows_sys::Win32::System::Threading::Sleep;
@@ -107,7 +107,7 @@ fn may_wait(now: u64, started: &AtomicU64, last_failure: &AtomicU64) -> bool {
 /// 設計選擇：畫一格除了點陣圖本身，還要多少像素列的空間（寬 1000 的視窗約 1.5 MB），給字型與排版用。
 const RESERVED_ROWS: u32 = 400;
 
-/// 這麼大的視窗（實際像素）現在畫得出來嗎：試著建一張同樣大小、再大一點的點陣圖，馬上放掉。
+/// 這麼大的視窗（實際像素）現在畫得出來嗎：試著建一張同樣大小、再大一點的點陣圖與它的裝置內容，馬上放掉。
 pub fn frame_fits(width: u32, height: u32) -> bool {
     let side = |length: u32| i32::try_from(length.max(1)).unwrap_or(i32::MAX);
     let info = BITMAPINFO {
@@ -124,15 +124,15 @@ pub fn frame_fits(width: u32, height: u32) -> bool {
         ..Default::default()
     };
     let mut bits = ptr::null_mut();
-    // SAFETY: 結構填好了；沒有裝置內容與檔案對應，傳 null。成功時馬上刪掉，`bits` 不使用。
+    // SAFETY: 結構填好了；沒有檔案對應，傳 null。建成的馬上刪掉，`bits` 不使用；是 null 時刪除只會失敗。
     unsafe {
-        let bitmap = CreateDIBSection(ptr::null_mut(), &info, DIB_RGB_COLORS, &mut bits, ptr::null_mut(), 0);
-        if bitmap.is_null() {
-            return false;
-        }
+        // softbuffer 每張點陣圖另外配一個裝置內容，少一樣都是 `assert!`。
+        let context = CreateCompatibleDC(ptr::null_mut());
+        let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, ptr::null_mut(), 0);
         DeleteObject(bitmap);
+        DeleteDC(context);
+        !context.is_null() && !bitmap.is_null()
     }
-    true
 }
 
 #[cfg(test)]

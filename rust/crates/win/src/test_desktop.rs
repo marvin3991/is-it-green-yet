@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 use std::ops::Deref;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::ptr;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -14,6 +15,10 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
+use windows_sys::Win32::System::JobObjects::{
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT, JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+};
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
 use windows_sys::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime;
@@ -26,13 +31,13 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIM_DELETE, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE,
-    GWLP_USERDATA, GetWindowLongPtrW, HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW,
-    PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE,
-    WM_CLOSE, WM_COPYDATA, WM_ENDSESSION, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN,
-    WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN,
-    WM_RBUTTONUP, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
-    WS_THICKFRAME,
+    CreateMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, DispatchMessageW, FindWindowW, GW_OWNER,
+    GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HMENU, HTCAPTION, MINMAXINFO, MSG,
+    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SC_MOVE,
+    SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION,
+    WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE,
+    WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WM_SYSCOMMAND,
+    WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -448,6 +453,86 @@ pub fn end_session(window: WindowHandle) {
     }
 }
 
+/// 使用者抓著標題列：在系統自己的移動迴圈裡，到 [`press_escape`] 為止。
+///
+/// 盡快放開：這段期間，使用者在自己桌面上的滑鼠訊息也送到這個視窗（2026-12-24 從訊息紀錄看到的），
+/// 他點一下，移動就提早結束。
+pub fn start_moving(window: WindowHandle) {
+    // SAFETY: 訊息不帶指標；視窗不在時只會失敗。
+    unsafe { PostMessageW(window.hwnd(), WM_SYSCOMMAND, SC_MOVE as usize, 0) };
+}
+
+/// 視窗被摧毀了，不管是誰的：之後用它的系統呼叫都會失敗。
+pub fn destroy(window: WindowHandle) {
+    // SAFETY: 視窗屬於這個執行緒；已經不在時只會失敗。
+    unsafe { DestroyWindow(window.hwnd()) };
+}
+
+/// 把這個行程能用的 USER 物件（視窗、選單）用完，丟掉時還回去：這期間建不了任何視窗。
+pub struct NoMoreWindows(Vec<HMENU>);
+
+impl NoMoreWindows {
+    pub fn begin() -> Self {
+        // SAFETY: 沒有前提；用完了就是 null。
+        let menus = std::iter::from_fn(|| Some(unsafe { CreateMenu() }).filter(|menu| !menu.is_null()));
+        Self(menus.collect())
+    }
+}
+
+impl Drop for NoMoreWindows {
+    fn drop(&mut self) {
+        for menu in &self.0 {
+            // SAFETY: 由這裡建立，沒有接到任何視窗，只釋放這一次。
+            unsafe { DestroyMenu(*menu) };
+        }
+    }
+}
+
+/// 這個行程只能再用一點點記憶體，丟掉時放開。沒有辦法離開 job，所以一個行程只用一次。
+pub struct MemoryLimit(OwnedHandle);
+
+impl MemoryLimit {
+    /// 比現在再多 `extra` 位元組。
+    pub fn begin(extra: usize) -> Self {
+        // SAFETY: 兩個指標都可以是 null；剛剛成功取得的控制代碼由這裡擁有。目前行程的虛擬控制代碼一直有效。
+        let limit = unsafe {
+            let job = CreateJobObjectW(ptr::null(), ptr::null());
+            assert!(!job.is_null(), "{}", crate::os_error::last());
+            let job = OwnedHandle::from_raw_handle(job);
+            assert_ne!(
+                AssignProcessToJobObject(job.as_raw_handle(), GetCurrentProcess()),
+                0,
+                "{}",
+                crate::os_error::last()
+            );
+            Self(job)
+        };
+        limit.set(JOB_OBJECT_LIMIT_PROCESS_MEMORY, resources().memory + extra);
+        limit
+    }
+
+    fn set(&self, flags: JOB_OBJECT_LIMIT, memory: usize) {
+        let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION { ProcessMemoryLimit: memory, ..Default::default() };
+        limits.BasicLimitInformation.LimitFlags = flags;
+        // SAFETY: `limits` 是這個資訊類別要的結構，長度就是它的大小。
+        let set = unsafe {
+            SetInformationJobObject(
+                self.0.as_raw_handle(),
+                JobObjectExtendedLimitInformation,
+                (&raw const limits).cast(),
+                size_of_val(&limits) as u32,
+            )
+        };
+        assert_ne!(set, 0, "{}", crate::os_error::last());
+    }
+}
+
+impl Drop for MemoryLimit {
+    fn drop(&mut self) {
+        self.set(0, 0);
+    }
+}
+
 /// 這個行程目前用掉的東西，看有沒有越來越多。
 #[derive(Clone, Copy, Debug)]
 pub struct Resources {
@@ -498,6 +583,12 @@ pub fn has_window_commands(window: WindowHandle) -> bool {
 pub fn is_topmost(window: WindowHandle) -> bool {
     // SAFETY: 只查詢。
     unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
+}
+
+/// 永遠在哪個視窗上面、跟著它縮小。
+pub fn owner_of(window: WindowHandle) -> Option<WindowHandle> {
+    // SAFETY: 只查詢。
+    WindowHandle::from_hwnd(unsafe { GetWindow(window.hwnd(), GW_OWNER) })
 }
 
 pub fn is_enabled(window: WindowHandle) -> bool {

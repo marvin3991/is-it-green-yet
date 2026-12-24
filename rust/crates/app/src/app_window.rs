@@ -14,6 +14,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use iigy_core::error::attempt;
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::{CoreError, Result};
 use iigy_presenter::keyboard::Modifiers;
@@ -81,7 +82,7 @@ pub enum WindowNotice {
 pub enum Placement {
     /// 指定的位置（實際像素）；`maximized` 時在那個位置所在的螢幕最大化。
     At { bounds: PixelRect, maximized: bool },
-    /// 在這個視窗上面置中，不超出那個螢幕的工作區（WPF 的 `CenterOwner`）。
+    /// 在這個視窗上面置中，不超出那個螢幕的工作區；它縮到最小時同 [`Self::CenterOfScreen`]（WPF 的 `CenterOwner`）。
     CenterOver(WindowHandle),
     /// 在滑鼠所在的螢幕置中（WPF 的 `CenterScreen`）。
     CenterOfScreen,
@@ -179,10 +180,12 @@ impl<C: FrameComponent> AppWindow<C> {
         spec: WindowSpec,
         create: impl FnOnce() -> std::result::Result<C, PlatformError>,
     ) -> Result<Self> {
+        // 輪到 Slint 自己建立時才失敗的話，它會結束訊息迴圈，也就是整個程式，沒有地方攔得到。
+        window_control::check_creation().map_err(|error| error.context("建不了視窗"))?;
         let serial = next_serial();
-        NEXT_OWNER.set(spec.owner);
+        NEXT_IS_OWNED.set(spec.owner.is_some());
         let component = create().map_err(platform_error);
-        NEXT_OWNER.set(None);
+        NEXT_IS_OWNED.set(false);
         let component = component?;
         platform::scroll_at_once(component.window());
 
@@ -335,6 +338,9 @@ impl<C: FrameComponent> AppWindow<C> {
         window_control::set_cloaked(handle, true);
         self.waiting_for_paint.set(true);
         self.native = Some(Native { modal: None, frame, handle });
+        if self.spec.owner.is_some() {
+            window_frame::set_owner(handle, self.spec.owner);
+        }
 
         self.place();
         if self.spec.modal {
@@ -386,12 +392,13 @@ impl<C: FrameComponent> AppWindow<C> {
         let at = |left: i32, top: i32| Rect { left, top, right: left + width, bottom: top + height };
         match &self.spec.placement {
             Placement::At { bounds, .. } => Some(rect_of(*bounds)),
-            Placement::CenterOver(owner) => {
+            Placement::CenterOver(owner) if window_control::show_state(*owner) != ShowState::Minimized => {
                 let area = window_control::bounds(*owner)?;
                 let work = display::monitor_of_window(*owner)?.work_area;
                 Some(centered(area, work, width, height))
             }
-            Placement::CenterOfScreen => {
+            // 縮到最小的視窗在螢幕外面，不能照著它擺（WPF 的 `CenterOwner` 這時也改在螢幕中間）。
+            Placement::CenterOver(_) | Placement::CenterOfScreen => {
                 let monitor = display::cursor_position().and_then(display::monitor_at);
                 let work = monitor.or_else(display::primary_monitor)?.work_area;
                 Some(centered(work, work, width, height))
@@ -419,10 +426,13 @@ impl<C: FrameComponent> AppWindow<C> {
 
     /// 擁有者要先關掉了（主視窗收到系統匣）：Windows 會連帶關掉它擁有的視窗，所以先脫離。
     pub fn detach_owner(&mut self) {
-        if self.spec.owner.take().is_some()
-            && let Some(handle) = self.handle()
-        {
-            window_frame::set_owner(handle, None);
+        if self.spec.owner.take().is_none() {
+            return;
+        }
+        match self.handle() {
+            Some(handle) => window_frame::set_owner(handle, None),
+            // 還沒建好，沒有擁有者可以對齊了。
+            None => self.spec.placement = Placement::CenterOfScreen,
         }
     }
 
@@ -463,10 +473,11 @@ impl<C: FrameComponent> AppWindow<C> {
         Some(PixelRect { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom })
     }
 
-    /// 處理每個視窗都一樣的通知。
+    /// 處理每個視窗都一樣的通知。回錯誤時是顯示不出來，要丟掉這個視窗：它看不到，模態的還停用著其他視窗。
     pub fn on_notice(&mut self, notice: &WindowNotice) -> Result<()> {
         match notice {
-            WindowNotice::Ready => self.present()?,
+            // 顯示的途中就會畫第一格，點陣圖建不起來是 panic，也要變成錯誤。
+            WindowNotice::Ready => attempt(|| self.present())?,
             WindowNotice::Painted => self.reveal(),
             WindowNotice::Resized => self.sync_state(),
             WindowNotice::ActiveChanged(active) => {
@@ -582,19 +593,28 @@ fn has_focused_item(window: &slint::Window) -> bool {
 // ── 畫一格之前先看記憶體 ─────────────────────────────────────────────
 
 /// 畫圖用的點陣圖建不起來時，softbuffer 是 `assert!`，整個訊息迴圈會跟著結束：放不下就跳過這一格，晚點再畫。
-/// 只有大小變了才會重新建立，所以也只在那時候檢查。
+/// 只有大小變了，或上次沒畫成，才會重新建立，所以也只在那時候檢查。
 #[derive(Default)]
 struct PaintGuard {
-    painted: Cell<Option<(u32, u32)>>,
+    /// 上次放行的大小，以及那時畫失敗過幾次。
+    painted: Cell<Option<((u32, u32), u32)>>,
     retrying: Rc<Cell<bool>>,
 }
 
 impl PaintGuard {
+    /// 放得下，或點陣圖已經有了。
+    fn has_room(&self, size: (u32, u32), fits: impl FnOnce(u32, u32) -> bool) -> bool {
+        let current = Some((size, platform::drawing_failures()));
+        let has_room = self.painted.get() == current || fits(size.0, size.1);
+        if has_room {
+            self.painted.set(current);
+        }
+        has_room
+    }
+
     fn may_paint(&self, window: &slint::Window) -> bool {
         let size = window.size();
-        let size = (size.width, size.height);
-        if self.painted.get() == Some(size) || memory_guard::frame_fits(size.0, size.1) {
-            self.painted.set(Some(size));
+        if self.has_room((size.width, size.height), memory_guard::frame_fits) {
             return true;
         }
         if let Some(handle) = native_handle(window)
@@ -614,8 +634,8 @@ impl PaintGuard {
 // ── 建立視窗時的屬性 ─────────────────────────────────────────────────
 
 thread_local! {
-    /// 正在建立的那個視窗的擁有者。Slint 只有一個全域的函式可以改屬性，參數只能這樣傳。
-    static NEXT_OWNER: Cell<Option<WindowHandle>> = const { Cell::new(None) };
+    /// 正在建立的那個視窗有沒有擁有者。Slint 只有一個全域的函式可以改屬性，參數只能這樣傳。
+    static NEXT_IS_OWNED: Cell<bool> = const { Cell::new(false) };
 }
 
 /// 給 `BackendSelector::with_winit_window_attributes_hook`。
@@ -626,11 +646,12 @@ pub(crate) fn window_attributes(attributes: WindowAttributes) -> WindowAttribute
         .with_class_name(CLASS_NAME)
         .with_drag_and_drop(false)
         .with_theme(Some(Theme::Dark));
-    match NEXT_OWNER.get() {
-        // 有擁有者的不出現在工作列。
-        Some(owner) => attributes.with_owner_window(owner.raw()),
-        None => attributes,
+    if !NEXT_IS_OWNED.get() {
+        return attributes;
     }
+    // 有擁有者的不出現在工作列。真的擁有者由 `present` 接上：Slint 建立視窗還要等一輪訊息，那時它可能已經關掉了，
+    // 視窗會建不起來，整個訊息迴圈跟著結束。桌面視窗一直都在，Windows 把它當成沒有擁有者。
+    attributes.with_owner_window(window_frame::desktop_window())
 }
 
 /// 輸入框右鍵選單的文字，同 WPF 內建的選單（括號裡是便捷鍵，中文版一直看得到）。
@@ -660,6 +681,25 @@ mod tests {
         assert_eq!(centered(outside, work, 400, 200), Rect { left: 600, top: 0, right: 1000, bottom: 200 });
         // 比工作區還大：左上角看得到。
         assert_eq!(centered(owner, work, 1200, 900), Rect { left: 0, top: 0, right: 1200, bottom: 900 });
+    }
+
+    #[test]
+    fn 上次沒畫成時_同樣大小也要重新看放不放得下() {
+        let (guard, asked) = (PaintGuard::default(), Cell::new(0));
+        let has_room = |size, fits| {
+            guard.has_room(size, |_, _| {
+                asked.set(asked.get() + 1);
+                fits
+            })
+        };
+        // 同樣大小的點陣圖已經有了，不必再問。
+        assert!(has_room((100, 50), true) && has_room((100, 50), false));
+        assert_eq!(asked.get(), 1);
+        assert!(!has_room((200, 50), false) && has_room((200, 50), true));
+        assert_eq!(asked.get(), 3);
+        // 畫的時候才失敗：點陣圖其實沒有建成。
+        platform::drawing_failed();
+        assert!(!has_room((200, 50), false));
     }
 
     #[test]

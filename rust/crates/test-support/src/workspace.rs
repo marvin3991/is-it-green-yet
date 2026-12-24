@@ -18,8 +18,14 @@ pub struct TempWorkspace {
 
 impl TempWorkspace {
     pub fn new() -> Self {
-        let number = NEXT.fetch_add(1, Ordering::Relaxed);
-        let root = std::env::temp_dir().join(format!("iigy-tests-{}-{number}", std::process::id()));
+        let root = loop {
+            let number = NEXT.fetch_add(1, Ordering::Relaxed);
+            let root = std::env::temp_dir().join(format!("iigy-tests-{}-{number}", std::process::id()));
+            // 行程編號會重複使用：以前被強制結束的測試留下的資料夾裡有它的資料庫與記錄，不可以接著用。
+            if !root.exists() {
+                break root;
+            }
+        };
         let paths = AppPaths::new(root);
         paths.ensure_created(AppLanguage::TraditionalChinese).expect("temporary folder");
         Self { paths }

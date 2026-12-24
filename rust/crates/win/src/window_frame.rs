@@ -13,9 +13,10 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     EnableWindow, GetActiveWindow, IsWindowEnabled, SetActiveWindow,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumThreadWindows, GWL_EXSTYLE, GWLP_HWNDPARENT, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, IsIconic,
-    IsWindow, IsWindowVisible, SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-    SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    EnumThreadWindows, GWL_EXSTYLE, GWLP_HWNDPARENT, GetDesktopWindow, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST,
+    IsIconic, IsWindow, IsWindowVisible, SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOSIZE, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_EX_TOPMOST,
 };
 use windows_sys::core::BOOL;
 
@@ -112,9 +113,24 @@ pub fn bring_to_front(window: WindowHandle, always_on_top: bool) {
 ///
 /// 擁有者被摧毀時 Windows 連帶摧毀這個視窗，所以不要用會被程式關掉的視窗當擁有者（App.xaml.cs 的 `ErrorDialogOwner`）。
 pub fn set_owner(window: WindowHandle, owner: Option<WindowHandle>) {
-    let owner = owner.map_or(0, WindowHandle::raw);
+    let parent = owner.map_or(0, WindowHandle::raw);
     // SAFETY: 視窗不對時只會失敗。
-    unsafe { SetWindowLongPtrW(window.hwnd(), GWLP_HWNDPARENT, owner) };
+    unsafe { SetWindowLongPtrW(window.hwnd(), GWLP_HWNDPARENT, parent) };
+    // 建立時就有擁有者的，Windows 自己會跟著置頂；之後才設的不會，會被置頂的擁有者蓋住。
+    if owner.is_some_and(is_topmost) {
+        set_topmost(window, true);
+    }
+}
+
+fn is_topmost(window: WindowHandle) -> bool {
+    // SAFETY: 只查詢；視窗不對時是 0。
+    unsafe { GetWindowLongPtrW(window.hwnd(), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
+}
+
+/// 桌面本身的視窗，一直都在；給 UI 套件的介面用，所以是原始的值。
+pub fn desktop_window() -> isize {
+    // SAFETY: 沒有前提。
+    unsafe { GetDesktopWindow() as isize }
 }
 
 /// 能不能用滑鼠與鍵盤操作。

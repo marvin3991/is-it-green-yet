@@ -13,7 +13,7 @@ use iigy_presenter::main_window::view::MainView;
 use iigy_presenter::main_window::{CloseDecision, MainEffect, MainWindow};
 use iigy_presenter::window_navigator::{DialogWindow, Navigation};
 use iigy_presenter::window_placement::{DipRect, MainWindowPlacement, PixelRect, Screens, WindowState};
-use iigy_win::{HiddenWindow, UiTimer, clipboard, display, memory_guard};
+use iigy_win::{HiddenWindow, UiTimer, clipboard, display, memory_guard, window_control};
 use slint::{ComponentHandle, Global};
 
 use super::{BORDER, Header, HeaderState, RunList, RunListState, resizable_frame};
@@ -37,6 +37,8 @@ pub struct Main {
     /// 顯示中（或正在建立）的視窗；收在系統匣時是 `None`。
     pub window: Option<MainUi>,
     timer: UiTimer,
+    /// 記憶體不夠、晚點再開；只有一個，點了好幾次也只會再開一次。
+    open_retry: slint::Timer,
     /// 標題列與工作列上的名稱。
     title: String,
     kept: KeptState,
@@ -57,6 +59,7 @@ impl Main {
             logic: MainWindow::new(host.settings(), host.startup_warning(), placement, host.time().clone()),
             window: None,
             timer: UiTimer::new(hidden_window, move || ticks.send(Event::Tick(WindowId::Main))),
+            open_retry: slint::Timer::default(),
             title: title.to_owned(),
             kept: KeptState::default(),
         }
@@ -165,6 +168,16 @@ fn screens() -> Screens {
     }
 }
 
+/// Windows 本來就不讓視窗比全部的螢幕合起來還大。先縮到那麼大，否則設定檔裡離譜的大小會被當成記憶體永遠不夠。
+fn no_larger_than_allowed(bounds: PixelRect) -> PixelRect {
+    let (width, height) = window_control::largest_size();
+    PixelRect {
+        right: bounds.left.saturating_add(bounds.width().min(width)),
+        bottom: bounds.top.saturating_add(bounds.height().min(height)),
+        ..bounds
+    }
+}
+
 impl App {
     // ── 顯示與隱藏 ──────────────────────────────────────────────────
 
@@ -176,14 +189,17 @@ impl App {
             let scale = display::system_scale();
             // 位置在收起來時存進設定了；螢幕可能換過，所以每次都重新檢查看不看得到。
             let (_, bounds) = MainWindowPlacement::restore(&settings.window, &screens(), scale);
-            let bounds = bounds.to_pixels(scale);
+            let bounds = no_larger_than_allowed(bounds.to_pixels(scale));
             let fits = memory_guard::frame_fits(bounds.width().unsigned_abs(), bounds.height().unsigned_abs());
             if !fits {
                 // 建立視窗途中配置失敗會結束整個程式；現在放不下就晚點再開。
                 let events = self.ui.events.clone();
-                slint::Timer::single_shot(OPEN_RETRY, move || events.send(Event::OpenMainWindow));
+                main.open_retry.start(slint::TimerMode::SingleShot, OPEN_RETRY, move || {
+                    events.send(Event::OpenMainWindow);
+                });
                 return Ok(());
             }
+            main.open_retry.stop();
             let placement = Placement::At { bounds, maximized: settings.window.maximized };
             let window = MainUi::new(&self.ui.events, placement, &main.title)?;
             window.list.restore(&main.kept.list);
@@ -234,7 +250,11 @@ impl App {
     pub(crate) fn on_main_window_notice(&mut self, serial: u32, notice: &WindowNotice) -> Result<()> {
         let Some(main) = &mut self.ui.main else { return Ok(()) };
         let Some(window) = main.window.as_mut().filter(|window| window.window.is(serial)) else { return Ok(()) };
-        window.window.on_notice(notice)?;
+        if let Err(error) = window.window.on_notice(notice) {
+            // 顯示不出來：留著的話，之後的「開啟」只會叫它到前景。收掉，下次重新建立。
+            self.hide_main_window();
+            return Err(error);
+        }
         match notice {
             WindowNotice::CloseRequested => self.close_main_window(),
             WindowNotice::Resized => main.logic.window_state_changed(window.window.state()),
@@ -295,7 +315,8 @@ impl App {
     }
 
     pub(crate) fn open_dialog(&mut self, window: DialogWindow) {
-        let always_on_top = false;
+        // 開著的對話框屬於主視窗：替它取消置頂的話，Windows 會連主視窗的一起取消。
+        let always_on_top = self.is_main_visible() && self.host.settings().always_on_top;
         match self.ui.navigator.open(window, self.is_main_visible()) {
             Navigation::BringToFront(DialogWindow::Settings) => {
                 if let Some(settings) = &mut self.ui.settings {

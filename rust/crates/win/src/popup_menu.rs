@@ -4,8 +4,8 @@ use std::ptr;
 
 use iigy_core::{CoreError, Result};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, DestroyMenu, GetSystemMetrics, HMENU, MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING,
-    PostMessageW, SM_MENUDROPALIGNMENT, SetForegroundWindow, TPM_BOTTOMALIGN, TPM_NONOTIFY, TPM_RETURNCMD,
+    AppendMenuW, CreatePopupMenu, DestroyMenu, EndMenu, GetSystemMetrics, HMENU, MF_CHECKED, MF_GRAYED, MF_SEPARATOR,
+    MF_STRING, PostMessageW, SM_MENUDROPALIGNMENT, SetForegroundWindow, TPM_BOTTOMALIGN, TPM_NONOTIFY, TPM_RETURNCMD,
     TPM_RIGHTALIGN, TPM_RIGHTBUTTON, TrackPopupMenuEx, WM_NULL,
 };
 
@@ -46,6 +46,12 @@ pub fn show(window: &HiddenWindow, items: &[MenuItem], anchor: Point) -> Result<
         chosen
     };
     Ok(u16::try_from(chosen).ok().filter(|id| *id != 0))
+}
+
+/// 關掉這個執行緒開著的選單，沒有開著時不做事：[`show`] 接著返回，結果和沒有選一樣。
+pub fn dismiss() {
+    // SAFETY: 沒有前提。
+    unsafe { EndMenu() };
 }
 
 /// 選單，丟掉時釋放。

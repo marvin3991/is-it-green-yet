@@ -7,7 +7,7 @@
 /// C# 版建構時收一個 `Action shutdown`；這裡改成回傳值：回 `true` 的那一次由 App 結束訊息迴圈。
 #[derive(Debug, Default)]
 pub struct AppLifetime {
-    /// 已經結束過訊息迴圈，或系統自己會結束（Windows 登出、關機）。
+    /// 已經結束過訊息迴圈，或 Windows 正在登出、關機。
     shutdown_called: bool,
     shutdown_requested: bool,
 }
@@ -29,7 +29,7 @@ impl AppLifetime {
         !std::mem::replace(&mut self.shutdown_called, true)
     }
 
-    /// Windows 登出或關機，而且沒有取消（`WM_ENDSESSION`）：行程自己會結束，這裡只記下來，不再結束訊息迴圈。
+    /// Windows 登出或關機，而且沒有取消（`WM_ENDSESSION`）：App 當場收尾、自己離開訊息迴圈，這裡只記下來。
     pub fn mark_session_ending(&mut self) {
         self.shutdown_requested = true;
         self.shutdown_called = true;

@@ -10,7 +10,7 @@ use iigy_app::app_window::{WindowId, WindowNotice};
 use iigy_app::events::{Event, Opener};
 use iigy_app::outside::Outside;
 use iigy_app::ui;
-use iigy_app::windows::HeaderEvent;
+use iigy_app::windows::{HeaderEvent, SettingsEvent};
 use iigy_core::CoreError;
 use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::engine::{BannerInfo, BannerKind, LoadingProgress, MonitorSnapshot};
@@ -22,6 +22,10 @@ use iigy_presenter::filter_view_model::FilterField;
 use iigy_presenter::main_window::SNACKBAR_DURATION;
 use iigy_presenter::main_window::keyboard::FocusTarget;
 use iigy_presenter::main_window::view::DropdownChoice;
+use iigy_presenter::settings_view_model::SettingsControl;
+use iigy_presenter::tray::TrayAction;
+use iigy_win::TrayEvent;
+use iigy_win::display::Point;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Global, LogicalSize, Model};
 use support::app_stage::AppStage;
@@ -1003,4 +1007,63 @@ fn 沒有作用中時只有外框變淡() {
     stage.send(Event::Window { window: WindowId::Main, serial, notice: WindowNotice::ActiveChanged(false) });
     assert_eq!(edge(&stage), [0x22, 0x2D, 0x36]);
     stage.ui().window().dispatch_event(WindowEvent::WindowActiveChanged(true));
+}
+
+// ── 出錯的時候 ──────────────────────────────────────────────────────────
+
+/// 留著它的話，系統匣的「開啟」只會叫它到前景，主視窗就再也出不來。
+#[test]
+fn 主視窗顯示不出來就收掉_下次重新建立() {
+    let stage = docs();
+    // 這裡沒有 Windows 的視窗，顯示一定失敗。
+    let notice = WindowNotice::Ready;
+    stage.send(Event::Window { window: WindowId::Main, serial: stage.window_serial(), notice });
+    assert!(!stage.is_open() && !stage.logic().is_visible());
+    assert!(stage.app().ui.error.is_some(), "說明原因");
+
+    stage.send(Event::ErrorClosed);
+    stage.open();
+    assert!(stage.is_open() && stage.logic().is_visible());
+    assert_eq!(rows(&stage), 11);
+}
+
+/// 每個事件之後都會重畫，一直失敗時（例如系統的計時器用完）跳對話框的話，關掉又跳。
+#[test]
+fn 重畫一直失敗時不跳對話框_只用橫幅說明() {
+    let stage = docs();
+    // 計時器設在隱藏視窗上。
+    iigy_win::test_desktop::destroy(stage.app().ui.hidden_window().handle());
+    for _ in 0..3 {
+        stage.send(Event::HostEvents);
+    }
+    assert!(stage.app().ui.error.is_none());
+    assert_eq!(ui::HeaderData::get(&stage.ui()).get_banner_text(), "發生未預期的錯誤，已記錄到 error.log。");
+}
+
+/// 每個視窗各自更新：主視窗的計時器設不了時，開著的設定頁還是要跟著使用者點的變。
+#[test]
+fn 主視窗更新不了時_設定頁照樣更新() {
+    let stage = docs();
+    click(&stage, "設定");
+    iigy_win::test_desktop::destroy(stage.app().ui.hidden_window().handle());
+    let includes_forks = || {
+        let app = stage.app();
+        let settings = app.ui.settings.as_ref().expect("the settings page");
+        ui::SettingsData::get(settings.window.ui()).get_choices().include_forks
+    };
+    assert!(!includes_forks());
+    stage.send(Event::Settings(SettingsEvent::Toggled(SettingsControl::IncludeForks)));
+    assert!(includes_forks());
+}
+
+/// 選單有自己的訊息迴圈：打開的話，要等使用者關掉它，程式才真的結束。
+#[test]
+fn 按了結束之後不再開系統匣選單() {
+    let stage = docs();
+    let request = || Event::Tray(TrayEvent::MenuRequested { anchor: Point::default() });
+    stage.send(request());
+    assert!(matches!(stage.take_outside()[..], [Outside::TrayMenu { .. }]));
+    stage.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
+    stage.send(request());
+    assert!(stage.take_outside().is_empty());
 }

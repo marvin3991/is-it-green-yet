@@ -15,13 +15,16 @@ use iigy_presenter::tray::{APPLY_FAILED_CONTEXT, TrayAction, TrayIconController}
 use iigy_presenter::unhandled_error_reporter::{AppErrors, ErrorBox, ErrorEffect};
 use iigy_presenter::window_navigator::DialogPlacement;
 use iigy_win::session_monitor::SubscriptionKind;
-use iigy_win::{SessionEvent, TrayEvent, clipboard};
+use iigy_win::{SessionEvent, TrayEvent, clipboard, window_control};
 
 use crate::app_window::{Placement, WindowId, WindowNotice};
 use crate::events::{Event, Opener};
 use crate::keys::KeyPress;
 use crate::outside::Outside;
 use crate::shell::Ui;
+
+/// 重畫失敗時 error.log 的標題。
+const REFRESH_FAILED_CONTEXT: &str = "更新畫面";
 
 pub struct App {
     pub host: AppHost,
@@ -31,7 +34,7 @@ pub struct App {
     pub(crate) showing_error: Option<ErrorBox>,
     /// 系統自己的訊息迴圈（選單、訊息框）開了幾層。
     native_loops: i32,
-    /// 上面那段期間來的提示。
+    /// 那段期間（以及移動、縮放視窗時）來的提示。
     waiting_toasts: Vec<HostEvent>,
     drawing_failures: DrawingFailures,
 }
@@ -75,13 +78,15 @@ impl App {
 
     /// 處理一個事件，然後重畫有變的部分。回傳的動作要等 App 放開之後才做。
     ///
-    /// 處理常式的錯誤（含 panic）都在這裡攔下：寫 error.log、跳一次對話框，程式繼續跑。
+    /// 處理常式的錯誤（含 panic）都在這裡攔下：寫 error.log、跳一次對話框，程式繼續跑。重畫的錯誤不跳對話框。
     pub fn handle(&mut self, event: Event) -> Vec<Outside> {
         if let Err(error) = attempt(|| self.dispatch(event)) {
             self.report(error);
         }
+        self.show_waiting_toasts();
         if let Err(error) = attempt(|| self.refresh()) {
-            self.report(error);
+            // 每個事件之後都會重畫，一直失敗時跳對話框的話，關掉又跳：只寫記錄，用橫幅提示一次。
+            self.host.report_background_error(REFRESH_FAILED_CONTEXT, &error);
         }
         std::mem::take(&mut self.ui.outside)
     }
@@ -134,9 +139,11 @@ impl App {
 
     /// 重讀每個視窗的 `view()` 與 `next_tick()`，只設變了的部分。
     fn refresh(&mut self) -> Result<()> {
-        if let Some(main) = &mut self.ui.main {
-            main.refresh(self.host.settings())?;
-        }
+        // 主視窗更新不了時，其他視窗照樣更新。
+        let main = match &mut self.ui.main {
+            Some(main) => attempt(|| main.refresh(self.host.settings())),
+            None => Ok(()),
+        };
         if let Some(settings) = &mut self.ui.settings {
             settings.refresh();
         }
@@ -148,7 +155,7 @@ impl App {
         {
             self.toast_failed(&error);
         }
-        Ok(())
+        main
     }
 
     /// 按鍵先問那個視窗的畫面邏輯；回 `true` 是處理掉了。這裡在 Slint 送按鍵的途中，要做的動作一律排進佇列。
@@ -203,9 +210,8 @@ impl App {
                     main.logic.on_snapshot(&self.host, snapshot);
                 }
             }
-            // 系統的選單或訊息框開著時建不了新視窗（Slint 要回到自己的訊息迴圈）：先留著，
-            // 否則提示還沒出現就開始倒數。
-            HostEvent::Toast(content) if self.native_loops > 0 => self.waiting_toasts.push(HostEvent::Toast(content)),
+            // 先留著，否則提示還沒出現就開始倒數。
+            HostEvent::Toast(content) if self.in_native_loop() => self.waiting_toasts.push(HostEvent::Toast(content)),
             HostEvent::Toast(content) => {
                 if let Some(toast) = &mut self.ui.toast {
                     let shown = attempt(|| {
@@ -285,6 +291,8 @@ impl App {
             TrayEvent::Activated { .. } => self.run_tray(Some(TrayAction::Open))?,
             // 第一下已經開了。
             TrayEvent::DoubleClicked { .. } => {}
+            // 已經要結束了：選單有自己的訊息迴圈，打開的話要等使用者關掉它才結束得了。
+            TrayEvent::MenuRequested { .. } if self.errors.lifetime.is_shutdown_requested() => {}
             TrayEvent::MenuRequested { anchor } => {
                 let entries = TrayIconController::menu(self.host.settings()).to_vec();
                 self.ui.outside.push(Outside::TrayMenu { entries, anchor });
@@ -348,11 +356,21 @@ impl App {
 
     pub(crate) fn native_loops_changed(&mut self, change: i32) {
         self.native_loops += change;
-        if self.native_loops == 0 {
-            for toast in std::mem::take(&mut self.waiting_toasts) {
-                if let Err(error) = attempt(|| self.on_host_event(toast)) {
-                    self.report(error);
-                }
+    }
+
+    /// 系統的選單或訊息框開著，或使用者正抓著視窗：這時建不了新視窗，Slint 要回到自己的訊息迴圈。
+    fn in_native_loop(&self) -> bool {
+        self.native_loops > 0 || window_control::in_system_loop()
+    }
+
+    /// 上面那些結束之後才顯示。引擎每秒都有快照，所以最多晚一秒。
+    fn show_waiting_toasts(&mut self) {
+        if self.waiting_toasts.is_empty() || self.in_native_loop() {
+            return;
+        }
+        for toast in std::mem::take(&mut self.waiting_toasts) {
+            if let Err(error) = attempt(|| self.on_host_event(toast)) {
+                self.report(error);
             }
         }
     }
@@ -475,7 +493,7 @@ impl App {
         app_startup::shut_down(&mut ui, Some(host), &errors);
     }
 
-    /// Windows 正在登出或關機：同 [`Self::shut_down`]，但不再結束訊息迴圈、之後也不跳任何視窗。
+    /// Windows 正在登出或關機：同 [`Self::shut_down`]，但之後不跳任何視窗。
     pub(crate) fn end_session(mut self) {
         self.errors.lifetime.mark_session_ending();
         self.shut_down();

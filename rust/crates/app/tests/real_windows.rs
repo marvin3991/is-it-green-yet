@@ -99,6 +99,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
         .step("設定頁在主視窗上面置中，主視窗停用", shown(settings), |runtime| {
             let (main, dialog) = (handle(runtime, main_window).unwrap(), handle(runtime, settings).unwrap());
             assert_eq!(center(bounds(dialog)), center(bounds(main)));
+            assert_eq!(iigy_win::test_desktop::owner_of(dialog), Some(main));
             assert!(!is_enabled(main) && is_enabled(dialog));
             assert!(window_control::is_active(dialog));
             // Alt+F4 送的就是這個。

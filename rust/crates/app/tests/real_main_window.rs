@@ -361,8 +361,16 @@ fn pinning(script: Script, world: &Rc<World>) -> Script {
             "置頂時開的對話框不會被主視窗蓋住",
             |runtime| dialog(runtime).is_some_and(window_control::is_visible),
             |runtime| {
+                assert!(test_desktop::is_topmost(dialog(runtime).unwrap()));
+                tray(runtime, TrayAction::OpenDialog(DialogWindow::Settings));
+            },
+        )
+        .step(
+            "已經開著時又從系統匣選一次：主視窗還是置頂",
+            |_| true,
+            |runtime| {
                 let dialog = dialog(runtime).unwrap();
-                assert!(test_desktop::is_topmost(dialog));
+                assert!(test_desktop::is_topmost(window(runtime)) && test_desktop::is_topmost(dialog));
                 test_desktop::post_close(dialog);
             },
         )
