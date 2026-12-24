@@ -116,7 +116,8 @@ fn run(plan: Plan) {
 fn report_startup(runtime: &Rc<Runtime>, runs: usize) {
     /// 看有沒有好了；量到的時間最多晚這麼久。
     const EVERY: Duration = Duration::from_millis(5);
-    let waiting: [(&str, Box<dyn Fn(&Runtime) -> bool>); 2] = [
+    type Milestone = (&'static str, Box<dyn Fn(&Runtime) -> bool>);
+    let waiting: [Milestone; 2] = [
         ("主視窗露出來", Box::new(shown(main_window))),
         ("第一份快照畫好", Box::new(move |runtime| rows(runtime) == runs)),
     ];
