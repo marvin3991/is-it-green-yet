@@ -177,6 +177,21 @@ export component TextField {
                         }
                         return EventResult.accept;
                     }
+                    // 剪貼簿的另一組按鍵，WPF 的輸入框也收；Slint 只有 Ctrl+X、C、V。密碼不能剪下或複製，貼上可以。
+                    if event.text == Key.Insert && event.modifiers.shift && !event.modifiers.control && !event.modifiers.alt {
+                        self.paste();
+                        return EventResult.accept;
+                    }
+                    if event.text == Key.Insert && event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt {
+                        self.copy();
+                        return EventResult.accept;
+                    }
+                    if event.text == Key.Delete && event.modifiers.shift && !event.modifiers.control && !event.modifiers.alt {
+                        if !root.password {
+                            self.cut();
+                        }
+                        return EventResult.accept;
+                    }
                     if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {
                         root.open-context-menu();
                         return EventResult.accept;

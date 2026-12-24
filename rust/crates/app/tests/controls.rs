@@ -428,6 +428,44 @@ fn 密碼框的內容拿不出來() {
     }
 }
 
+/// Ctrl+Insert、Shift+Insert、Shift+Delete：WPF 的輸入框除了 Ctrl+C、V、X 也收這一組（2026-12-24 列出 C# 版的按鍵）。
+#[test]
+fn 剪貼簿的另一組按鍵() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abc");
+    press_with(&gallery, &[Key::Control], 'a');
+    press_with(&gallery, &[Key::Control], Key::Insert);
+    assert_eq!(gallery.get_search(), "abc", "複製不會改內容");
+    press(&gallery, Key::End);
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc");
+    press_with(&gallery, &[Key::Control], 'a');
+    gallery.take_log();
+    press_with(&gallery, &[Key::Shift], Key::Delete);
+    assert_eq!((gallery.get_search().as_str(), gallery.take_log().as_str()), ("", "search=;"));
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc", "剪下的在剪貼簿裡");
+
+    // PAT 貼得進去，拿不出來。
+    let field = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&gallery, "PAT")
+        .find(|element| element.accessible_role() == Some(AccessibleRole::TextInput))
+        .unwrap();
+    let (x, y) = center(&field);
+    click(&gallery, x, y, PointerEventButton::Left);
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_secret(), "abcabc");
+    type_text(&gallery, "secret");
+    press_with(&gallery, &[Key::Control], 'a');
+    press_with(&gallery, &[Key::Control], Key::Insert);
+    press_with(&gallery, &[Key::Shift], Key::Delete);
+    assert_eq!(gallery.get_secret(), "abcabcsecret", "剪不掉");
+    click_on(&gallery, "搜尋");
+    gallery.set_search("".into());
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc", "剪貼簿還是原本的");
+}
+
 /// 繞過擋住 Ctrl+Z 的那一層，直接叫 Slint 復原：紀錄裡還有東西的話就會出現在輸入框裡。
 fn undo_directly(gallery: &Gallery) {
     let window = WindowInner::from_pub(gallery.window());
