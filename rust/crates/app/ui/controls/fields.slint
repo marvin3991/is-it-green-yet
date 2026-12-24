@@ -151,10 +151,11 @@ export component TextField {
                         self.x = clip.width - self.margin - self.text-cursor-width - position.x;
                     }
                 }
-                // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
-                // Shift+F10 與選單鍵打開右鍵選單。
+                // 開著 Caps Lock 時，字母送來的是大寫。Shift+F10 與選單鍵打開右鍵選單。
                 key-pressed(event) => {
-                    if root.password && event.modifiers.control && (event.text == "z" || event.text == "y") {
+                    // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
+                    if root.password && event.modifiers.control
+                        && (event.text.to-lowercase() == "z" || event.text.to-lowercase() == "y") {
                         return EventResult.accept;
                     }
                     if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {

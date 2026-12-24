@@ -387,6 +387,14 @@ fn 密碼框的內容拿不出來() {
         press_with(&gallery, &[Key::Control], undo);
         assert_eq!(gallery.get_secret(), "", "Ctrl+{undo}");
     }
+    // 選起來直接打新的，舊的也叫不回來；開著 Caps Lock 時送來的是大寫。
+    type_text(&gallery, SECRET);
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "x");
+    for undo in ['z', 'y', 'Z', 'Y'] {
+        press_with(&gallery, &[Key::Control], undo);
+        assert_eq!(gallery.get_secret(), "x", "Ctrl+{undo}");
+    }
 }
 
 /// 繞過擋住 Ctrl+Z 的那一層，直接叫 Slint 復原：紀錄裡還有東西的話就會出現在輸入框裡。
