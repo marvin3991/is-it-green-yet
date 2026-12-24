@@ -234,7 +234,7 @@ internal sealed class ScenarioGenerator
     private RepoPlan NewRepo(long id, bool plain = false)
     {
         var mine = Chance(25);
-        var name = (mine ? "alice/" : "octo-org/") + Pick("app", "web", "api", "docs", "Zeta", "alpha", "_tools", "lib.net") + (id % 100).ToString(CultureInfo.InvariantCulture);
+        var name = (mine ? "alice/" : "octo-org/") + Pick("app", "web", "api", "docs", "Zeta", "alpha", "_tools", "lib.net") + Suffix(id);
         var json = new JsonObject
         {
             ["id"] = id,
@@ -300,6 +300,9 @@ internal sealed class ScenarioGenerator
 
         return plan;
     }
+
+    /// <summary>每個 repo 的名稱都不同：GitHub 不會有兩個同名的 repo，假的 GitHub 遇到同名會把同一筆 run 給兩個 repo。</summary>
+    private static string Suffix(long id) => (id % 1000).ToString(CultureInfo.InvariantCulture);
 
     private JsonArray Pulls(RepoPlan repo) => new([.. Enumerable.Range(0, _random.Next(0, 4)).Select(index =>
     {
@@ -586,7 +589,7 @@ internal sealed class ScenarioGenerator
 
                 break;
             case 2:
-                Event(at, "rename", repo.Id, "octo-org/renamed" + (repo.Id % 100).ToString(CultureInfo.InvariantCulture));
+                Event(at, "rename", repo.Id, "octo-org/renamed" + Suffix(repo.Id));
                 break;
             case 3:
                 Event(at, "repoSet", repo.Id, new JsonObject { ["archived"] = true });
