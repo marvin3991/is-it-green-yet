@@ -179,6 +179,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - 被 `clip` 切掉、完全看不見的元件，遇到按鍵時會失去焦點；被 `Flickable` 切掉的不會。
 - 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
 - 不透明度是每一塊各自疊上去，不是整個畫好再疊：重疊的地方（填色上的框線、勾）顏色會不對，要自己算好。
+- `TextInput` 只要設過選取的範圍，插入點就開始計時，直到元件不在為止：量東西用的放在用完就丟的視窗裡（`TitleBreaker`）。
 - 自己有綁定的屬性一設值，綁定就斷了：要讓使用端決定的值用 callback 回報（`ScrollBar` 的 `scrolled`）。
 - 焦點移到看不見的元件時，Slint 自己會捲過去；捲動的動畫關掉了（`platform::scroll_at_once`），所以馬上就是最後的位置。
 

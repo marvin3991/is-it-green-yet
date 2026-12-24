@@ -14,7 +14,7 @@ use slint::{ComponentHandle, Global, ModelRc, Rgba8Pixel, SharedPixelBuffer, Vec
 
 use super::on_one_line;
 use crate::app::App;
-use crate::app_window::{AppWindow, Placement, WindowId, WindowNotice, WindowSpec};
+use crate::app_window::{AppWindow, Placement, WindowId, WindowNotice, WindowSpec, platform_error};
 use crate::events::{Event, Events, Opener};
 use crate::outside::Outside;
 use crate::shell::APP_ICON;
@@ -62,7 +62,7 @@ impl Toast {
                 if let Err(error) = window.refresh_icon() {
                     host.error_log().write(ICON_FAILED_CONTEXT, &error);
                 }
-                window.refresh(&view);
+                window.refresh(&view)?;
             }
             None => self.window = None,
         }
@@ -111,17 +111,17 @@ impl ToastUi {
         Ok(())
     }
 
-    pub fn refresh(&mut self, view: &ToastView) {
+    pub fn refresh(&mut self, view: &ToastView) -> Result<()> {
         let ui = self.window.ui();
         let data = ui::ToastData::get(ui);
         let scale = ui.window().scale_factor();
         let old = self.shown.as_ref();
         if old.is_none_or(|old| old.title != view.title) || self.title_scale != scale {
             self.title_scale = scale;
-            data.set_title_width(title_width(ui, &view.title));
+            data.set_title_width(title_width(ui, &view.title)?);
         }
         if old == Some(view) {
-            return;
+            return Ok(());
         }
         ui.set_window_title(view.app_name.into());
         data.set_app_name(view.app_name.into());
@@ -138,6 +138,7 @@ impl ToastUi {
         ui.set_border_color(slint::Color::from_rgb_u8(border.red, border.green, border.blue));
         self.window.set_border(border);
         self.shown = Some(view.clone());
+        Ok(())
     }
 }
 
@@ -164,17 +165,22 @@ const ICON_SIDE: f32 = 16.0;
 
 /// 標題要多寬：放得下一行時是那一行；放不下時照最大寬度換行，取最長的那一行，提示才會和 WPF 的 `SizeToContent` 一樣
 /// 貼著文字，右邊不多留。`.slint` 檔只問得到不換行的寬度，所以先找出第二行從哪裡開始，再分別量。
-fn title_width(ui: &ui::ToastWindow, title: &str) -> f32 {
+fn title_width(ui: &ui::ToastWindow, title: &str) -> Result<f32> {
     let single = ui.invoke_measure_title(title.into());
     if single <= ui.get_max_content() {
-        return single;
+        return Ok(single);
     }
+    let breaker = ui::TitleBreaker::new().map_err(platform_error)?;
+    let scale_factor = ui.window().scale_factor();
+    breaker.window().dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged { scale_factor });
+    breaker.set_text_width(ui.get_max_content());
+    breaker.set_text(title.into());
     let on_first_line =
-        |offset: usize| i32::try_from(offset).is_ok_and(|offset| ui.invoke_measure_line(title.into(), offset) <= 0.0);
+        |offset: usize| i32::try_from(offset).is_ok_and(|offset| breaker.invoke_measure_line(offset) <= 0.0);
     let starts: Vec<usize> = title.char_indices().map(|(offset, _)| offset).collect();
-    let Some(second) = starts.get(starts.partition_point(|offset| on_first_line(*offset))) else { return single };
+    let Some(second) = starts.get(starts.partition_point(|offset| on_first_line(*offset))) else { return Ok(single) };
     let (first, second) = title.split_at(*second);
-    [first.trim_end(), second].map(|line| ui.invoke_measure_title(line.into())).into_iter().fold(0.0, f32::max)
+    Ok([first.trim_end(), second].map(|line| ui.invoke_measure_title(line.into())).into_iter().fold(0.0, f32::max))
 }
 
 /// `Brush.Danger`、`Brush.Accent` 與 `Brush.Text.Muted`（ui/theme.slint）。

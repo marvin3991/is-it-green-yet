@@ -313,7 +313,7 @@ impl ToastStage {
         logic.present(content());
         let mut toast = ToastUi::new(host.events()).expect("a window");
         toast.refresh_icon().expect("the icon");
-        toast.refresh(&logic.view().expect("something to show"));
+        toast.refresh(&logic.view().expect("something to show")).expect("a measured title");
         let stage = Self { host, logic, toast, effects: Vec::new() };
         stage.fit();
         stage
@@ -341,7 +341,7 @@ impl ToastStage {
     /// 重畫；內容沒了（已經關掉）時不動。
     fn refresh(&mut self) {
         if let Some(view) = self.logic.view() {
-            self.toast.refresh(&view);
+            self.toast.refresh(&view).expect("a measured title");
             self.fit();
         }
     }

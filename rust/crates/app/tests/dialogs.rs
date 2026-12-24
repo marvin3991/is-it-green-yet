@@ -1087,6 +1087,16 @@ fn 提示_換成新的內容() {
     assert_eq!(stage.ui().get_border_color(), slint::Color::from_rgb_u8(0x4F, 0xC3, 0xB6));
 }
 
+/// 量換行的標題時用過輸入框，它的插入點會一直計時；量完就不能留著，提示開著時才不會一直喚醒。
+#[test]
+fn 提示_換行的標題不留下計時器() {
+    for name in ["success", "long"] {
+        let stage = toast(name);
+        assert_eq!(slint::platform::duration_until_next_timer_update(), None, "{name}");
+        drop(stage);
+    }
+}
+
 /// 名稱裡有換行時還是一行：workflow 的名稱是使用者寫在 YAML 裡的。
 #[test]
 fn 提示_一行裡的換行變成空白() {

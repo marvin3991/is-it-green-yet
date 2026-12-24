@@ -121,7 +121,7 @@ fn 每個視窗的滑鼠區域都有大小() {
     let mut logic = ToastWindow::new(stage.host.time().clone());
     logic.present(toast_content());
     let mut toast = ToastUi::new(&stage.events).unwrap();
-    toast.refresh(&logic.view().unwrap());
+    toast.refresh(&logic.view().unwrap()).unwrap();
     show(toast.window.ui(), 300.0, 120.0);
     assert_eq!(dead_areas(toast.window.ui()), [""; 0], "提示");
 }
@@ -146,7 +146,7 @@ fn 提示_滑鼠移上去與點擊() {
     let mut logic = ToastWindow::new(stage.host.time().clone());
     logic.present(toast_content());
     let mut toast = ToastUi::new(&stage.events).unwrap();
-    toast.refresh(&logic.view().unwrap());
+    toast.refresh(&logic.view().unwrap()).unwrap();
     let ui = toast.window.ui();
     show(ui, 300.0, 120.0);
     stage.events.take();
