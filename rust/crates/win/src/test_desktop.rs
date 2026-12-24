@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 use std::ops::Deref;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::ptr;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -14,6 +15,10 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
+use windows_sys::Win32::System::JobObjects::{
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT, JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+};
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
 use windows_sys::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime;
@@ -477,6 +482,51 @@ impl Drop for NoMoreWindows {
             // SAFETY: 由這裡建立，沒有接到任何視窗，只釋放這一次。
             unsafe { DestroyMenu(*menu) };
         }
+    }
+}
+
+/// 這個行程只能再用一點點記憶體，丟掉時放開。沒有辦法離開 job，所以一個行程只用一次。
+pub struct MemoryLimit(OwnedHandle);
+
+impl MemoryLimit {
+    /// 比現在再多 `extra` 位元組。
+    pub fn begin(extra: usize) -> Self {
+        // SAFETY: 兩個指標都可以是 null；剛剛成功取得的控制代碼由這裡擁有。目前行程的虛擬控制代碼一直有效。
+        let limit = unsafe {
+            let job = CreateJobObjectW(ptr::null(), ptr::null());
+            assert!(!job.is_null(), "{}", crate::os_error::last());
+            let job = OwnedHandle::from_raw_handle(job);
+            assert_ne!(
+                AssignProcessToJobObject(job.as_raw_handle(), GetCurrentProcess()),
+                0,
+                "{}",
+                crate::os_error::last()
+            );
+            Self(job)
+        };
+        limit.set(JOB_OBJECT_LIMIT_PROCESS_MEMORY, resources().memory + extra);
+        limit
+    }
+
+    fn set(&self, flags: JOB_OBJECT_LIMIT, memory: usize) {
+        let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION { ProcessMemoryLimit: memory, ..Default::default() };
+        limits.BasicLimitInformation.LimitFlags = flags;
+        // SAFETY: `limits` 是這個資訊類別要的結構，長度就是它的大小。
+        let set = unsafe {
+            SetInformationJobObject(
+                self.0.as_raw_handle(),
+                JobObjectExtendedLimitInformation,
+                (&raw const limits).cast(),
+                size_of_val(&limits) as u32,
+            )
+        };
+        assert_ne!(set, 0, "{}", crate::os_error::last());
+    }
+}
+
+impl Drop for MemoryLimit {
+    fn drop(&mut self) {
+        self.set(0, 0);
     }
 }
 

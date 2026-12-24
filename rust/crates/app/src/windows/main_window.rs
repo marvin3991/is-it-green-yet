@@ -37,6 +37,8 @@ pub struct Main {
     /// 顯示中（或正在建立）的視窗；收在系統匣時是 `None`。
     pub window: Option<MainUi>,
     timer: UiTimer,
+    /// 記憶體不夠、晚點再開；只有一個，點了好幾次也只會再開一次。
+    open_retry: slint::Timer,
     /// 標題列與工作列上的名稱。
     title: String,
     kept: KeptState,
@@ -57,6 +59,7 @@ impl Main {
             logic: MainWindow::new(host.settings(), host.startup_warning(), placement, host.time().clone()),
             window: None,
             timer: UiTimer::new(hidden_window, move || ticks.send(Event::Tick(WindowId::Main))),
+            open_retry: slint::Timer::default(),
             title: title.to_owned(),
             kept: KeptState::default(),
         }
@@ -191,9 +194,12 @@ impl App {
             if !fits {
                 // 建立視窗途中配置失敗會結束整個程式；現在放不下就晚點再開。
                 let events = self.ui.events.clone();
-                slint::Timer::single_shot(OPEN_RETRY, move || events.send(Event::OpenMainWindow));
+                main.open_retry.start(slint::TimerMode::SingleShot, OPEN_RETRY, move || {
+                    events.send(Event::OpenMainWindow);
+                });
                 return Ok(());
             }
+            main.open_retry.stop();
             let placement = Placement::At { bounds, maximized: settings.window.maximized };
             let window = MainUi::new(&self.ui.events, placement, &main.title)?;
             window.list.restore(&main.kept.list);

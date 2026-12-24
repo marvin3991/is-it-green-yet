@@ -36,7 +36,8 @@ use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
 use iigy_win::test_desktop::{
-    self, FakeTaskbar, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape, press_key,
+    self, FakeTaskbar, MemoryLimit, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape,
+    press_key,
 };
 use iigy_win::{InstanceNames, SystemClock, WindowHandle, display, window_control};
 use slint::{Global, Model};
@@ -747,6 +748,39 @@ fn 抓著視窗時來的提示_放開之後才開始倒數() {
             )
             .step("提示這時才出現", shown(toast), |_| assert!(!window_control::in_system_loop()))
             .step("時間到自己關掉", gone(toast), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 收在系統匣時記憶體不夠，使用者點了好幾次：還回來之後只打開一次，關掉就是關掉。
+#[test]
+fn 記憶體不夠時點了好幾次_之後只打開一次() {
+    one_after_another(&[("記憶體不夠", |paths| {
+        /// 收著時夠用，但不夠畫一格（1000 × 640，加上預留的大約 4 MB）。
+        const LEFT: usize = 2 * 1024 * 1024;
+        /// 每次隔這麼久點：和重試的間隔錯開，才會落在不同的時刻。
+        const APART: Duration = Duration::from_millis(230);
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let shortage = Rc::new(RefCell::new(None));
+        let (begins, ends) = (shortage.clone(), shortage);
+        let mut script = Script::default().step("收到系統匣", loaded(RUNS), click_close).step(
+            "記憶體不夠了",
+            |_| test_desktop::find_window(CLASS).is_none(),
+            move |_| drop(begins.replace(Some(MemoryLimit::begin(LEFT)))),
+        );
+        for _ in 0..4 {
+            let icon = taskbar.clone();
+            script = script.step("隔一下點一次", waited(APART), move |_| icon.click_icon());
+        }
+        let script = script
+            .step("還是打不開", waited(Duration::from_secs(1)), move |runtime| {
+                assert!(gone(main_window)(runtime));
+                drop(ends.take());
+            })
+            .step("放開之後自己打開，馬上關掉", loaded(RUNS), click_close)
+            .step("不會又跳出來", waited(Duration::from_secs(2)), |runtime| assert!(gone(main_window)(runtime)));
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
     })]);
 }
