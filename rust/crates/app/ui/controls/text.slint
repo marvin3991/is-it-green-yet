@@ -1,0 +1,76 @@
+// Style.Text.*。單行、太長時加省略號；要換行的把 wrap 設成 word-wrap、height 交給版面。
+import { Look } from "../theme.slint";
+
+component BaseText inherits Text {
+    vertical-alignment: center;
+    overflow: elide;
+    // Slint 把文字的高度往上取整；12 px 的 14.05 在 WPF 是 14，不是 15。
+    line-height-factor: 0.996;
+}
+
+// 視窗標題以外的標題：對話框、空狀態。
+export component TitleText inherits BaseText {
+    font-size: Look.font-title;
+    // 一行 22（字型的行高是 21.08）；換行時每一行都是。
+    line-height-factor: 1.0436;
+    font-weight: Look.emphasis;
+    color: Look.text;
+}
+
+export component BodyText inherits BaseText {
+    font-size: Look.font-body;
+    color: Look.text;
+}
+
+export component CaptionText inherits BaseText {
+    font-size: Look.font-caption;
+    color: Look.text-secondary;
+}
+
+// 報讀軟體看不到的文字：內容已經在那一列或那一組的報讀名稱裡，或只是拿來量寬度。
+// 一定要包一層：Slint 的 Text 自己就是報讀元件，在使用端（或繼承它的元件）寫 accessible-role: none 只會變成沒有角色的元件，
+// 還是在報讀軟體看得到的樹裡；直接寫在 Text 上才真的沒有。
+component SilentText {
+    in property <string> text;
+    in property <length> font-size;
+    in property <color> color;
+    min-width: label.min-width;
+    preferred-width: label.preferred-width;
+    preferred-height: label.preferred-height;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    label := Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        font-size: root.font-size;
+        color: root.color;
+        vertical-alignment: center;
+        overflow: elide;
+        // 同 BaseText。
+        line-height-factor: 0.996;
+        accessible-role: none;
+    }
+}
+
+export component SilentBody inherits SilentText {
+    font-size: Look.font-body;
+    color: Look.text;
+}
+
+export component SilentCaption inherits SilentText {
+    font-size: Look.font-caption;
+    color: Look.text-secondary;
+}
+
+export component MutedText inherits BaseText {
+    font-size: Look.font-micro;
+    color: Look.text-muted;
+}
+
+// 小標與 chip 裡的字。
+export component BadgeText inherits BaseText {
+    font-size: Look.font-caption;
+    font-weight: Look.emphasis;
+    color: Look.text-secondary;
+}

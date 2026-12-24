@@ -1,0 +1,22 @@
+[package]
+name = "iigy-presenter"
+description = "畫面的邏輯（C# 版的 ViewModels），不含任何 UI 套件"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+iigy-core = { workspace = true }
+
+parking_lot.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+iigy-test-support.workspace = true

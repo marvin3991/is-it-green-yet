@@ -1,0 +1,76 @@
+// 文字裡的連結：Style.Hyperlink.Repo、Style.Hyperlink.Inline。
+import { Look } from "../theme.slint";
+import { Press } from "input.slint";
+
+export component Link {
+    in property <string> text;
+    in property <bool> enabled: true;
+    // 強調色粗體（repo 名稱、設定頁的連結）；false 時沿用周圍的文字色。
+    in property <bool> prominent: true;
+    in property <string> tip;
+    in property <bool> tab-stop: true;
+    // 清單列裡的連結（Style.Hyperlink.Repo、Inline）的 FocusVisualStyle 是空的，有焦點也不畫框。
+    in property <bool> focus-ring: true;
+    out property <bool> hover: press.hover;
+    out property <bool> has-focus: press.has-focus;
+    callback clicked();
+    callback passed-through <=> press.passed-through;
+    callback secondary <=> press.secondary;
+
+    public function focus-by-key() { press.focus-by-key(); }
+
+    private property <color> color: root.prominent ? (press.hover ? Look.accent-hover : Look.accent)
+        : press.hover ? Look.text : Look.text-secondary;
+
+    forward-focus: press;
+    preferred-width: label.preferred-width;
+    min-width: 0;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    preferred-height: Look.line-caption;
+    height: self.preferred-height;
+    opacity: root.enabled ? 1 : Look.disabled;
+    // Slint 沒有連結的角色，報讀成按鈕。
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-description: root.tip;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    label := Text {
+        x: 0;
+        width: 100%;
+        height: 100%;
+        vertical-alignment: center;
+        overflow: elide;
+        text: root.text;
+        color: root.color;
+        font-size: Look.font-caption;
+        font-weight: root.prominent ? Look.emphasis : 400;
+        accessible-role: none;
+    }
+    if press.hover: Rectangle {
+        x: 0;
+        // 底線在基線下面一點。
+        y: parent.height - 2px;
+        width: min(parent.width, label.preferred-width);
+        height: 1px;
+        background: root.color;
+    }
+    // Style.FocusVisual.Link：左右各往外 4，框線不壓在字上。
+    if press.focus-visible && root.focus-ring: Rectangle {
+        x: -4px;
+        width: parent.width + 8px;
+        border-width: Look.focus-width;
+        border-color: Look.text;
+        border-radius: Look.radius-control;
+    }
+    press := Press {
+        active: root.enabled;
+        tab-stop: root.tab-stop;
+        strict: true;
+        takes-space: false;
+        tip: root.tip;
+        invoked => { root.clicked(); }
+    }
+}

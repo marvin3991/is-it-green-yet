@@ -1,0 +1,630 @@
+{"endpoint":"user","body":"","result":{"outcome":"ParseError","message":"回應沒有內容"}}
+{"endpoint":"repos","body":"","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/user/repos?affiliation=owner,organization_member&per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"runs","body":"","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"","result":{"outcome":"ParseError","message":"回應沒有內容"}}
+{"endpoint":"user","body":"","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":" \t\r\n","result":{"outcome":"ParseError","message":"回應沒有內容"}}
+{"endpoint":"repos","body":" \t\r\n","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/user/repos?affiliation=owner,organization_member&per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"runs","body":" \t\r\n","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":" \t\r\n","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":" \t\r\n","result":{"outcome":"ParseError","message":"回應沒有內容"}}
+{"endpoint":"user","body":" \t\r\n","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":" \t\r\n","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"\u00A0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"\u00A0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"\u00A0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"\u00A0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"\u00A0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"\u00A0","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"\u00A0","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"null","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"repos","body":"null","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"runs","body":"null","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"jobs","body":"null","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"release","body":"null","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"user","body":"null","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"null","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":" null ","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"repos","body":" null ","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"runs","body":" null ","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"jobs","body":" null ","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"release","body":" null ","result":{"outcome":"ParseError","message":"JSON 內容是 null"}}
+{"endpoint":"user","body":" null ","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":" null ","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[]","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/user/repos?affiliation=owner,organization_member&per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"runs","body":"[]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[]","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[]","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[null]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[null]","result":{"outcome":"ParseError","message":"repo 清單有項目缺少必要欄位"}}
+{"endpoint":"runs","body":"[null]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[null]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[null]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[null]","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[null]","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[[]]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[[]]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"[[]]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[[]]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[[]]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[[]]","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[[]]","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[1]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[1]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"[1]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[1]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[1]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[1]","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[1]","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"0","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"0","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"0","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"\"x\"","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"\"x\"","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"\"x\"","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"\"x\"","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"\"x\"","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"\"x\"","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"\"x\"","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"true","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"true","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"true","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"true","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"true","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"true","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"true","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"[","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{}x","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{}x","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{}x","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{}x","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{}x","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{}x","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{}x","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{} {}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{} {}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{} {}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{} {}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{} {}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{} {}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{} {}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[],","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[],","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"[],","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[],","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[],","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[],","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[],","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"a\":1,}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"a\":1,}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"a\":1,}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"a\":1,}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"a\":1,}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{\"a\":1,}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"a\":1,}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"[1,]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"[1,]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"[1,]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"[1,]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"[1,]","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"[1,]","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"[1,]","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{a:1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{a:1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{a:1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{a:1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{a:1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{a:1}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{a:1}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{'a':1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{'a':1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{'a':1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{'a':1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{'a':1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{'a':1}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{'a':1}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"/**/{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"/**/{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"/**/{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"/**/{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"/**/{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"/**/{}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"/**/{}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{}//","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{}//","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{}//","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{}//","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{}//","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{}//","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{}//","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"NaN","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"NaN","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"NaN","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"NaN","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"NaN","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"NaN","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"NaN","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"\uFEFF{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"\uFEFF{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"\uFEFF{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"\uFEFF{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"\uFEFF{}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"\uFEFF{}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"\uFEFF{}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"UserId":2,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"id\":2,\"login\":\"a\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":\"x\",\"id\":2,\"login\":\"a\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"ID\":1,\"Login\":\"a\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"Ok","value":{"UserId":1,"Login":"\uD83D\uDE00"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"\\u0069d\":1,\"login\":\"\\ud83d\\ude00\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"\\ud83d\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"a\",\"z\":\"\\ud83d\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"a\",\"z\":1e999}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"a\",\"z\":01}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a\u0000b"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"a\\u0000b\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"a\nb\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":1,\"login\":\"\\x\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"UserId":0,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":-0,\"login\":\"a\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"UserId":9223372036854775807,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"repos","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"id\":9223372036854775807,\"login\":\"a\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"total_count\":\"x\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"total_count\":\"x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"total_count\":\"x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"total_count\":\"x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"total_count\":\"x\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"total_count\":\"x\"}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"total_count\":\"x\"}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"total_count\":null,\"workflows\":[],\"workflow_runs\":[],\"jobs\":[]}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"jobs","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"release","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"workflows\":{},\"workflow_runs\":{},\"jobs\":{}}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"jobs\":[{\"id\":1,\"name\":\"n\",\"status\":\"s\"}],\"jobs\":[]}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"message\":\"m\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"message\":\"m\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"message\":\"m\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"message\":\"m\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"message\":\"m\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"message\":\"m\"}","result":{"outcome":"NotFound","statusCode":404,"message":"m"},"status":404}
+{"endpoint":"cancel","body":"{\"message\":\"m\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"m","writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"message\":null}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"message\":null}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"message\":null}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"message\":null}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"message\":null}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"message\":null}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"message\":null}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"message\":1}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"message\":1}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"message\":1}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"message\":1}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"message\":1}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"message\":1}","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"cancel","body":"{\"message\":1}","result":{"outcome":"Unprocessable","statusCode":422,"writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"repos","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"runs","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"jobs","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"release","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"NotFound","statusCode":404,"message":"b"},"status":404}
+{"endpoint":"cancel","body":"{\"message\":\"a\",\"message\":\"b\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"b","writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh/yJ9","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh/yJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh5LgifQ==","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh5LgifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh7aCAIn0=","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJh7aCAIn0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iv8ifQ==","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iv8ifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6IuS4In0=","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6IuS4In0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iu2ggCJ9","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieiI6Iu2ggCJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwiev8iOjF9","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwiev8iOjF9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieuS4IjoxfQ==","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieuS4IjoxfQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieu2ggCI6MX0=","result":{"outcome":"Ok","value":{"UserId":1,"Login":"a"},"cacheEntry":{"Url":"https://api.github.com/user","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"user","bytes":"eyJpZCI6MSwibG9naW4iOiJhIiwieu2ggCI6MX0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"/3siaWQiOjEsImxvZ2luIjoiYSJ9","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"/3siaWQiOjEsImxvZ2luIjoiYSJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"5Lh7ImlkIjoxLCJsb2dpbiI6ImEifQ==","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"5Lh7ImlkIjoxLCJsb2dpbiI6ImEifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"7aCAeyJpZCI6MSwibG9naW4iOiJhIn0=","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"user","bytes":"7aCAeyJpZCI6MSwibG9naW4iOiJhIn0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibf8ifQ==","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibf8ifQ==","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibeS4In0=","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibeS4In0=","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibe2ggCJ9","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","bytes":"eyJtZXNzYWdlIjoibe2ggCJ9","result":{"outcome":"NotFound","statusCode":404},"status":404}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"}}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"}}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":"W/\"x\"","NextUrl":"https://api.github.com/x?page=2","ItemIds":[]}},"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403,"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["ETag","W/\"x\""],["Link","<https://api.github.com/x?page=2>; rel=\"next\""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":"","NextUrl":null,"ItemIds":[]}},"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403,"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["ETag",""],["Link",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":"https://a/2","ItemIds":[]}},"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403,"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["Link","<https://a/1>; rel=\"prev\""],["Link","<https://a/2>; rel=\"next\""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000},"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000}},"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000}},"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000},"limitKind":"Primary","retryWait":1050000000},"status":403,"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000},"limitKind":"Primary","retryWait":1050000000,"writeRejected":"RateLimited"},"status":403,"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"rateLimit":{"Limit":5000,"Remaining":0,"Used":5000,"ResetEpoch":1792807753,"Resource":"core","serverDate":639284044530000000},"limitKind":"Primary","retryWait":1050000000},"status":403,"headers":[["x-ratelimit-limit","5000"],["x-ratelimit-remaining","0"],["x-ratelimit-used","5000"],["x-ratelimit-reset","1792807753"],["x-ratelimit-resource","core"],["Date","Sat, 24 Oct 2026 02:07:33 GMT"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null},"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null}},"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null}},"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null}},"status":403,"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null},"writeRejected":"Forbidden"},"status":403,"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":7,"Used":null,"ResetEpoch":null,"Resource":null,"serverDate":null}},"status":403,"headers":[["X-RateLimit-Remaining"," 7 "],["x-ratelimit-limit","x"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null},"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null}},"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null}},"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null}},"status":403,"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null},"writeRejected":"Forbidden"},"status":403,"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"rateLimit":{"Limit":null,"Remaining":null,"Used":null,"ResetEpoch":null,"Resource":"","serverDate":null}},"status":403,"headers":[["x-ratelimit-resource",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403,"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["x-ratelimit-remaining","0"],["x-ratelimit-remaining","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["Retry-After","60"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["Retry-After","60"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["Retry-After","60"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true},"status":403,"headers":[["Retry-After","60"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true,"writeRejected":"RateLimited"},"status":403,"headers":[["Retry-After","60"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true},"status":403,"headers":[["Retry-After","60"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["Retry-After","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["Retry-After","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["Retry-After","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true},"status":403,"headers":[["Retry-After","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true,"writeRejected":"RateLimited"},"status":403,"headers":[["Retry-After","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"RateLimited","statusCode":403,"limitKind":"Secondary","retryWait":600000000,"hasRetryAfter":true},"status":403,"headers":[["Retry-After","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]},"acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x"},"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x"},"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x"},"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x"},"status":403,"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x","writeRejected":"Forbidden"},"status":403,"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"acceptedPermissions":"actions=read","oauthScopes":"","acceptedOauthScopes":"repo, read:org","pollInterval":600000000,"sso":"required; url=x"},"status":403,"headers":[["x-poll-interval","60"],["X-GitHub-SSO","required; url=x"],["X-OAuth-Scopes",""],["X-Accepted-OAuth-Scopes","repo, read:org"],["X-Accepted-GitHub-Permissions","actions=read"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"headers":[["x-poll-interval","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok"},"headers":[["x-poll-interval","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok"},"headers":[["x-poll-interval","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["x-poll-interval","0"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"writeRejected":"Forbidden"},"status":403,"headers":[["x-poll-interval","0"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403},"status":403,"headers":[["x-poll-interval","0"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]},"deprecated":true},"headers":[["Deprecation",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","deprecated":true},"headers":[["Deprecation",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","deprecated":true},"headers":[["Deprecation",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true},"status":403,"headers":[["Deprecation",""]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true,"writeRejected":"Forbidden"},"status":403,"headers":[["Deprecation",""]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true},"status":403,"headers":[["Deprecation",""]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]},"deprecated":true},"headers":[["Sunset","x"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Ok","deprecated":true},"headers":[["Sunset","x"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Ok","deprecated":true},"headers":[["Sunset","x"]]}
+{"endpoint":"runs","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true},"status":403,"headers":[["Sunset","x"]]}
+{"endpoint":"cancel","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true,"writeRejected":"Forbidden"},"status":403,"headers":[["Sunset","x"]]}
+{"endpoint":"log","body":"{}","result":{"outcome":"Forbidden","statusCode":403,"deprecated":true},"status":403,"headers":[["Sunset","x"]]}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":201,"message":"回應缺少必要欄位"},"status":201}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":204,"message":"回應沒有內容"},"status":204}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":206,"message":"回應缺少必要欄位"},"status":206}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"user","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":201,"message":"JSON 格式錯誤"},"status":201}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":204,"cacheEntry":{"Url":"https://api.github.com/user/repos?affiliation=owner,organization_member&per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":204}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":206,"message":"JSON 格式錯誤"},"status":206}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"repos","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/workflows?per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":201,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/workflows?per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":201}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":204,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/workflows?per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":204}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":206,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/workflows?per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":206}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"workflows","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}}}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":201,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":201}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":204,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":204}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":206,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/actions/runs?per_page=30","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":206}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"runs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":201,"message":"回應缺少必要欄位"},"status":201}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":204,"message":"回應沒有內容"},"status":204}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":206,"message":"回應缺少必要欄位"},"status":206}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"run","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","message":"JSON 格式錯誤"}}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":201,"message":"JSON 格式錯誤"},"status":201}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":204,"cacheEntry":{"Url":"https://api.github.com/repos/octo-org/sample-app/pulls?state=open&per_page=100","ETag":null,"NextUrl":null,"ItemIds":[]}},"status":204}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":206,"message":"JSON 格式錯誤"},"status":206}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"pulls","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[]}}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":201},"status":201}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":204},"status":204}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":[],"statusCode":206},"status":206}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"jobs","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","message":"回應缺少必要欄位"}}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":201,"message":"回應缺少必要欄位"},"status":201}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":204,"message":"回應沒有內容"},"status":204}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":206,"message":"回應缺少必要欄位"},"status":206}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"rate_limit","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}}}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"statusCode":201,"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}},"status":201}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ParseError","statusCode":204,"message":"回應沒有內容"},"status":204}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","value":{"TagName":null,"HtmlUrl":null},"statusCode":206,"cacheEntry":{"Url":"https://api.github.com/repos/marvin3991/is-it-green-yet/releases/latest","ETag":null,"NextUrl":null,"ItemIds":null}},"status":206}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304},"status":304}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"release","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok"}}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":201},"status":201}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":204},"status":204}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":206},"status":206}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x","writeRejected":"Moved"},"status":300}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x","writeRejected":"Moved"},"status":303}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":304,"message":"Resource not accessible by x","writeRejected":"Moved"},"status":304}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":400,"message":"Resource not accessible by x","writeRejected":"Other"},"status":400}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x","writeRejected":"Unauthorized"},"status":401}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x","writeRejected":"InsufficientPermission"},"status":403}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x","writeRejected":"NotFound"},"status":404}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x","writeRejected":"Conflict"},"status":409}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":410,"message":"Resource not accessible by x","writeRejected":"Other"},"status":410}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x","writeRejected":"Unprocessable"},"status":422}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x","writeRejected":"RateLimited"},"status":429}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"cancel","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok"}}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":201},"status":201}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":204},"status":204}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Ok","statusCode":206},"status":206}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":300,"message":"Resource not accessible by x"},"status":300}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":303,"message":"Resource not accessible by x"},"status":303}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotModified","statusCode":304,"message":"Resource not accessible by x"},"status":304}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":400,"message":"Resource not accessible by x"},"status":400}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unauthorized","statusCode":401,"message":"Resource not accessible by x"},"status":401}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Forbidden","statusCode":403,"insufficientPermission":true,"message":"Resource not accessible by x"},"status":403}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"NotFound","statusCode":404,"message":"Resource not accessible by x"},"status":404}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"OtherError","statusCode":409,"message":"Resource not accessible by x"},"status":409}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"VersionError","statusCode":410,"message":"Resource not accessible by x"},"status":410}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"Unprocessable","statusCode":422,"message":"Resource not accessible by x"},"status":422}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"RateLimited","statusCode":429,"limitKind":"Secondary","message":"Resource not accessible by x"},"status":429}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":500,"message":"Resource not accessible by x"},"status":500}
+{"endpoint":"log","body":"{\"message\":\"Resource not accessible by x\"}","result":{"outcome":"ServerError","statusCode":503,"message":"Resource not accessible by x"},"status":503}

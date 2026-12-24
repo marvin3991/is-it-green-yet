@@ -1,0 +1,267 @@
+// 按鈕：Style.Button.*（Themes/Design.xaml、Themes/Controls.xaml）。
+import { Look } from "../theme.slint";
+import { Icon, Icons } from "icons.slint";
+import { Press } from "input.slint";
+
+export enum ButtonKind {
+    secondary,      // Style.Button.Secondary
+    accent,         // Style.Button.Accent：對話框的主要動作
+    primary,        // Style.Button.Primary：同 accent，比較大
+    danger,         // Style.Button.Danger：真的要刪、要取消
+    danger-subtle,  // Style.Button.Danger.Subtle
+}
+
+struct ButtonLook { background: color, border: color, foreground: color }
+
+export component PushButton {
+    in property <string> text;
+    in property <ButtonKind> kind: secondary;
+    in property <bool> enabled: true;
+    // 滑鼠停留提示與報讀說明；停用時也顯示（停用的原因）。
+    in property <string> tip;
+    in property <string> accessible-name: root.text;
+    // 和旁邊的按鈕平分寬度（對話框的按鈕列）；false 時照文字。
+    in property <bool> fills;
+    out property <bool> has-focus: press.has-focus;
+    callback clicked();
+    callback passed-through <=> press.passed-through;
+
+    public function focus-by-key() { press.focus-by-key(); }
+
+    private property <bool> is-accent: root.kind == ButtonKind.accent || root.kind == ButtonKind.primary;
+    private property <bool> is-primary: root.kind == ButtonKind.primary;
+    // accent 的焦點框是疊上去的（FocusVisualStyle），其他是把框線變粗，按鈕跟著大一點（同 WPF 的版面）。
+    private property <bool> thick: press.focus-visible && root.kind != ButtonKind.accent;
+    private property <length> edge: root.thick ? Look.focus-width : Look.border-width;
+
+    private property <ButtonLook> look:
+        root.is-accent ? (
+            !root.enabled ? { background: Look.surface-hover, border: Look.border, foreground: Look.text-muted }
+            : press.down ? { background: Look.accent-pressed, border: Look.accent-pressed, foreground: Look.accent-foreground }
+            : press.hover ? { background: Look.accent-hover, border: Look.accent-hover, foreground: Look.accent-foreground }
+            : { background: Look.accent, border: Look.accent, foreground: Look.accent-foreground })
+        : root.kind == ButtonKind.danger ? (
+            press.down ? { background: Look.danger-pressed, border: Look.danger-pressed, foreground: Look.accent-foreground }
+            : press.hover ? { background: Look.danger-hover, border: Look.danger-hover, foreground: Look.accent-foreground }
+            : { background: Look.danger, border: Look.danger, foreground: Look.accent-foreground })
+        : root.kind == ButtonKind.danger-subtle ? (
+            !root.enabled ? { background: transparent, border: Look.border, foreground: Look.text-muted }
+            : press.down ? { background: Look.window, border: Look.danger-pressed, foreground: Look.danger-hover }
+            : press.hover ? { background: transparent, border: Look.danger, foreground: Look.danger-hover }
+            : { background: transparent, border: Look.border, foreground: Look.danger })
+        : !root.enabled ? { background: Look.surface, border: Look.border, foreground: Look.text-muted }
+        : press.down ? { background: Look.window, border: Look.accent, foreground: Look.text }
+        : press.hover ? { background: Look.surface-hover, border: Look.border, foreground: Look.text }
+        : { background: Look.surface, border: Look.border, foreground: Look.text-secondary };
+    private property <color> focus-color: root.is-accent || root.kind == ButtonKind.danger ? Look.text
+        : root.kind == ButtonKind.danger-subtle ? Look.danger : Look.accent;
+
+    forward-focus: press;
+    accessible-role: button;
+    accessible-label: root.accessible-name;
+    accessible-enabled: root.enabled;
+    accessible-description: root.tip;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    min-width: root.fills ? 0px
+        : ceil(label.preferred-width / 1px) * 1px + 2 * (root.is-primary ? 24px : Look.padding-button-x) + 2 * root.edge;
+    preferred-width: self.min-width;
+    min-height: max(root.is-primary ? Look.button-height-primary : Look.button-height,
+        (root.is-primary ? Look.line-title + 28px : Look.line-body + 2 * Look.padding-button-y) + 2 * root.edge);
+    preferred-height: self.min-height;
+    horizontal-stretch: root.fills ? 1 : 0;
+    vertical-stretch: 0;
+    // 強調色的按鈕停用時換顏色，其他整個變淡。
+    opacity: root.enabled || root.is-accent ? 1 : Look.disabled;
+
+    Rectangle {
+        background: root.look.background;
+        border-color: root.thick ? root.focus-color : root.look.border;
+        border-width: root.edge;
+        border-radius: Look.radius-button;
+        label := Text {
+            width: 100%;
+            height: 100%;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            text: root.text;
+            color: root.look.foreground;
+            font-size: root.is-primary ? Look.font-title : Look.font-body;
+            font-weight: Look.emphasis;
+            accessible-role: none;
+        }
+    }
+    if press.focus-visible && root.kind == ButtonKind.accent: Rectangle {
+        border-color: Look.text;
+        border-width: Look.focus-width;
+        border-radius: Look.radius-button;
+    }
+    press := Press {
+        active: root.enabled;
+        strict: root.kind == ButtonKind.accent;
+        tip: root.tip;
+        invoked => { root.clicked(); }
+    }
+}
+
+// Style.Button.Icon。標題列與對話框是 36，清單列的 ⋯ 與提示的 ✕ 是 28（size）。
+export component IconButton {
+    in property <string> icon;
+    in property <bool> filled;
+    // 報讀名稱與滑鼠停留提示。
+    in property <string> label;
+    in property <length> size: Look.icon-button;
+    in property <bool> enabled: true;
+    in property <bool> focusable: true;
+    in property <bool> tab-stop: true;
+    // 置頂中的圖示用強調色，滑過時也不變（程式直接設 Foreground，蓋過樣式）。
+    in property <bool> accented;
+    out property <bool> has-focus: press.has-focus;
+    out property <bool> hover: press.hover;
+    callback clicked();
+    // 右鍵，座標是視窗裡的位置。
+    callback secondary <=> press.secondary;
+
+    width: root.size;
+    height: root.size;
+    opacity: root.enabled ? 1 : Look.disabled;
+    forward-focus: press;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    Rectangle {
+        // WPF 的底色在框線裡面：框線透明時，滑過的底色小一圈。
+        private property <length> inset: press.focus-visible || press.down ? 0px : Look.border-width;
+        x: self.inset;
+        y: self.inset;
+        width: parent.width - 2 * self.inset;
+        height: parent.height - 2 * self.inset;
+        background: press.down ? Look.window : press.hover ? Look.surface-hover : transparent;
+        border-color: press.focus-visible || press.down ? Look.accent : transparent;
+        border-width: press.focus-visible ? Look.focus-width : Look.border-width;
+        border-radius: Look.radius-button - self.inset;
+    }
+    Icon {
+        commands: root.icon;
+        filled: root.filled;
+        tone: root.accented ? Look.accent : !root.enabled ? Look.text-muted : press.hover ? Look.text : Look.text-secondary;
+    }
+    press := Press {
+        active: root.enabled;
+        focusable: root.focusable;
+        tab-stop: root.tab-stop;
+        tip: root.label;
+        invoked => { root.clicked(); }
+    }
+}
+
+// 膠囊裡的虛線焦點框：外框若改成實心亮色會和「已選取」的填色混淆（Style.Button.Chip）。
+component CapsuleFocus inherits Path {
+    in property <bool> on-accent;
+    // 框線 1 加上 Margin 2，再加上筆畫的一半。
+    private property <length> inset: 3.5px;
+    private property <float> w: (root.width - 2 * root.inset) / 1px;
+    private property <float> h: (root.height - 2 * root.inset) / 1px;
+    private property <float> r: root.h / 2;
+    // Slint 把 viewbox 縮進「元件扣掉筆畫寬度 1」的範圍，所以這裡也扣掉，比例才是 1:1。
+    viewbox-x: 0.5 - root.inset / 1px;
+    viewbox-y: 0.5 - root.inset / 1px;
+    viewbox-width: root.width / 1px - 1;
+    viewbox-height: root.height / 1px - 1;
+    stroke: root.on-accent ? Look.accent-foreground : Look.text;
+    stroke-width: 1px;
+    stroke-dash-array: [2px, 2px];
+    MoveTo { x: root.r; y: 0; }
+    LineTo { x: root.w - root.r; y: 0; }
+    ArcTo { x: root.w - root.r; y: root.h; radius-x: root.r; radius-y: root.r; sweep: true; }
+    LineTo { x: root.r; y: root.h; }
+    ArcTo { x: root.r; y: 0; radius-x: root.r; radius-y: root.r; sweep: true; }
+}
+
+// 膠囊形的按鈕：一般的 chip（清除篩選、分支、靜音）與篩選下拉（expandable，有向下的箭頭）。
+export component Chip {
+    in property <string> text;
+    in property <bool> enabled: true;
+    // Tag="Selected"：強調色填滿。
+    in property <bool> selected;
+    in property <string> tip;
+    in property <string> description: root.tip;
+    in property <string> accessible-name: root.text;
+    in property <string> automation-id;
+    // 篩選下拉（Style.ToggleButton.Filter）：open 是下拉展開中。
+    in property <bool> expandable;
+    in property <bool> open;
+    in property <length> max-text-width: 10000px;
+    in property <bool> tab-stop: true;
+    out property <bool> has-focus: press.has-focus;
+    out property <bool> hover: press.hover;
+    callback clicked();
+    // 右鍵，座標是視窗裡的位置。
+    callback secondary <=> press.secondary;
+    callback passed-through <=> press.passed-through;
+
+    private property <color> foreground: root.selected ? Look.accent-foreground
+        : !root.enabled ? Look.text-muted : press.hover ? Look.text : Look.text-secondary;
+
+    forward-focus: press;
+    accessible-role: button;
+    accessible-label: root.accessible-name;
+    accessible-id: root.automation-id;
+    accessible-enabled: root.enabled;
+    accessible-description: root.description;
+    accessible-expandable: root.expandable;
+    accessible-expanded: root.open;
+    accessible-checkable: root.expandable;
+    accessible-checked: root.open;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    accessible-action-expand => { if root.enabled { root.clicked(); } }
+
+    width: max(Look.chip-height, ceil(min(label.preferred-width, root.max-text-width) / 1px) * 1px + 2 * Look.padding-chip-x
+        + 2 * Look.border-width + (root.expandable ? Look.gap-small + 10px : 0px));
+    height: Look.chip-height;
+    opacity: root.enabled ? 1 : Look.disabled;
+
+    Rectangle {
+        border-radius: self.height / 2;
+        border-width: Look.border-width;
+        background: root.selected ? (press.down && !root.expandable ? Look.accent-pressed
+                : press.hover ? Look.accent-hover : Look.accent)
+            : press.hover ? Look.surface-hover : Look.surface;
+        border-color: root.selected ? ((root.expandable && root.open) || (press.down && !root.expandable) ? Look.accent-pressed
+                : press.hover ? Look.accent-hover : Look.accent)
+            : root.open || (press.down && !root.expandable) ? Look.accent : Look.border;
+    }
+    label := Text {
+        x: Look.border-width + Look.padding-chip-x;
+        width: parent.width - 2 * self.x - (root.expandable ? Look.gap-small + 10px : 0px);
+        height: 100%;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        overflow: elide;
+        text: root.text;
+        color: root.foreground;
+        font-size: Look.font-caption;
+        font-weight: Look.emphasis;
+        accessible-role: none;
+    }
+    if root.expandable: Icon {
+        x: parent.width - Look.border-width - Look.padding-chip-x - self.width;
+        box-width: 10;
+        box-height: 6;
+        commands: Icons.chevron;
+        tone: root.foreground;
+    }
+    if press.focus-visible: CapsuleFocus {
+        width: 100%;
+        height: 100%;
+        on-accent: root.selected;
+    }
+    press := Press {
+        active: root.enabled;
+        tab-stop: root.tab-stop;
+        tip: root.tip;
+        invoked => { root.clicked(); }
+    }
+}

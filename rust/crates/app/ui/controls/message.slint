@@ -1,0 +1,162 @@
+// Style.TextBox.Message：對話框裡唯讀、可以選取複製的文字，太長時捲動。
+//
+// 用 TextInput 而不是 StyledText：Shift 加方向鍵延伸選取、拖到邊緣外繼續捲、右鍵選單的「複製」都要知道選取的範圍，
+// StyledText 不公開；報讀軟體也才讀得到內容（唯讀的輸入框，同 C# 版）。
+import { Look } from "../theme.slint";
+import { ScrollArea } from "scroll.slint";
+import { Tips } from "input.slint";
+import { EditCommand, EditMenu } from "fields.slint";
+
+// 對話框的按鍵捲動訊息（iigy_presenter 的 ScrollStep）。
+export enum ScrollStep { line-up, line-down, page-up, page-down, to-top, to-bottom }
+
+// 對話框的內容放在這裡面：Tab 只在按鈕之間移動，不停在訊息上（同系統的訊息框）。用滑鼠點得到。
+export component MessageKeys inherits FocusScope {
+    // 正按著 Tab：MessageText 這時不收焦點。
+    out property <bool> tabbing;
+
+    width: 100%;
+    height: 100%;
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    capture-key-pressed(event) => {
+        if event.text == Key.Tab || event.text == Key.Backtab {
+            root.tabbing = true;
+        }
+        reject
+    }
+    capture-key-released(event) => {
+        root.tabbing = false;
+        reject
+    }
+}
+
+export component MessageText {
+    // 原文照畫，不解讀任何記號。
+    in property <string> text;
+    in property <string> accessible-name;
+    in property <length> font-size: Look.font-body;
+    // 接 MessageKeys 的 tabbing。
+    in property <bool> tabbing;
+    out property <bool> scrollable: area.scrollable;
+    out property <length> offset: area.offset;
+    out property <bool> has-focus: input.has-focus;
+    out property <bool> has-selection: input.has-selection;
+
+    // 同一個視窗只有一段訊息，用報讀名稱認就夠了。
+    private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.accessible-name;
+    // 插入點的位置（看不見），右鍵選單用鍵盤打開時開在它下面。
+    private property <Point> caret;
+    // 打開右鍵選單時選取的範圍。
+    private property <int> selection-anchor;
+    private property <int> selection-end;
+    // 全選之前捲到哪裡。
+    private property <length> before;
+
+    public function scroll(step: ScrollStep) {
+        if step == ScrollStep.line-up {
+            area.line-up();
+        } else if step == ScrollStep.line-down {
+            area.line-down();
+        } else if step == ScrollStep.page-up {
+            area.page-up();
+        } else if step == ScrollStep.page-down {
+            area.page-down();
+        } else if step == ScrollStep.to-top {
+            area.to-top();
+        } else {
+            area.to-bottom();
+        }
+    }
+
+    min-height: 0;
+    preferred-height: input.preferred-height;
+    horizontal-stretch: 1;
+
+    TouchArea {
+        mouse-cursor: MouseCursor.text;
+        pointer-event(event) => {
+            if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                root.open-menu(self.mouse-x, self.mouse-y);
+            }
+        }
+
+        area := ScrollArea {
+            // 要寫出來：它自己有想要的大小，不寫的話是 0，不是填滿。
+            width: root.width;
+            height: root.height;
+            content-height: input.preferred-height;
+            input := TextInput {
+                // WPF 的文字框左右各留 2。
+                x: 2px;
+                y: 0;
+                width: area.viewport-width - 2 * self.x;
+                height: self.preferred-height;
+                text: root.text;
+                read-only: true;
+                single-line: false;
+                wrap: word-wrap;
+                // Slint 的輸入框都是 Tab 停駐點，除非停用：按著 Tab 的那一下停用，焦點就會跳過它。
+                enabled: self.has-focus || !root.tabbing;
+                font-family: root.font-size == Look.font-body ? Look.paragraph-family : Look.font-family;
+                font-size: root.font-size;
+                color: Look.text-secondary;
+                // 唯讀的插入點不顯示（IsReadOnlyCaretVisible）。
+                text-cursor-width: 0px;
+                selection-background-color: Look.selection;
+                selection-foreground-color: Look.text-secondary;
+                accessible-role: text-input;
+                accessible-label: root.accessible-name;
+                accessible-read-only: true;
+                accessible-enabled: true;
+                // 選取到看不見的地方時，Slint 自己會捲過去。
+                cursor-position-changed(position) => { root.caret = position; }
+                key-pressed(event) => {
+                    if (event.text == "a" || event.text == "A") && event.modifiers.control && !event.modifiers.alt {
+                        // 全選時插入點到了最後面，畫面留在原地（同 WPF）。
+                        root.before = area.offset;
+                        self.select-all();
+                        area.scroll-to(root.before);
+                        return EventResult.accept;
+                    }
+                    // WPF 的輸入框也收這一組；Slint 只有 Ctrl+C。
+                    if event.text == Key.Insert && event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt {
+                        self.copy();
+                        return EventResult.accept;
+                    }
+                    if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {
+                        root.open-menu(self.x + root.caret.x, max(0px, root.caret.y - area.offset) + root.font-size);
+                        return EventResult.accept;
+                    }
+                    EventResult.reject
+                }
+                changed has-focus => {
+                    // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，「複製」才有東西。
+                    if !self.has-focus && root.menu-is-mine {
+                        self.set-selection-offsets(root.selection-anchor, root.selection-end);
+                    }
+                }
+            }
+        }
+    }
+
+    // 唯讀：只有「複製」可以用（同 WPF 內建的選單）。
+    function open-menu(x: length, y: length) {
+        input.focus();
+        Tips.dismiss();
+        root.selection-anchor = input.anchor-position-byte-offset;
+        root.selection-end = input.cursor-position-byte-offset;
+        EditMenu.show(root.accessible-name, root.absolute-position.x + x, root.absolute-position.y + y,
+            false, input.has-selection, false);
+    }
+
+    private property <int> menu-serial: EditMenu.serial;
+    changed menu-serial => {
+        if EditMenu.owner == root.accessible-name {
+            if EditMenu.command == EditCommand.copy {
+                input.copy();
+            }
+            input.focus();
+        }
+    }
+}

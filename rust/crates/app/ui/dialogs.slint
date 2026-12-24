@@ -1,0 +1,243 @@
+// 確認、錯誤與授權對話框（Views/ConfirmDialog.xaml、ErrorDialog.xaml、NoticesDialog.xaml）。
+// Rust 那邊是 src/windows/confirm.rs、error.rs、notices.rs。
+import { Look } from "theme.slint";
+import {
+    ButtonKind, MessageKeys, MessageText, PushButton, ScrollStep, StatusGlyph, StatusShape, StatusTone, TitleBar, TitleText, WindowFrame,
+} from "controls.slint";
+
+// 按鈕列：另一層底色、上緣一條線，按鈕平分寬度、中間隔 12。只有一顆時佔右半邊。
+component ButtonRow {
+    Rectangle { background: Look.window; }
+    Rectangle { y: 0; height: 1px; background: Look.surface-hover; }
+    HorizontalLayout {
+        padding: Look.padding-dialog;
+        padding-top: Look.padding-dialog + 1px;
+        spacing: 2 * Look.gap-small;
+        @children
+    }
+}
+
+export component ConfirmDialog inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <string> message;
+    in property <string> message-name;
+    in property <string> cancel-label;
+    in property <string> confirm-label;
+    in property <bool> danger;
+    out property <bool> cancel-focused: cancel-button.has-focus;
+    out property <bool> confirm-focused: confirm-button.has-focus;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
+    out property <bool> message-has-selection: text.has-selection;
+    callback answered(bool);
+
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+
+    // 高度照內容（對齊像素，字的高度有小數），寬度固定；要用最小與最大值限制，直接設 height 的話視窗第一次改變大小就失效。
+    out property <length> wanted: round(body.preferred-height / 1px) * 1px + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: Look.dialog-width;
+    max-width: Look.dialog-width;
+    min-height: root.wanted;
+    max-height: root.wanted;
+    // 焦點一開始在「不要」：按 Enter 才不會誤觸執行。
+    forward-focus: cancel-button;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        title-bar: false;
+        steady-border: true;
+        background: Look.surface;
+        // 在空白處按住可以拖曳（C# 的 DragMove）。墊在內容下面，不包住內容：包住的話，在訊息上拖曳會變成移動視窗，選不到文字。
+        WindowMoveArea { }
+        keys := MessageKeys {
+            // 左右鍵在兩顆按鈕之間移動，到底了繞回來（WPF 預設的方向鍵）。
+            key-pressed(event) => {
+                if event.text == Key.LeftArrow || event.text == Key.RightArrow {
+                    if cancel-button.has-focus {
+                        confirm-button.focus-by-key();
+                        return EventResult.accept;
+                    }
+                    if confirm-button.has-focus {
+                        cancel-button.focus-by-key();
+                        return EventResult.accept;
+                    }
+                }
+                EventResult.reject
+            }
+            body := VerticalLayout {
+                VerticalLayout {
+                    padding: Look.padding-dialog;
+                    spacing: Look.gap-medium;
+                    TitleText { text: root.heading; wrap: word-wrap; }
+                    text := MessageText {
+                        max-height: Look.message-max-height;
+                        text: root.message;
+                        accessible-name: root.message-name;
+                        tabbing: keys.tabbing;
+                    }
+                }
+                ButtonRow {
+                    cancel-button := PushButton {
+                        fills: true;
+                        text: root.cancel-label;
+                        clicked => { root.answered(false); }
+                    }
+                    confirm-button := PushButton {
+                        fills: true;
+                        kind: root.danger ? ButtonKind.danger : ButtonKind.accent;
+                        text: root.confirm-label;
+                        clicked => { root.answered(true); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component ErrorDialog inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <string> message;
+    in property <string> message-name;
+    in property <string> ok-label;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
+    out property <bool> message-has-selection: text.has-selection;
+    callback close-clicked();
+
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+    // 用鍵盤打開的：一開始就在「確定」上畫焦點框。
+    public function show-focus() { ok-button.focus-by-key(); }
+
+    out property <length> wanted: round(body.preferred-height / 1px) * 1px + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: Look.dialog-width;
+    max-width: Look.dialog-width;
+    min-height: root.wanted;
+    max-height: root.wanted;
+    forward-focus: ok-button;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        title-bar: false;
+        steady-border: true;
+        background: Look.surface;
+        WindowMoveArea { }
+        keys := MessageKeys {
+            body := VerticalLayout {
+                VerticalLayout {
+                    padding: Look.padding-dialog;
+                    spacing: Look.gap-medium;
+                    HorizontalLayout {
+                        spacing: Look.gap-medium;
+                        // 清單列的失敗圖示放大；標題已經說明是錯誤，不另外報讀。
+                        VerticalLayout {
+                            alignment: center;
+                            StatusShape {
+                                width: Look.dialog-icon;
+                                height: Look.dialog-icon;
+                                glyph: StatusGlyph.cross;
+                                tone: StatusTone.failure;
+                                filled: true;
+                            }
+                        }
+                        TitleText { text: root.heading; }
+                    }
+                    text := MessageText {
+                        max-height: Look.message-max-height;
+                        text: root.message;
+                        accessible-name: root.message-name;
+                        tabbing: keys.tabbing;
+                    }
+                }
+                ButtonRow {
+                    Rectangle { horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; }
+                    ok-button := PushButton {
+                        fills: true;
+                        kind: accent;
+                        text: root.ok-label;
+                        clicked => { root.close-clicked(); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component NoticesDialog inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <string> message;
+    in property <string> message-name;
+    in property <string> close-label;
+    out property <bool> message-scrollable: text.scrollable;
+    out property <length> message-offset: text.offset;
+    out property <bool> message-focused: text.has-focus;
+    out property <bool> message-has-selection: text.has-selection;
+    callback close-clicked();
+
+    public function take-focus() { frame.take-focus(); }
+    public function scroll-message(step: ScrollStep) { text.scroll(step); }
+    // 用鍵盤打開的：一開始就在「關閉」上畫焦點框。
+    public function show-focus() { close-button.focus-by-key(); }
+
+    title: root.window-title;
+    no-frame: true;
+    background: Look.window;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    // tuning::DIALOG_MIN_WIDTH、DIALOG_MIN_HEIGHT、DIALOG_DEFAULT_WIDTH、DIALOG_DEFAULT_HEIGHT（測試比對）
+    min-width: 480px;
+    min-height: 360px;
+    preferred-width: 720px;
+    preferred-height: 560px;
+    forward-focus: close-button;
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        keys := MessageKeys {
+            TitleBar {
+                text: root.heading;
+                close-label: root.close-label;
+                close-clicked => { root.close-clicked(); }
+            }
+            text := MessageText {
+                x: Look.gap-medium;
+                y: Look.title-bar;
+                width: parent.width - 2 * self.x;
+                // 下面是按鈕，上下各隔 6 與 12。
+                height: close-button.y - self.y - Look.gap-small;
+                text: root.message;
+                accessible-name: root.message-name;
+                font-size: Look.font-caption;
+                tabbing: keys.tabbing;
+            }
+            close-button := PushButton {
+                x: parent.width - self.width - Look.gap-medium;
+                y: parent.height - self.height - Look.gap-medium;
+                kind: accent;
+                text: root.close-label;
+                clicked => { root.close-clicked(); }
+            }
+        }
+    }
+}

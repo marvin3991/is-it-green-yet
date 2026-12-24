@@ -1,0 +1,25 @@
+[package]
+name = "swash"
+description = "原版 swash 加上一件事：一律打開字型提示（hinting）。Slint 的軟體繪圖器用它畫字，自己沒有開關"
+# 比 crates.io 上同一個相容範圍（0.2）的任何版本都大，`[patch.crates-io]` 才會選到這一個。
+version = "0.2.99"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# 名稱要和原版相同，Slint 與 parley 用到的才會原樣傳過去。
+[features]
+default = ["std", "scale", "render"]
+libm = ["original/libm"]
+render = ["scale", "original/render"]
+scale = ["original/scale"]
+std = ["original/std"]
+
+[dependencies]
+# 0.2.11 發行時的 commit。從 git 拿：同一個相容範圍的兩個 crates.io 版本，cargo 不允許同時存在。
+original = { package = "swash", git = "https://github.com/dfrg/swash", rev = "e5185000c5c50a8054fe0dbfe02164cf24cd6371", default-features = false }
+
+[lints]
+workspace = true

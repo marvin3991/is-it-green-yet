@@ -1,0 +1,21 @@
+[package]
+name = "iigy-test-support"
+description = "測試共用的假物件：可控制的時鐘、假 GitHub、暫存資料夾"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+iigy-core = { workspace = true, features = ["test-hooks"] }
+
+parking_lot.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[lints]
+workspace = true

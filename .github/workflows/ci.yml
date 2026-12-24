@@ -122,3 +122,78 @@ jobs:
           function chcp {}
           ./tools/check-lock-files.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  rust:
+    name: Rust 版（建置與測試）
+    runs-on: windows-latest
+    # 2026-12-24 前兩次在 runner 上跑：靜態檢查 5～9 分鐘，測試（含編譯）約 23 分鐘，後面還有發行建置。上限抓 90 分鐘。
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: rust
+    env:
+      CARGO_TERM_COLOR: never
+      # 每次都是乾淨的 runner，增量編譯只會多占磁碟。
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # runner 內建 rustup；版本與元件照 rust/rust-toolchain.toml。
+      - name: 安裝工具鏈
+        run: |
+          rustup toolchain install
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustc --version
+
+      - name: 格式
+        run: cargo fmt --all --check
+
+      # 換了相依套件卻沒有重新產生聲明時失敗。
+      - name: 檢查第三方聲明
+        run: ./tools/notices.ps1 -Check
+
+      # --locked：Cargo.lock 和 Cargo.toml 不符時失敗，不會自己改寫。
+      - name: 靜態檢查
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      # --no-fail-fast：有測試失敗時其他的照跑，一次看得到全部。
+      - name: 測試
+        run: cargo test --workspace --locked --no-fail-fast
+
+      - name: 發行建置（只檢查）
+        run: |
+          cargo build --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/check-exe.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      # Rust 版的測試拿 C# 版的輸出當標準答案。改了 C# 版的規則卻沒有重新產生時，這裡會不一樣：Rust 版還沒跟上。
+      - name: 標準答案和 C# 版一致
+        working-directory: .
+        run: |
+          chcp 65001 > $null
+          $runs = @(
+              , @('golden', 'rust/crates/core/tests/golden')
+              , @('golden', 'rust/crates/presenter/tests/golden')
+              , @('golden-shell', 'rust/crates/presenter/tests/golden')
+              , @('engine-diff', 'golden', 'rust/crates/core/tests/golden')
+          )
+          foreach ($run in $runs) {
+              $arguments = $run[1..($run.Count - 1)]
+              dotnet run --project "rust/tools/$($run[0])" -c Release -- @arguments
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          # 樣式要寫到檔案為止：git 拿整個路徑去比，只寫到資料夾時一個檔案都對不到，永遠算相同。
+          $golden = ':(glob)rust/crates/*/tests/golden/**'
+          if (-not (git ls-files -- $golden)) { throw "找不到標準答案：$golden" }
+          $changed = git status --porcelain -- $golden
+          if ($changed) {
+              $changed
+              git diff --stat -- $golden
+              throw '標準答案和 C# 版不同：重新產生並讓 Rust 版跟上，見 rust/ARCHITECTURE.md 的「和 C# 版比對」。'
+          }

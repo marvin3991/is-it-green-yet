@@ -12,6 +12,8 @@
 
 也有 macOS 選單列版本，目前要自己建置，見 [macOS 版](docs/macos.zh-TW.md)；以下說明以 Windows 版為主。
 
+Windows 版另有用 Rust 重寫的版本，不需要 .NET Runtime，用的記憶體也比較少；目前同樣要自己建置，見 [Rust 版](docs/rust.zh-TW.md)。
+
 ![主畫面（假資料、繁體中文介面、預設寬度 1000）](docs/images/main-window.png)
 
 ## 功能
@@ -159,6 +161,7 @@ pwsh -File tools/publish.ps1
 |---|---|
 | [使用說明](docs/usage.zh-TW.md) | 所有操作、鍵盤快速鍵、外觀與語言 |
 | [macOS 版](docs/macos.zh-TW.md) | 建置、和 Windows 版不同的地方、已知限制 |
+| [Rust 版](docs/rust.zh-TW.md) | 記憶體用量、建置、從 .NET 版換過來、不同的地方、已知限制 |
 | [命令列](docs/cli.zh-TW.md) | 參數、JSON 輸出、退出碼、`--refresh` |
 | [認證與權限](docs/authentication.zh-TW.md) | gh CLI、fine-grained PAT、寫入功能需要的權限 |
 | [自行建置](docs/building.zh-TW.md) | 建置步驟、`publish.ps1` 的參數、兩個執行檔、發版流程 |

@@ -1,0 +1,62 @@
+[package]
+name = "iigy-app"
+description = "IsItGreenYet 的 Windows App：視窗、系統匣與提示"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# 和已安裝的正式版並排試用：自己的資料夾、認證名稱、單一實例與開機啟動的名稱，視窗標題也標出來（src/setup.rs）。
+preview = []
+
+# 執行檔另外寫在 src/main.rs；函式庫的部分給測試與 examples 用。
+[lib]
+name = "iigy_app"
+
+[[bin]]
+name = "IsItGreenYet"
+path = "src/main.rs"
+
+[dependencies]
+iigy-core.workspace = true
+iigy-presenter.workspace = true
+iigy-version.workspace = true
+iigy-win.workspace = true
+
+# 用 `=` 鎖版本：winit 與 fontique 的兩個功能標成不穩定，換版本時可能改掉。
+slint = { version = "=1.19.1", default-features = false, features = [
+    "accessibility",
+    "backend-winit",
+    "compat-1-2",
+    "renderer-software",
+    "software-renderer-path",
+    "std",
+    "unstable-fontique-012",
+    "unstable-winit-030",
+] }
+
+# 只為了一個設定：捲動不做動畫（src/platform.rs 的 scroll_at_once），slint 沒有公開它。版本同上，本來就在相依套件裡。
+i-slint-core = { version = "=1.19.1", default-features = false }
+
+[build-dependencies]
+iigy-version.workspace = true
+slint-build = "=1.19.1"
+# 把圖示、版本資訊與 manifest 寫進 exe。只有一個檔案、沒有其他相依（關掉預設的 toml），呼叫 Windows SDK 的 rc.exe；
+# 連結本來就需要同一套 SDK。自己組 .res 的二進位格式不會比較少程式。
+winresource = { version = "=0.1.34", default-features = false }
+
+[dev-dependencies]
+# 沒有視窗的平台：找得到元件、按得到，也用同一個軟體繪圖器畫成圖。
+i-slint-backend-testing = { version = "=1.19.1", features = ["renderer-software"] }
+iigy-test-support.workspace = true
+iigy-win = { workspace = true, features = ["test-desktop"] }
+parking_lot.workspace = true
+# 出圖用；Slint 的編譯器本來就帶著它。
+png = "0.18"
+serde_json.workspace = true
+
+[lints]
+workspace = true

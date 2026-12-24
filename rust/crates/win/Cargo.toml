@@ -1,0 +1,86 @@
+[package]
+name = "iigy-win"
+description = "Windows 專屬的實作：WinHTTP、認證管理員、執行 gh、時鐘、具名核心物件"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# 看不到的測試桌面（`test_desktop`），給別的 crate 的測試用。
+test-desktop = ["dep:windows", "dep:windows-core"]
+
+[dependencies]
+iigy-core = { workspace = true }
+
+parking_lot.workspace = true
+tokio.workspace = true
+
+[target."cfg(windows)".dependencies.windows-sys]
+workspace = true
+features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinHttp",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Performance",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_Ime",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# 只有 `test-desktop` 用：從外面當報讀軟體（UI 自動化的用戶端），`windows-sys` 沒有 COM 介面。
+# 版本同 Slint 帶進來的 accesskit_windows，所以沒有多出套件。
+[target."cfg(windows)".dependencies.windows]
+version = "0.62"
+optional = true
+features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+]
+
+# `#[implement]` 產生的程式碼直接用它。
+[target."cfg(windows)".dependencies.windows-core]
+version = "0.62"
+optional = true
+
+[dev-dependencies]
+iigy-test-support.workspace = true
+serde_json.workspace = true
+
+[target."cfg(windows)".dev-dependencies.windows-sys]
+workspace = true
+features = ["Win32_Networking_WinSock", "Win32_Security_Authorization"]
+
+[lints]
+workspace = true

@@ -1,0 +1,96 @@
+// Style.CheckBox 與 Style.RadioButton。
+import { Look } from "../theme.slint";
+import { Icon, Icons } from "icons.slint";
+import { Press } from "input.slint";
+
+component ToggleBase {
+    in property <string> text;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    in property <bool> round;
+    // 文字太長時換行；false 時一行。
+    in property <bool> wraps;
+    out property <bool> has-focus: press.has-focus;
+    // checked 不在這裡改：畫面邏輯收下之後，再把新的值設回來。
+    callback toggled();
+
+    forward-focus: press;
+    min-width: root.wraps ? 60px : self.preferred-width;
+    preferred-width: Look.check-box + Look.check-gap + label.preferred-width;
+    min-height: Look.check-box;
+    preferred-height: root.wraps ? max(Look.check-box, label.preferred-height) : Look.check-box;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    // 停用時整個變淡。Slint 的不透明度是每一塊各自疊上去，不是整個畫好再疊：填色上面的框線會變亮、勾會變淡。
+    // 所以停用而且勾選時不畫框線（和填色同色，本來就看不出來），勾的顏色直接算好。
+    private property <float> strength: root.enabled ? 1 : Look.disabled;
+    private property <color> mark: root.enabled ? Look.accent-foreground
+        : Look.accent-foreground.mix(Look.surface, Look.disabled);
+
+    box := Rectangle {
+        x: 0;
+        width: Look.check-box;
+        height: Look.check-box;
+        opacity: root.strength;
+        border-radius: root.round ? Look.check-box / 2 : Look.radius-check;
+        border-width: root.checked && !root.enabled ? 0px : Look.border-width;
+        background: root.checked ? Look.accent : Look.window;
+        border-color: press.focus-visible ? Look.text : press.hover ? Look.accent-hover
+            : root.checked ? Look.accent : Look.border;
+    }
+    if root.checked && !root.round: Icon {
+        x: box.x + (box.width - self.width) / 2;
+        y: box.y + (box.height - self.height) / 2;
+        box-width: 18;
+        box-height: 18;
+        commands: Icons.check;
+        tone: root.mark;
+        stroke-width: Look.status-stroke;
+    }
+    // Size.RadioButton.Dot
+    if root.checked && root.round: Rectangle {
+        x: box.x + (box.width - self.width) / 2;
+        y: box.y + (box.height - self.height) / 2;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: root.mark;
+    }
+    label := Text {
+        x: Look.check-box + Look.check-gap;
+        opacity: root.strength;
+        width: max(0px, parent.width - self.x);
+        height: root.wraps ? self.preferred-height : Look.check-box;
+        vertical-alignment: center;
+        text: root.text;
+        color: Look.text;
+        font-size: Look.font-body;
+        wrap: root.wraps ? word-wrap : no-wrap;
+        accessible-role: none;
+    }
+    press := Press {
+        active: root.enabled;
+        takes-enter: false;
+        invoked => { root.toggled(); }
+    }
+}
+
+export component CheckBox inherits ToggleBase {
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { if root.enabled { root.toggled(); } }
+}
+
+export component RadioButton inherits ToggleBase {
+    round: true;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { if root.enabled { root.toggled(); } }
+}

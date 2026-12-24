@@ -1,0 +1,167 @@
+{"format":"","args":["","y"],"text":""}
+{"format":"","args":["","{0}"],"text":""}
+{"format":"","args":["x","y"],"text":""}
+{"format":"","args":["x","{0}"],"text":""}
+{"format":"","args":["{0}","y"],"text":""}
+{"format":"","args":["{0}","{0}"],"text":""}
+{"format":"","args":["{1}","y"],"text":""}
+{"format":"","args":["{1}","{0}"],"text":""}
+{"format":"","args":["{","y"],"text":""}
+{"format":"","args":["{","{0}"],"text":""}
+{"format":"","args":["}","y"],"text":""}
+{"format":"","args":["}","{0}"],"text":""}
+{"format":"","args":["{{0}}","y"],"text":""}
+{"format":"","args":["{{0}}","{0}"],"text":""}
+{"format":"","args":["中文\uD83D\uDE00","y"],"text":""}
+{"format":"","args":["中文\uD83D\uDE00","{0}"],"text":""}
+{"format":"","args":["a\r\nb","y"],"text":""}
+{"format":"","args":["a\r\nb","{0}"],"text":""}
+{"format":"沒有參數","args":["","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["x","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["x","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{0}","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{0}","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{1}","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{1}","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["}","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["}","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{{0}}","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["{{0}}","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["中文\uD83D\uDE00","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["中文\uD83D\uDE00","{0}"],"text":"沒有參數"}
+{"format":"沒有參數","args":["a\r\nb","y"],"text":"沒有參數"}
+{"format":"沒有參數","args":["a\r\nb","{0}"],"text":"沒有參數"}
+{"format":"{0}","args":["","y"],"text":""}
+{"format":"{0}","args":["","{0}"],"text":""}
+{"format":"{0}","args":["x","y"],"text":"x"}
+{"format":"{0}","args":["x","{0}"],"text":"x"}
+{"format":"{0}","args":["{0}","y"],"text":"{0}"}
+{"format":"{0}","args":["{0}","{0}"],"text":"{0}"}
+{"format":"{0}","args":["{1}","y"],"text":"{1}"}
+{"format":"{0}","args":["{1}","{0}"],"text":"{1}"}
+{"format":"{0}","args":["{","y"],"text":"{"}
+{"format":"{0}","args":["{","{0}"],"text":"{"}
+{"format":"{0}","args":["}","y"],"text":"}"}
+{"format":"{0}","args":["}","{0}"],"text":"}"}
+{"format":"{0}","args":["{{0}}","y"],"text":"{{0}}"}
+{"format":"{0}","args":["{{0}}","{0}"],"text":"{{0}}"}
+{"format":"{0}","args":["中文\uD83D\uDE00","y"],"text":"中文\uD83D\uDE00"}
+{"format":"{0}","args":["中文\uD83D\uDE00","{0}"],"text":"中文\uD83D\uDE00"}
+{"format":"{0}","args":["a\r\nb","y"],"text":"a\r\nb"}
+{"format":"{0}","args":["a\r\nb","{0}"],"text":"a\r\nb"}
+{"format":"{1}{0}","args":["","y"],"text":"y"}
+{"format":"{1}{0}","args":["","{0}"],"text":"{0}"}
+{"format":"{1}{0}","args":["x","y"],"text":"yx"}
+{"format":"{1}{0}","args":["x","{0}"],"text":"{0}x"}
+{"format":"{1}{0}","args":["{0}","y"],"text":"y{0}"}
+{"format":"{1}{0}","args":["{0}","{0}"],"text":"{0}{0}"}
+{"format":"{1}{0}","args":["{1}","y"],"text":"y{1}"}
+{"format":"{1}{0}","args":["{1}","{0}"],"text":"{0}{1}"}
+{"format":"{1}{0}","args":["{","y"],"text":"y{"}
+{"format":"{1}{0}","args":["{","{0}"],"text":"{0}{"}
+{"format":"{1}{0}","args":["}","y"],"text":"y}"}
+{"format":"{1}{0}","args":["}","{0}"],"text":"{0}}"}
+{"format":"{1}{0}","args":["{{0}}","y"],"text":"y{{0}}"}
+{"format":"{1}{0}","args":["{{0}}","{0}"],"text":"{0}{{0}}"}
+{"format":"{1}{0}","args":["中文\uD83D\uDE00","y"],"text":"y中文\uD83D\uDE00"}
+{"format":"{1}{0}","args":["中文\uD83D\uDE00","{0}"],"text":"{0}中文\uD83D\uDE00"}
+{"format":"{1}{0}","args":["a\r\nb","y"],"text":"ya\r\nb"}
+{"format":"{1}{0}","args":["a\r\nb","{0}"],"text":"{0}a\r\nb"}
+{"format":"{0} · {0}／{1}","args":["","y"],"text":" · ／y"}
+{"format":"{0} · {0}／{1}","args":["","{0}"],"text":" · ／{0}"}
+{"format":"{0} · {0}／{1}","args":["x","y"],"text":"x · x／y"}
+{"format":"{0} · {0}／{1}","args":["x","{0}"],"text":"x · x／{0}"}
+{"format":"{0} · {0}／{1}","args":["{0}","y"],"text":"{0} · {0}／y"}
+{"format":"{0} · {0}／{1}","args":["{0}","{0}"],"text":"{0} · {0}／{0}"}
+{"format":"{0} · {0}／{1}","args":["{1}","y"],"text":"{1} · {1}／y"}
+{"format":"{0} · {0}／{1}","args":["{1}","{0}"],"text":"{1} · {1}／{0}"}
+{"format":"{0} · {0}／{1}","args":["{","y"],"text":"{ · {／y"}
+{"format":"{0} · {0}／{1}","args":["{","{0}"],"text":"{ · {／{0}"}
+{"format":"{0} · {0}／{1}","args":["}","y"],"text":"} · }／y"}
+{"format":"{0} · {0}／{1}","args":["}","{0}"],"text":"} · }／{0}"}
+{"format":"{0} · {0}／{1}","args":["{{0}}","y"],"text":"{{0}} · {{0}}／y"}
+{"format":"{0} · {0}／{1}","args":["{{0}}","{0}"],"text":"{{0}} · {{0}}／{0}"}
+{"format":"{0} · {0}／{1}","args":["中文\uD83D\uDE00","y"],"text":"中文\uD83D\uDE00 · 中文\uD83D\uDE00／y"}
+{"format":"{0} · {0}／{1}","args":["中文\uD83D\uDE00","{0}"],"text":"中文\uD83D\uDE00 · 中文\uD83D\uDE00／{0}"}
+{"format":"{0} · {0}／{1}","args":["a\r\nb","y"],"text":"a\r\nb · a\r\nb／y"}
+{"format":"{0} · {0}／{1}","args":["a\r\nb","{0}"],"text":"a\r\nb · a\r\nb／{0}"}
+{"format":"前{0}中{1}後","args":["","y"],"text":"前中y後"}
+{"format":"前{0}中{1}後","args":["","{0}"],"text":"前中{0}後"}
+{"format":"前{0}中{1}後","args":["x","y"],"text":"前x中y後"}
+{"format":"前{0}中{1}後","args":["x","{0}"],"text":"前x中{0}後"}
+{"format":"前{0}中{1}後","args":["{0}","y"],"text":"前{0}中y後"}
+{"format":"前{0}中{1}後","args":["{0}","{0}"],"text":"前{0}中{0}後"}
+{"format":"前{0}中{1}後","args":["{1}","y"],"text":"前{1}中y後"}
+{"format":"前{0}中{1}後","args":["{1}","{0}"],"text":"前{1}中{0}後"}
+{"format":"前{0}中{1}後","args":["{","y"],"text":"前{中y後"}
+{"format":"前{0}中{1}後","args":["{","{0}"],"text":"前{中{0}後"}
+{"format":"前{0}中{1}後","args":["}","y"],"text":"前}中y後"}
+{"format":"前{0}中{1}後","args":["}","{0}"],"text":"前}中{0}後"}
+{"format":"前{0}中{1}後","args":["{{0}}","y"],"text":"前{{0}}中y後"}
+{"format":"前{0}中{1}後","args":["{{0}}","{0}"],"text":"前{{0}}中{0}後"}
+{"format":"前{0}中{1}後","args":["中文\uD83D\uDE00","y"],"text":"前中文\uD83D\uDE00中y後"}
+{"format":"前{0}中{1}後","args":["中文\uD83D\uDE00","{0}"],"text":"前中文\uD83D\uDE00中{0}後"}
+{"format":"前{0}中{1}後","args":["a\r\nb","y"],"text":"前a\r\nb中y後"}
+{"format":"前{0}中{1}後","args":["a\r\nb","{0}"],"text":"前a\r\nb中{0}後"}
+{"format":"{1}","args":["","y"],"text":"y"}
+{"format":"{1}","args":["","{0}"],"text":"{0}"}
+{"format":"{1}","args":["x","y"],"text":"y"}
+{"format":"{1}","args":["x","{0}"],"text":"{0}"}
+{"format":"{1}","args":["{0}","y"],"text":"y"}
+{"format":"{1}","args":["{0}","{0}"],"text":"{0}"}
+{"format":"{1}","args":["{1}","y"],"text":"y"}
+{"format":"{1}","args":["{1}","{0}"],"text":"{0}"}
+{"format":"{1}","args":["{","y"],"text":"y"}
+{"format":"{1}","args":["{","{0}"],"text":"{0}"}
+{"format":"{1}","args":["}","y"],"text":"y"}
+{"format":"{1}","args":["}","{0}"],"text":"{0}"}
+{"format":"{1}","args":["{{0}}","y"],"text":"y"}
+{"format":"{1}","args":["{{0}}","{0}"],"text":"{0}"}
+{"format":"{1}","args":["中文\uD83D\uDE00","y"],"text":"y"}
+{"format":"{1}","args":["中文\uD83D\uDE00","{0}"],"text":"{0}"}
+{"format":"{1}","args":["a\r\nb","y"],"text":"y"}
+{"format":"{1}","args":["a\r\nb","{0}"],"text":"{0}"}
+{"count":0,"text":"0 other m"}
+{"count":1,"text":"1 one m"}
+{"count":2,"text":"2 other m"}
+{"count":-1,"text":"-1 other m"}
+{"count":12345,"text":"12345 other m"}
+{"count":9223372036854775807,"text":"9223372036854775807 other m"}
+{"count":-9223372036854775808,"text":"-9223372036854775808 other m"}
+{"rebuilt":true,"backup":null,"chinese":"快取資料庫無法讀取，已重建，這次沒有留下備份；repo 的靜音與強制納入設定可能已遺失，請到 repo 管理確認。","english":"The cache database couldn't be read, so it was rebuilt without keeping a backup. Repo mute and force-include settings may have been lost; check them in Repo manager."}
+{"rebuilt":true,"backup":"","chinese":"快取資料庫無法讀取，已改名保留為  並重建；repo 的靜音與強制納入設定已遺失，請到 repo 管理重新設定。","english":"The cache database couldn't be read, so it was renamed to  and rebuilt. Repo mute and force-include settings were lost; set them again in Repo manager."}
+{"rebuilt":true,"backup":"cache.db.corrupt-20261223000000.bak","chinese":"快取資料庫無法讀取，已改名保留為 cache.db.corrupt-20261223000000.bak 並重建；repo 的靜音與強制納入設定已遺失，請到 repo 管理重新設定。","english":"The cache database couldn't be read, so it was renamed to cache.db.corrupt-20261223000000.bak and rebuilt. Repo mute and force-include settings were lost; set them again in Repo manager."}
+{"rebuilt":true,"backup":"{0}","chinese":"快取資料庫無法讀取，已改名保留為 {0} 並重建；repo 的靜音與強制納入設定已遺失，請到 repo 管理重新設定。","english":"The cache database couldn't be read, so it was renamed to {0} and rebuilt. Repo mute and force-include settings were lost; set them again in Repo manager."}
+{"culture":"","chinese":false}
+{"culture":"zh","chinese":true}
+{"culture":"zh-TW","chinese":true}
+{"culture":"zh-CN","chinese":true}
+{"culture":"zh-HK","chinese":true}
+{"culture":"zh-MO","chinese":true}
+{"culture":"zh-SG","chinese":true}
+{"culture":"zh-Hans","chinese":true}
+{"culture":"zh-Hant","chinese":true}
+{"culture":"zh-Hans-CN","chinese":true}
+{"culture":"zh-Hant-TW","chinese":true}
+{"culture":"zh-Hant-HK","chinese":true}
+{"culture":"yue","chinese":false}
+{"culture":"yue-HK","chinese":false}
+{"culture":"ii-CN","chinese":false}
+{"culture":"bo-CN","chinese":false}
+{"culture":"ug-CN","chinese":false}
+{"culture":"nan-TW","chinese":false}
+{"culture":"en","chinese":false}
+{"culture":"en-US","chinese":false}
+{"culture":"en-GB","chinese":false}
+{"culture":"en-TW","chinese":false}
+{"culture":"ja-JP","chinese":false}
+{"culture":"ko-KR","chinese":false}
+{"culture":"de-DE","chinese":false}
+{"culture":"fr-FR","chinese":false}
+{"culture":"za-CN","chinese":false}
+{"culture":"zu-ZA","chinese":false}
+{"culture":"zgh","chinese":false}
+{"culture":"iv","chinese":false}

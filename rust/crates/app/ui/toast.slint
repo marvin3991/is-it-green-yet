@@ -1,0 +1,267 @@
+// 提示視窗（Views/ToastWindow.xaml）。Rust 那邊是 src/windows/toast.rs。
+import { Look } from "theme.slint";
+import { IconButton, Icons, MutedText, TipArea, TitleText, WindowFrame } from "controls.slint";
+
+export global ToastData {
+    in property <string> app-name;
+    in property <image> icon;
+    // App 圖示的報讀名稱。
+    in property <string> icon-name;
+    in property <string> close-label;
+    in property <string> title;
+    // 標題要多寬：一行放得下時是那一行，換行時是最長的那一行。由 Rust 量（windows/toast.rs 的 `title_width`）。
+    in property <length> title-width;
+    in property <[string]> lines;
+    // 「還有 N 筆」；沒有時是空字串。
+    in property <string> more-text;
+
+    callback hover-changed(bool);
+    // 在空白處按下、放開左鍵。
+    callback frame-pressed();
+    callback frame-released();
+    callback line-clicked(int);
+    callback close-clicked();
+}
+
+// 標題：每一行固定 24（Size.Toast.TitleLineHeight），字型的行高是 21.08。
+component ToastTitle inherits TitleText {
+    wrap: word-wrap;
+    line-height-factor: 1.1385;
+}
+
+// Style.Button.ToastLine：看起來是文字，滑過時換成主要文字色並畫底線。不能取得焦點。
+component ToastLine {
+    in property <string> text;
+    callback clicked();
+
+    min-width: 0;
+    preferred-width: label.preferred-width;
+    height: Look.line-caption;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-description: root.text;
+    accessible-action-default => { root.clicked(); }
+
+    label := Text {
+        width: 100%;
+        height: 100%;
+        vertical-alignment: center;
+        overflow: elide;
+        text: root.text;
+        color: touch.has-hover ? Look.text : Look.text-secondary;
+        font-size: Look.font-caption;
+        accessible-role: none;
+    }
+    if touch.has-hover: Rectangle {
+        x: 0;
+        y: parent.height - 2px;
+        width: min(parent.width, label.preferred-width);
+        height: 1px;
+        background: Look.text;
+    }
+    touch := TipArea {
+        mouse-cursor: pointer;
+        tip: root.text;
+        clicked => { root.clicked(); }
+    }
+}
+
+// 量標題在哪裡換行用的，量完就丟掉（windows/toast.rs 的 `title_width`）。只有輸入框說得出一個字排在第幾行；
+// 但是一設定選取的範圍，Slint 就開始替它的插入點計時，直到它不在了為止，所以不能放在提示的視窗裡。
+export component TitleBreaker inherits Window {
+    in property <string> text;
+    in property <length> text-width;
+    private property <length> caret-y;
+
+    // 照 text-width 換行時，第 offset 個位元組離第一行多遠；0 是還在第一行。
+    public function measure-line(offset: int) -> length {
+        breaker.set-selection-offsets(offset, offset);
+        return root.caret-y;
+    }
+
+    default-font-family: Look.font-family;
+
+    breaker := TextInput {
+        x: 0;
+        y: 0;
+        width: root.text-width;
+        // 不能是 0：那樣 Slint 不排版，問到的位置都是 0。
+        height: 100px;
+        text: root.text;
+        single-line: false;
+        read-only: true;
+        wrap: word-wrap;
+        font-size: Look.font-title;
+        font-weight: Look.emphasis;
+        cursor-position-changed(position) => { root.caret-y = position.y; }
+    }
+}
+
+export component ToastWindow inherits Window {
+    in property <string> window-title;
+    // 框線的顏色依語氣（ToastTone）。
+    in property <color> border-color: Look.text-muted;
+
+    public function take-focus() { frame.take-focus(); }
+
+    // 標題排成一行時的寬度（windows/toast.rs 的 `title_width`）。
+    public function measure-title(text: string) -> length {
+        root.measured = text;
+        return ruler.preferred-width;
+    }
+    private property <string> measured;
+
+    // Size.Toast.MinWidth、MaxWidth 與 Padding.Toast，加上框線。
+    private property <length> padding-x: 18px;
+    private property <length> padding-y: 12px;
+    private property <length> line-gap: 4px;                // Margin.Toast.Line
+    out property <length> max-content: 420px - 2 * root.padding-x;
+    private property <length> content: min(root.max-content, max(180px - 2 * root.padding-x,
+        ceil(max(ToastData.title-width, max(lines-layout.preferred-width, more.preferred-width)) / 1px) * 1px));
+    private property <length> title-y: root.padding-y + Look.icon + Look.gap-small;
+    private property <length> title-height: round(title.preferred-height / 1px) * 1px;
+    private property <length> lines-height: ToastData.lines.length * (Look.line-caption + root.line-gap);
+    private property <length> more-height: ToastData.more-text == "" ? 0px : Look.line-micro + root.line-gap;
+    out property <length> wanted-width: root.content + 2 * root.padding-x + 2 * Look.border-width;
+    out property <length> wanted-height: root.title-y + root.title-height + root.lines-height + root.more-height + root.padding-y
+        + 2 * Look.border-width;
+
+    title: root.window-title;
+    no-frame: true;
+    always-on-top: true;
+    background: Look.surface;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    min-width: root.wanted-width;
+    max-width: root.wanted-width;
+    min-height: root.wanted-height;
+    max-height: root.wanted-height;
+
+    ruler := ToastTitle {
+        // 寫了位置，它的大小才不會算進視窗想要的大小。
+        x: 0;
+        y: 0;
+        visible: false;
+        wrap: no-wrap;
+        text: root.measured;
+    }
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        title-bar: false;
+        background: Look.surface;
+        border-color: root.border-color;
+
+        // 整個框都可以點：行與 ✕ 自己處理，其他地方是空白處。
+        body := TouchArea {
+            mouse-cursor: pointer;
+            changed has-hover => { ToastData.hover-changed(self.has-hover); }
+            pointer-event(event) => { root.frame-event(event); }
+            // 按著的時候滑鼠出去了也收得到移動。
+            moved => { if !root.is-inside() { root.wandered = true; } }
+
+            // 標頭：App 圖示與名稱。
+            Image {
+                x: root.padding-x;
+                y: root.padding-y;
+                width: Look.icon;
+                height: Look.icon;
+                source: ToastData.icon;
+                accessible-role: image;
+                accessible-label: ToastData.icon-name;
+            }
+            MutedText {
+                x: root.padding-x + Look.icon + Look.gap-small;
+                y: root.padding-y + (Look.icon - self.height) / 2 + 0.5px;
+                width: self.preferred-width;
+                height: Look.line-micro;
+                text: ToastData.app-name;
+            }
+
+            title := ToastTitle {
+                x: root.padding-x;
+                // WPF 把多出來的行高幾乎都放在字的上面，Slint 是上下各半：往下 1，基線才在同一個位置。
+                y: root.title-y + 1px;
+                width: root.content;
+                height: root.title-height;
+                vertical-alignment: top;
+                max-lines: 2;
+                text: ToastData.title;
+            }
+            TipArea {
+                x: title.x;
+                y: root.title-y;
+                width: title.width;
+                height: title.height;
+                mouse-cursor: pointer;
+                tip: ToastData.title;
+                pointer-event(event) => { root.frame-event(event); }
+                moved => { if !root.is-inside() { root.wandered = true; } }
+            }
+
+            lines := Rectangle {
+                x: root.padding-x;
+                y: root.title-y + root.title-height;
+                width: root.content;
+                height: root.lines-height;
+                // 大小寫在外面這一層：版面自己寫了寬度的話，就問不到內容想要多寬。
+                lines-layout := VerticalLayout {
+                    for line[index] in ToastData.lines: VerticalLayout {
+                        padding-top: root.line-gap;
+                        ToastLine {
+                            text: line;
+                            clicked => { ToastData.line-clicked(index); }
+                        }
+                    }
+                }
+            }
+            more := MutedText {
+                x: root.padding-x;
+                y: root.title-y + root.title-height + root.lines-height + root.line-gap;
+                width: root.content;
+                height: Look.line-micro;
+                visible: ToastData.more-text != "";
+                text: ToastData.more-text;
+            }
+
+            // 離框的上緣 6、右緣 12（Margin.Toast.Close）。
+            close := IconButton {
+                x: parent.width - root.padding-x + Look.gap-small - self.width;
+                y: root.padding-y - Look.gap-small;
+                size: Look.chip-height;
+                focusable: false;
+                icon: Icons.close;
+                label: ToastData.close-label;
+                clicked => { ToastData.close-clicked(); }
+            }
+        }
+    }
+
+    // 按下之後滑鼠離開過提示：放開時不算點了空白處。
+    private property <bool> wandered;
+
+    pure function is-inside() -> bool {
+        body.mouse-x >= 0px && body.mouse-x < body.width && body.mouse-y >= 0px && body.mouse-y < body.height
+    }
+
+    // 滑鼠在 ✕ 或某一行上：在空白處按下、移到按鈕上才放開，也不算（同 WPF：那裡的放開是按鈕的）。
+    pure function is-over-button() -> bool {
+        (body.mouse-x >= close.x && body.mouse-x < close.x + close.width
+            && body.mouse-y >= close.y && body.mouse-y < close.y + close.height)
+        || (body.mouse-x >= lines.x && body.mouse-x < lines.x + lines.width
+            && body.mouse-y >= lines.y && body.mouse-y < lines.y + root.lines-height
+            && Math.mod((body.mouse-y - lines.y) / 1px, (Look.line-caption + root.line-gap) / 1px) >= root.line-gap / 1px)
+    }
+
+    function frame-event(event: PointerEvent) {
+        if event.button == PointerEventButton.left {
+            if event.kind == PointerEventKind.down {
+                root.wandered = false;
+                ToastData.frame-pressed();
+            } else if event.kind == PointerEventKind.up && !root.wandered && root.is-inside() && !root.is-over-button() {
+                ToastData.frame-released();
+            }
+        }
+    }
+}

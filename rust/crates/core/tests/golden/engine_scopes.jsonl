@@ -1,0 +1,883 @@
+{"scopes":null,"lacks":false,"noted":false}
+{"scopes":"","lacks":false,"noted":false}
+{"scopes":" ","lacks":false,"noted":false}
+{"scopes":",","lacks":false,"noted":true}
+{"scopes":", workflow","lacks":true,"noted":true}
+{"scopes":"，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000","lacks":false,"noted":false}
+{"scopes":"​","lacks":true,"noted":true}
+{"scopes":"repo","lacks":false,"noted":false}
+{"scopes":"repo ","lacks":false,"noted":false}
+{"scopes":"repo,","lacks":false,"noted":false}
+{"scopes":"repo, workflow","lacks":false,"noted":false}
+{"scopes":"repo，workflow","lacks":true,"noted":true}
+{"scopes":"repo\u3000","lacks":false,"noted":false}
+{"scopes":"repo​","lacks":true,"noted":true}
+{"scopes":"REPO","lacks":false,"noted":true}
+{"scopes":"REPO ","lacks":false,"noted":true}
+{"scopes":"REPO,","lacks":false,"noted":true}
+{"scopes":"REPO, workflow","lacks":false,"noted":true}
+{"scopes":"REPO，workflow","lacks":true,"noted":true}
+{"scopes":"REPO\u3000","lacks":false,"noted":true}
+{"scopes":"REPO​","lacks":true,"noted":true}
+{"scopes":"rEpO","lacks":false,"noted":true}
+{"scopes":"rEpO ","lacks":false,"noted":true}
+{"scopes":"rEpO,","lacks":false,"noted":true}
+{"scopes":"rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"rEpO​","lacks":true,"noted":true}
+{"scopes":"public_repo","lacks":true,"noted":true}
+{"scopes":"public_repo ","lacks":true,"noted":true}
+{"scopes":"public_repo,","lacks":true,"noted":true}
+{"scopes":"public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"public_repo​","lacks":true,"noted":true}
+{"scopes":"repo:status","lacks":true,"noted":true}
+{"scopes":"repo:status ","lacks":true,"noted":true}
+{"scopes":"repo:status,","lacks":true,"noted":true}
+{"scopes":"repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"repo:status​","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"repo repo","lacks":true,"noted":true}
+{"scopes":"repo repo ","lacks":true,"noted":true}
+{"scopes":"repo repo,","lacks":true,"noted":true}
+{"scopes":"repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"repo repo​","lacks":true,"noted":true}
+{"scopes":"repо","lacks":true,"noted":true}
+{"scopes":"repо ","lacks":true,"noted":true}
+{"scopes":"repо,","lacks":true,"noted":true}
+{"scopes":"repо, workflow","lacks":true,"noted":true}
+{"scopes":"repо，workflow","lacks":true,"noted":true}
+{"scopes":"repо\u3000","lacks":true,"noted":true}
+{"scopes":"repо​","lacks":true,"noted":true}
+{"scopes":" ","lacks":false,"noted":false}
+{"scopes":"  ","lacks":false,"noted":false}
+{"scopes":" ,","lacks":false,"noted":true}
+{"scopes":" , workflow","lacks":true,"noted":true}
+{"scopes":" ，workflow","lacks":true,"noted":true}
+{"scopes":" \u3000","lacks":false,"noted":false}
+{"scopes":" ​","lacks":true,"noted":true}
+{"scopes":" repo","lacks":false,"noted":false}
+{"scopes":" repo ","lacks":false,"noted":false}
+{"scopes":" repo,","lacks":false,"noted":false}
+{"scopes":" repo, workflow","lacks":false,"noted":false}
+{"scopes":" repo，workflow","lacks":true,"noted":true}
+{"scopes":" repo\u3000","lacks":false,"noted":false}
+{"scopes":" repo​","lacks":true,"noted":true}
+{"scopes":" REPO","lacks":false,"noted":true}
+{"scopes":" REPO ","lacks":false,"noted":true}
+{"scopes":" REPO,","lacks":false,"noted":true}
+{"scopes":" REPO, workflow","lacks":false,"noted":true}
+{"scopes":" REPO，workflow","lacks":true,"noted":true}
+{"scopes":" REPO\u3000","lacks":false,"noted":true}
+{"scopes":" REPO​","lacks":true,"noted":true}
+{"scopes":" rEpO","lacks":false,"noted":true}
+{"scopes":" rEpO ","lacks":false,"noted":true}
+{"scopes":" rEpO,","lacks":false,"noted":true}
+{"scopes":" rEpO, workflow","lacks":false,"noted":true}
+{"scopes":" rEpO，workflow","lacks":true,"noted":true}
+{"scopes":" rEpO\u3000","lacks":false,"noted":true}
+{"scopes":" rEpO​","lacks":true,"noted":true}
+{"scopes":" public_repo","lacks":true,"noted":true}
+{"scopes":" public_repo ","lacks":true,"noted":true}
+{"scopes":" public_repo,","lacks":true,"noted":true}
+{"scopes":" public_repo, workflow","lacks":true,"noted":true}
+{"scopes":" public_repo，workflow","lacks":true,"noted":true}
+{"scopes":" public_repo\u3000","lacks":true,"noted":true}
+{"scopes":" public_repo​","lacks":true,"noted":true}
+{"scopes":" repo:status","lacks":true,"noted":true}
+{"scopes":" repo:status ","lacks":true,"noted":true}
+{"scopes":" repo:status,","lacks":true,"noted":true}
+{"scopes":" repo:status, workflow","lacks":true,"noted":true}
+{"scopes":" repo:status，workflow","lacks":true,"noted":true}
+{"scopes":" repo:status\u3000","lacks":true,"noted":true}
+{"scopes":" repo:status​","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":" ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":" repo repo","lacks":true,"noted":true}
+{"scopes":" repo repo ","lacks":true,"noted":true}
+{"scopes":" repo repo,","lacks":true,"noted":true}
+{"scopes":" repo repo, workflow","lacks":true,"noted":true}
+{"scopes":" repo repo，workflow","lacks":true,"noted":true}
+{"scopes":" repo repo\u3000","lacks":true,"noted":true}
+{"scopes":" repo repo​","lacks":true,"noted":true}
+{"scopes":" repо","lacks":true,"noted":true}
+{"scopes":" repо ","lacks":true,"noted":true}
+{"scopes":" repо,","lacks":true,"noted":true}
+{"scopes":" repо, workflow","lacks":true,"noted":true}
+{"scopes":" repо，workflow","lacks":true,"noted":true}
+{"scopes":" repо\u3000","lacks":true,"noted":true}
+{"scopes":" repо​","lacks":true,"noted":true}
+{"scopes":",","lacks":false,"noted":true}
+{"scopes":", ","lacks":false,"noted":true}
+{"scopes":",,","lacks":false,"noted":true}
+{"scopes":",, workflow","lacks":true,"noted":true}
+{"scopes":",，workflow","lacks":true,"noted":true}
+{"scopes":",\u3000","lacks":false,"noted":true}
+{"scopes":",​","lacks":true,"noted":true}
+{"scopes":",repo","lacks":false,"noted":false}
+{"scopes":",repo ","lacks":false,"noted":false}
+{"scopes":",repo,","lacks":false,"noted":false}
+{"scopes":",repo, workflow","lacks":false,"noted":false}
+{"scopes":",repo，workflow","lacks":true,"noted":true}
+{"scopes":",repo\u3000","lacks":false,"noted":false}
+{"scopes":",repo​","lacks":true,"noted":true}
+{"scopes":",REPO","lacks":false,"noted":true}
+{"scopes":",REPO ","lacks":false,"noted":true}
+{"scopes":",REPO,","lacks":false,"noted":true}
+{"scopes":",REPO, workflow","lacks":false,"noted":true}
+{"scopes":",REPO，workflow","lacks":true,"noted":true}
+{"scopes":",REPO\u3000","lacks":false,"noted":true}
+{"scopes":",REPO​","lacks":true,"noted":true}
+{"scopes":",rEpO","lacks":false,"noted":true}
+{"scopes":",rEpO ","lacks":false,"noted":true}
+{"scopes":",rEpO,","lacks":false,"noted":true}
+{"scopes":",rEpO, workflow","lacks":false,"noted":true}
+{"scopes":",rEpO，workflow","lacks":true,"noted":true}
+{"scopes":",rEpO\u3000","lacks":false,"noted":true}
+{"scopes":",rEpO​","lacks":true,"noted":true}
+{"scopes":",public_repo","lacks":true,"noted":true}
+{"scopes":",public_repo ","lacks":true,"noted":true}
+{"scopes":",public_repo,","lacks":true,"noted":true}
+{"scopes":",public_repo, workflow","lacks":true,"noted":true}
+{"scopes":",public_repo，workflow","lacks":true,"noted":true}
+{"scopes":",public_repo\u3000","lacks":true,"noted":true}
+{"scopes":",public_repo​","lacks":true,"noted":true}
+{"scopes":",repo:status","lacks":true,"noted":true}
+{"scopes":",repo:status ","lacks":true,"noted":true}
+{"scopes":",repo:status,","lacks":true,"noted":true}
+{"scopes":",repo:status, workflow","lacks":true,"noted":true}
+{"scopes":",repo:status，workflow","lacks":true,"noted":true}
+{"scopes":",repo:status\u3000","lacks":true,"noted":true}
+{"scopes":",repo:status​","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":",ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":",repo repo","lacks":true,"noted":true}
+{"scopes":",repo repo ","lacks":true,"noted":true}
+{"scopes":",repo repo,","lacks":true,"noted":true}
+{"scopes":",repo repo, workflow","lacks":true,"noted":true}
+{"scopes":",repo repo，workflow","lacks":true,"noted":true}
+{"scopes":",repo repo\u3000","lacks":true,"noted":true}
+{"scopes":",repo repo​","lacks":true,"noted":true}
+{"scopes":",repо","lacks":true,"noted":true}
+{"scopes":",repо ","lacks":true,"noted":true}
+{"scopes":",repо,","lacks":true,"noted":true}
+{"scopes":",repо, workflow","lacks":true,"noted":true}
+{"scopes":",repо，workflow","lacks":true,"noted":true}
+{"scopes":",repо\u3000","lacks":true,"noted":true}
+{"scopes":",repо​","lacks":true,"noted":true}
+{"scopes":" , ","lacks":false,"noted":true}
+{"scopes":" ,  ","lacks":false,"noted":true}
+{"scopes":" , ,","lacks":false,"noted":true}
+{"scopes":" , , workflow","lacks":true,"noted":true}
+{"scopes":" , ，workflow","lacks":true,"noted":true}
+{"scopes":" , \u3000","lacks":false,"noted":true}
+{"scopes":" , ​","lacks":true,"noted":true}
+{"scopes":" , repo","lacks":false,"noted":false}
+{"scopes":" , repo ","lacks":false,"noted":false}
+{"scopes":" , repo,","lacks":false,"noted":false}
+{"scopes":" , repo, workflow","lacks":false,"noted":false}
+{"scopes":" , repo，workflow","lacks":true,"noted":true}
+{"scopes":" , repo\u3000","lacks":false,"noted":false}
+{"scopes":" , repo​","lacks":true,"noted":true}
+{"scopes":" , REPO","lacks":false,"noted":true}
+{"scopes":" , REPO ","lacks":false,"noted":true}
+{"scopes":" , REPO,","lacks":false,"noted":true}
+{"scopes":" , REPO, workflow","lacks":false,"noted":true}
+{"scopes":" , REPO，workflow","lacks":true,"noted":true}
+{"scopes":" , REPO\u3000","lacks":false,"noted":true}
+{"scopes":" , REPO​","lacks":true,"noted":true}
+{"scopes":" , rEpO","lacks":false,"noted":true}
+{"scopes":" , rEpO ","lacks":false,"noted":true}
+{"scopes":" , rEpO,","lacks":false,"noted":true}
+{"scopes":" , rEpO, workflow","lacks":false,"noted":true}
+{"scopes":" , rEpO，workflow","lacks":true,"noted":true}
+{"scopes":" , rEpO\u3000","lacks":false,"noted":true}
+{"scopes":" , rEpO​","lacks":true,"noted":true}
+{"scopes":" , public_repo","lacks":true,"noted":true}
+{"scopes":" , public_repo ","lacks":true,"noted":true}
+{"scopes":" , public_repo,","lacks":true,"noted":true}
+{"scopes":" , public_repo, workflow","lacks":true,"noted":true}
+{"scopes":" , public_repo，workflow","lacks":true,"noted":true}
+{"scopes":" , public_repo\u3000","lacks":true,"noted":true}
+{"scopes":" , public_repo​","lacks":true,"noted":true}
+{"scopes":" , repo:status","lacks":true,"noted":true}
+{"scopes":" , repo:status ","lacks":true,"noted":true}
+{"scopes":" , repo:status,","lacks":true,"noted":true}
+{"scopes":" , repo:status, workflow","lacks":true,"noted":true}
+{"scopes":" , repo:status，workflow","lacks":true,"noted":true}
+{"scopes":" , repo:status\u3000","lacks":true,"noted":true}
+{"scopes":" , repo:status​","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":" , ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":" , repo repo","lacks":true,"noted":true}
+{"scopes":" , repo repo ","lacks":true,"noted":true}
+{"scopes":" , repo repo,","lacks":true,"noted":true}
+{"scopes":" , repo repo, workflow","lacks":true,"noted":true}
+{"scopes":" , repo repo，workflow","lacks":true,"noted":true}
+{"scopes":" , repo repo\u3000","lacks":true,"noted":true}
+{"scopes":" , repo repo​","lacks":true,"noted":true}
+{"scopes":" , repо","lacks":true,"noted":true}
+{"scopes":" , repо ","lacks":true,"noted":true}
+{"scopes":" , repо,","lacks":true,"noted":true}
+{"scopes":" , repо, workflow","lacks":true,"noted":true}
+{"scopes":" , repо，workflow","lacks":true,"noted":true}
+{"scopes":" , repо\u3000","lacks":true,"noted":true}
+{"scopes":" , repо​","lacks":true,"noted":true}
+{"scopes":"read:org, ","lacks":true,"noted":true}
+{"scopes":"read:org,  ","lacks":true,"noted":true}
+{"scopes":"read:org, ,","lacks":true,"noted":true}
+{"scopes":"read:org, , workflow","lacks":true,"noted":true}
+{"scopes":"read:org, ，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, \u3000","lacks":true,"noted":true}
+{"scopes":"read:org, ​","lacks":true,"noted":true}
+{"scopes":"read:org, repo","lacks":false,"noted":false}
+{"scopes":"read:org, repo ","lacks":false,"noted":false}
+{"scopes":"read:org, repo,","lacks":false,"noted":false}
+{"scopes":"read:org, repo, workflow","lacks":false,"noted":false}
+{"scopes":"read:org, repo，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repo\u3000","lacks":false,"noted":false}
+{"scopes":"read:org, repo​","lacks":true,"noted":true}
+{"scopes":"read:org, REPO","lacks":false,"noted":true}
+{"scopes":"read:org, REPO ","lacks":false,"noted":true}
+{"scopes":"read:org, REPO,","lacks":false,"noted":true}
+{"scopes":"read:org, REPO, workflow","lacks":false,"noted":true}
+{"scopes":"read:org, REPO，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, REPO\u3000","lacks":false,"noted":true}
+{"scopes":"read:org, REPO​","lacks":true,"noted":true}
+{"scopes":"read:org, rEpO","lacks":false,"noted":true}
+{"scopes":"read:org, rEpO ","lacks":false,"noted":true}
+{"scopes":"read:org, rEpO,","lacks":false,"noted":true}
+{"scopes":"read:org, rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"read:org, rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"read:org, rEpO​","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo ","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo,","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"read:org, public_repo​","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status ","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status,","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"read:org, repo:status​","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"read:org, ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo ","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo,","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"read:org, repo repo​","lacks":true,"noted":true}
+{"scopes":"read:org, repо","lacks":true,"noted":true}
+{"scopes":"read:org, repо ","lacks":true,"noted":true}
+{"scopes":"read:org, repо,","lacks":true,"noted":true}
+{"scopes":"read:org, repо, workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repо，workflow","lacks":true,"noted":true}
+{"scopes":"read:org, repо\u3000","lacks":true,"noted":true}
+{"scopes":"read:org, repо​","lacks":true,"noted":true}
+{"scopes":"\u3000","lacks":false,"noted":false}
+{"scopes":"\u3000 ","lacks":false,"noted":false}
+{"scopes":"\u3000,","lacks":false,"noted":true}
+{"scopes":"\u3000, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000\u3000","lacks":false,"noted":false}
+{"scopes":"\u3000​","lacks":true,"noted":true}
+{"scopes":"\u3000repo","lacks":false,"noted":false}
+{"scopes":"\u3000repo ","lacks":false,"noted":false}
+{"scopes":"\u3000repo,","lacks":false,"noted":false}
+{"scopes":"\u3000repo, workflow","lacks":false,"noted":false}
+{"scopes":"\u3000repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repo\u3000","lacks":false,"noted":false}
+{"scopes":"\u3000repo​","lacks":true,"noted":true}
+{"scopes":"\u3000REPO","lacks":false,"noted":true}
+{"scopes":"\u3000REPO ","lacks":false,"noted":true}
+{"scopes":"\u3000REPO,","lacks":false,"noted":true}
+{"scopes":"\u3000REPO, workflow","lacks":false,"noted":true}
+{"scopes":"\u3000REPO，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000REPO\u3000","lacks":false,"noted":true}
+{"scopes":"\u3000REPO​","lacks":true,"noted":true}
+{"scopes":"\u3000rEpO","lacks":false,"noted":true}
+{"scopes":"\u3000rEpO ","lacks":false,"noted":true}
+{"scopes":"\u3000rEpO,","lacks":false,"noted":true}
+{"scopes":"\u3000rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"\u3000rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"\u3000rEpO​","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo ","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo,","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u3000public_repo​","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status ","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status,","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\u3000repo:status​","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\u3000ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo ","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo,","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u3000repo repo​","lacks":true,"noted":true}
+{"scopes":"\u3000repо","lacks":true,"noted":true}
+{"scopes":"\u3000repо ","lacks":true,"noted":true}
+{"scopes":"\u3000repо,","lacks":true,"noted":true}
+{"scopes":"\u3000repо, workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repо，workflow","lacks":true,"noted":true}
+{"scopes":"\u3000repо\u3000","lacks":true,"noted":true}
+{"scopes":"\u3000repо​","lacks":true,"noted":true}
+{"scopes":"\u00A0","lacks":false,"noted":false}
+{"scopes":"\u00A0 ","lacks":false,"noted":false}
+{"scopes":"\u00A0,","lacks":false,"noted":true}
+{"scopes":"\u00A0, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0\u3000","lacks":false,"noted":false}
+{"scopes":"\u00A0​","lacks":true,"noted":true}
+{"scopes":"\u00A0repo","lacks":false,"noted":false}
+{"scopes":"\u00A0repo ","lacks":false,"noted":false}
+{"scopes":"\u00A0repo,","lacks":false,"noted":false}
+{"scopes":"\u00A0repo, workflow","lacks":false,"noted":false}
+{"scopes":"\u00A0repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repo\u3000","lacks":false,"noted":false}
+{"scopes":"\u00A0repo​","lacks":true,"noted":true}
+{"scopes":"\u00A0REPO","lacks":false,"noted":true}
+{"scopes":"\u00A0REPO ","lacks":false,"noted":true}
+{"scopes":"\u00A0REPO,","lacks":false,"noted":true}
+{"scopes":"\u00A0REPO, workflow","lacks":false,"noted":true}
+{"scopes":"\u00A0REPO，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0REPO\u3000","lacks":false,"noted":true}
+{"scopes":"\u00A0REPO​","lacks":true,"noted":true}
+{"scopes":"\u00A0rEpO","lacks":false,"noted":true}
+{"scopes":"\u00A0rEpO ","lacks":false,"noted":true}
+{"scopes":"\u00A0rEpO,","lacks":false,"noted":true}
+{"scopes":"\u00A0rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"\u00A0rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"\u00A0rEpO​","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo ","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo,","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u00A0public_repo​","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status ","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status,","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\u00A0repo:status​","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\u00A0ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo ","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo,","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u00A0repo repo​","lacks":true,"noted":true}
+{"scopes":"\u00A0repо","lacks":true,"noted":true}
+{"scopes":"\u00A0repо ","lacks":true,"noted":true}
+{"scopes":"\u00A0repо,","lacks":true,"noted":true}
+{"scopes":"\u00A0repо, workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repо，workflow","lacks":true,"noted":true}
+{"scopes":"\u00A0repо\u3000","lacks":true,"noted":true}
+{"scopes":"\u00A0repо​","lacks":true,"noted":true}
+{"scopes":"​","lacks":true,"noted":true}
+{"scopes":"​ ","lacks":true,"noted":true}
+{"scopes":"​,","lacks":true,"noted":true}
+{"scopes":"​, workflow","lacks":true,"noted":true}
+{"scopes":"​，workflow","lacks":true,"noted":true}
+{"scopes":"​\u3000","lacks":true,"noted":true}
+{"scopes":"​​","lacks":true,"noted":true}
+{"scopes":"​repo","lacks":true,"noted":true}
+{"scopes":"​repo ","lacks":true,"noted":true}
+{"scopes":"​repo,","lacks":true,"noted":true}
+{"scopes":"​repo, workflow","lacks":true,"noted":true}
+{"scopes":"​repo，workflow","lacks":true,"noted":true}
+{"scopes":"​repo\u3000","lacks":true,"noted":true}
+{"scopes":"​repo​","lacks":true,"noted":true}
+{"scopes":"​REPO","lacks":true,"noted":true}
+{"scopes":"​REPO ","lacks":true,"noted":true}
+{"scopes":"​REPO,","lacks":true,"noted":true}
+{"scopes":"​REPO, workflow","lacks":true,"noted":true}
+{"scopes":"​REPO，workflow","lacks":true,"noted":true}
+{"scopes":"​REPO\u3000","lacks":true,"noted":true}
+{"scopes":"​REPO​","lacks":true,"noted":true}
+{"scopes":"​rEpO","lacks":true,"noted":true}
+{"scopes":"​rEpO ","lacks":true,"noted":true}
+{"scopes":"​rEpO,","lacks":true,"noted":true}
+{"scopes":"​rEpO, workflow","lacks":true,"noted":true}
+{"scopes":"​rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"​rEpO\u3000","lacks":true,"noted":true}
+{"scopes":"​rEpO​","lacks":true,"noted":true}
+{"scopes":"​public_repo","lacks":true,"noted":true}
+{"scopes":"​public_repo ","lacks":true,"noted":true}
+{"scopes":"​public_repo,","lacks":true,"noted":true}
+{"scopes":"​public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"​public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"​public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"​public_repo​","lacks":true,"noted":true}
+{"scopes":"​repo:status","lacks":true,"noted":true}
+{"scopes":"​repo:status ","lacks":true,"noted":true}
+{"scopes":"​repo:status,","lacks":true,"noted":true}
+{"scopes":"​repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"​repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"​repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"​repo:status​","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"​ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"​repo repo","lacks":true,"noted":true}
+{"scopes":"​repo repo ","lacks":true,"noted":true}
+{"scopes":"​repo repo,","lacks":true,"noted":true}
+{"scopes":"​repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"​repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"​repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"​repo repo​","lacks":true,"noted":true}
+{"scopes":"​repо","lacks":true,"noted":true}
+{"scopes":"​repо ","lacks":true,"noted":true}
+{"scopes":"​repо,","lacks":true,"noted":true}
+{"scopes":"​repо, workflow","lacks":true,"noted":true}
+{"scopes":"​repо，workflow","lacks":true,"noted":true}
+{"scopes":"​repо\u3000","lacks":true,"noted":true}
+{"scopes":"​repо​","lacks":true,"noted":true}
+{"scopes":"\uFEFF","lacks":true,"noted":true}
+{"scopes":"\uFEFF ","lacks":true,"noted":true}
+{"scopes":"\uFEFF,","lacks":true,"noted":true}
+{"scopes":"\uFEFF, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFF，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFF\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFF​","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo ","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo,","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo​","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO ","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO,","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFREPO​","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO ","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO,","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFrEpO​","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo ","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo,","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFpublic_repo​","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status ","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status,","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo:status​","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo ","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo,","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepo repo​","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо ","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо,","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо, workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо，workflow","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо\u3000","lacks":true,"noted":true}
+{"scopes":"\uFEFFrepо​","lacks":true,"noted":true}
+{"scopes":"\u0085","lacks":false,"noted":false}
+{"scopes":"\u0085 ","lacks":false,"noted":false}
+{"scopes":"\u0085,","lacks":false,"noted":true}
+{"scopes":"\u0085, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085\u3000","lacks":false,"noted":false}
+{"scopes":"\u0085​","lacks":true,"noted":true}
+{"scopes":"\u0085repo","lacks":false,"noted":false}
+{"scopes":"\u0085repo ","lacks":false,"noted":false}
+{"scopes":"\u0085repo,","lacks":false,"noted":false}
+{"scopes":"\u0085repo, workflow","lacks":false,"noted":false}
+{"scopes":"\u0085repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repo\u3000","lacks":false,"noted":false}
+{"scopes":"\u0085repo​","lacks":true,"noted":true}
+{"scopes":"\u0085REPO","lacks":false,"noted":true}
+{"scopes":"\u0085REPO ","lacks":false,"noted":true}
+{"scopes":"\u0085REPO,","lacks":false,"noted":true}
+{"scopes":"\u0085REPO, workflow","lacks":false,"noted":true}
+{"scopes":"\u0085REPO，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085REPO\u3000","lacks":false,"noted":true}
+{"scopes":"\u0085REPO​","lacks":true,"noted":true}
+{"scopes":"\u0085rEpO","lacks":false,"noted":true}
+{"scopes":"\u0085rEpO ","lacks":false,"noted":true}
+{"scopes":"\u0085rEpO,","lacks":false,"noted":true}
+{"scopes":"\u0085rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"\u0085rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"\u0085rEpO​","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo ","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo,","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u0085public_repo​","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status ","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status,","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\u0085repo:status​","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\u0085ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo ","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo,","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u0085repo repo​","lacks":true,"noted":true}
+{"scopes":"\u0085repо","lacks":true,"noted":true}
+{"scopes":"\u0085repо ","lacks":true,"noted":true}
+{"scopes":"\u0085repо,","lacks":true,"noted":true}
+{"scopes":"\u0085repо, workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repо，workflow","lacks":true,"noted":true}
+{"scopes":"\u0085repо\u3000","lacks":true,"noted":true}
+{"scopes":"\u0085repо​","lacks":true,"noted":true}
+{"scopes":"\u2028","lacks":false,"noted":false}
+{"scopes":"\u2028 ","lacks":false,"noted":false}
+{"scopes":"\u2028,","lacks":false,"noted":true}
+{"scopes":"\u2028, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028\u3000","lacks":false,"noted":false}
+{"scopes":"\u2028​","lacks":true,"noted":true}
+{"scopes":"\u2028repo","lacks":false,"noted":false}
+{"scopes":"\u2028repo ","lacks":false,"noted":false}
+{"scopes":"\u2028repo,","lacks":false,"noted":false}
+{"scopes":"\u2028repo, workflow","lacks":false,"noted":false}
+{"scopes":"\u2028repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repo\u3000","lacks":false,"noted":false}
+{"scopes":"\u2028repo​","lacks":true,"noted":true}
+{"scopes":"\u2028REPO","lacks":false,"noted":true}
+{"scopes":"\u2028REPO ","lacks":false,"noted":true}
+{"scopes":"\u2028REPO,","lacks":false,"noted":true}
+{"scopes":"\u2028REPO, workflow","lacks":false,"noted":true}
+{"scopes":"\u2028REPO，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028REPO\u3000","lacks":false,"noted":true}
+{"scopes":"\u2028REPO​","lacks":true,"noted":true}
+{"scopes":"\u2028rEpO","lacks":false,"noted":true}
+{"scopes":"\u2028rEpO ","lacks":false,"noted":true}
+{"scopes":"\u2028rEpO,","lacks":false,"noted":true}
+{"scopes":"\u2028rEpO, workflow","lacks":false,"noted":true}
+{"scopes":"\u2028rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028rEpO\u3000","lacks":false,"noted":true}
+{"scopes":"\u2028rEpO​","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo ","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo,","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u2028public_repo​","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status ","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status,","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\u2028repo:status​","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\u2028ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo ","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo,","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u2028repo repo​","lacks":true,"noted":true}
+{"scopes":"\u2028repо","lacks":true,"noted":true}
+{"scopes":"\u2028repо ","lacks":true,"noted":true}
+{"scopes":"\u2028repо,","lacks":true,"noted":true}
+{"scopes":"\u2028repо, workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repо，workflow","lacks":true,"noted":true}
+{"scopes":"\u2028repо\u3000","lacks":true,"noted":true}
+{"scopes":"\u2028repо​","lacks":true,"noted":true}
+{"scopes":"᠎","lacks":true,"noted":true}
+{"scopes":"᠎ ","lacks":true,"noted":true}
+{"scopes":"᠎,","lacks":true,"noted":true}
+{"scopes":"᠎, workflow","lacks":true,"noted":true}
+{"scopes":"᠎，workflow","lacks":true,"noted":true}
+{"scopes":"᠎\u3000","lacks":true,"noted":true}
+{"scopes":"᠎​","lacks":true,"noted":true}
+{"scopes":"᠎repo","lacks":true,"noted":true}
+{"scopes":"᠎repo ","lacks":true,"noted":true}
+{"scopes":"᠎repo,","lacks":true,"noted":true}
+{"scopes":"᠎repo, workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo，workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo\u3000","lacks":true,"noted":true}
+{"scopes":"᠎repo​","lacks":true,"noted":true}
+{"scopes":"᠎REPO","lacks":true,"noted":true}
+{"scopes":"᠎REPO ","lacks":true,"noted":true}
+{"scopes":"᠎REPO,","lacks":true,"noted":true}
+{"scopes":"᠎REPO, workflow","lacks":true,"noted":true}
+{"scopes":"᠎REPO，workflow","lacks":true,"noted":true}
+{"scopes":"᠎REPO\u3000","lacks":true,"noted":true}
+{"scopes":"᠎REPO​","lacks":true,"noted":true}
+{"scopes":"᠎rEpO","lacks":true,"noted":true}
+{"scopes":"᠎rEpO ","lacks":true,"noted":true}
+{"scopes":"᠎rEpO,","lacks":true,"noted":true}
+{"scopes":"᠎rEpO, workflow","lacks":true,"noted":true}
+{"scopes":"᠎rEpO，workflow","lacks":true,"noted":true}
+{"scopes":"᠎rEpO\u3000","lacks":true,"noted":true}
+{"scopes":"᠎rEpO​","lacks":true,"noted":true}
+{"scopes":"᠎public_repo","lacks":true,"noted":true}
+{"scopes":"᠎public_repo ","lacks":true,"noted":true}
+{"scopes":"᠎public_repo,","lacks":true,"noted":true}
+{"scopes":"᠎public_repo, workflow","lacks":true,"noted":true}
+{"scopes":"᠎public_repo，workflow","lacks":true,"noted":true}
+{"scopes":"᠎public_repo\u3000","lacks":true,"noted":true}
+{"scopes":"᠎public_repo​","lacks":true,"noted":true}
+{"scopes":"᠎repo:status","lacks":true,"noted":true}
+{"scopes":"᠎repo:status ","lacks":true,"noted":true}
+{"scopes":"᠎repo:status,","lacks":true,"noted":true}
+{"scopes":"᠎repo:status, workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo:status，workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo:status\u3000","lacks":true,"noted":true}
+{"scopes":"᠎repo:status​","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"᠎ｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"᠎repo repo","lacks":true,"noted":true}
+{"scopes":"᠎repo repo ","lacks":true,"noted":true}
+{"scopes":"᠎repo repo,","lacks":true,"noted":true}
+{"scopes":"᠎repo repo, workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo repo，workflow","lacks":true,"noted":true}
+{"scopes":"᠎repo repo\u3000","lacks":true,"noted":true}
+{"scopes":"᠎repo repo​","lacks":true,"noted":true}
+{"scopes":"᠎repо","lacks":true,"noted":true}
+{"scopes":"᠎repо ","lacks":true,"noted":true}
+{"scopes":"᠎repо,","lacks":true,"noted":true}
+{"scopes":"᠎repо, workflow","lacks":true,"noted":true}
+{"scopes":"᠎repо，workflow","lacks":true,"noted":true}
+{"scopes":"᠎repо\u3000","lacks":true,"noted":true}
+{"scopes":"᠎repо​","lacks":true,"noted":true}
+{"scopes":"\u001F","lacks":true,"noted":true}
+{"scopes":"\u001F ","lacks":true,"noted":true}
+{"scopes":"\u001F,","lacks":true,"noted":true}
+{"scopes":"\u001F, workflow","lacks":true,"noted":true}
+{"scopes":"\u001F，workflow","lacks":true,"noted":true}
+{"scopes":"\u001F\u3000","lacks":true,"noted":true}
+{"scopes":"\u001F​","lacks":true,"noted":true}
+{"scopes":"\u001Frepo","lacks":true,"noted":true}
+{"scopes":"\u001Frepo ","lacks":true,"noted":true}
+{"scopes":"\u001Frepo,","lacks":true,"noted":true}
+{"scopes":"\u001Frepo, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Frepo​","lacks":true,"noted":true}
+{"scopes":"\u001FREPO","lacks":true,"noted":true}
+{"scopes":"\u001FREPO ","lacks":true,"noted":true}
+{"scopes":"\u001FREPO,","lacks":true,"noted":true}
+{"scopes":"\u001FREPO, workflow","lacks":true,"noted":true}
+{"scopes":"\u001FREPO，workflow","lacks":true,"noted":true}
+{"scopes":"\u001FREPO\u3000","lacks":true,"noted":true}
+{"scopes":"\u001FREPO​","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO ","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO,","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO, workflow","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO\u3000","lacks":true,"noted":true}
+{"scopes":"\u001FrEpO​","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo ","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo,","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Fpublic_repo​","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status ","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status,","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Frepo:status​","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Fｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo ","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo,","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Frepo repo​","lacks":true,"noted":true}
+{"scopes":"\u001Frepо","lacks":true,"noted":true}
+{"scopes":"\u001Frepо ","lacks":true,"noted":true}
+{"scopes":"\u001Frepо,","lacks":true,"noted":true}
+{"scopes":"\u001Frepо, workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepо，workflow","lacks":true,"noted":true}
+{"scopes":"\u001Frepо\u3000","lacks":true,"noted":true}
+{"scopes":"\u001Frepо​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\n","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\n ","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\n,","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\n, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\n，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\n\u3000","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\n​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\nrepo ","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\nrepo,","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\nrepo, workflow","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\nrepo，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo\u3000","lacks":false,"noted":false}
+{"scopes":"\t\u000B\f\r\nrepo​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO ","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO,","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO, workflow","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO\u3000","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nREPO​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO ","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO,","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO, workflow","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO\u3000","lacks":false,"noted":true}
+{"scopes":"\t\u000B\f\r\nrEpO​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo,","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo\u3000","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\npublic_repo​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status,","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status\u3000","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo:status​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ,","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ\u3000","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nｒｅｐｏ​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo,","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo\u3000","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepo repo​","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо ","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо,","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо, workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо，workflow","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо\u3000","lacks":true,"noted":true}
+{"scopes":"\t\u000B\f\r\nrepо​","lacks":true,"noted":true}

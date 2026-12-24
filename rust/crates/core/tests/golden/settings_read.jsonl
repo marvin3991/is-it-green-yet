@@ -1,0 +1,898 @@
+{"text":"{\"refreshMode\":null,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":null,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":true,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":true,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":false,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":false,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":0,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":0,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":-1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":-1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"true\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"true\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"30\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"30\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":[],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":[],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":{},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":{},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":[1,{\"a\":[]}],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":[1,{\"a\":[]}],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":{\"a\":{\"b\":[1]}},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":{\"a\":{\"b\":[1]}},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"auto\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"auto\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"30s\",\"logTailLines\":300}","changed":["  \"refreshMode\": \"30s\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"30s\",\"logTailLines\":300}","changed":["  \"previousRefreshMode\": \"30s\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"1m\",\"logTailLines\":300}","changed":["  \"refreshMode\": \"1m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"1m\",\"logTailLines\":300}","changed":["  \"previousRefreshMode\": \"1m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"5m\",\"logTailLines\":300}","changed":["  \"refreshMode\": \"5m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"5m\",\"logTailLines\":300}","changed":["  \"previousRefreshMode\": \"5m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"paused\",\"logTailLines\":300}","changed":["  \"refreshMode\": \"paused\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"paused\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"PAUSED\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"PAUSED\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\" auto\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\" auto\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"\\u0031m\",\"logTailLines\":300}","changed":["  \"refreshMode\": \"1m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"previousRefreshMode\":\"\\u0031m\",\"logTailLines\":300}","changed":["  \"previousRefreshMode\": \"1m\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"refreshMode\":\"\\uD800\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"previousRefreshMode\":\"\\uD800\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"refreshMode\":\"5m,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"previousRefreshMode\":\"5m,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"refreshMode\":[,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"previousRefreshMode\":[,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"refreshMode\":{\"a\":1,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"previousRefreshMode\":{\"a\":1,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"authMode\":null,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":true,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":false,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":0,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":-1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"true\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"30\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":[],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":{},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":[1,{\"a\":[]}],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":{\"a\":{\"b\":[1]}},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"ghCli\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"pat\",\"logTailLines\":300}","changed":["  \"authMode\": \"pat\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"Pat\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"p\\u0061t\",\"logTailLines\":300}","changed":["  \"authMode\": \"pat\",","  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"authMode\":\"\\uDC00\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"language\":null,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":true,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":false,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":0,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":-1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"true\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"30\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":[],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":{},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":[1,{\"a\":[]}],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":{\"a\":{\"b\":[1]}},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"en\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,","  \"language\": \"en\","],"error":null}
+{"text":"{\"language\":\"EN\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"zh-Hant\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"zh-TW\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"e\\u006E\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,","  \"language\": \"en\","],"error":null}
+{"text":"{\"language\":\"\\uD800\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":true}","changed":["  \"ignoreGhTokenEnv\": true,"],"error":null}
+{"text":"{\"ignoreGhTokenEnv\":false}","changed":[],"error":null}
+{"text":"{\"ignoreGhTokenEnv\":0}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":-1}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":{}}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"ignoreGhTokenEnv\":{\"a\":{\"b\":[1]}}}","changed":null,"error":"JsonException"}
+{"text":"{\"includeForks\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"includeForks\":true}","changed":["  \"includeForks\": true,"],"error":null}
+{"text":"{\"includeForks\":false}","changed":[],"error":null}
+{"text":"{\"includeForks\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"includeCollaboratorRepos\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"includeCollaboratorRepos\":true}","changed":["  \"includeCollaboratorRepos\": true,"],"error":null}
+{"text":"{\"includeCollaboratorRepos\":false}","changed":[],"error":null}
+{"text":"{\"includeCollaboratorRepos\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyTrackedFailure\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyTrackedFailure\":true}","changed":[],"error":null}
+{"text":"{\"notifyTrackedFailure\":false}","changed":["  \"notifyTrackedFailure\": false,"],"error":null}
+{"text":"{\"notifyTrackedFailure\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyMyRunSuccess\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyMyRunSuccess\":true}","changed":[],"error":null}
+{"text":"{\"notifyMyRunSuccess\":false}","changed":["  \"notifyMyRunSuccess\": false,"],"error":null}
+{"text":"{\"notifyMyRunSuccess\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyWatchedRunDone\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"notifyWatchedRunDone\":true}","changed":[],"error":null}
+{"text":"{\"notifyWatchedRunDone\":false}","changed":["  \"notifyWatchedRunDone\": false,"],"error":null}
+{"text":"{\"notifyWatchedRunDone\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":false}","changed":[],"error":null}
+{"text":"{\"alwaysOnTop\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"runAtStartup\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"runAtStartup\":true}","changed":["  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"runAtStartup\":false}","changed":[],"error":null}
+{"text":"{\"runAtStartup\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"minimizeToTray\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"minimizeToTray\":true}","changed":[],"error":null}
+{"text":"{\"minimizeToTray\":false}","changed":["  \"minimizeToTray\": false,"],"error":null}
+{"text":"{\"minimizeToTray\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"allowWriteActions\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"allowWriteActions\":true}","changed":["  \"allowWriteActions\": true,"],"error":null}
+{"text":"{\"allowWriteActions\":false}","changed":[],"error":null}
+{"text":"{\"allowWriteActions\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"checkForUpdates\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"checkForUpdates\":true}","changed":[],"error":null}
+{"text":"{\"checkForUpdates\":false}","changed":["  \"checkForUpdates\": false,"],"error":null}
+{"text":"{\"checkForUpdates\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":0}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":1}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":-1}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":{}}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":{\"a\":{\"b\":[1]}}}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":2}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":3}","changed":["  \"failureToastSeconds\": 3,"],"error":null}
+{"text":"{\"failureToastSeconds\":20}","changed":["  \"failureToastSeconds\": 20,"],"error":null}
+{"text":"{\"failureToastSeconds\":60}","changed":["  \"failureToastSeconds\": 60,"],"error":null}
+{"text":"{\"failureToastSeconds\":61}","changed":["  \"failureToastSeconds\": 61,"],"error":null}
+{"text":"{\"failureToastSeconds\":120}","changed":["  \"failureToastSeconds\": 120,"],"error":null}
+{"text":"{\"failureToastSeconds\":121}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":5000}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":5001}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":30.0}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":30.5}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":3e1}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":3E+1}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":300e-1}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":030}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":+30}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":.5}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":5.}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":-0}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":-}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":2147483647}","changed":[],"error":null}
+{"text":"{\"failureToastSeconds\":2147483648}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":-2147483649}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":99999999999999999999}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":-1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":0x10}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":NaN}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":Infinity}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":1_000}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":30 }","changed":["  \"failureToastSeconds\": 30,"],"error":null}
+{"text":"{\"failureToastSeconds\":30/}","changed":null,"error":"JsonException"}
+{"text":"{\"failureToastSeconds\":30a}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":0}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":1}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":-1}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":{}}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":{\"a\":{\"b\":[1]}}}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":2}","changed":["  \"successToastSeconds\": 2,"],"error":null}
+{"text":"{\"successToastSeconds\":3}","changed":["  \"successToastSeconds\": 3,"],"error":null}
+{"text":"{\"successToastSeconds\":20}","changed":["  \"successToastSeconds\": 20,"],"error":null}
+{"text":"{\"successToastSeconds\":60}","changed":["  \"successToastSeconds\": 60,"],"error":null}
+{"text":"{\"successToastSeconds\":61}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":120}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":121}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":5000}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":5001}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":30.0}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":30.5}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":3e1}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":3E+1}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":300e-1}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":030}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":+30}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":.5}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":5.}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":-0}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":-}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":2147483647}","changed":[],"error":null}
+{"text":"{\"successToastSeconds\":2147483648}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":-2147483649}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":99999999999999999999}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":-1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":0x10}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":NaN}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":Infinity}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":1_000}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":30 }","changed":["  \"successToastSeconds\": 30,"],"error":null}
+{"text":"{\"successToastSeconds\":30/}","changed":null,"error":"JsonException"}
+{"text":"{\"successToastSeconds\":30a}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":null}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":0}","changed":[],"error":null}
+{"text":"{\"logTailLines\":1}","changed":[],"error":null}
+{"text":"{\"logTailLines\":-1}","changed":[],"error":null}
+{"text":"{\"logTailLines\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":{}}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":{\"a\":{\"b\":[1]}}}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":2}","changed":[],"error":null}
+{"text":"{\"logTailLines\":3}","changed":[],"error":null}
+{"text":"{\"logTailLines\":20}","changed":["  \"logTailLines\": 20,"],"error":null}
+{"text":"{\"logTailLines\":60}","changed":["  \"logTailLines\": 60,"],"error":null}
+{"text":"{\"logTailLines\":61}","changed":["  \"logTailLines\": 61,"],"error":null}
+{"text":"{\"logTailLines\":120}","changed":["  \"logTailLines\": 120,"],"error":null}
+{"text":"{\"logTailLines\":121}","changed":["  \"logTailLines\": 121,"],"error":null}
+{"text":"{\"logTailLines\":5000}","changed":["  \"logTailLines\": 5000,"],"error":null}
+{"text":"{\"logTailLines\":5001}","changed":[],"error":null}
+{"text":"{\"logTailLines\":30.0}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":30.5}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":3e1}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":3E+1}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":300e-1}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":030}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":+30}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":.5}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":5.}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":-0}","changed":[],"error":null}
+{"text":"{\"logTailLines\":-}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":2147483647}","changed":[],"error":null}
+{"text":"{\"logTailLines\":2147483648}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":-2147483649}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":99999999999999999999}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":-1e400}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":0x10}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":NaN}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":Infinity}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":1_000}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":30 }","changed":["  \"logTailLines\": 30,"],"error":null}
+{"text":"{\"logTailLines\":30/}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":30a}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":null}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":null,\"height\":null}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":true,\"height\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":false}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":false,\"height\":false}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":0}}","changed":["    \"left\": 0,"],"error":null}
+{"text":"{\"window\":{\"width\":0,\"height\":0}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":1}}","changed":["    \"left\": 1,"],"error":null}
+{"text":"{\"window\":{\"width\":1,\"height\":1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-1}}","changed":["    \"left\": -1,"],"error":null}
+{"text":"{\"window\":{\"width\":-1,\"height\":-1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":\"\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"\",\"height\":\"\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":\"x\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"x\",\"height\":\"x\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":\"true\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"true\",\"height\":\"true\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":\"30\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"30\",\"height\":\"30\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":[]}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":[],\"height\":[]}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":{}}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":{},\"height\":{}}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":[1,{\"a\":[]}]}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":[1,{\"a\":[]}],\"height\":[1,{\"a\":[]}]}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":{\"a\":{\"b\":[1]}}}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":{\"a\":{\"b\":[1]}},\"height\":{\"a\":{\"b\":[1]}}}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":599.9}}","changed":["    \"left\": 599.9,"],"error":null}
+{"text":"{\"window\":{\"width\":599.9,\"height\":599.9}}","changed":["    \"height\": 599.9,"],"error":null}
+{"text":"{\"window\":{\"left\":600}}","changed":["    \"left\": 600,"],"error":null}
+{"text":"{\"window\":{\"width\":600,\"height\":600}}","changed":["    \"width\": 600,","    \"height\": 600,"],"error":null}
+{"text":"{\"window\":{\"left\":600.0}}","changed":["    \"left\": 600,"],"error":null}
+{"text":"{\"window\":{\"width\":600.0,\"height\":600.0}}","changed":["    \"width\": 600,","    \"height\": 600,"],"error":null}
+{"text":"{\"window\":{\"left\":399.99999999999994}}","changed":["    \"left\": 399.99999999999994,"],"error":null}
+{"text":"{\"window\":{\"width\":399.99999999999994,\"height\":399.99999999999994}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":400}}","changed":["    \"left\": 400,"],"error":null}
+{"text":"{\"window\":{\"width\":400,\"height\":400}}","changed":["    \"height\": 400,"],"error":null}
+{"text":"{\"window\":{\"left\":1e3}}","changed":["    \"left\": 1000,"],"error":null}
+{"text":"{\"window\":{\"width\":1e3,\"height\":1e3}}","changed":["    \"height\": 1000,"],"error":null}
+{"text":"{\"window\":{\"left\":1E3}}","changed":["    \"left\": 1000,"],"error":null}
+{"text":"{\"window\":{\"width\":1E3,\"height\":1E3}}","changed":["    \"height\": 1000,"],"error":null}
+{"text":"{\"window\":{\"left\":1.0e+3}}","changed":["    \"left\": 1000,"],"error":null}
+{"text":"{\"window\":{\"width\":1.0e+3,\"height\":1.0e+3}}","changed":["    \"height\": 1000,"],"error":null}
+{"text":"{\"window\":{\"left\":1e999}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":1e999,\"height\":1e999}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-1e999}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":-1e999,\"height\":-1e999}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":1e-400}}","changed":["    \"left\": 0,"],"error":null}
+{"text":"{\"window\":{\"width\":1e-400,\"height\":1e-400}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":0.1}}","changed":["    \"left\": 0.1,"],"error":null}
+{"text":"{\"window\":{\"width\":0.1,\"height\":0.1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-1280.5}}","changed":["    \"left\": -1280.5,"],"error":null}
+{"text":"{\"window\":{\"width\":-1280.5,\"height\":-1280.5}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":1234567890123456789}}","changed":["    \"left\": 1.2345678901234568E+18,"],"error":null}
+{"text":"{\"window\":{\"width\":1234567890123456789,\"height\":1234567890123456789}}","changed":["    \"width\": 1.2345678901234568E+18,","    \"height\": 1.2345678901234568E+18,"],"error":null}
+{"text":"{\"window\":{\"left\":123456789012345680000000}}","changed":["    \"left\": 1.2345678901234569E+23,"],"error":null}
+{"text":"{\"window\":{\"width\":123456789012345680000000,\"height\":123456789012345680000000}}","changed":["    \"width\": 1.2345678901234569E+23,","    \"height\": 1.2345678901234569E+23,"],"error":null}
+{"text":"{\"window\":{\"left\":0.30000000000000004}}","changed":["    \"left\": 0.30000000000000004,"],"error":null}
+{"text":"{\"window\":{\"width\":0.30000000000000004,\"height\":0.30000000000000004}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5e-324}}","changed":["    \"left\": 5E-324,"],"error":null}
+{"text":"{\"window\":{\"width\":5e-324,\"height\":5e-324}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":1.7976931348623157e308}}","changed":["    \"left\": 1.7976931348623157E+308,"],"error":null}
+{"text":"{\"window\":{\"width\":1.7976931348623157e308,\"height\":1.7976931348623157e308}}","changed":["    \"width\": 1.7976931348623157E+308,","    \"height\": 1.7976931348623157E+308,"],"error":null}
+{"text":"{\"window\":{\"left\":1.7976931348623159e308}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":1.7976931348623159e308,\"height\":1.7976931348623159e308}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-0.0}}","changed":["    \"left\": -0,"],"error":null}
+{"text":"{\"window\":{\"width\":-0.0,\"height\":-0.0}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":\"800\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"800\",\"height\":\"800\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":\"NaN\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":\"NaN\",\"height\":\"NaN\"}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":1e}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":1e,\"height\":1e}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":1.e3}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":1.e3,\"height\":1.e3}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":01}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":01,\"height\":01}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":2}}","changed":["    \"left\": 2,"],"error":null}
+{"text":"{\"window\":{\"width\":2,\"height\":2}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":3}}","changed":["    \"left\": 3,"],"error":null}
+{"text":"{\"window\":{\"width\":3,\"height\":3}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":20}}","changed":["    \"left\": 20,"],"error":null}
+{"text":"{\"window\":{\"width\":20,\"height\":20}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":60}}","changed":["    \"left\": 60,"],"error":null}
+{"text":"{\"window\":{\"width\":60,\"height\":60}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":61}}","changed":["    \"left\": 61,"],"error":null}
+{"text":"{\"window\":{\"width\":61,\"height\":61}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":120}}","changed":["    \"left\": 120,"],"error":null}
+{"text":"{\"window\":{\"width\":120,\"height\":120}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":121}}","changed":["    \"left\": 121,"],"error":null}
+{"text":"{\"window\":{\"width\":121,\"height\":121}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5000}}","changed":["    \"left\": 5000,"],"error":null}
+{"text":"{\"window\":{\"width\":5000,\"height\":5000}}","changed":["    \"width\": 5000,","    \"height\": 5000,"],"error":null}
+{"text":"{\"window\":{\"left\":5001}}","changed":["    \"left\": 5001,"],"error":null}
+{"text":"{\"window\":{\"width\":5001,\"height\":5001}}","changed":["    \"width\": 5001,","    \"height\": 5001,"],"error":null}
+{"text":"{\"window\":{\"left\":30.0}}","changed":["    \"left\": 30,"],"error":null}
+{"text":"{\"window\":{\"width\":30.0,\"height\":30.0}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":30.5}}","changed":["    \"left\": 30.5,"],"error":null}
+{"text":"{\"window\":{\"width\":30.5,\"height\":30.5}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":3e1}}","changed":["    \"left\": 30,"],"error":null}
+{"text":"{\"window\":{\"width\":3e1,\"height\":3e1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":3E+1}}","changed":["    \"left\": 30,"],"error":null}
+{"text":"{\"window\":{\"width\":3E+1,\"height\":3E+1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":300e-1}}","changed":["    \"left\": 30,"],"error":null}
+{"text":"{\"window\":{\"width\":300e-1,\"height\":300e-1}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":030}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":030,\"height\":030}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":+30}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":+30,\"height\":+30}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":.5}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":.5,\"height\":.5}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5.}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":5.,\"height\":5.}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":-0}}","changed":["    \"left\": -0,"],"error":null}
+{"text":"{\"window\":{\"width\":-0,\"height\":-0}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":-,\"height\":-}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":2147483647}}","changed":["    \"left\": 2147483647,"],"error":null}
+{"text":"{\"window\":{\"width\":2147483647,\"height\":2147483647}}","changed":["    \"width\": 2147483647,","    \"height\": 2147483647,"],"error":null}
+{"text":"{\"window\":{\"left\":2147483648}}","changed":["    \"left\": 2147483648,"],"error":null}
+{"text":"{\"window\":{\"width\":2147483648,\"height\":2147483648}}","changed":["    \"width\": 2147483648,","    \"height\": 2147483648,"],"error":null}
+{"text":"{\"window\":{\"left\":-2147483649}}","changed":["    \"left\": -2147483649,"],"error":null}
+{"text":"{\"window\":{\"width\":-2147483649,\"height\":-2147483649}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":99999999999999999999}}","changed":["    \"left\": 1E+20,"],"error":null}
+{"text":"{\"window\":{\"width\":99999999999999999999,\"height\":99999999999999999999}}","changed":["    \"width\": 1E+20,","    \"height\": 1E+20,"],"error":null}
+{"text":"{\"window\":{\"left\":1e400}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":1e400,\"height\":1e400}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":-1e400}}","changed":[],"error":null}
+{"text":"{\"window\":{\"width\":-1e400,\"height\":-1e400}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":0x10}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":0x10,\"height\":0x10}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":NaN}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":NaN,\"height\":NaN}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":Infinity}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":Infinity,\"height\":Infinity}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":1_000}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":1_000,\"height\":1_000}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":30 }}","changed":["    \"left\": 30,"],"error":null}
+{"text":"{\"window\":{\"width\":30 ,\"height\":30 }}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":30/}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":30/,\"height\":30/}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":30a}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"width\":30a,\"height\":30a}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":null}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":null}","changed":[],"error":null}
+{"text":"{\"window\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":0}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":0}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":-1}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":-1}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":{}}","changed":[],"error":null}
+{"text":"{\"window\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"a\":{\"b\":[1]}}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":{\"a\":{\"b\":[1]}}}","changed":[],"error":null}
+{"text":"{\"window\":{\"maximized\":true}}","changed":["    \"maximized\": true"],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":{\"maximized\":true}}","changed":["    \"maximized\": true"],"error":null}
+{"text":"{\"window\":{\"Maximized\":1}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"left\":5},\"window\":{\"Maximized\":1}}","changed":null,"error":"JsonException"}
+{"text":"{\"window\":{\"top\":7,\"top\":8}}","changed":["    \"top\": 8,"],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":{\"top\":7,\"top\":8}}","changed":["    \"top\": 8,"],"error":null}
+{"text":"{\"window\":{\"other\":{\"left\":1}}}","changed":[],"error":null}
+{"text":"{\"window\":{\"left\":5},\"window\":{\"other\":{\"left\":1}}}","changed":[],"error":null}
+{"text":"{\"filters\":{\"repos\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":true,\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":false,\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":0,\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":1,\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":-1,\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":\"\",\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":\"x\",\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":\"true\",\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":\"30\",\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[],\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":{},\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[1,{\"a\":[]}],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":{\"a\":{\"b\":[1]}},\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[null],\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\",null,\"a\",\"A\",\" a\"],\"attentionOnly\":true}}","changed":["    \"repos\": [","      \"a\",","      \"A\",","      \" a\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\" \",\"\\u3000\",\"\\t\",\"\u00A0\",\"​\",\"\uFEFF\"],\"attentionOnly\":true}}","changed":["    \"repos\": [","      \"​\",","      \"\\uFEFF\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\",1],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[[\"a\"]],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[\"a\",],\"attentionOnly\":true}}","changed":["    \"repos\": [","      \"a\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"repos\":[,],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[\"a\",,\"b\"],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[\"a\" \"b\"],\"attentionOnly\":true}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"workflows\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"workflows\":[\"a\",\"b\",\"a\"],\"attentionOnly\":true}}","changed":["    \"workflows\": [","      \"a\",","      \"b\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"events\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"events\":[\"a\",\"b\",\"a\"],\"attentionOnly\":true}}","changed":["    \"events\": [","      \"a\",","      \"b\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"statuses\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"statuses\":[\"a\",\"b\",\"a\"],\"attentionOnly\":true}}","changed":["    \"statuses\": [","      \"a\",","      \"b\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"branches\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"a\",\"b\",\"a\"],\"attentionOnly\":true}}","changed":["    \"branches\": [","      \"a\",","      \"b\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"actors\":null,\"attentionOnly\":true}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":{\"actors\":[\"a\",\"b\",\"a\"],\"attentionOnly\":true}}","changed":["    \"actors\": [","      \"a\",","      \"b\"","    ],","    \"attentionOnly\": true"],"error":null}
+{"text":"{\"filters\":null}","changed":[],"error":null}
+{"text":"{\"filters\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":0}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":-1}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":\"x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":\"true\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":\"30\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{}}","changed":[],"error":null}
+{"text":"{\"filters\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"a\":{\"b\":[1]}}}","changed":[],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56+00:00\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56Z\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T20:34:56+08:00\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T20:34:56+08:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56.1234567Z\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56.1234567+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56.1000000+08:00\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56.1+08:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56.12345678901234567Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34+05:30\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:00+05:30\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56-03\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56-03:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04t12:34:56z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04 12:34:56Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-02-29T00:00:00Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2028-02-29T00:00:00Z\"}","changed":["  \"lastUpdateCheckUtc\": \"2028-02-29T00:00:00+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"not-a-date\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":1798761600}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":null}","changed":[],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:56\\u002B00:00\"}","changed":["  \"lastUpdateCheckUtc\": \"2026-11-04T12:34:56+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T12:34:60Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"2026-11-04T24:00:00Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"0001-01-01T00:00:00Z\"}","changed":["  \"lastUpdateCheckUtc\": \"0001-01-01T00:00:00+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"9999-12-31T23:59:59.9999999Z\"}","changed":["  \"lastUpdateCheckUtc\": \"9999-12-31T23:59:59.9999999+00:00\","],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"0001-01-01T00:00:00+08:00\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"0.3.0\"}","changed":["  \"lastNotifiedVersion\": \"0.3.0\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"0.3.0\"]}}","changed":["    \"branches\": [","      \"0.3.0\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"0.3.0\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\" 0.3.0 \"}","changed":["  \"lastNotifiedVersion\": \" 0.3.0 \","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\" 0.3.0 \"]}}","changed":["    \"branches\": [","      \" 0.3.0 \"","    ],"],"error":null}
+{"text":"{\"unknown\":\" 0.3.0 \",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"中文\"}","changed":["  \"lastNotifiedVersion\": \"中文\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"中文\"]}}","changed":["    \"branches\": [","      \"中文\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"中文\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\u4e2d\\u6587\"}","changed":["  \"lastNotifiedVersion\": \"中文\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\\u4e2d\\u6587\"]}}","changed":["    \"branches\": [","      \"中文\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"\\u4e2d\\u6587\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uD83D\\uDE00\"}","changed":["  \"lastNotifiedVersion\": \"\\uD83D\\uDE00\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\\uD83D\\uDE00\"]}}","changed":["    \"branches\": [","      \"\\uD83D\\uDE00\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"\\uD83D\\uDE00\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\uD83D\uDE00\"}","changed":["  \"lastNotifiedVersion\": \"\\uD83D\\uDE00\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\uD83D\uDE00\"]}}","changed":["    \"branches\": [","      \"\\uD83D\\uDE00\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"\uD83D\uDE00\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uD800\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\uD800\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\uD800\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uDC00\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\uDC00\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\uDC00\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uD800\\u0041\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\uD800\\u0041\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\uD800\\u0041\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uD800x\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\uD800x\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\uD800x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\uD83D\\uD83D\\uDE00\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\uD83D\\uD83D\\uDE00\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\uD83D\\uD83D\\uDE00\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"a\\\"b\\\\c\\/d\\b\\f\\n\\r\\t\"}","changed":["  \"lastNotifiedVersion\": \"a\\\"b\\\\c/d\\b\\f\\n\\r\\t\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"a\\\"b\\\\c\\/d\\b\\f\\n\\r\\t\"]}}","changed":["    \"branches\": [","      \"a\\\"b\\\\c/d\\b\\f\\n\\r\\t\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"a\\\"b\\\\c\\/d\\b\\f\\n\\r\\t\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\\x41\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\x41\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\x41\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\u12\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\u12\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\u12\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\u00zz\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\u00zz\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\u00zz\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"a\tb\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"a\tb\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"a\tb\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"a\nb\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"a\nb\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"a\nb\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\u007F\u0085\u00A0\u2028\u2029\u3000\uFEFF\"}","changed":["  \"lastNotifiedVersion\": \"\\u007F\\u0085\\u00A0\\u2028\\u2029\\u3000\\uFEFF\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\u007F\u0085\u00A0\u2028\u2029\u3000\uFEFF\"]}}","changed":["    \"branches\": [","      \"\\u007F\\u0085\\u00A0\\u2028\\u2029\\u3000\\uFEFF\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"\u007F\u0085\u00A0\u2028\u2029\u3000\uFEFF\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"unterminated}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"unterminated]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"unterminated,\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":'single'}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":['single']}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":'single',\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\U0041\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\U0041\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\U0041\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\\"}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[\"\\\"]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":\"\\\",\"logTailLines\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\u0000\"}","changed":["  \"lastNotifiedVersion\": \"\\u0000\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\\u0000\"]}}","changed":["    \"branches\": [","      \"\\u0000\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"\\u0000\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":null}","changed":[],"error":null}
+{"text":"{\"filters\":{\"branches\":[null]}}","changed":[],"error":null}
+{"text":"{\"unknown\":null,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[true]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":true,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":false}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[false]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":false,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":0}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[0]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":0,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":1}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[1]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":-1}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[-1]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":-1,\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"\"}","changed":["  \"lastNotifiedVersion\": \"\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"\"]}}","changed":[],"error":null}
+{"text":"{\"unknown\":\"\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"x\"}","changed":["  \"lastNotifiedVersion\": \"x\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"x\"]}}","changed":["    \"branches\": [","      \"x\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"x\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"true\"}","changed":["  \"lastNotifiedVersion\": \"true\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"true\"]}}","changed":["    \"branches\": [","      \"true\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"true\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":\"30\"}","changed":["  \"lastNotifiedVersion\": \"30\","],"error":null}
+{"text":"{\"filters\":{\"branches\":[\"30\"]}}","changed":["    \"branches\": [","      \"30\"","    ],"],"error":null}
+{"text":"{\"unknown\":\"30\",\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":[]}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[[]]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":[],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":{}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[{}]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":{},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":[1,{\"a\":[]}]}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[[1,{\"a\":[]}]]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":[1,{\"a\":[]}],\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastNotifiedVersion\":{\"a\":{\"b\":[1]}}}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"branches\":[{\"a\":{\"b\":[1]}}]}}","changed":null,"error":"JsonException"}
+{"text":"{\"unknown\":{\"a\":{\"b\":[1]}},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"lastUpdateCheckUtc\":\"\\uD800\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastUpdateCheckUtc\":\"\\uD8002026-11-04T12:34:56Z\"}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"logTailLines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"LogTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"LogTailLines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"LOGTAILLINES\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"LOGTAILLINES\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"logtaillines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"logtaillines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"log\\u0054ailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"log\\u0054ailLines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"logTailLine\\u017F\":300}","changed":[],"error":null}
+{"text":"{\"logTailLine\\u017F\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"logTailLineſ\":300}","changed":[],"error":null}
+{"text":"{\"logTailLineſ\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\" logTailLines\":300}","changed":[],"error":null}
+{"text":"{\" logTailLines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"logTailLines \":300}","changed":[],"error":null}
+{"text":"{\"logTailLines \":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"log_tail_lines\":300}","changed":[],"error":null}
+{"text":"{\"log_tail_lines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"\":300}","changed":[],"error":null}
+{"text":"{\"\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"$id\":300}","changed":[],"error":null}
+{"text":"{\"$id\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"$type\":300}","changed":[],"error":null}
+{"text":"{\"$type\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"$ref\":300}","changed":[],"error":null}
+{"text":"{\"$ref\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"$values\":300}","changed":[],"error":null}
+{"text":"{\"$values\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"\\uD800\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"\\uD800\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"\\uDC00x\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"\\uDC00x\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\\\"y\":300}","changed":[],"error":null}
+{"text":"{\"x\\\"y\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"a\\q\":300}","changed":null,"error":"JsonException"}
+{"text":"{\"a\\q\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"ＬogTailLines\":300}","changed":[],"error":null}
+{"text":"{\"ＬogTailLines\":{\"a\":[1]},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"logTailLines\":300,\"logTailLines\":400}","changed":["  \"logTailLines\": 400,"],"error":null}
+{"text":"{\"logTailLines\":300,\"LogTailLines\":400}","changed":["  \"logTailLines\": 400,"],"error":null}
+{"text":"{\"logTailLines\":\"x\",\"logTailLines\":400}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[\"a\"]},\"filters\":{\"actors\":[\"b\"]}}","changed":["    \"actors\": [","      \"b\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\"],\"repos\":[\"b\"]}}","changed":["    \"repos\": [","      \"b\"","    ],"],"error":null}
+{"text":"{\"a\":{\"\\uD800\":1},\"logTailLines\":300}","changed":["  \"logTailLines\": 300,"],"error":null}
+{"text":"{\"language\":\"en\",\"alwaysOnTop\":\"yes\"}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":\"yes\",\"lastNotifiedVersion\":\"\\uD800\"}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":\"\\uD800\",\"alwaysOnTop\":\"yes\"}","changed":null,"error":"JsonException"}
+{"text":"{\"language\":\"en\",\"lastNotifiedVersion\":\"\\uD800\"}","changed":null,"error":"JsonException"}
+{"text":"","changed":null,"error":"JsonException"}
+{"text":" ","changed":null,"error":"JsonException"}
+{"text":"\r\n\t ","changed":null,"error":"JsonException"}
+{"text":"null","changed":[],"error":null}
+{"text":" null ","changed":[],"error":null}
+{"text":"nul","changed":null,"error":"JsonException"}
+{"text":"nullx","changed":null,"error":"JsonException"}
+{"text":"true","changed":null,"error":"JsonException"}
+{"text":"1","changed":null,"error":"JsonException"}
+{"text":"\"a\"","changed":null,"error":"JsonException"}
+{"text":"[]","changed":null,"error":"JsonException"}
+{"text":"[1,2,3]","changed":null,"error":"JsonException"}
+{"text":"{}","changed":[],"error":null}
+{"text":"{ }","changed":[],"error":null}
+{"text":"{","changed":null,"error":"JsonException"}
+{"text":"}","changed":null,"error":"JsonException"}
+{"text":"{}{}","changed":null,"error":"JsonException"}
+{"text":"{} x","changed":null,"error":"JsonException"}
+{"text":"{},","changed":null,"error":"JsonException"}
+{"text":"{}/","changed":null,"error":"JsonException"}
+{"text":"{}//","changed":[],"error":null}
+{"text":"{}// x","changed":[],"error":null}
+{"text":"{}/**/","changed":[],"error":null}
+{"text":"{}/* x","changed":null,"error":"JsonException"}
+{"text":"{,}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true,}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true,,}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true ,\n}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\"}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\" true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true \"runAtStartup\":true}","changed":null,"error":"JsonException"}
+{"text":"{alwaysOnTop:true}","changed":null,"error":"JsonException"}
+{"text":"{'alwaysOnTop':true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":True}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":truex}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true/**/}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\"/**/:/**/true/**/,/**/}","changed":null,"error":"JsonException"}
+{"text":"// c\n{\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"/* c */ {\"alwaysOnTop\":true} // end","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"/* c \n * / ** */{\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"/*/{\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"/**/","changed":null,"error":"JsonException"}
+{"text":"//","changed":null,"error":"JsonException"}
+{"text":"/","changed":null,"error":"JsonException"}
+{"text":"{/}","changed":null,"error":"JsonException"}
+{"text":"{/ /}","changed":null,"error":"JsonException"}
+{"text":"{// c\r\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{// c\r\n\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{// c\u2028\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{// c\u2029\n\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{/* c\u2028 */\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{// c\u0085\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"futureOption\":{\"nested\":[1,2,3,],},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"futureOption\":{\"nested\":[1,2,,3]},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"futureOption\":[tru],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"futureOption\":[01],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"futureOption\":[1}},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"futureOption\":[/*a*/1/*b*/,/*c*/],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"\u00A0{\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true}\u0000","changed":null,"error":"JsonException"}
+{"text":"{\u000B\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true}\u001A","changed":null,"error":"JsonException"}
+{"text":"/**/{\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{/**/\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\"/**/:true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":/**/true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true}/**/","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true/**/,}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true,/**/}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true/**/,/**/}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true,/**/\"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true/**/,\"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true/**//**/}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{/**//**/}","changed":[],"error":null}
+{"text":"{/**/}","changed":[],"error":null}
+{"text":"{\"x\"/**/:1,\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":/**/1/**/,\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[/**/1/**/,/**/],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[1,/**//**/],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{/**/\"a\"/**/:/**/1/**/,/**/},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[/**/\"a\"/**/,/**/\"b\"/**/,/**/]/**/,/**/}/**/,/**/\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,","    \"repos\": [","      \"a\",","      \"b\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\",/**/]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[/**/]}}","changed":[],"error":null}
+{"text":"{\"filters\":/**/{\"repos\":/**/[\"a\"]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\"/**/]/**/}/**/}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"attentionOnly\":true,/**/}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"window\":{\"left\":/**/5/**/}}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"window\":{\"left\":5,/**/}}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"refreshMode\":/**/[1,/**/],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"refreshMode\":/**/\"5m\"}","changed":["  \"refreshMode\": \"5m\","],"error":null}
+{"text":"{\"language\":/**/{\"a\"/**/:1,/**/}/**/}","changed":null,"error":"JsonException"}
+{"text":"/**/null/**/","changed":[],"error":null}
+{"text":"null/**/","changed":[],"error":null}
+{"text":"{/**/,}","changed":null,"error":"JsonException"}
+{"text":"{,/**/}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true,/**/,}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\":/**/null}","changed":[],"error":null}
+{"text":"{\"lastNotifiedVersion\"/**/:null}","changed":null,"error":"JsonException"}
+{"text":"{\"window\"/**/:{}}","changed":null,"error":"JsonException"}
+{"text":"//\n{\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{//\n\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\"//\n:true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\"://\ntrue}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true//\n}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true}//\n","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true//\n,}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true,//\n}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true//\n,//\n}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true,//\n\"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true//\n,\"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true//\n//\n}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{//\n//\n}","changed":[],"error":null}
+{"text":"{//\n}","changed":[],"error":null}
+{"text":"{\"x\"//\n:1,\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\"://\n1//\n,\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[//\n1//\n,//\n],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[1,//\n//\n],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{//\n\"a\"//\n://\n1//\n,//\n},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[//\n\"a\"//\n,//\n\"b\"//\n,//\n]//\n,//\n}//\n,//\n\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,","    \"repos\": [","      \"a\",","      \"b\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\",//\n]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[//\n]}}","changed":[],"error":null}
+{"text":"{\"filters\"://\n{\"repos\"://\n[\"a\"]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\"//\n]//\n}//\n}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"attentionOnly\":true,//\n}}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"window\":{\"left\"://\n5//\n}}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"window\":{\"left\":5,//\n}}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"refreshMode\"://\n[1,//\n],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"refreshMode\"://\n\"5m\"}","changed":["  \"refreshMode\": \"5m\","],"error":null}
+{"text":"{\"language\"://\n{\"a\"//\n:1,//\n}//\n}","changed":null,"error":"JsonException"}
+{"text":"//\nnull//\n","changed":[],"error":null}
+{"text":"null//\n","changed":[],"error":null}
+{"text":"//\n","changed":null,"error":"JsonException"}
+{"text":"{//\n,}","changed":null,"error":"JsonException"}
+{"text":"{,//\n}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true,//\n,}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\"://\nnull}","changed":[],"error":null}
+{"text":"{\"lastNotifiedVersion\"//\n:null}","changed":null,"error":"JsonException"}
+{"text":"{\"window\"//\n:{}}","changed":null,"error":"JsonException"}
+{"text":" /* , */ {\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{ /* , */ \"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\" /* , */ :true}","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\": /* , */ true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true /* , */ }","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true} /* , */ ","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true /* , */ ,}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true, /* , */ }","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true /* , */ , /* , */ }","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true, /* , */ \"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true /* , */ ,\"runAtStartup\":true}","changed":["  \"alwaysOnTop\": true,","  \"runAtStartup\": true,"],"error":null}
+{"text":"{\"alwaysOnTop\":true /* , */  /* , */ }","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{ /* , */  /* , */ }","changed":[],"error":null}
+{"text":"{ /* , */ }","changed":[],"error":null}
+{"text":"{\"x\" /* , */ :1,\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\": /* , */ 1 /* , */ ,\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[ /* , */ 1 /* , */ , /* , */ ],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[1, /* , */  /* , */ ],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{ /* , */ \"a\" /* , */ : /* , */ 1 /* , */ , /* , */ },\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"filters\":{\"repos\":[ /* , */ \"a\" /* , */ , /* , */ \"b\" /* , */ , /* , */ ] /* , */ , /* , */ } /* , */ , /* , */ \"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,","    \"repos\": [","      \"a\",","      \"b\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\", /* , */ ]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[ /* , */ ]}}","changed":[],"error":null}
+{"text":"{\"filters\": /* , */ {\"repos\": /* , */ [\"a\"]}}","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"repos\":[\"a\" /* , */ ] /* , */ } /* , */ }","changed":["    \"repos\": [","      \"a\"","    ],"],"error":null}
+{"text":"{\"filters\":{\"attentionOnly\":true, /* , */ }}","changed":["    \"attentionOnly\": true"],"error":null}
+{"text":"{\"window\":{\"left\": /* , */ 5 /* , */ }}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"window\":{\"left\":5, /* , */ }}","changed":["    \"left\": 5,"],"error":null}
+{"text":"{\"refreshMode\": /* , */ [1, /* , */ ],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"refreshMode\": /* , */ \"5m\"}","changed":["  \"refreshMode\": \"5m\","],"error":null}
+{"text":"{\"language\": /* , */ {\"a\" /* , */ :1, /* , */ } /* , */ }","changed":null,"error":"JsonException"}
+{"text":" /* , */ null /* , */ ","changed":[],"error":null}
+{"text":"null /* , */ ","changed":[],"error":null}
+{"text":" /* , */ ","changed":null,"error":"JsonException"}
+{"text":"{ /* , */ ,}","changed":null,"error":"JsonException"}
+{"text":"{, /* , */ }","changed":null,"error":"JsonException"}
+{"text":"{\"alwaysOnTop\":true, /* , */ ,}","changed":null,"error":"JsonException"}
+{"text":"{\"lastNotifiedVersion\": /* , */ null}","changed":[],"error":null}
+{"text":"{\"lastNotifiedVersion\" /* , */ :null}","changed":null,"error":"JsonException"}
+{"text":"{\"window\" /* , */ :{}}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":[],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{\"a\":1},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"language\":[],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":["  \"alwaysOnTop\": true,"],"error":null}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"x\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}
+{"text":"{\"language\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"alwaysOnTop\":true}","changed":null,"error":"JsonException"}

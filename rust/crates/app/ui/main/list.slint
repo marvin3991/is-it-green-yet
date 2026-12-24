@@ -1,0 +1,598 @@
+// 主視窗的 run 清單與 run 選單（MainWindow.xaml 的 Template.RunRow、Style.ListBoxItem.Record、Menu.Run）。
+//
+// 哪些列要建立、每一列在哪裡、選取與焦點在哪一列，都由 Rust 決定（src/windows/main_list.rs、src/row_geometry.rs）；
+// 這裡照著畫，並把滑鼠與按鍵送回去。
+import { Look, Motion } from "../theme.slint";
+import {
+    Badge, Chip, FocusCatcher, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, SilentBody, SilentCaption,
+    StatusGlyph, StatusIcon, StatusTone, ThinProgress, Tips, Wheel,
+} from "../controls.slint";
+
+// 一列裡面可以點的東西；none 是那一列本身。
+export enum RowTarget { none, repo, trigger, branch, more }
+
+// 按鍵在清單裡怎麼移動。
+export enum ListStep { previous, next, page-up, page-down, first, last, stay }
+
+// 一列。Rust 那邊是 src/windows/main_list.rs 的 `draw`，兩邊的欄位要一起改。提示是空字串時不顯示。
+export struct RunRow {
+    // 在整個清單裡的第幾列；run id 是 64 位元，放不進 int。
+    index: int,
+    top: length,
+    height: length,
+    // 第二行的高度，看那一行有什麼（Rust 的 `second_line`）。
+    second-line: length,
+
+    // 報讀名稱。
+    name: string,
+    glyph: StatusGlyph,
+    tone: StatusTone,
+    filled: bool,
+    arc: bool,
+    spins: bool,
+    state-label: string,
+
+    title: string,
+    title-tip: string,
+
+    // 第二行依序接在一起：repo（連結）、中間的文字、觸發說明（連結或文字）、觸發者。
+    repo: string,
+    repo-tip: string,
+    middle: string,
+    trigger: string,
+    trigger-is-link: bool,
+    trigger-tip: string,
+    actor: string,
+    actor-tip: string,
+    meta-tip: string,
+
+    attempt: string,
+    branch: string,
+    show-branch: bool,
+    branch-enabled: bool,
+    watched: bool,
+
+    start: string,
+    start-tip: string,
+    show-start: bool,
+    duration: string,
+    duration-tip: string,
+    show-progress: bool,
+    percent: float,
+    overrun: bool,
+}
+
+export global RunListData {
+    // 只有要建立的列：看得見的、上下各多一列，以及有鍵盤焦點的那一列。
+    in property <[RunRow]> rows;
+    in property <int> row-count;
+    in property <length> content-height;
+    // 時間欄每一列一樣寬（SharedSizeGroup）：最寬的那段文字，由這裡量。
+    in property <string> widest-time;
+    in property <string> accessible-name;
+    in property <string> more-label;
+    in property <string> watched-tip;
+
+    // 選取的列；-1 是沒有。
+    in property <int> selected: -1;
+    // 鍵盤焦點在（或上次在）哪一列；-1 是沒有。
+    in property <int> focused-row: -1;
+    // 已經捲過的距離。
+    in-out property <length> offset;
+
+    // Rust 要把焦點放回清單：focus-target 是 focused-row 那一列裡的哪一個。拿到焦點的元件把 focus-wanted 設回 false。
+    in-out property <bool> focus-wanted;
+    in property <RowTarget> focus-target;
+
+    // Rust 接好了 callback：建立元件時就算好的東西，等這時才回報。
+    in property <bool> connected;
+
+    // 捲動或大小改變之後：要建立哪些列。回傳修正過的捲動位置（捲過頭時拉回來）。
+    callback arrange(length, length) -> length;
+    // 看得到的寬度、整個清單的寬度、捲軸有沒有出現、捲軸出現時的寬度、每一列左右合計的內距與框線（ListMetrics）。
+    callback metrics-changed(length, length, bool, length, length);
+
+    // ── 滑鼠；y 從看得到的範圍的上緣算起，另外兩個是視窗裡的位置 ──
+    // 回傳那裡有沒有列。
+    callback pressed(length) -> bool;
+    callback dragged(length);
+    callback context-menu(length, length, length);
+    // 一列的按鈕或連結：第幾列、哪一個、它在視窗裡的範圍（⋯ 的選單開在它下面）。
+    callback target-clicked(int, RowTarget, length, length, length, length);
+    callback target-secondary(int, length, length);
+    callback pointer-over-target(int, bool);
+
+    // ── 鍵盤與報讀軟體 ──
+    callback stepped(ListStep);
+    // 第二個參數：鍵盤焦點也要放到清單上。
+    callback row-chosen(int, bool);
+    callback list-focused(bool);
+    callback target-focused(int, RowTarget);
+
+    // ── run 選單；範圍的座標是視窗裡的 ──
+    in property <bool> menu-open;
+    in property <[MenuEntry]> menu;
+    in property <bool> menu-has-check-column;
+    in property <length> menu-x;
+    in property <length> menu-y;
+    in property <length> menu-width;
+    in property <length> menu-height;
+    // 用鍵盤打開：開在那個範圍的正中間，不是下面。
+    in property <bool> menu-centered;
+    // 清單在視窗裡的位置。
+    in-out property <length> view-x;
+    in-out property <length> view-y;
+    in-out property <length> view-height;
+    in-out property <length> view-width;
+    callback menu-chosen(int);
+    callback menu-dismissed();
+}
+
+// 滑鼠停在哪一段文字或圖示上，以及它的提示；座標是那一列裡的。
+struct TipZone { text: string, x: length, y: length, width: length, height: length }
+
+// 一列。水平方向由右往左排：⋯、時間欄、鈴鐺、分支、第 N 次嘗試，剩下的是文字。數字都是參考圖量出來的。
+component RunRowItem inherits FocusScope {
+    in property <RunRow> run;
+    in property <length> time-width;
+    // 滑鼠在清單裡的位置，不在清單上（或在捲軸上）時 pointer-inside 是 false。
+    in property <bool> pointer-inside;
+    in property <length> pointer-x;
+    in property <length> pointer-y;
+
+    private property <bool> selected: RunListData.selected == root.run.index;
+    private property <bool> current: RunListData.focused-row == root.run.index;
+    private property <bool> hovered: root.pointer-inside && root.pointer-y >= root.y && root.pointer-y < root.y + root.height;
+    private property <bool> over-target: repo.hover || trigger.hover || branch.hover || more.hover;
+    private property <RowTarget> focused-target: repo.has-focus ? RowTarget.repo : trigger.has-focus ? RowTarget.trigger
+        : branch.has-focus ? RowTarget.branch : more.has-focus ? RowTarget.more : RowTarget.none;
+
+    // ── 水平 ──
+    // 內距與框線 11、圖示 16、Margin.Row.Icon 的 12。
+    private property <length> inset: Look.padding-record-x + Look.border-width;
+    private property <length> text-x: root.inset + Look.icon + Look.gap-medium;
+    private property <length> time-right: root.width - root.inset - Look.chip-height - Look.gap-small;
+    private property <length> main-right: root.time-right - root.time-width - Look.gap-medium;
+    private property <length> bell-x: root.main-right - (root.run.watched ? Look.icon : 0px);
+    private property <length> branch-x: root.bell-x - (root.run.show-branch ? branch.width + Look.gap-small : 0px);
+    private property <length> attempt-x: root.branch-x - (root.run.attempt != "" ? attempt.width + Look.gap-small : 0px);
+    private property <length> meta-width: max(0px, root.attempt-x - Look.gap-small - root.text-x);
+
+    // ── 垂直：第一行從 9 開始、高 17，第二行接在後面 ──
+    private property <length> first-y: Look.padding-record-y + Look.border-width;
+    private property <length> second-y: root.first-y + Look.line-body;
+    // 第二行上面留 2（Margin.Row.Meta），剩下的高度裡置中；除不盡時 WPF 有時往上、有時往下對齊像素，照量到的做。
+    private property <length> meta-y: root.second-y + 2px + root.half-down(root.run.second-line - 2px - Look.line-caption);
+    private property <length> chip-y: root.second-y + 2px;
+    private property <length> bell-y: root.second-y + 2px + round((root.run.second-line - 2px - Look.icon) / 2px) * 1px;
+    private property <length> time-y: root.second-y + root.half-down(root.run.second-line - Look.line-caption
+        - (root.run.show-progress ? Look.gap-small + Look.progress : 0px));
+    // ⋯ 在兩行合起來的正中間；剛好一半時取偶數（Math.Round）。
+    private property <length> more-space: Look.line-body + root.run.second-line - Look.chip-height;
+    private property <length> more-y: root.first-y
+        + (Math.mod(root.more-space / 1px, 4) == 3 ? ceil(root.more-space / 2px) : floor(root.more-space / 2px)) * 1px;
+    pure function half-down(space: length) -> length { floor(space / 2px) * 1px }
+
+    // ── 第二行的文字：放不下時從那裡開始截斷，後面的都不見（TextTrimming 作用在整行）──
+    private property <length> middle-x: root.text-x + repo.preferred-width;
+    private property <length> trigger-x: root.middle-x + middle.preferred-width;
+    private property <length> trigger-width: root.run.trigger-is-link ? trigger.preferred-width : plain-trigger.preferred-width;
+    private property <length> actor-x: root.trigger-x + root.trigger-width;
+    private property <length> meta-end: root.text-x + root.meta-width;
+    private property <bool> meta-fits: root.actor-x + actor.preferred-width <= root.meta-end;
+    pure function shown-width(x: length, width: length) -> length {
+        if root.meta-fits {
+            return width;
+        }
+        if x + width + root.ellipsis <= root.meta-end {
+            return width;
+        }
+        // 前一段已經截斷了（剩下的連「…」都放不下）。
+        if root.meta-end - x < root.ellipsis {
+            return 0px;
+        }
+        // 自己放得下、後面的「…」放不下：「…」要畫在這一段裡，寬度少給一點，Slint 才會截斷。
+        return min(width - 2px, root.meta-end - x);
+    }
+    // 「…」是一個半形字寬。
+    private property <length> ellipsis: ellipsis-probe.preferred-width;
+
+    // ── 滑鼠停留提示：文字與圖示不收滑鼠事件，才點得到後面的列；所以看滑鼠的位置 ──
+    private property <TipZone> zone: root.hovered && !root.over-target
+        ? root.zone-at(root.pointer-x, root.pointer-y - root.y) : { };
+    // 開著的那一個在視窗裡的位置：這一列之後可能移動，要用打開時的位置才認得出是自己的。
+    private property <length> tip-x: -1px;
+    private property <length> tip-y: -1px;
+    pure function inside(x: length, y: length, left: length, top: length, width: length, height: length) -> bool {
+        x >= left && x < left + width && y >= top && y < top + height
+    }
+    pure function zone-at(x: length, y: length) -> TipZone {
+        if root.inside(x, y, root.inset, root.inset, Look.icon, Look.icon) {
+            return { text: root.run.state-label, x: root.inset, y: root.inset, width: Look.icon, height: Look.icon };
+        }
+        if root.inside(x, y, title.x, title.y, title.width, title.height) {
+            return { text: root.run.title-tip, x: title.x, y: title.y, width: title.width, height: title.height };
+        }
+        if root.run.show-start && root.inside(x, y, start.x, root.first-y, start.width, Look.line-body) {
+            return { text: root.run.start-tip, x: start.x, y: root.first-y, width: start.width, height: Look.line-body };
+        }
+        if root.inside(x, y, duration.x, duration.y, duration.width, duration.height) {
+            return { text: root.run.duration-tip, x: duration.x, y: duration.y, width: duration.width, height: duration.height };
+        }
+        if root.run.watched && root.inside(x, y, root.bell-x, root.bell-y, Look.icon, Look.icon) {
+            return { text: RunListData.watched-tip, x: root.bell-x, y: root.bell-y, width: Look.icon, height: Look.icon };
+        }
+        // 沒有自己的提示時用整行的，範圍也是整行，滑過去才不會一直重來。
+        if !root.run.trigger-is-link && root.run.trigger-tip != root.run.meta-tip
+            && root.inside(x, y, root.trigger-x, root.meta-y, plain-trigger.width, Look.line-caption) {
+            return { text: root.run.trigger-tip, x: root.trigger-x, y: root.meta-y, width: plain-trigger.width, height: Look.line-caption };
+        }
+        if root.run.actor-tip != root.run.meta-tip && root.inside(x, y, root.actor-x, root.meta-y, actor.width, Look.line-caption) {
+            return { text: root.run.actor-tip, x: root.actor-x, y: root.meta-y, width: actor.width, height: Look.line-caption };
+        }
+        if root.inside(x, y, root.text-x, root.meta-y, root.meta-width, Look.line-caption) {
+            return { text: root.run.meta-tip, x: root.text-x, y: root.meta-y, width: root.meta-width, height: Look.line-caption };
+        }
+        return { };
+    }
+    changed zone => {
+        Tips.leave(false, root.tip-x, root.tip-y);
+        root.tip-x = root.absolute-position.x + root.zone.x;
+        root.tip-y = root.absolute-position.y + root.zone.y;
+        if root.zone.text != "" {
+            Tips.enter(root.zone.text, false, root.tip-x, root.tip-y, root.zone.width, root.zone.height);
+        }
+    }
+
+    // ── 焦點 ──
+    // 平常焦點在整個清單上。只有報讀軟體會把焦點放到一列上：選取那一列，再交回清單。
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    FocusCatcher { caught => { RunListData.row-chosen(root.run.index, true); } }
+
+    // 有焦點的列裡，每個按鈕與連結都是 Tab 停駐點，其他列的不是（ListBox 的 TabNavigation="Once"、ListBoxItem 的 "Local"）。
+    changed focused-target => { RunListData.target-focused(root.run.index, root.focused-target); }
+    changed over-target => { RunListData.pointer-over-target(root.run.index, root.over-target); }
+    private property <bool> focus-wanted: RunListData.focus-wanted && root.current && RunListData.focus-target != RowTarget.none;
+    changed focus-wanted => { root.take-focus(); }
+    // 重排時這一列可能是重新建立的，焦點要還給同一個按鈕。
+    init => { root.take-focus(); }
+    function take-focus() {
+        if root.focus-wanted {
+            RunListData.focus-wanted = false;
+            if RunListData.focus-target == RowTarget.repo {
+                repo.focus();
+            } else if RunListData.focus-target == RowTarget.trigger {
+                trigger.focus();
+            } else if RunListData.focus-target == RowTarget.branch {
+                branch.focus();
+            } else {
+                more.focus();
+            }
+        }
+    }
+
+    accessible-role: list-item;
+    accessible-label: root.run.name;
+    accessible-item-index: root.run.index;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { RunListData.row-chosen(root.run.index, false); }
+
+    // 底色在框線的裡面：沒選取時框線是透明的，四周留 1（同 WPF 的 Border）。
+    Rectangle {
+        x: Look.border-width;
+        y: Look.border-width;
+        width: parent.width - 2 * Look.border-width;
+        height: parent.height - 2 * Look.border-width;
+        background: root.hovered || root.selected ? Look.surface-hover : transparent;
+        border-radius: Look.radius-button - Look.border-width;
+    }
+    if root.selected: Rectangle {
+        border-radius: Look.radius-button;
+        border-width: Look.border-width;
+        border-color: Look.accent;
+    }
+    StatusIcon {
+        x: root.inset;
+        y: root.inset;
+        glyph: root.run.glyph;
+        tone: root.run.tone;
+        filled: root.run.filled;
+        arc: root.run.arc;
+        spins: root.run.spins && Motion.spinning;
+        label: root.run.state-label;
+    }
+    title := SilentBody {
+        x: root.text-x;
+        y: root.first-y;
+        width: max(0px, root.main-right - self.x);
+        height: Look.line-body;
+        text: root.run.title;
+    }
+
+    repo := Link {
+        x: root.text-x;
+        y: root.meta-y;
+        width: root.shown-width(self.x, self.preferred-width);
+        text: root.run.repo;
+        tip: root.run.repo-tip;
+        tab-stop: root.current;
+        focus-ring: false;
+        clicked => { root.clicked(RowTarget.repo, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+        secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
+    }
+    middle := SilentCaption {
+        x: root.middle-x;
+        y: root.meta-y;
+        width: root.shown-width(self.x, self.preferred-width);
+        height: Look.line-caption;
+        text: root.run.middle;
+    }
+    // 不能點時連報讀軟體的連結清單裡都不該有它。
+    trigger := Link {
+        x: root.trigger-x;
+        y: root.meta-y;
+        width: root.shown-width(self.x, self.preferred-width);
+        visible: root.run.trigger-is-link;
+        enabled: root.run.trigger-is-link;
+        prominent: false;
+        text: root.run.trigger-is-link ? root.run.trigger : "";
+        tip: root.run.trigger-is-link ? root.run.trigger-tip : "";
+        tab-stop: root.current;
+        focus-ring: false;
+        clicked => { root.clicked(RowTarget.trigger, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+        secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
+    }
+    plain-trigger := SilentCaption {
+        x: root.trigger-x;
+        y: root.meta-y;
+        width: root.shown-width(self.x, self.preferred-width);
+        height: Look.line-caption;
+        text: root.run.trigger-is-link ? "" : root.run.trigger;
+    }
+    actor := SilentCaption {
+        x: root.actor-x;
+        y: root.meta-y;
+        width: root.shown-width(self.x, self.preferred-width);
+        height: Look.line-caption;
+        text: root.run.actor;
+    }
+
+    attempt := Badge {
+        x: root.attempt-x;
+        y: root.chip-y;
+        visible: root.run.attempt != "";
+        text: root.run.attempt;
+    }
+    branch := Chip {
+        x: root.branch-x;
+        y: root.chip-y;
+        visible: root.run.show-branch;
+        // 停用的 chip 沒有提示，點了等於點那一列（同 WPF）。
+        enabled: root.run.show-branch && root.run.branch-enabled;
+        text: root.run.branch;
+        tip: self.enabled ? root.run.branch : "";
+        max-text-width: Look.branch-chip-max - 2 * (Look.padding-chip-x + Look.border-width);
+        tab-stop: root.current;
+        clicked => { root.clicked(RowTarget.branch, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+        secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
+    }
+    // 沒有報讀名稱：已標記的狀態在列的報讀名稱裡。
+    if root.run.watched: Icon {
+        x: root.bell-x;
+        y: root.bell-y;
+        commands: Icons.bell;
+    }
+
+    start := SilentCaption {
+        x: root.time-right - self.width;
+        y: root.first-y;
+        width: ceil(self.preferred-width / 1px) * 1px;
+        height: Look.line-caption;
+        visible: root.run.show-start;
+        text: root.run.start;
+    }
+    duration := SilentCaption {
+        x: root.time-right - self.width;
+        y: root.time-y;
+        width: ceil(self.preferred-width / 1px) * 1px;
+        height: Look.line-caption;
+        text: root.run.duration;
+    }
+    if root.run.show-progress: ThinProgress {
+        x: root.time-right - self.width;
+        y: root.time-y + Look.line-caption + Look.gap-small;
+        width: root.time-width;
+        percent: root.run.percent;
+        overrun: root.run.overrun;
+    }
+
+    more := IconButton {
+        x: root.width - root.inset - self.width;
+        y: root.more-y;
+        size: Look.chip-height;
+        icon: Icons.more;
+        filled: true;
+        label: RunListData.more-label;
+        tab-stop: root.current;
+        clicked => { root.clicked(RowTarget.more, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+        secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
+    }
+    ellipsis-probe := SilentCaption { visible: false; text: "…"; }
+
+    function clicked(target: RowTarget, x: length, y: length, width: length, height: length) {
+        RunListData.target-clicked(root.run.index, target, x, y, width, height);
+    }
+}
+
+export component ListArea {
+    private property <bool> bar-visible: RunListData.content-height > view.height && view.height > 0px;
+    private property <length> range: max(0px, RunListData.content-height - view.height);
+
+    function report-metrics() {
+        RunListData.view-x = view.absolute-position.x;
+        RunListData.view-y = view.absolute-position.y;
+        RunListData.view-width = view.width;
+        RunListData.view-height = view.height;
+        RunListData.metrics-changed(view.width, list.width, root.bar-visible, Look.scroll-bar,
+            2 * (Look.padding-record-x + Look.border-width));
+    }
+    function arrange() {
+        RunListData.offset = RunListData.arrange(RunListData.offset, view.height);
+    }
+    function scroll-to(target: length) {
+        // 底下的東西移走了，提示不能留在原地。
+        Tips.dismiss();
+        RunListData.offset = max(0px, min(root.range, target));
+        // 馬上建立新露出來的列：滾輪之後 Slint 立刻再看一次滑鼠底下是什麼。
+        root.arrange();
+    }
+
+    private property <bool> connected: RunListData.connected;
+    changed connected => { root.arrange(); root.report-metrics(); }
+    private property <length> offset: RunListData.offset;
+    changed offset => { root.arrange(); }
+
+    private property <bool> focus-wanted: RunListData.focus-wanted && RunListData.focus-target == RowTarget.none;
+    changed focus-wanted => {
+        if root.focus-wanted {
+            RunListData.focus-wanted = false;
+            list.focus();
+        }
+    }
+
+    // 時間欄的寬度。
+    time-probe := SilentCaption { visible: false; text: RunListData.widest-time; }
+
+    list := FocusScope {
+        // 左右與下面各 12，再加上 ListBox 自己的內距 1。
+        x: Look.gap-medium + 1px;
+        y: 1px;
+        width: parent.width - 2 * self.x;
+        height: parent.height - Look.gap-medium - 2px;
+        // 沒有列時 Tab 不停在這裡。
+        enabled: RunListData.row-count > 0;
+        focus-on-click: false;
+        accessible-role: AccessibleRole.list;
+        accessible-label: RunListData.accessible-name;
+        accessible-orientation: vertical;
+        // 一共幾列寫在清單上，不是每一列：報讀軟體往外找，寫在列上的話那一列自己反而沒有。
+        accessible-item-count: RunListData.row-count;
+        // 焦點在清單上時，報讀軟體看到的是那一列有焦點。
+        accessible-delegate-focus: RunListData.focused-row;
+
+        focus-gained(reason) => {
+            if reason == FocusReason.tab-navigation { RunListData.stepped(ListStep.stay); }
+        }
+        changed has-focus => { RunListData.list-focused(self.has-focus); }
+        key-pressed(event) => {
+            if event.modifiers.alt || event.modifiers.meta {
+                return reject;
+            }
+            if event.text == Key.UpArrow {
+                RunListData.stepped(ListStep.previous);
+            } else if event.text == Key.DownArrow {
+                RunListData.stepped(ListStep.next);
+            } else if event.text == Key.PageUp {
+                RunListData.stepped(ListStep.page-up);
+            } else if event.text == Key.PageDown {
+                RunListData.stepped(ListStep.page-down);
+            } else if event.text == Key.Home {
+                RunListData.stepped(ListStep.first);
+            } else if event.text == Key.End {
+                RunListData.stepped(ListStep.last);
+            } else if event.text == Key.Space && self.has-focus {
+                RunListData.stepped(ListStep.stay);
+            } else {
+                return reject;
+            }
+            return accept;
+        }
+
+        // 滑鼠：列不自己收，由這裡依位置算出是哪一列。按住拖曳時，原本那一列可能捲出去、不在了，也不會中斷。
+        surface := TouchArea {
+            scroll-event(event) => {
+                if event.delta-y == 0px {
+                    return reject;
+                }
+                root.scroll-to(RunListData.offset + Wheel.travel(event, view.height));
+                accept
+            }
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down {
+                    Tips.dismiss();
+                    // 左鍵與右鍵都選取（ListBoxItem），中鍵不會。
+                    if (event.button == PointerEventButton.left || event.button == PointerEventButton.right)
+                        && self.mouse-x < view.width && RunListData.pressed(self.mouse-y) {
+                        list.focus();
+                    }
+                } else if event.kind == PointerEventKind.up && event.button == PointerEventButton.right && self.has-hover
+                    && self.mouse-x < view.width {
+                    RunListData.context-menu(self.mouse-y, self.absolute-position.x + self.mouse-x,
+                        self.absolute-position.y + self.mouse-y);
+                }
+            }
+            // 按住左鍵拖過去：選取跟著滑鼠（ListBox 的行為）。
+            moved => { if self.pressed { RunListData.dragged(self.mouse-y); } }
+
+            // 只用來切掉超出範圍的部分，自己不捲：內容剛好一樣大。用 Flickable 是因為只有被它切掉的元件還留得住焦點
+            // （Slint 遇到按鍵時，會把被別的東西切掉的元件當成看不見，拿走它的焦點）。
+            view := Flickable {
+                x: 0;
+                y: 0;
+                width: parent.width - (root.bar-visible ? Look.scroll-bar : 0px);
+                height: parent.height;
+                content-width: self.width;
+                content-height: self.height;
+                mouse-drag-pan-enabled: false;
+                changed width => { root.report-metrics(); }
+                changed height => { root.arrange(); root.report-metrics(); }
+                changed absolute-position => { root.report-metrics(); }
+
+                for run in RunListData.rows: RunRowItem {
+                    x: 0;
+                    y: run.top - round(RunListData.offset / 1px) * 1px;
+                    width: view.width;
+                    height: run.height;
+                    run: run;
+                    time-width: ceil(time-probe.preferred-width / 1px) * 1px;
+                    pointer-inside: surface.has-hover && surface.mouse-x < view.width;
+                    pointer-x: surface.mouse-x;
+                    pointer-y: surface.mouse-y;
+                }
+            }
+            if root.bar-visible: ScrollBar {
+                x: parent.width - self.width;
+                height: parent.height;
+                content: RunListData.content-height;
+                page: view.height;
+                offset: RunListData.offset;
+                scrolled(target) => { root.scroll-to(target); }
+            }
+        }
+        // 拖到清單外面不動時也繼續捲（ListBox 的自動捲動）。
+        Timer {
+            interval: 50ms;
+            running: surface.pressed && (surface.mouse-y < 0px || surface.mouse-y >= view.height);
+            triggered => { RunListData.dragged(surface.mouse-y); }
+        }
+    }
+}
+
+// 疊在最上面的部分：run 選單。蓋滿整個視窗。
+export component ListOverlay {
+    width: 100%;
+    height: 100%;
+    if RunListData.menu-open: MenuLayer {
+        entries: RunListData.menu;
+        has-check-column: RunListData.menu-has-check-column;
+        anchor-x: RunListData.menu-x;
+        anchor-y: RunListData.menu-y;
+        anchor-width: RunListData.menu-width;
+        anchor-height: RunListData.menu-height;
+        centered: RunListData.menu-centered;
+        activated(index) => { RunListData.menu-chosen(index); }
+        dismissed => { RunListData.menu-dismissed(); }
+    }
+}

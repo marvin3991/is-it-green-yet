@@ -1,0 +1,726 @@
+{"function":"offline","english":false,"args":[null],"text":"離線 · 尚未更新"}
+{"function":"serverErrors","english":false,"args":[null],"text":"GitHub 回應異常 · 尚未更新"}
+{"function":"primaryLimit","english":false,"args":[""],"text":"主額度用完，預計  恢復。"}
+{"function":"jobHeader","english":false,"args":["","{0}"],"text":"=== （{0}）==="}
+{"function":"needs","english":false,"args":[null,null],"text":"權限不足"}
+{"function":"needs","english":false,"args":[null,"  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":[null,"scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":[null],"text":"存取被拒"}
+{"function":"offline","english":false,"args":[""],"text":"離線 · 最後更新 "}
+{"function":"serverErrors","english":false,"args":[""],"text":"GitHub 回應異常 · 最後更新 "}
+{"function":"primaryLimit","english":false,"args":[""],"text":"主額度用完，預計  恢復。"}
+{"function":"jobHeader","english":false,"args":["","{0}"],"text":"=== （{0}）==="}
+{"function":"needs","english":false,"args":["",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":["","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":["","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":[""],"text":"存取被拒"}
+{"function":"offline","english":false,"args":[" "],"text":"離線 · 最後更新  "}
+{"function":"serverErrors","english":false,"args":[" "],"text":"GitHub 回應異常 · 最後更新  "}
+{"function":"primaryLimit","english":false,"args":[" "],"text":"主額度用完，預計   恢復。"}
+{"function":"jobHeader","english":false,"args":[" ","{0}"],"text":"===  （{0}）==="}
+{"function":"needs","english":false,"args":[" ",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":[" ","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":[" ","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":[" "],"text":"存取被拒"}
+{"function":"offline","english":false,"args":["\t\r\n"],"text":"離線 · 最後更新 \t\r\n"}
+{"function":"serverErrors","english":false,"args":["\t\r\n"],"text":"GitHub 回應異常 · 最後更新 \t\r\n"}
+{"function":"primaryLimit","english":false,"args":["\t\r\n"],"text":"主額度用完，預計 \t\r\n 恢復。"}
+{"function":"jobHeader","english":false,"args":["\t\r\n","{0}"],"text":"=== \t\r\n（{0}）==="}
+{"function":"needs","english":false,"args":["\t\r\n",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\t\r\n","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\t\r\n","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":["\t\r\n"],"text":"存取被拒"}
+{"function":"offline","english":false,"args":["\u3000"],"text":"離線 · 最後更新 \u3000"}
+{"function":"serverErrors","english":false,"args":["\u3000"],"text":"GitHub 回應異常 · 最後更新 \u3000"}
+{"function":"primaryLimit","english":false,"args":["\u3000"],"text":"主額度用完，預計 \u3000 恢復。"}
+{"function":"jobHeader","english":false,"args":["\u3000","{0}"],"text":"=== \u3000（{0}）==="}
+{"function":"needs","english":false,"args":["\u3000",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u3000","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u3000","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":["\u3000"],"text":"存取被拒"}
+{"function":"offline","english":false,"args":["\u00A0"],"text":"離線 · 最後更新 \u00A0"}
+{"function":"serverErrors","english":false,"args":["\u00A0"],"text":"GitHub 回應異常 · 最後更新 \u00A0"}
+{"function":"primaryLimit","english":false,"args":["\u00A0"],"text":"主額度用完，預計 \u00A0 恢復。"}
+{"function":"jobHeader","english":false,"args":["\u00A0","{0}"],"text":"=== \u00A0（{0}）==="}
+{"function":"needs","english":false,"args":["\u00A0",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u00A0","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u00A0","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":["\u00A0"],"text":"存取被拒"}
+{"function":"offline","english":false,"args":["​"],"text":"離線 · 最後更新 ​"}
+{"function":"serverErrors","english":false,"args":["​"],"text":"GitHub 回應異常 · 最後更新 ​"}
+{"function":"primaryLimit","english":false,"args":["​"],"text":"主額度用完，預計 ​ 恢復。"}
+{"function":"jobHeader","english":false,"args":["​","{0}"],"text":"=== ​（{0}）==="}
+{"function":"needs","english":false,"args":["​",null],"text":"權限不足，需要 ​"}
+{"function":"needs","english":false,"args":["​","  "],"text":"權限不足，需要 ​"}
+{"function":"needs","english":false,"args":["​","scope"],"text":"權限不足，需要 ​"}
+{"function":"denied","english":false,"args":["​"],"text":"存取被拒：​"}
+{"function":"offline","english":false,"args":["\uFEFF"],"text":"離線 · 最後更新 \uFEFF"}
+{"function":"serverErrors","english":false,"args":["\uFEFF"],"text":"GitHub 回應異常 · 最後更新 \uFEFF"}
+{"function":"primaryLimit","english":false,"args":["\uFEFF"],"text":"主額度用完，預計 \uFEFF 恢復。"}
+{"function":"jobHeader","english":false,"args":["\uFEFF","{0}"],"text":"=== \uFEFF（{0}）==="}
+{"function":"needs","english":false,"args":["\uFEFF",null],"text":"權限不足，需要 \uFEFF"}
+{"function":"needs","english":false,"args":["\uFEFF","  "],"text":"權限不足，需要 \uFEFF"}
+{"function":"needs","english":false,"args":["\uFEFF","scope"],"text":"權限不足，需要 \uFEFF"}
+{"function":"denied","english":false,"args":["\uFEFF"],"text":"存取被拒：\uFEFF"}
+{"function":"offline","english":false,"args":["᠎"],"text":"離線 · 最後更新 ᠎"}
+{"function":"serverErrors","english":false,"args":["᠎"],"text":"GitHub 回應異常 · 最後更新 ᠎"}
+{"function":"primaryLimit","english":false,"args":["᠎"],"text":"主額度用完，預計 ᠎ 恢復。"}
+{"function":"jobHeader","english":false,"args":["᠎","{0}"],"text":"=== ᠎（{0}）==="}
+{"function":"needs","english":false,"args":["᠎",null],"text":"權限不足，需要 ᠎"}
+{"function":"needs","english":false,"args":["᠎","  "],"text":"權限不足，需要 ᠎"}
+{"function":"needs","english":false,"args":["᠎","scope"],"text":"權限不足，需要 ᠎"}
+{"function":"denied","english":false,"args":["᠎"],"text":"存取被拒：᠎"}
+{"function":"offline","english":false,"args":["\u0085"],"text":"離線 · 最後更新 \u0085"}
+{"function":"serverErrors","english":false,"args":["\u0085"],"text":"GitHub 回應異常 · 最後更新 \u0085"}
+{"function":"primaryLimit","english":false,"args":["\u0085"],"text":"主額度用完，預計 \u0085 恢復。"}
+{"function":"jobHeader","english":false,"args":["\u0085","{0}"],"text":"=== \u0085（{0}）==="}
+{"function":"needs","english":false,"args":["\u0085",null],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u0085","  "],"text":"權限不足"}
+{"function":"needs","english":false,"args":["\u0085","scope"],"text":"權限不足，需要 scope"}
+{"function":"denied","english":false,"args":["\u0085"],"text":"存取被拒"}
+{"function":"offline","english":false,"args":["repo"],"text":"離線 · 最後更新 repo"}
+{"function":"serverErrors","english":false,"args":["repo"],"text":"GitHub 回應異常 · 最後更新 repo"}
+{"function":"primaryLimit","english":false,"args":["repo"],"text":"主額度用完，預計 repo 恢復。"}
+{"function":"jobHeader","english":false,"args":["repo","{0}"],"text":"=== repo（{0}）==="}
+{"function":"needs","english":false,"args":["repo",null],"text":"權限不足，需要 repo"}
+{"function":"needs","english":false,"args":["repo","  "],"text":"權限不足，需要 repo"}
+{"function":"needs","english":false,"args":["repo","scope"],"text":"權限不足，需要 repo"}
+{"function":"denied","english":false,"args":["repo"],"text":"存取被拒：repo"}
+{"function":"offline","english":false,"args":["{0}"],"text":"離線 · 最後更新 {0}"}
+{"function":"serverErrors","english":false,"args":["{0}"],"text":"GitHub 回應異常 · 最後更新 {0}"}
+{"function":"primaryLimit","english":false,"args":["{0}"],"text":"主額度用完，預計 {0} 恢復。"}
+{"function":"jobHeader","english":false,"args":["{0}","{0}"],"text":"=== {0}（{0}）==="}
+{"function":"needs","english":false,"args":["{0}",null],"text":"權限不足，需要 {0}"}
+{"function":"needs","english":false,"args":["{0}","  "],"text":"權限不足，需要 {0}"}
+{"function":"needs","english":false,"args":["{0}","scope"],"text":"權限不足，需要 {0}"}
+{"function":"denied","english":false,"args":["{0}"],"text":"存取被拒：{0}"}
+{"function":"offline","english":false,"args":["{1} {"],"text":"離線 · 最後更新 {1} {"}
+{"function":"serverErrors","english":false,"args":["{1} {"],"text":"GitHub 回應異常 · 最後更新 {1} {"}
+{"function":"primaryLimit","english":false,"args":["{1} {"],"text":"主額度用完，預計 {1} { 恢復。"}
+{"function":"jobHeader","english":false,"args":["{1} {","{0}"],"text":"=== {1} {（{0}）==="}
+{"function":"needs","english":false,"args":["{1} {",null],"text":"權限不足，需要 {1} {"}
+{"function":"needs","english":false,"args":["{1} {","  "],"text":"權限不足，需要 {1} {"}
+{"function":"needs","english":false,"args":["{1} {","scope"],"text":"權限不足，需要 {1} {"}
+{"function":"denied","english":false,"args":["{1} {"],"text":"存取被拒：{1} {"}
+{"function":"offline","english":false,"args":["actions=read"],"text":"離線 · 最後更新 actions=read"}
+{"function":"serverErrors","english":false,"args":["actions=read"],"text":"GitHub 回應異常 · 最後更新 actions=read"}
+{"function":"primaryLimit","english":false,"args":["actions=read"],"text":"主額度用完，預計 actions=read 恢復。"}
+{"function":"jobHeader","english":false,"args":["actions=read","{0}"],"text":"=== actions=read（{0}）==="}
+{"function":"needs","english":false,"args":["actions=read",null],"text":"權限不足，需要 actions=read"}
+{"function":"needs","english":false,"args":["actions=read","  "],"text":"權限不足，需要 actions=read"}
+{"function":"needs","english":false,"args":["actions=read","scope"],"text":"權限不足，需要 actions=read"}
+{"function":"denied","english":false,"args":["actions=read"],"text":"存取被拒：actions=read"}
+{"function":"offline","english":false,"args":["失敗 \uD83D\uDE00"],"text":"離線 · 最後更新 失敗 \uD83D\uDE00"}
+{"function":"serverErrors","english":false,"args":["失敗 \uD83D\uDE00"],"text":"GitHub 回應異常 · 最後更新 失敗 \uD83D\uDE00"}
+{"function":"primaryLimit","english":false,"args":["失敗 \uD83D\uDE00"],"text":"主額度用完，預計 失敗 \uD83D\uDE00 恢復。"}
+{"function":"jobHeader","english":false,"args":["失敗 \uD83D\uDE00","{0}"],"text":"=== 失敗 \uD83D\uDE00（{0}）==="}
+{"function":"needs","english":false,"args":["失敗 \uD83D\uDE00",null],"text":"權限不足，需要 失敗 \uD83D\uDE00"}
+{"function":"needs","english":false,"args":["失敗 \uD83D\uDE00","  "],"text":"權限不足，需要 失敗 \uD83D\uDE00"}
+{"function":"needs","english":false,"args":["失敗 \uD83D\uDE00","scope"],"text":"權限不足，需要 失敗 \uD83D\uDE00"}
+{"function":"denied","english":false,"args":["失敗 \uD83D\uDE00"],"text":"存取被拒：失敗 \uD83D\uDE00"}
+{"function":"staleRepos","english":false,"args":[0],"text":"0 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[0],"text":"拿不到這個 job 的 log（連線失敗）"}
+{"function":"jobsUnavailable","english":false,"args":[0],"text":"拿不到這次 run 的 job 清單（連線失敗）"}
+{"function":"connectionFailed","english":false,"args":[0],"text":"無法驗證 token（連線失敗）"}
+{"function":"reposUnavailable","english":false,"args":[0],"text":"拿不到 repo 清單（連線失敗）"}
+{"function":"secondary","english":false,"args":[0,true,"10:31"],"text":"持續被限流（第 0 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[0,0],"text":"已複製 0 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,0],"text":"已複製 1 個失敗 job 的 log"}
+{"function":"visibleRepos","english":false,"args":[0,3],"text":"看得到 0 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[1],"text":"1 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[1],"text":"拿不到這個 job 的 log（狀態碼 1）"}
+{"function":"jobsUnavailable","english":false,"args":[1],"text":"拿不到這次 run 的 job 清單（狀態碼 1）"}
+{"function":"connectionFailed","english":false,"args":[1],"text":"無法驗證 token（狀態碼 1）"}
+{"function":"reposUnavailable","english":false,"args":[1],"text":"拿不到 repo 清單（狀態碼 1）"}
+{"function":"secondary","english":false,"args":[1,false,"10:31"],"text":"被 GitHub 限流（第 1 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[1,0],"text":"已複製 1 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,1],"text":"已複製 1 個失敗 job 的 log；1 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[1,3],"text":"看得到 1 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[2],"text":"2 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[2],"text":"拿不到這個 job 的 log（狀態碼 2）"}
+{"function":"jobsUnavailable","english":false,"args":[2],"text":"拿不到這次 run 的 job 清單（狀態碼 2）"}
+{"function":"connectionFailed","english":false,"args":[2],"text":"無法驗證 token（狀態碼 2）"}
+{"function":"reposUnavailable","english":false,"args":[2],"text":"拿不到 repo 清單（狀態碼 2）"}
+{"function":"secondary","english":false,"args":[2,true,"10:31"],"text":"持續被限流（第 2 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[2,0],"text":"已複製 2 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,2],"text":"已複製 1 個失敗 job 的 log；2 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[2,3],"text":"看得到 2 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[-1],"text":"-1 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[-1],"text":"拿不到這個 job 的 log（狀態碼 -1）"}
+{"function":"jobsUnavailable","english":false,"args":[-1],"text":"拿不到這次 run 的 job 清單（狀態碼 -1）"}
+{"function":"connectionFailed","english":false,"args":[-1],"text":"無法驗證 token（狀態碼 -1）"}
+{"function":"reposUnavailable","english":false,"args":[-1],"text":"拿不到 repo 清單（狀態碼 -1）"}
+{"function":"secondary","english":false,"args":[-1,false,"10:31"],"text":"被 GitHub 限流（第 -1 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[-1,0],"text":"已複製 -1 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,-1],"text":"已複製 1 個失敗 job 的 log；-1 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[-1,3],"text":"看得到 -1 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[11],"text":"11 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[11],"text":"拿不到這個 job 的 log（狀態碼 11）"}
+{"function":"jobsUnavailable","english":false,"args":[11],"text":"拿不到這次 run 的 job 清單（狀態碼 11）"}
+{"function":"connectionFailed","english":false,"args":[11],"text":"無法驗證 token（狀態碼 11）"}
+{"function":"reposUnavailable","english":false,"args":[11],"text":"拿不到 repo 清單（狀態碼 11）"}
+{"function":"secondary","english":false,"args":[11,false,"10:31"],"text":"被 GitHub 限流（第 11 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[11,0],"text":"已複製 11 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,11],"text":"已複製 1 個失敗 job 的 log；11 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[11,3],"text":"看得到 11 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[404],"text":"404 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[404],"text":"拿不到這個 job 的 log（狀態碼 404）"}
+{"function":"jobsUnavailable","english":false,"args":[404],"text":"拿不到這次 run 的 job 清單（狀態碼 404）"}
+{"function":"connectionFailed","english":false,"args":[404],"text":"無法驗證 token（狀態碼 404）"}
+{"function":"reposUnavailable","english":false,"args":[404],"text":"拿不到 repo 清單（狀態碼 404）"}
+{"function":"secondary","english":false,"args":[404,true,"10:31"],"text":"持續被限流（第 404 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[404,0],"text":"已複製 404 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,404],"text":"已複製 1 個失敗 job 的 log；404 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[404,3],"text":"看得到 404 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[502],"text":"502 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[502],"text":"拿不到這個 job 的 log（狀態碼 502）"}
+{"function":"jobsUnavailable","english":false,"args":[502],"text":"拿不到這次 run 的 job 清單（狀態碼 502）"}
+{"function":"connectionFailed","english":false,"args":[502],"text":"無法驗證 token（狀態碼 502）"}
+{"function":"reposUnavailable","english":false,"args":[502],"text":"拿不到 repo 清單（狀態碼 502）"}
+{"function":"secondary","english":false,"args":[502,true,"10:31"],"text":"持續被限流（第 502 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[502,0],"text":"已複製 502 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,502],"text":"已複製 1 個失敗 job 的 log；502 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[502,3],"text":"看得到 502 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[1000],"text":"1000 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[1000],"text":"拿不到這個 job 的 log（狀態碼 1000）"}
+{"function":"jobsUnavailable","english":false,"args":[1000],"text":"拿不到這次 run 的 job 清單（狀態碼 1000）"}
+{"function":"connectionFailed","english":false,"args":[1000],"text":"無法驗證 token（狀態碼 1000）"}
+{"function":"reposUnavailable","english":false,"args":[1000],"text":"拿不到 repo 清單（狀態碼 1000）"}
+{"function":"secondary","english":false,"args":[1000,true,"10:31"],"text":"持續被限流（第 1000 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[1000,0],"text":"已複製 1000 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,1000],"text":"已複製 1 個失敗 job 的 log；1000 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[1000,3],"text":"看得到 1000 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[1234567],"text":"1234567 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[1234567],"text":"拿不到這個 job 的 log（狀態碼 1234567）"}
+{"function":"jobsUnavailable","english":false,"args":[1234567],"text":"拿不到這次 run 的 job 清單（狀態碼 1234567）"}
+{"function":"connectionFailed","english":false,"args":[1234567],"text":"無法驗證 token（狀態碼 1234567）"}
+{"function":"reposUnavailable","english":false,"args":[1234567],"text":"拿不到 repo 清單（狀態碼 1234567）"}
+{"function":"secondary","english":false,"args":[1234567,false,"10:31"],"text":"被 GitHub 限流（第 1234567 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[1234567,0],"text":"已複製 1234567 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,1234567],"text":"已複製 1 個失敗 job 的 log；1234567 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[1234567,3],"text":"看得到 1234567 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[2147483647],"text":"2147483647 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[2147483647],"text":"拿不到這個 job 的 log（狀態碼 2147483647）"}
+{"function":"jobsUnavailable","english":false,"args":[2147483647],"text":"拿不到這次 run 的 job 清單（狀態碼 2147483647）"}
+{"function":"connectionFailed","english":false,"args":[2147483647],"text":"無法驗證 token（狀態碼 2147483647）"}
+{"function":"reposUnavailable","english":false,"args":[2147483647],"text":"拿不到 repo 清單（狀態碼 2147483647）"}
+{"function":"secondary","english":false,"args":[2147483647,false,"10:31"],"text":"被 GitHub 限流（第 2147483647 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[2147483647,0],"text":"已複製 2147483647 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,2147483647],"text":"已複製 1 個失敗 job 的 log；2147483647 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[2147483647,3],"text":"看得到 2147483647 個 repo（其中私有 3 個）"}
+{"function":"staleRepos","english":false,"args":[-2147483648],"text":"-2147483648 個 repo 無法更新"}
+{"function":"logUnavailable","english":false,"args":[-2147483648],"text":"拿不到這個 job 的 log（狀態碼 -2147483648）"}
+{"function":"jobsUnavailable","english":false,"args":[-2147483648],"text":"拿不到這次 run 的 job 清單（狀態碼 -2147483648）"}
+{"function":"connectionFailed","english":false,"args":[-2147483648],"text":"無法驗證 token（狀態碼 -2147483648）"}
+{"function":"reposUnavailable","english":false,"args":[-2147483648],"text":"拿不到 repo 清單（狀態碼 -2147483648）"}
+{"function":"secondary","english":false,"args":[-2147483648,true,"10:31"],"text":"持續被限流（第 -2147483648 次），程式預定 10:31 再試；GitHub 沒有提供恢復時間。"}
+{"function":"copied","english":false,"args":[-2147483648,0],"text":"已複製 -2147483648 個失敗 job 的 log"}
+{"function":"copied","english":false,"args":[1,-2147483648],"text":"已複製 1 個失敗 job 的 log；-2147483648 個拿不到"}
+{"function":"visibleRepos","english":false,"args":[-2147483648,3],"text":"看得到 -2147483648 個 repo（其中私有 3 個）"}
+{"function":"fixed","english":false,"args":[],"text":"尚未登入 GitHub。請在終端機執行 gh auth login，或到設定貼上 PAT。|token 來自環境變數 GH_TOKEN／GITHUB_TOKEN，更新後要重新啟動 IsItGreenYet。|GitHub API 版本已經停止支援，請更新程式。|GitHub API 版本即將停止支援，請留意程式更新。|發生未預期的錯誤，已記錄到 error.log。|需要重新登入|離線|GitHub 回應異常|需要更新程式|；|Actions 端點回 404：可能是 token 對這個 repo 沒有 Actions 權限（fine-grained PAT 沒選這個 repo、待組織核准、效期不符、SSO 未授權）|缺少 Pull requests 權限或無法存取|這次 run 沒有失敗的 job log 可複製|尚未登入 GitHub。|找不到這個 repo。|這個 token 可能看不到私有 repo|被 GitHub 限流，10:31 恢復。|被 GitHub 限流，程式預定 10:31 再試；GitHub 沒有提供恢復時間。|被限流，預定 10:31 再試|目前被 GitHub 限流，所有請求暫停到 10:31，請稍後再試。|60 秒內有 3 個以上不同 repo 回傳無法分類的 403，可能是沒寫明的次級限流，全域暫停 60 秒（Q23）。| · "}
+{"function":"offline","english":true,"args":[null],"text":"Offline · Not updated yet"}
+{"function":"serverErrors","english":true,"args":[null],"text":"GitHub is returning errors · Not updated yet"}
+{"function":"primaryLimit","english":true,"args":[""],"text":"API rate limit used up. Expected to reset at ."}
+{"function":"jobHeader","english":true,"args":["","{0}"],"text":"===  ({0}) ==="}
+{"function":"needs","english":true,"args":[null,null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":[null,"  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":[null,"scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":[null],"text":"Access denied"}
+{"function":"offline","english":true,"args":[""],"text":"Offline · Last updated "}
+{"function":"serverErrors","english":true,"args":[""],"text":"GitHub is returning errors · Last updated "}
+{"function":"primaryLimit","english":true,"args":[""],"text":"API rate limit used up. Expected to reset at ."}
+{"function":"jobHeader","english":true,"args":["","{0}"],"text":"===  ({0}) ==="}
+{"function":"needs","english":true,"args":["",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":[""],"text":"Access denied"}
+{"function":"offline","english":true,"args":[" "],"text":"Offline · Last updated  "}
+{"function":"serverErrors","english":true,"args":[" "],"text":"GitHub is returning errors · Last updated  "}
+{"function":"primaryLimit","english":true,"args":[" "],"text":"API rate limit used up. Expected to reset at  ."}
+{"function":"jobHeader","english":true,"args":[" ","{0}"],"text":"===   ({0}) ==="}
+{"function":"needs","english":true,"args":[" ",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":[" ","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":[" ","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":[" "],"text":"Access denied"}
+{"function":"offline","english":true,"args":["\t\r\n"],"text":"Offline · Last updated \t\r\n"}
+{"function":"serverErrors","english":true,"args":["\t\r\n"],"text":"GitHub is returning errors · Last updated \t\r\n"}
+{"function":"primaryLimit","english":true,"args":["\t\r\n"],"text":"API rate limit used up. Expected to reset at \t\r\n."}
+{"function":"jobHeader","english":true,"args":["\t\r\n","{0}"],"text":"=== \t\r\n ({0}) ==="}
+{"function":"needs","english":true,"args":["\t\r\n",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\t\r\n","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\t\r\n","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":["\t\r\n"],"text":"Access denied"}
+{"function":"offline","english":true,"args":["\u3000"],"text":"Offline · Last updated \u3000"}
+{"function":"serverErrors","english":true,"args":["\u3000"],"text":"GitHub is returning errors · Last updated \u3000"}
+{"function":"primaryLimit","english":true,"args":["\u3000"],"text":"API rate limit used up. Expected to reset at \u3000."}
+{"function":"jobHeader","english":true,"args":["\u3000","{0}"],"text":"=== \u3000 ({0}) ==="}
+{"function":"needs","english":true,"args":["\u3000",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u3000","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u3000","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":["\u3000"],"text":"Access denied"}
+{"function":"offline","english":true,"args":["\u00A0"],"text":"Offline · Last updated \u00A0"}
+{"function":"serverErrors","english":true,"args":["\u00A0"],"text":"GitHub is returning errors · Last updated \u00A0"}
+{"function":"primaryLimit","english":true,"args":["\u00A0"],"text":"API rate limit used up. Expected to reset at \u00A0."}
+{"function":"jobHeader","english":true,"args":["\u00A0","{0}"],"text":"=== \u00A0 ({0}) ==="}
+{"function":"needs","english":true,"args":["\u00A0",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u00A0","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u00A0","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":["\u00A0"],"text":"Access denied"}
+{"function":"offline","english":true,"args":["​"],"text":"Offline · Last updated ​"}
+{"function":"serverErrors","english":true,"args":["​"],"text":"GitHub is returning errors · Last updated ​"}
+{"function":"primaryLimit","english":true,"args":["​"],"text":"API rate limit used up. Expected to reset at ​."}
+{"function":"jobHeader","english":true,"args":["​","{0}"],"text":"=== ​ ({0}) ==="}
+{"function":"needs","english":true,"args":["​",null],"text":"Insufficient permissions (requires ​)"}
+{"function":"needs","english":true,"args":["​","  "],"text":"Insufficient permissions (requires ​)"}
+{"function":"needs","english":true,"args":["​","scope"],"text":"Insufficient permissions (requires ​)"}
+{"function":"denied","english":true,"args":["​"],"text":"Access denied: ​"}
+{"function":"offline","english":true,"args":["\uFEFF"],"text":"Offline · Last updated \uFEFF"}
+{"function":"serverErrors","english":true,"args":["\uFEFF"],"text":"GitHub is returning errors · Last updated \uFEFF"}
+{"function":"primaryLimit","english":true,"args":["\uFEFF"],"text":"API rate limit used up. Expected to reset at \uFEFF."}
+{"function":"jobHeader","english":true,"args":["\uFEFF","{0}"],"text":"=== \uFEFF ({0}) ==="}
+{"function":"needs","english":true,"args":["\uFEFF",null],"text":"Insufficient permissions (requires \uFEFF)"}
+{"function":"needs","english":true,"args":["\uFEFF","  "],"text":"Insufficient permissions (requires \uFEFF)"}
+{"function":"needs","english":true,"args":["\uFEFF","scope"],"text":"Insufficient permissions (requires \uFEFF)"}
+{"function":"denied","english":true,"args":["\uFEFF"],"text":"Access denied: \uFEFF"}
+{"function":"offline","english":true,"args":["᠎"],"text":"Offline · Last updated ᠎"}
+{"function":"serverErrors","english":true,"args":["᠎"],"text":"GitHub is returning errors · Last updated ᠎"}
+{"function":"primaryLimit","english":true,"args":["᠎"],"text":"API rate limit used up. Expected to reset at ᠎."}
+{"function":"jobHeader","english":true,"args":["᠎","{0}"],"text":"=== ᠎ ({0}) ==="}
+{"function":"needs","english":true,"args":["᠎",null],"text":"Insufficient permissions (requires ᠎)"}
+{"function":"needs","english":true,"args":["᠎","  "],"text":"Insufficient permissions (requires ᠎)"}
+{"function":"needs","english":true,"args":["᠎","scope"],"text":"Insufficient permissions (requires ᠎)"}
+{"function":"denied","english":true,"args":["᠎"],"text":"Access denied: ᠎"}
+{"function":"offline","english":true,"args":["\u0085"],"text":"Offline · Last updated \u0085"}
+{"function":"serverErrors","english":true,"args":["\u0085"],"text":"GitHub is returning errors · Last updated \u0085"}
+{"function":"primaryLimit","english":true,"args":["\u0085"],"text":"API rate limit used up. Expected to reset at \u0085."}
+{"function":"jobHeader","english":true,"args":["\u0085","{0}"],"text":"=== \u0085 ({0}) ==="}
+{"function":"needs","english":true,"args":["\u0085",null],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u0085","  "],"text":"Insufficient permissions"}
+{"function":"needs","english":true,"args":["\u0085","scope"],"text":"Insufficient permissions (requires scope)"}
+{"function":"denied","english":true,"args":["\u0085"],"text":"Access denied"}
+{"function":"offline","english":true,"args":["repo"],"text":"Offline · Last updated repo"}
+{"function":"serverErrors","english":true,"args":["repo"],"text":"GitHub is returning errors · Last updated repo"}
+{"function":"primaryLimit","english":true,"args":["repo"],"text":"API rate limit used up. Expected to reset at repo."}
+{"function":"jobHeader","english":true,"args":["repo","{0}"],"text":"=== repo ({0}) ==="}
+{"function":"needs","english":true,"args":["repo",null],"text":"Insufficient permissions (requires repo)"}
+{"function":"needs","english":true,"args":["repo","  "],"text":"Insufficient permissions (requires repo)"}
+{"function":"needs","english":true,"args":["repo","scope"],"text":"Insufficient permissions (requires repo)"}
+{"function":"denied","english":true,"args":["repo"],"text":"Access denied: repo"}
+{"function":"offline","english":true,"args":["{0}"],"text":"Offline · Last updated {0}"}
+{"function":"serverErrors","english":true,"args":["{0}"],"text":"GitHub is returning errors · Last updated {0}"}
+{"function":"primaryLimit","english":true,"args":["{0}"],"text":"API rate limit used up. Expected to reset at {0}."}
+{"function":"jobHeader","english":true,"args":["{0}","{0}"],"text":"=== {0} ({0}) ==="}
+{"function":"needs","english":true,"args":["{0}",null],"text":"Insufficient permissions (requires {0})"}
+{"function":"needs","english":true,"args":["{0}","  "],"text":"Insufficient permissions (requires {0})"}
+{"function":"needs","english":true,"args":["{0}","scope"],"text":"Insufficient permissions (requires {0})"}
+{"function":"denied","english":true,"args":["{0}"],"text":"Access denied: {0}"}
+{"function":"offline","english":true,"args":["{1} {"],"text":"Offline · Last updated {1} {"}
+{"function":"serverErrors","english":true,"args":["{1} {"],"text":"GitHub is returning errors · Last updated {1} {"}
+{"function":"primaryLimit","english":true,"args":["{1} {"],"text":"API rate limit used up. Expected to reset at {1} {."}
+{"function":"jobHeader","english":true,"args":["{1} {","{0}"],"text":"=== {1} { ({0}) ==="}
+{"function":"needs","english":true,"args":["{1} {",null],"text":"Insufficient permissions (requires {1} {)"}
+{"function":"needs","english":true,"args":["{1} {","  "],"text":"Insufficient permissions (requires {1} {)"}
+{"function":"needs","english":true,"args":["{1} {","scope"],"text":"Insufficient permissions (requires {1} {)"}
+{"function":"denied","english":true,"args":["{1} {"],"text":"Access denied: {1} {"}
+{"function":"offline","english":true,"args":["actions=read"],"text":"Offline · Last updated actions=read"}
+{"function":"serverErrors","english":true,"args":["actions=read"],"text":"GitHub is returning errors · Last updated actions=read"}
+{"function":"primaryLimit","english":true,"args":["actions=read"],"text":"API rate limit used up. Expected to reset at actions=read."}
+{"function":"jobHeader","english":true,"args":["actions=read","{0}"],"text":"=== actions=read ({0}) ==="}
+{"function":"needs","english":true,"args":["actions=read",null],"text":"Insufficient permissions (requires actions=read)"}
+{"function":"needs","english":true,"args":["actions=read","  "],"text":"Insufficient permissions (requires actions=read)"}
+{"function":"needs","english":true,"args":["actions=read","scope"],"text":"Insufficient permissions (requires actions=read)"}
+{"function":"denied","english":true,"args":["actions=read"],"text":"Access denied: actions=read"}
+{"function":"offline","english":true,"args":["失敗 \uD83D\uDE00"],"text":"Offline · Last updated 失敗 \uD83D\uDE00"}
+{"function":"serverErrors","english":true,"args":["失敗 \uD83D\uDE00"],"text":"GitHub is returning errors · Last updated 失敗 \uD83D\uDE00"}
+{"function":"primaryLimit","english":true,"args":["失敗 \uD83D\uDE00"],"text":"API rate limit used up. Expected to reset at 失敗 \uD83D\uDE00."}
+{"function":"jobHeader","english":true,"args":["失敗 \uD83D\uDE00","{0}"],"text":"=== 失敗 \uD83D\uDE00 ({0}) ==="}
+{"function":"needs","english":true,"args":["失敗 \uD83D\uDE00",null],"text":"Insufficient permissions (requires 失敗 \uD83D\uDE00)"}
+{"function":"needs","english":true,"args":["失敗 \uD83D\uDE00","  "],"text":"Insufficient permissions (requires 失敗 \uD83D\uDE00)"}
+{"function":"needs","english":true,"args":["失敗 \uD83D\uDE00","scope"],"text":"Insufficient permissions (requires 失敗 \uD83D\uDE00)"}
+{"function":"denied","english":true,"args":["失敗 \uD83D\uDE00"],"text":"Access denied: 失敗 \uD83D\uDE00"}
+{"function":"staleRepos","english":true,"args":[0],"text":"0 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[0],"text":"Couldn't get this job's log (connection failed)."}
+{"function":"jobsUnavailable","english":true,"args":[0],"text":"Couldn't get this run's job list (connection failed)."}
+{"function":"connectionFailed","english":true,"args":[0],"text":"Couldn't verify the token (connection failed)"}
+{"function":"reposUnavailable","english":true,"args":[0],"text":"Couldn't get the repo list (connection failed)"}
+{"function":"secondary","english":true,"args":[0,true,"10:31"],"text":"Still rate limited (backoff level 0). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[0,0],"text":"Copied the logs of 0 failed jobs."}
+{"function":"copied","english":true,"args":[1,0],"text":"Copied the log of 1 failed job."}
+{"function":"visibleRepos","english":true,"args":[0,3],"text":"0 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[1],"text":"1 repo can't be updated"}
+{"function":"logUnavailable","english":true,"args":[1],"text":"Couldn't get this job's log (HTTP 1)."}
+{"function":"jobsUnavailable","english":true,"args":[1],"text":"Couldn't get this run's job list (HTTP 1)."}
+{"function":"connectionFailed","english":true,"args":[1],"text":"Couldn't verify the token (HTTP 1)"}
+{"function":"reposUnavailable","english":true,"args":[1],"text":"Couldn't get the repo list (HTTP 1)"}
+{"function":"secondary","english":true,"args":[1,false,"10:31"],"text":"Rate limited by GitHub (backoff level 1). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[1,0],"text":"Copied the log of 1 failed job."}
+{"function":"copied","english":true,"args":[1,1],"text":"Copied the log of 1 failed job. 1 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[1,3],"text":"1 repo visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[2],"text":"2 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[2],"text":"Couldn't get this job's log (HTTP 2)."}
+{"function":"jobsUnavailable","english":true,"args":[2],"text":"Couldn't get this run's job list (HTTP 2)."}
+{"function":"connectionFailed","english":true,"args":[2],"text":"Couldn't verify the token (HTTP 2)"}
+{"function":"reposUnavailable","english":true,"args":[2],"text":"Couldn't get the repo list (HTTP 2)"}
+{"function":"secondary","english":true,"args":[2,true,"10:31"],"text":"Still rate limited (backoff level 2). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[2,0],"text":"Copied the logs of 2 failed jobs."}
+{"function":"copied","english":true,"args":[1,2],"text":"Copied the log of 1 failed job. 2 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[2,3],"text":"2 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[-1],"text":"-1 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[-1],"text":"Couldn't get this job's log (HTTP -1)."}
+{"function":"jobsUnavailable","english":true,"args":[-1],"text":"Couldn't get this run's job list (HTTP -1)."}
+{"function":"connectionFailed","english":true,"args":[-1],"text":"Couldn't verify the token (HTTP -1)"}
+{"function":"reposUnavailable","english":true,"args":[-1],"text":"Couldn't get the repo list (HTTP -1)"}
+{"function":"secondary","english":true,"args":[-1,false,"10:31"],"text":"Rate limited by GitHub (backoff level -1). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[-1,0],"text":"Copied the logs of -1 failed jobs."}
+{"function":"copied","english":true,"args":[1,-1],"text":"Copied the log of 1 failed job. -1 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[-1,3],"text":"-1 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[11],"text":"11 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[11],"text":"Couldn't get this job's log (HTTP 11)."}
+{"function":"jobsUnavailable","english":true,"args":[11],"text":"Couldn't get this run's job list (HTTP 11)."}
+{"function":"connectionFailed","english":true,"args":[11],"text":"Couldn't verify the token (HTTP 11)"}
+{"function":"reposUnavailable","english":true,"args":[11],"text":"Couldn't get the repo list (HTTP 11)"}
+{"function":"secondary","english":true,"args":[11,false,"10:31"],"text":"Rate limited by GitHub (backoff level 11). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[11,0],"text":"Copied the logs of 11 failed jobs."}
+{"function":"copied","english":true,"args":[1,11],"text":"Copied the log of 1 failed job. 11 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[11,3],"text":"11 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[404],"text":"404 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[404],"text":"Couldn't get this job's log (HTTP 404)."}
+{"function":"jobsUnavailable","english":true,"args":[404],"text":"Couldn't get this run's job list (HTTP 404)."}
+{"function":"connectionFailed","english":true,"args":[404],"text":"Couldn't verify the token (HTTP 404)"}
+{"function":"reposUnavailable","english":true,"args":[404],"text":"Couldn't get the repo list (HTTP 404)"}
+{"function":"secondary","english":true,"args":[404,true,"10:31"],"text":"Still rate limited (backoff level 404). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[404,0],"text":"Copied the logs of 404 failed jobs."}
+{"function":"copied","english":true,"args":[1,404],"text":"Copied the log of 1 failed job. 404 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[404,3],"text":"404 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[502],"text":"502 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[502],"text":"Couldn't get this job's log (HTTP 502)."}
+{"function":"jobsUnavailable","english":true,"args":[502],"text":"Couldn't get this run's job list (HTTP 502)."}
+{"function":"connectionFailed","english":true,"args":[502],"text":"Couldn't verify the token (HTTP 502)"}
+{"function":"reposUnavailable","english":true,"args":[502],"text":"Couldn't get the repo list (HTTP 502)"}
+{"function":"secondary","english":true,"args":[502,true,"10:31"],"text":"Still rate limited (backoff level 502). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[502,0],"text":"Copied the logs of 502 failed jobs."}
+{"function":"copied","english":true,"args":[1,502],"text":"Copied the log of 1 failed job. 502 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[502,3],"text":"502 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[1000],"text":"1000 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[1000],"text":"Couldn't get this job's log (HTTP 1000)."}
+{"function":"jobsUnavailable","english":true,"args":[1000],"text":"Couldn't get this run's job list (HTTP 1000)."}
+{"function":"connectionFailed","english":true,"args":[1000],"text":"Couldn't verify the token (HTTP 1000)"}
+{"function":"reposUnavailable","english":true,"args":[1000],"text":"Couldn't get the repo list (HTTP 1000)"}
+{"function":"secondary","english":true,"args":[1000,true,"10:31"],"text":"Still rate limited (backoff level 1000). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[1000,0],"text":"Copied the logs of 1000 failed jobs."}
+{"function":"copied","english":true,"args":[1,1000],"text":"Copied the log of 1 failed job. 1000 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[1000,3],"text":"1000 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[1234567],"text":"1234567 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[1234567],"text":"Couldn't get this job's log (HTTP 1234567)."}
+{"function":"jobsUnavailable","english":true,"args":[1234567],"text":"Couldn't get this run's job list (HTTP 1234567)."}
+{"function":"connectionFailed","english":true,"args":[1234567],"text":"Couldn't verify the token (HTTP 1234567)"}
+{"function":"reposUnavailable","english":true,"args":[1234567],"text":"Couldn't get the repo list (HTTP 1234567)"}
+{"function":"secondary","english":true,"args":[1234567,false,"10:31"],"text":"Rate limited by GitHub (backoff level 1234567). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[1234567,0],"text":"Copied the logs of 1234567 failed jobs."}
+{"function":"copied","english":true,"args":[1,1234567],"text":"Copied the log of 1 failed job. 1234567 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[1234567,3],"text":"1234567 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[2147483647],"text":"2147483647 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[2147483647],"text":"Couldn't get this job's log (HTTP 2147483647)."}
+{"function":"jobsUnavailable","english":true,"args":[2147483647],"text":"Couldn't get this run's job list (HTTP 2147483647)."}
+{"function":"connectionFailed","english":true,"args":[2147483647],"text":"Couldn't verify the token (HTTP 2147483647)"}
+{"function":"reposUnavailable","english":true,"args":[2147483647],"text":"Couldn't get the repo list (HTTP 2147483647)"}
+{"function":"secondary","english":true,"args":[2147483647,false,"10:31"],"text":"Rate limited by GitHub (backoff level 2147483647). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[2147483647,0],"text":"Copied the logs of 2147483647 failed jobs."}
+{"function":"copied","english":true,"args":[1,2147483647],"text":"Copied the log of 1 failed job. 2147483647 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[2147483647,3],"text":"2147483647 repos visible (3 private)"}
+{"function":"staleRepos","english":true,"args":[-2147483648],"text":"-2147483648 repos can't be updated"}
+{"function":"logUnavailable","english":true,"args":[-2147483648],"text":"Couldn't get this job's log (HTTP -2147483648)."}
+{"function":"jobsUnavailable","english":true,"args":[-2147483648],"text":"Couldn't get this run's job list (HTTP -2147483648)."}
+{"function":"connectionFailed","english":true,"args":[-2147483648],"text":"Couldn't verify the token (HTTP -2147483648)"}
+{"function":"reposUnavailable","english":true,"args":[-2147483648],"text":"Couldn't get the repo list (HTTP -2147483648)"}
+{"function":"secondary","english":true,"args":[-2147483648,true,"10:31"],"text":"Still rate limited (backoff level -2147483648). Retrying at 10:31; GitHub didn't say when the limit resets."}
+{"function":"copied","english":true,"args":[-2147483648,0],"text":"Copied the logs of -2147483648 failed jobs."}
+{"function":"copied","english":true,"args":[1,-2147483648],"text":"Copied the log of 1 failed job. -2147483648 couldn't be fetched."}
+{"function":"visibleRepos","english":true,"args":[-2147483648,3],"text":"-2147483648 repos visible (3 private)"}
+{"function":"fixed","english":true,"args":[],"text":"Not signed in to GitHub. Run gh auth login in a terminal, or paste a PAT in Settings.|The token comes from the GH_TOKEN/GITHUB_TOKEN environment variable. Restart IsItGreenYet after you update it.|This GitHub API version is no longer supported. Please update the app.|This GitHub API version will soon stop being supported. Watch for an app update.|An unexpected error occurred. Details were saved to error.log.|Not signed in|Offline|GitHub errors|App outdated|. |The Actions endpoint returned 404: the token may not have Actions access to this repo (the fine-grained PAT doesn't include it, organization approval is pending, the expiration doesn't match, or SSO isn't authorized)|Missing the Pull requests permission, or not accessible|This run has no failed job logs to copy.|Not signed in to GitHub.|Repo not found.|This token may not be able to see private repos|Rate limited by GitHub until 10:31.|Rate limited by GitHub. Retrying at 10:31; GitHub didn't say when the limit resets.|Rate limited, retry 10:31|Rate limited by GitHub. All requests are paused until 10:31; try again later.|60 秒內有 3 個以上不同 repo 回傳無法分類的 403，可能是沒寫明的次級限流，全域暫停 60 秒（Q23）。| · "}
+{"function":"capped","english":false,"args":[0],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[0],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[1],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-1],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[4990000],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-4990000],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[4999000],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-4999000],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[4999900],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-4999900],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[4999990],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-4999990],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[4999999],"text":"回應要求暫停 0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-4999999],"text":"回應要求暫停 -0 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[5000000],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-5000000],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[5000001],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-5000001],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9999999],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9999999],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000001],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000001],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[14990000],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-14990000],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[14999000],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-14999000],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[14999900],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-14999900],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[14999990],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-14999990],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[14999999],"text":"回應要求暫停 1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-14999999],"text":"回應要求暫停 -1 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[15000000],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-15000000],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[15000001],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-15000001],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[19999999],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-19999999],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[20000000],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-20000000],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[20000001],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-20000001],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[24990000],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-24990000],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[24999000],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-24999000],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[24999900],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-24999900],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[24999990],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-24999990],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[24999999],"text":"回應要求暫停 2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-24999999],"text":"回應要求暫停 -2 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[25000000],"text":"回應要求暫停 3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-25000000],"text":"回應要求暫停 -3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[25000001],"text":"回應要求暫停 3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-25000001],"text":"回應要求暫停 -3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[29999999],"text":"回應要求暫停 3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-29999999],"text":"回應要求暫停 -3 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[590000000],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-590000000],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[590000001],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-590000001],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[594990000],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-594990000],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[594999000],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-594999000],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[594999900],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-594999900],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[594999990],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-594999990],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[594999999],"text":"回應要求暫停 59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-594999999],"text":"回應要求暫停 -59 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[595000000],"text":"回應要求暫停 60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-595000000],"text":"回應要求暫停 -60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[595000001],"text":"回應要求暫停 60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-595000001],"text":"回應要求暫停 -60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[599999999],"text":"回應要求暫停 60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-599999999],"text":"回應要求暫停 -60 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42000000000],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42000000000],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42000000001],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42000000001],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42004990000],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42004990000],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42004999000],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42004999000],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42004999900],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42004999900],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42004999990],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42004999990],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42004999999],"text":"回應要求暫停 4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42004999999],"text":"回應要求暫停 -4200 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42005000000],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42005000000],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42005000001],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42005000001],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42009999999],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42009999999],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42010000000],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42010000000],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42010000001],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42010000001],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42014990000],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42014990000],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42014999000],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42014999000],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42014999900],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42014999900],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42014999990],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42014999990],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42014999999],"text":"回應要求暫停 4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42014999999],"text":"回應要求暫停 -4201 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42015000000],"text":"回應要求暫停 4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42015000000],"text":"回應要求暫停 -4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42015000001],"text":"回應要求暫停 4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42015000001],"text":"回應要求暫停 -4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[42019999999],"text":"回應要求暫停 4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-42019999999],"text":"回應要求暫停 -4202 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000000000000],"text":"回應要求暫停 1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000000000000],"text":"回應要求暫停 -1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000000000001],"text":"回應要求暫停 1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000000000001],"text":"回應要求暫停 -1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000004990000],"text":"回應要求暫停 1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000004990000],"text":"回應要求暫停 -1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000004999000],"text":"回應要求暫停 1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000004999000],"text":"回應要求暫停 -1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000004999900],"text":"回應要求暫停 1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000004999900],"text":"回應要求暫停 -1000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000004999990],"text":"回應要求暫停 1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000004999990],"text":"回應要求暫停 -1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000004999999],"text":"回應要求暫停 1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000004999999],"text":"回應要求暫停 -1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000005000000],"text":"回應要求暫停 1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000005000000],"text":"回應要求暫停 -1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000005000001],"text":"回應要求暫停 1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000005000001],"text":"回應要求暫停 -1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[10000000009999999],"text":"回應要求暫停 1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-10000000009999999],"text":"回應要求暫停 -1000000001 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999990000000],"text":"回應要求暫停 9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999990000000],"text":"回應要求暫停 -9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999990000001],"text":"回應要求暫停 9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999990000001],"text":"回應要求暫停 -9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999994990000],"text":"回應要求暫停 9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999994990000],"text":"回應要求暫停 -9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999994999000],"text":"回應要求暫停 9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999994999000],"text":"回應要求暫停 -9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999994999900],"text":"回應要求暫停 9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999994999900],"text":"回應要求暫停 -9999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999994999990],"text":"回應要求暫停 10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999994999990],"text":"回應要求暫停 -10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999994999999],"text":"回應要求暫停 10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999994999999],"text":"回應要求暫停 -10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999995000000],"text":"回應要求暫停 10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999995000000],"text":"回應要求暫停 -10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999995000001],"text":"回應要求暫停 10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999995000001],"text":"回應要求暫停 -10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[99999999999999999],"text":"回應要求暫停 10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-99999999999999999],"text":"回應要求暫停 -10000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999990000000],"text":"回應要求暫停 99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999990000000],"text":"回應要求暫停 -99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999990000001],"text":"回應要求暫停 99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999990000001],"text":"回應要求暫停 -99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999994990000],"text":"回應要求暫停 99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999994990000],"text":"回應要求暫停 -99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999994999000],"text":"回應要求暫停 99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999994999000],"text":"回應要求暫停 -99999999999 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999994999900],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999994999900],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999994999990],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999994999990],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999994999999],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999994999999],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999995000000],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999995000000],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999995000001],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999995000001],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[999999999999999999],"text":"回應要求暫停 100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-999999999999999999],"text":"回應要求暫停 -100000000000 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036840000000],"text":"回應要求暫停 922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036840000000],"text":"回應要求暫停 -922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036840000001],"text":"回應要求暫停 922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036840000001],"text":"回應要求暫停 -922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036844990000],"text":"回應要求暫停 922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036844990000],"text":"回應要求暫停 -922337203684 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036844999000],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036844999000],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036844999900],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036844999900],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036844999990],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036844999990],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036844999999],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036844999999],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036845000000],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036845000000],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036845000001],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036845000001],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036849999999],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036849999999],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[9223372036854775807],"text":"回應要求暫停 922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"capped","english":false,"args":[-9223372036854775808],"text":"回應要求暫停 -922337203685 秒（primary {0}），超過上限 4200 秒，改用上限；到期後會再送一個請求。"}
+{"function":"target","english":false,"args":[0,null,0,null],"text":"Probe repo=：ServerError（連線失敗）"}
+{"function":"target","english":false,"args":[0,null,0,""],"text":"Probe repo=：ServerError（連線失敗）"}
+{"function":"target","english":false,"args":[0,null,0,"Bad {0}"],"text":"Probe repo=：ServerError（連線失敗）Bad {0}"}
+{"function":"target","english":false,"args":[1,2001,100,null],"text":"RepoList repo=2001：ServerError（狀態碼 100）"}
+{"function":"target","english":false,"args":[1,2001,100,""],"text":"RepoList repo=2001：ServerError（狀態碼 100）"}
+{"function":"target","english":false,"args":[1,2001,100,"Bad {0}"],"text":"RepoList repo=2001：ServerError（狀態碼 100）Bad {0}"}
+{"function":"target","english":false,"args":[2,null,200,null],"text":"Workflows repo=：ServerError（狀態碼 200）"}
+{"function":"target","english":false,"args":[2,null,200,""],"text":"Workflows repo=：ServerError（狀態碼 200）"}
+{"function":"target","english":false,"args":[2,null,200,"Bad {0}"],"text":"Workflows repo=：ServerError（狀態碼 200）Bad {0}"}
+{"function":"target","english":false,"args":[3,2001,300,null],"text":"Runs repo=2001：ServerError（狀態碼 300）"}
+{"function":"target","english":false,"args":[3,2001,300,""],"text":"Runs repo=2001：ServerError（狀態碼 300）"}
+{"function":"target","english":false,"args":[3,2001,300,"Bad {0}"],"text":"Runs repo=2001：ServerError（狀態碼 300）Bad {0}"}
+{"function":"target","english":false,"args":[4,null,400,null],"text":"RunDetail repo=：ServerError（狀態碼 400）"}
+{"function":"target","english":false,"args":[4,null,400,""],"text":"RunDetail repo=：ServerError（狀態碼 400）"}
+{"function":"target","english":false,"args":[4,null,400,"Bad {0}"],"text":"RunDetail repo=：ServerError（狀態碼 400）Bad {0}"}
+{"function":"target","english":false,"args":[5,2001,500,null],"text":"PullRequests repo=2001：ServerError（狀態碼 500）"}
+{"function":"target","english":false,"args":[5,2001,500,""],"text":"PullRequests repo=2001：ServerError（狀態碼 500）"}
+{"function":"target","english":false,"args":[5,2001,500,"Bad {0}"],"text":"PullRequests repo=2001：ServerError（狀態碼 500）Bad {0}"}
+{"function":"target","english":false,"args":[6,null,600,null],"text":"DefaultBranchSeed repo=：ServerError（狀態碼 600）"}
+{"function":"target","english":false,"args":[6,null,600,""],"text":"DefaultBranchSeed repo=：ServerError（狀態碼 600）"}
+{"function":"target","english":false,"args":[6,null,600,"Bad {0}"],"text":"DefaultBranchSeed repo=：ServerError（狀態碼 600）Bad {0}"}
+{"function":"target","english":false,"args":[7,2001,700,null],"text":"PullRequestSeed repo=2001：ServerError（狀態碼 700）"}
+{"function":"target","english":false,"args":[7,2001,700,""],"text":"PullRequestSeed repo=2001：ServerError（狀態碼 700）"}
+{"function":"target","english":false,"args":[7,2001,700,"Bad {0}"],"text":"PullRequestSeed repo=2001：ServerError（狀態碼 700）Bad {0}"}
+{"function":"target","english":false,"args":[8,null,800,null],"text":"StaleCheck repo=：ServerError（狀態碼 800）"}
+{"function":"target","english":false,"args":[8,null,800,""],"text":"StaleCheck repo=：ServerError（狀態碼 800）"}
+{"function":"target","english":false,"args":[8,null,800,"Bad {0}"],"text":"StaleCheck repo=：ServerError（狀態碼 800）Bad {0}"}
+{"function":"target","english":false,"args":[9,2001,900,null],"text":"OfflineProbe repo=2001：ServerError（狀態碼 900）"}
+{"function":"target","english":false,"args":[9,2001,900,""],"text":"OfflineProbe repo=2001：ServerError（狀態碼 900）"}
+{"function":"target","english":false,"args":[9,2001,900,"Bad {0}"],"text":"OfflineProbe repo=2001：ServerError（狀態碼 900）Bad {0}"}
+{"function":"write","english":false,"args":[0,502,null],"text":"RerunFailedJobs o/r：狀態碼 502 "}
+{"function":"write","english":false,"args":[0,0,"x"],"text":"RerunFailedJobs o/r：連線失敗 x"}
+{"function":"write","english":false,"args":[1,502,null],"text":"RerunAll o/r：狀態碼 502 "}
+{"function":"write","english":false,"args":[1,0,"x"],"text":"RerunAll o/r：連線失敗 x"}
+{"function":"write","english":false,"args":[2,502,null],"text":"Cancel o/r：狀態碼 502 "}
+{"function":"write","english":false,"args":[2,0,"x"],"text":"Cancel o/r：連線失敗 x"}
+{"function":"write","english":false,"args":[3,502,null],"text":"ForceCancel o/r：狀態碼 502 "}
+{"function":"write","english":false,"args":[3,0,"x"],"text":"ForceCancel o/r：連線失敗 x"}
+{"function":"badTag","english":false,"args":[null],"text":"release 的 tag 解析不了，當成沒有新版：（缺少 tag_name）"}
+{"function":"badUrl","english":false,"args":[null,null],"text":"release  的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,null],"text":"release  的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badTag","english":false,"args":[""],"text":"release 的 tag 解析不了，當成沒有新版："}
+{"function":"badUrl","english":false,"args":["",null],"text":"release  的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,""],"text":"release  的網址不允許或缺少，不通知："}
+{"function":"badTag","english":false,"args":[" "],"text":"release 的 tag 解析不了，當成沒有新版： "}
+{"function":"badUrl","english":false,"args":[" ",null],"text":"release   的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null," "],"text":"release  的網址不允許或缺少，不通知： "}
+{"function":"badTag","english":false,"args":["\t\r\n"],"text":"release 的 tag 解析不了，當成沒有新版：\t\r\n"}
+{"function":"badUrl","english":false,"args":["\t\r\n",null],"text":"release \t\r\n 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"\t\r\n"],"text":"release  的網址不允許或缺少，不通知：\t\r\n"}
+{"function":"badTag","english":false,"args":["\u3000"],"text":"release 的 tag 解析不了，當成沒有新版：\u3000"}
+{"function":"badUrl","english":false,"args":["\u3000",null],"text":"release \u3000 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"\u3000"],"text":"release  的網址不允許或缺少，不通知：\u3000"}
+{"function":"badTag","english":false,"args":["\u00A0"],"text":"release 的 tag 解析不了，當成沒有新版：\u00A0"}
+{"function":"badUrl","english":false,"args":["\u00A0",null],"text":"release \u00A0 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"\u00A0"],"text":"release  的網址不允許或缺少，不通知：\u00A0"}
+{"function":"badTag","english":false,"args":["​"],"text":"release 的 tag 解析不了，當成沒有新版：​"}
+{"function":"badUrl","english":false,"args":["​",null],"text":"release ​ 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"​"],"text":"release  的網址不允許或缺少，不通知：​"}
+{"function":"badTag","english":false,"args":["\uFEFF"],"text":"release 的 tag 解析不了，當成沒有新版：\uFEFF"}
+{"function":"badUrl","english":false,"args":["\uFEFF",null],"text":"release \uFEFF 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"\uFEFF"],"text":"release  的網址不允許或缺少，不通知：\uFEFF"}
+{"function":"badTag","english":false,"args":["᠎"],"text":"release 的 tag 解析不了，當成沒有新版：᠎"}
+{"function":"badUrl","english":false,"args":["᠎",null],"text":"release ᠎ 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"᠎"],"text":"release  的網址不允許或缺少，不通知：᠎"}
+{"function":"badTag","english":false,"args":["\u0085"],"text":"release 的 tag 解析不了，當成沒有新版：\u0085"}
+{"function":"badUrl","english":false,"args":["\u0085",null],"text":"release \u0085 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"\u0085"],"text":"release  的網址不允許或缺少，不通知：\u0085"}
+{"function":"badTag","english":false,"args":["repo"],"text":"release 的 tag 解析不了，當成沒有新版：repo"}
+{"function":"badUrl","english":false,"args":["repo",null],"text":"release repo 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"repo"],"text":"release  的網址不允許或缺少，不通知：repo"}
+{"function":"badTag","english":false,"args":["{0}"],"text":"release 的 tag 解析不了，當成沒有新版：{0}"}
+{"function":"badUrl","english":false,"args":["{0}",null],"text":"release {0} 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"{0}"],"text":"release  的網址不允許或缺少，不通知：{0}"}
+{"function":"badTag","english":false,"args":["{1} {"],"text":"release 的 tag 解析不了，當成沒有新版：{1} {"}
+{"function":"badUrl","english":false,"args":["{1} {",null],"text":"release {1} { 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"{1} {"],"text":"release  的網址不允許或缺少，不通知：{1} {"}
+{"function":"badTag","english":false,"args":["actions=read"],"text":"release 的 tag 解析不了，當成沒有新版：actions=read"}
+{"function":"badUrl","english":false,"args":["actions=read",null],"text":"release actions=read 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"actions=read"],"text":"release  的網址不允許或缺少，不通知：actions=read"}
+{"function":"badTag","english":false,"args":["失敗 \uD83D\uDE00"],"text":"release 的 tag 解析不了，當成沒有新版：失敗 \uD83D\uDE00"}
+{"function":"badUrl","english":false,"args":["失敗 \uD83D\uDE00",null],"text":"release 失敗 \uD83D\uDE00 的網址不允許或缺少，不通知：（缺少 html_url）"}
+{"function":"badUrl","english":false,"args":[null,"失敗 \uD83D\uDE00"],"text":"release  的網址不允許或缺少，不通知：失敗 \uD83D\uDE00"}
+{"function":"misc","english":false,"args":[],"text":"ParseError（狀態碼 200）|NetworkError（連線失敗）|目前版本 v? 解析不了，這次執行不檢查。|持續損毀的重試：這份是這次執行自己建的、之後沒有設過靜音或強制納入，也讀不到 repo_overrides 的資料列，直接刪除不留檔。大小 4096 bytes，磁碟上有 3 份編號備份。"}
