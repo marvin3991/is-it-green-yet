@@ -287,6 +287,37 @@ fn 輸入框_打字_全選_剪下與貼上() {
     assert_eq!((gallery.get_search().as_str(), gallery.take_log().as_str()), ("", ""));
 }
 
+/// 復原之後又打了新的字，就沒有東西可以重做。Slint 會留著舊的紀錄，位置和新的內容對不上，再按一次 Ctrl+Y 就 panic。
+#[test]
+fn 復原與重做_打了新的字之後不能重做舊的() {
+    let gallery = gallery();
+    let keys = |keys: &str| {
+        for key in keys.chars() {
+            press_with(&gallery, &[Key::Control], key);
+        }
+        String::from(gallery.get_search())
+    };
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abcdef");
+    press(&gallery, Key::LeftArrow);
+    type_text(&gallery, "x");
+    assert_eq!(gallery.get_search(), "abcdexf");
+    assert_eq!(keys("z"), "abcdef");
+    assert_eq!(keys("y"), "abcdexf", "可以重做");
+    assert_eq!(keys("zz"), "");
+    assert_eq!(keys("yyy"), "abcdexf", "兩次都可以，再多沒有作用");
+
+    assert_eq!(keys("z"), "abcdef");
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "漢");
+    assert_eq!(keys("yY"), "漢", "新的內容沒有可以重做的");
+    // 復原新打的字之後，只能重做它，不會碰到更早的紀錄。
+    let undone = keys("Z");
+    assert_ne!(undone, "漢");
+    keys("yyyyy");
+    assert_eq!(gallery.get_search().chars().last(), Some('漢'));
+}
+
 /// WPF 用 Tab 走進輸入框時不會全選（2026-12-24 在看不到的桌面上按過 C# 版的設定頁），接著打的字插在上次的位置。
 #[test]
 fn 用tab走進輸入框_不全選_插入點在上次的位置() {
