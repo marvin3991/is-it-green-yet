@@ -12,6 +12,8 @@ A Windows system tray tool that shows the GitHub Actions runs of your repos and 
 
 There's also a macOS menu bar version, which you currently build yourself; see [macOS version](docs/macos.md). The rest of this page is about the Windows version.
 
+The Windows version also exists rewritten in Rust: it needs no .NET Runtime and uses less memory. You currently build it yourself, too; see [Rust version](docs/rust.md).
+
 ![Main window (sample data, English UI, default width 1000)](docs/images/main-window-en.png)
 
 ## Features
@@ -159,6 +161,7 @@ To release: change the version in all three csproj files (app, command line, and
 |---|---|
 | [Usage](docs/usage.md) | Every operation, keyboard shortcuts, appearance, and language |
 | [macOS version](docs/macos.md) | Building, differences from the Windows version, and known limitations |
+| [Rust version](docs/rust.md) | Memory use, building, switching from the .NET version, differences, and known limitations |
 | [Command line](docs/cli.md) | Arguments, JSON output, exit codes, and `--refresh` |
 | [Authentication and permissions](docs/authentication.md) | gh CLI, fine-grained PATs, and the permissions write actions need |
 | [Building from source](docs/building.md) | Build steps, `publish.ps1` parameters, the two executables, and the release process |

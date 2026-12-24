@@ -20,6 +20,7 @@ src/IsItGreenYet.Cli           命令列 IsItGreenYet-cli.exe（主控台程式�
 tests/IsItGreenYet.Core.Tests  xUnit，Core 與 Cli 的測試，2,432 個（2026-12-14 全部跑過、全部通過，其中 2 個在 App 開著時要排除，見上方）
 tests/IsItGreenYet.App.Tests   xUnit，App 層的測試（net10.0-windows／WPF）：未預期錯誤的處理、結束程式的時機、繪圖方式的設定，45 個（2026-12-22 全部跑過、全部通過）
 tests/IsItGreenYet.Mac.Tests   xUnit v3＋Avalonia 無畫面測試，只能在 macOS 跑：E2E 流程與 macOS 專屬服務，78 個（見「macOS 版」）
+rust/                          Rust 版的 Windows App 與命令列（見「Rust 版」）
 packaging/macos/               Info.plist 與 AppIcon.icns
 tools/build-macos-app.sh       建 dist/IsItGreenYet.app（含 .NET、ad-hoc 簽署）
 tools/generate-mac-icons.swift 由同一份向量路徑產生 AppIcon.icns 與選單列的模板圖
@@ -119,9 +120,21 @@ dotnet test IsItGreenYet.Mac.slnx
 IIGY_SCREENSHOTS=/tmp/shots dotnet test IsItGreenYet.Mac.slnx   # 另外把測試中的畫面存成 PNG
 ```
 
+## Rust 版
+
+Windows 版另有一份用 Rust 重寫的，在 `rust/`：不需要 .NET Runtime，常駐時少用記憶體。給使用者看的說明在 [rust.zh-TW.md](rust.zh-TW.md)，架構、移植規則、測試與刻意不同的地方在 [rust/ARCHITECTURE.md](../rust/ARCHITECTURE.md)。
+
+**行為以 C# 版為準，而且監看引擎有兩份**：macOS 版也用 C# 的 Core，所以 C# 版不能拿掉。改了 `IsItGreenYet.Core` 或 `ViewModels` 的行為時：
+
+1. 照 [rust/ARCHITECTURE.md](../rust/ARCHITECTURE.md#和-c-版比對) 的指令重新產生標準答案（`rust/crates/*/tests/golden`）。沒有重新產生時，CI 的「Rust 版」job 會失敗。
+2. 執行 `cargo test --workspace`，失敗的地方就是 Rust 版還沒跟上的規則，改到通過。
+3. 兩邊放進同一個 PR。
+
+換了 Rust 的相依套件時，執行 `rust/tools/notices.ps1` 重新產生 `rust/THIRD-PARTY-NOTICES.md`。
+
 ## CI
 
-`.github/workflows/ci.yml` 在 PR、push 到 `main` 與手動觸發時，用 `windows-latest` 還原、檢查 lock 檔、建置（Release）、跑單元測試，再跑一次發行並檢查兩個 exe（輸出不上傳）；只做檢查，不部署、不用 secrets。另一個 job 用 `macos-latest` 建置並測試 macOS 版、跑 Core 的測試，再打包一次（同樣不上傳）。Windows 的 job 一次約 8～19 分鐘（2026-11-02～05 最近 40 次成功 run 的 job 是 448～1,104 秒，之後加的 lock 檢查與發行再多約 32 秒；2026-10-29～30 的 7 次 run 是 3m 12s～6m 05s，第一階段 2026-10-26 的 4 次 run 是 2m 14s～2m 49s）。依 GitHub 文件 [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，公開 repo 使用 GitHub 代管的標準 runner 不計費，私有 repo 會用掉帳號方案每月內含的 Actions 額度
+`.github/workflows/ci.yml` 在 PR、push 到 `main` 與手動觸發時，用 `windows-latest` 還原、檢查 lock 檔、建置（Release）、跑單元測試，再跑一次發行並檢查兩個 exe（輸出不上傳）；只做檢查，不部署、不用 secrets。另一個 job 用 `macos-latest` 建置並測試 macOS 版、跑 Core 的測試，再打包一次（同樣不上傳）。第三個 job 用 `windows-latest` 檢查 Rust 版：格式、第三方聲明、靜態檢查、測試、發行建置，以及標準答案是否和 C# 版一致。C# 版的 Windows job 一次約 8～19 分鐘（2026-11-02～05 最近 40 次成功 run 的 job 是 448～1,104 秒，之後加的 lock 檢查與發行再多約 32 秒；2026-10-29～30 的 7 次 run 是 3m 12s～6m 05s，第一階段 2026-10-26 的 4 次 run 是 2m 14s～2m 49s）。依 GitHub 文件 [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，公開 repo 使用 GitHub 代管的標準 runner 不計費，私有 repo 會用掉帳號方案每月內含的 Actions 額度
 
 ## commit hook
 
