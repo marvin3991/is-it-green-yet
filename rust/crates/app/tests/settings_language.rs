@@ -36,7 +36,7 @@ fn 存好之後整個app換語言_開著時換也跟著換() {
     assert!(!stage.is_open());
     assert_eq!(localization::current(), AppLanguage::English);
     assert_eq!(stage.saved().language, AppLanguage::English);
-    stage.with(|app| {
+    stage.change(|app| {
         let main = app.ui.main.as_ref().unwrap().logic.view(app.host.settings());
         assert_eq!(main.title_bar.settings_label, "Settings");
         assert_eq!(app.ui.repo_manager.as_ref().unwrap().logic.view().title, "Repo manager");

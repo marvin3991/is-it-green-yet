@@ -3,17 +3,14 @@
 //! 沒有 Windows 的視窗，引擎也沒有啟動；但「檢查連線」與「驗證 PAT」真的在引擎的執行緒上問假的 GitHub，
 //! 什麼時候回答由測試決定。登錄檔與認證管理員是記憶體裡的，每一次讀寫都記下來。
 
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::ops::Deref;
 use std::sync::Arc;
 use std::task::{Poll, Waker};
 use std::time::Duration;
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
-use iigy_app::app::App;
 use iigy_app::app_window::{WindowId, WindowNotice};
-use iigy_app::events::{Event, Events};
-use iigy_app::outside::Outside;
+use iigy_app::events::Event;
 use iigy_app::shell::Ui;
 use iigy_app::ui::{self, SettingsItem};
 use iigy_app::windows::Main;
@@ -28,13 +25,13 @@ use iigy_presenter::app_host::{AppHost, AppHostParts, AppHostPlatform, HostEvent
 use iigy_presenter::app_startup::APP_TITLE;
 use iigy_presenter::settings_view_model::SettingsView;
 use iigy_presenter::tray::TrayAction;
-use iigy_presenter::unhandled_error_reporter::AppErrors;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeHttp, ManualClock, Reply, TempWorkspace};
 use parking_lot::{Condvar, Mutex};
 use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
 
+use super::driver::Driver;
 use super::settings::access_denied;
 use super::stage::{APP_VERSION, CREDENTIAL_TARGET, NoGh, fake_setup};
 use super::{data, headless};
@@ -126,15 +123,11 @@ struct Wakes {
 }
 
 pub struct SettingsStage {
-    app: Rc<RefCell<App>>,
-    pub events: Events,
+    driver: Driver,
     pub github: Arc<FakeHttp>,
     pub system: Arc<FakeSystem>,
     answer: Arc<Answer>,
     wakes: Arc<Wakes>,
-    outside: RefCell<Vec<Outside>>,
-    /// 處理過的每一個事件的除錯輸出：PAT 不可以出現在裡面。
-    pub seen: RefCell<Vec<String>>,
     // 最後才刪資料夾。
     pub workspace: TempWorkspace,
 }
@@ -173,7 +166,7 @@ impl SettingsStage {
             settings,
             error_log: Arc::new(ErrorLog::new(workspace.root(), redactor.clone(), clock.clone())),
             paths: paths.clone(),
-            redactor: redactor.clone(),
+            redactor,
             started_at_utc: data::now(),
             startup_warning: None,
         };
@@ -194,26 +187,8 @@ impl SettingsStage {
         let host = AppHost::new(parts, platform).expect("a host");
         let mut ui =
             Ui::new(fake_setup("settings", workspace.paths(), github.clone(), clock)).expect("a hidden window");
-        let events = ui.events.clone();
-        ui.main = Some(Main::new(&host, ui.hidden_window(), &events, APP_TITLE));
-        let errors = AppErrors::new(paths.error_log_path(), redactor);
-        let app = Rc::new(RefCell::new(App::new(host, errors, ui)));
-
-        let weak = Rc::downgrade(&app);
-        events.set_key_handler(move |window, press| {
-            weak.upgrade().is_some_and(|app| app.borrow_mut().key_down(window, press))
-        });
-        Self {
-            app,
-            events,
-            github,
-            system,
-            answer,
-            wakes,
-            outside: RefCell::default(),
-            seen: RefCell::default(),
-            workspace,
-        }
+        ui.main = Some(Main::new(&host, ui.hidden_window(), &ui.events, APP_TITLE));
+        Self { driver: Driver::new(host, ui), github, system, answer, wakes, workspace }
     }
 
     /// 設定頁已經打開，一般的大小。
@@ -228,27 +203,6 @@ impl SettingsStage {
         self.send(Event::TrayMenuClosed(Some(TrayAction::OpenDialog(DialogWindow::Settings))));
         headless::show(&self.ui(), 720.0, 560.0);
         self.settle();
-    }
-
-    pub fn send(&self, event: Event) {
-        self.events.send(event);
-        self.settle();
-    }
-
-    /// 處理到沒有事件、畫面也穩定了為止。
-    pub fn settle(&self) {
-        loop {
-            headless::settle();
-            let events = self.events.take();
-            if events.is_empty() {
-                return;
-            }
-            for event in events {
-                self.seen.borrow_mut().push(format!("{event:?}"));
-                let outside = self.app.borrow_mut().handle(event);
-                self.outside.borrow_mut().extend(outside);
-            }
-        }
     }
 
     /// GitHub 回答，並等結果回到畫面上。
@@ -276,13 +230,9 @@ impl SettingsStage {
         self.send(Event::HostEvents);
     }
 
-    pub fn with<T>(&self, work: impl FnOnce(&mut App) -> T) -> T {
-        work(&mut self.app.borrow_mut())
-    }
-
     /// 引擎的事件，像 `take_events` 拿到的一樣。
     pub fn snapshot(&self, snapshot: iigy_core::engine::MonitorSnapshot) {
-        self.with(|app| {
+        self.change(|app| {
             let settings = app.ui.settings.as_mut().expect("open");
             settings.logic.on_snapshot(&app.host, &snapshot);
         });
@@ -290,36 +240,31 @@ impl SettingsStage {
     }
 
     pub fn is_open(&self) -> bool {
-        self.with(|app| app.ui.settings.is_some())
+        self.change(|app| app.ui.settings.is_some())
     }
 
     pub fn ui(&self) -> ui::SettingsDialog {
-        self.with(|app| app.ui.settings.as_ref().expect("the settings window").window.ui().clone_strong())
+        self.change(|app| app.ui.settings.as_ref().expect("the settings window").window.ui().clone_strong())
     }
 
     pub fn view(&self) -> SettingsView {
-        self.with(|app| app.ui.settings.as_ref().expect("the settings window").logic.view())
+        self.change(|app| app.ui.settings.as_ref().expect("the settings window").logic.view())
     }
 
     /// 目前生效的設定（已經儲存的）。
     pub fn saved(&self) -> AppSettings {
-        self.with(|app| app.host.settings().clone())
+        self.change(|app| app.host.settings().clone())
     }
 
     pub fn error_log(&self) -> String {
         std::fs::read_to_string(self.workspace.paths().error_log_path()).unwrap_or_default()
     }
 
-    /// 取走到目前為止要離開程式做的事。
-    pub fn take_outside(&self) -> Vec<Outside> {
-        self.outside.take()
-    }
-
     /// 視窗變成（或不再是）用中的：Windows 的通知加上 Slint 自己的。
     pub fn set_active(&self, active: bool) {
         let ui = self.ui();
         ui.window().dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(active));
-        let serial = self.with(|app| {
+        let serial = self.change(|app| {
             let window = &app.ui.settings.as_ref().expect("open").window;
             (0..).find(|serial| window.is(*serial)).expect("a small number")
         });
@@ -409,7 +354,15 @@ impl SettingsStage {
 
     /// 引擎還有沒有事件在等（例如已經關掉的設定頁的結果）。
     pub fn take_host_events(&self) -> Vec<HostEvent> {
-        self.with(|app| app.host.take_events())
+        self.change(|app| app.host.take_events())
+    }
+}
+
+impl Deref for SettingsStage {
+    type Target = Driver;
+
+    fn deref(&self) -> &Driver {
+        &self.driver
     }
 }
 

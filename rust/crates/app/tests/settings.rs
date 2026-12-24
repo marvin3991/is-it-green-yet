@@ -332,7 +332,7 @@ fn 說明文字放在自己的位置_錯誤是紅字() {
         scopes_note: None,
         message: "看得到 12 個 repo（其中私有 3 個）".to_owned(),
     };
-    stage.with(|app| {
+    stage.change(|app| {
         let settings = app.ui.settings.as_mut().unwrap();
         let Some(SettingsEffect::CheckConnection(request)) = settings.logic.press(SettingsControl::CheckConnection)
         else {
@@ -756,16 +756,16 @@ fn 授權開在設定頁上面_關掉之後還沒存的變更都在() {
     stage.click(CHECK_BOX, "包含 fork");
     stage.focus(SettingsItem::Notices);
     stage.press(Key::Return);
-    assert!(stage.with(|app| app.ui.notices.is_some()));
+    assert!(stage.change(|app| app.ui.notices.is_some()));
     // 再按一次不會開第二個；關設定頁時一起關。
     stage.send(Event::Notices(iigy_app::windows::NoticesEvent::CloseClicked));
-    assert!(stage.with(|app| app.ui.notices.is_none()));
+    assert!(stage.change(|app| app.ui.notices.is_none()));
     assert!(stage.view().draft.include_forks);
     assert_eq!(stage.focused(), SettingsItem::Notices);
 
     stage.press(Key::Return);
     stage.click(BUTTON, "取消");
-    assert!(stage.with(|app| app.ui.notices.is_none() && app.ui.settings.is_none()));
+    assert!(stage.change(|app| app.ui.notices.is_none() && app.ui.settings.is_none()));
 }
 
 // ── 關閉 ────────────────────────────────────────────────────────────────

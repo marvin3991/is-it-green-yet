@@ -7,6 +7,7 @@
 pub mod app_stage;
 pub mod data;
 pub mod dialogs;
+pub mod driver;
 pub mod gallery;
 pub mod headless;
 pub mod list_shots;
