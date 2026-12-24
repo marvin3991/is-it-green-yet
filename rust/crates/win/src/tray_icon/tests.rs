@@ -185,6 +185,24 @@ fn 更新失敗時重新加入() {
 }
 
 #[test]
+fn 加進去過的圖示不見時等久一點才回報() {
+    on_private_desktop(|| {
+        let (window, events) = (hidden_window(), Recorder::default());
+        let taskbar = FakeTaskbar::new(|_| true);
+        let tray = tray(&window, &events);
+        drop(taskbar);
+        // Explorer 當掉了；重新啟動要一會兒，工作列還沒回來之前每次重試都會失敗。
+        tray.set_tooltip("新的文字");
+        for _ in 1..RETRIES_AFTER_LOSS {
+            retry(&window);
+        }
+        assert_eq!((tray.state(), events.len()), (TrayState::Retrying, 0));
+        retry(&window);
+        assert_eq!((tray.state(), events.take()), (TrayState::Failed, vec!["AddFailed".to_owned()]));
+    });
+}
+
+#[test]
 fn 剛加入就更新失敗時還不算加入() {
     on_private_desktop(|| {
         let (window, events) = (hidden_window(), Recorder::default());

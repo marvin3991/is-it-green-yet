@@ -37,6 +37,10 @@ const RETRY_INTERVAL_MS: u32 = 3000;
 /// 設計選擇：最多再試這麼多次（合計約 30 秒），之後回報失敗。工作列後來才出現時仍會收到 `TaskbarCreated`，再從頭來過。
 const RETRIES: u32 = 10;
 
+/// 設計選擇：曾經加進去過的，是 Explorer 當掉或正在重新啟動，等久一點（約 3 分鐘）：回報之後 App 會跳出主視窗，
+/// 而工作列其實就快回來了。2026-12-24 實際遇到的一次，從當掉到工作列回來是 61 秒。
+const RETRIES_AFTER_LOSS: u32 = 60;
+
 /// 這個視窗只有一個圖示。固定不變：Windows 用 exe 路徑和這個編號記住使用者要不要顯示它。
 const ICON_ID: u32 = 1;
 
@@ -96,6 +100,8 @@ struct Inner {
     initial_tooltip: String,
     tooltip: RefCell<String>,
     state: Cell<TrayState>,
+    /// 曾經加進去過：這台電腦有工作列。
+    was_ever_added: Cell<bool>,
     retries_left: Cell<u32>,
     /// 按兩下的第二下放開時不算另一次按一下（同 WinForms 的 `_doubleClick`）。
     double_clicked: Cell<bool>,
@@ -121,6 +127,7 @@ impl TrayIcon {
             initial_tooltip: initial_tooltip.to_owned(),
             tooltip: RefCell::new(initial_tooltip.to_owned()),
             state: Cell::new(TrayState::Retrying),
+            was_ever_added: Cell::new(false),
             retries_left: Cell::new(0),
             double_clicked: Cell::new(false),
             on_event: Box::new(on_event),
@@ -232,7 +239,7 @@ impl Inner {
     /// 開始（或從頭）重試。
     fn retry_later(&self) {
         self.state.set(TrayState::Retrying);
-        self.retries_left.set(RETRIES);
+        self.retries_left.set(if self.was_ever_added.get() { RETRIES_AFTER_LOSS } else { RETRIES });
         if let Err(error) = self.window.set_timer(TRAY_TIMER, RETRY_INTERVAL_MS) {
             self.state.set(TrayState::Failed);
             (self.on_event)(TrayEvent::AddFailed(error));
@@ -256,6 +263,7 @@ impl Inner {
         }
         self.window.kill_timer(TRAY_TIMER);
         self.state.set(TrayState::Added);
+        self.was_ever_added.set(true);
         if *self.tooltip.borrow() != self.initial_tooltip {
             self.modify(NIF_TIP | NIF_SHOWTIP);
         }
