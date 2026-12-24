@@ -192,11 +192,11 @@ impl RunList {
     }
 
     /// 焦點在哪一列（或它的按鈕上）；不在清單裡時是 `None`。
-    pub fn focus_target(&self, _: &ui::MainWindow) -> Option<FocusTarget> {
+    pub fn focus_target(&self) -> Option<FocusTarget> {
         self.state.borrow().focus_target()
     }
 
-    pub fn state(&self, _: &ui::MainWindow) -> RunListState {
+    pub fn state(&self) -> RunListState {
         let mut state = self.state.borrow().snapshot();
         if self.menu.is_some() {
             state.target = Some(self.focus_after_menu);
@@ -205,7 +205,7 @@ impl RunList {
     }
 
     /// 在第一次 [`Self::refresh`] 之前呼叫。
-    pub fn restore(&self, _: &ui::MainWindow, state: &RunListState) {
+    pub fn restore(&self, state: &RunListState) {
         self.state.borrow_mut().restore(state);
     }
 

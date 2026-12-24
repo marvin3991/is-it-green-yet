@@ -49,7 +49,7 @@ impl AppStage {
     ) -> Self {
         let HostStage { host, clock, workspace, .. } = HostStage::new(language, settings);
         let offline = FakeHttp::new(|_| Err(TransportError::new("offline")));
-        let setup = fake_setup("app-stage", &workspace, offline, clock.clone());
+        let setup = fake_setup("app-stage", workspace.paths(), offline, clock.clone());
         let mut ui = Ui::new(setup).expect("a hidden window");
         let events = ui.events.clone();
         let mut main = Main::new(&host, ui.hidden_window(), &events, APP_TITLE);

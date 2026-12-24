@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-# 和已安裝的正式版並排試用：自己的資料夾、認證名稱、單一實例與開機啟動的名稱，視窗標題也標出來（src/identity.rs）。
+# 和已安裝的正式版並排試用：自己的資料夾、認證名稱、單一實例與開機啟動的名稱，視窗標題也標出來（src/setup.rs）。
 preview = []
 
 # 執行檔另外寫在 src/main.rs；函式庫的部分給測試與 examples 用。

@@ -74,6 +74,9 @@ export component TextField {
     // 右鍵選單開著時焦點在選單上，外觀還是有焦點的樣子（同 WPF）。
     private property <bool> focused-look: input.has-focus || root.menu-open;
     private property <bool> menu-open;
+    // 用 Tab 走進來時 Slint 會全選單行的輸入框；WPF 不會，插入點留在上次的位置。Slint 在得到焦點的那一刻看是不是單行，
+    // 所以那一刻先說不是，changed 之後才說是。
+    private property <bool> settled;
     private property <length> edge: root.focused-look ? Look.focus-width : Look.border-width;
     private property <string> owner: root.accessible-name + "@" + root.absolute-position.x / 1px + "," + root.absolute-position.y / 1px;
 
@@ -116,7 +119,7 @@ export component TextField {
                 width: max(clip.width - 2 * self.margin, self.preferred-width);
                 height: 100%;
                 vertical-alignment: center;
-                single-line: true;
+                single-line: !self.has-focus || root.settled;
                 enabled: root.enabled;
                 input-type: root.password ? InputType.password : InputType.text;
                 color: Look.text;
@@ -161,6 +164,7 @@ export component TextField {
                     EventResult.reject
                 }
                 changed has-focus => {
+                    root.settled = self.has-focus;
                     // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，剪下與複製才有東西。
                     // 沒有選取時不必放：放了插入點會留在畫面上。
                     if !self.has-focus && root.menu-is-mine && root.selection-start != root.selection-end {

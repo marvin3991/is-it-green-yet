@@ -81,10 +81,7 @@ impl Main {
     fn drop_window(&mut self) {
         if let Some(window) = self.window.take() {
             window.window.show_logical_focus();
-            self.kept = KeptState {
-                header: window.header.state(window.window.ui()),
-                list: window.list.state(window.window.ui()),
-            };
+            self.kept = KeptState { header: window.header.state(window.window.ui()), list: window.list.state() };
         }
     }
 
@@ -152,7 +149,7 @@ impl MainUi {
     /// 鍵盤焦點在哪裡：決定 Enter、Esc 的意思。
     fn focus_target(&self) -> FocusTarget {
         let ui = self.window.ui();
-        self.header.focus_target(ui).or_else(|| self.list.focus_target(ui)).unwrap_or(FocusTarget::Other)
+        self.header.focus_target(ui).or_else(|| self.list.focus_target()).unwrap_or(FocusTarget::Other)
     }
 }
 
@@ -189,7 +186,7 @@ impl App {
             }
             let placement = Placement::At { bounds, maximized: settings.window.maximized };
             let window = MainUi::new(&self.ui.events, placement, &main.title)?;
-            window.list.restore(window.window.ui(), &main.kept.list);
+            window.list.restore(&main.kept.list);
             main.window = Some(window);
             // 現在就算看得到：收起來期間的快照先套用，第一格就是最新的內容。
             main.logic.set_visible(&self.host, true);

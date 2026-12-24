@@ -9,22 +9,20 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use iigy_app::app::App;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
-use iigy_app::startup;
 use iigy_app::ui::{self, SettingsItem};
 use iigy_core::models::AuthMode;
-use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, Hold, TempWorkspace};
 use iigy_win::display;
 use iigy_win::test_desktop::{self, FakeTaskbar, on_private_desktop, press_escape, press_key};
 use iigy_win::window_control::{self, ShowState};
-use iigy_win::{SystemClock, WindowHandle, input_method};
+use iigy_win::{SystemClock, input_method};
 use slint::Global;
-use support::script::{Outcome, Script};
+use support::real::{self, Which, handle, main_window, notices, settings, visible};
+use support::script::Script;
 use support::{stage, world};
 
 const RUNS: usize = 5;
@@ -33,27 +31,9 @@ const RUNS: usize = 5;
 const TAB: u16 = 0x09;
 const ENTER: u16 = 0x0D;
 
-fn main_window(app: &App) -> Option<WindowHandle> {
-    app.ui.main.as_ref()?.window.as_ref()?.window.handle()
-}
-
-fn settings(app: &App) -> Option<WindowHandle> {
-    app.ui.settings.as_ref()?.window.handle()
-}
-
-fn notices(app: &App) -> Option<WindowHandle> {
-    app.ui.notices.as_ref()?.window.handle()
-}
-
-fn handle(runtime: &Runtime, of: fn(&App) -> Option<WindowHandle>) -> Option<WindowHandle> {
-    runtime.with_app(|app| of(app)).flatten()
-}
-
 /// 顯示出來，而且是用中的視窗。
-fn is_ready(runtime: &Runtime, of: fn(&App) -> Option<WindowHandle>) -> bool {
-    handle(runtime, of).is_some_and(|window| {
-        window_control::is_visible(window) && !test_desktop::is_cloaked(window) && window_control::is_active(window)
-    })
+fn is_ready(runtime: &Runtime, which: Which) -> bool {
+    visible(runtime, which).is_some_and(window_control::is_active)
 }
 
 fn open_settings(runtime: &Runtime) {
@@ -244,17 +224,10 @@ fn 真的視窗裡的設定頁() {
         let workspace = TempWorkspace::new();
         let time = Arc::new(SystemClock);
         let github = world::github(time.clone(), RUNS);
-        let mut setup = stage::fake_setup("real-settings", &workspace, github.clone(), time.clone());
+        let mut setup = stage::fake_setup("real-settings", workspace.paths(), github.clone(), time.clone());
         setup.processes = Arc::new(world::SignedInGh);
         let _taskbar = FakeTaskbar::new(|_| true);
-        let outcome: Rc<RefCell<Outcome>> = Rc::default();
-        let ended = outcome.clone();
-        startup::run_with(setup, time.utc_now(), |runtime| script(github).start(runtime, ended));
-
-        let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
-        let outcome = outcome.borrow();
-        assert_eq!(outcome.problem, None, "error.log：{log}");
-        assert!(outcome.finished, "還沒做完就結束了；error.log：{log}");
+        let log = real::run(setup, |_| script(github));
         assert_eq!(log, "", "沒有任何錯誤");
     });
 }

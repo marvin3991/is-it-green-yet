@@ -11,6 +11,7 @@ pub mod gallery;
 pub mod headless;
 pub mod list_shots;
 pub mod picture;
+pub mod real;
 pub mod script;
 pub mod settings;
 pub mod settings_app;

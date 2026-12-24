@@ -70,6 +70,16 @@ fn 用_tab_走過一列裡的按鈕_再走出清單_也走得回來() {
     assert_eq!(opened(&key(&mut main, Key::Return)), "https://github.com/octo-org/sample-app/tree/release/2.0");
 }
 
+/// 同 WPF 的 Hyperlink：Enter 開啟，空白鍵沒有作用。
+#[test]
+fn 連結不收空白鍵() {
+    let mut main = showing(data::snapshot("docs"));
+    click(&mut main, 480.0, 20.0, PointerEventButton::Left);
+    key(&mut main, Key::Tab);
+    assert!(main.press(&[], Key::Space).is_empty());
+    assert_eq!(opened(&key(&mut main, Key::Return)), "https://github.com/octo-org/sample-app");
+}
+
 /// 從前面的元件用 Tab 走進清單：上次的那一列；沒有的話是選取的，再沒有是看得到的第一列。
 #[test]
 fn 用_tab_走進清單停在哪一列() {

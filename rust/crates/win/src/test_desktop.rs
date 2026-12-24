@@ -14,19 +14,24 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
+use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
+use windows_sys::Win32::System::Threading::{
+    GR_GDIOBJECTS, GR_USEROBJECTS, GetCurrentProcess, GetGuiResources, GetProcessHandleCount,
+};
 use windows_sys::Win32::UI::Input::Ime::{ImmAssociateContext, ImmCreateContext};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     IsWindowEnabled, MAPVK_VK_TO_VSC, MapVirtualKeyW, VK_DELETE, VK_DOWN, VK_ESCAPE, VK_INSERT, VK_PRIOR, VK_RETURN,
 };
-use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIN_SELECT};
+use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIM_DELETE, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GWL_EXSTYLE, GWL_STYLE,
     GWLP_USERDATA, GetWindowLongPtrW, HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW,
     PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE,
-    WM_CLOSE, WM_COPYDATA, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST,
-    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    WM_CLOSE, WM_COPYDATA, WM_ENDSESSION, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN,
+    WM_RBUTTONUP, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -185,6 +190,9 @@ impl Drop for TestWindow {
         unsafe { DestroyWindow(self.0.hwnd()) };
     }
 }
+
+/// [`TrayCall::message`]：圖示從系統匣拿掉了。
+pub const ICON_REMOVED: u32 = NIM_DELETE;
 
 /// 收到的一次 `Shell_NotifyIcon`。
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -375,13 +383,25 @@ fn is_extended(key: u16) -> bool {
 
 /// 滑鼠移到這裡、按一下左鍵；座標是視窗裡的實際像素。
 pub fn post_click(window: WindowHandle, x: i32, y: i32) {
-    const LEFT_BUTTON: usize = 1;
+    /// `MK_LBUTTON`。
+    const HELD: usize = 1;
+    post_button(window, x, y, [WM_LBUTTONDOWN, WM_LBUTTONUP], HELD);
+}
+
+/// 同上，右鍵。
+pub fn post_right_click(window: WindowHandle, x: i32, y: i32) {
+    /// `MK_RBUTTON`。
+    const HELD: usize = 2;
+    post_button(window, x, y, [WM_RBUTTONDOWN, WM_RBUTTONUP], HELD);
+}
+
+fn post_button(window: WindowHandle, x: i32, y: i32, [down, up]: [u32; 2], held: usize) {
     let position = ((y << 16) | (x & 0xFFFF)) as isize;
     // SAFETY: 同上。
     unsafe {
         PostMessageW(window.hwnd(), WM_MOUSEMOVE, 0, position);
-        PostMessageW(window.hwnd(), WM_LBUTTONDOWN, LEFT_BUTTON, position);
-        PostMessageW(window.hwnd(), WM_LBUTTONUP, 0, position);
+        PostMessageW(window.hwnd(), down, held, position);
+        PostMessageW(window.hwnd(), up, 0, position);
     }
 }
 
@@ -415,6 +435,40 @@ pub fn post_activation(window: WindowHandle, active: bool) {
     unsafe {
         PostMessageW(window.hwnd(), WM_NCACTIVATE, usize::from(active), 0);
         PostMessageW(window.hwnd(), focus, 0, 0);
+    }
+}
+
+/// Windows 正在登出：先問能不能結束，再說真的要結束。返回時收尾已經做完。
+pub fn end_session(window: WindowHandle) {
+    // SAFETY: 訊息不帶指標；視窗不在時回 0。
+    unsafe {
+        assert_eq!(SendMessageW(window.hwnd(), WM_QUERYENDSESSION, 0, 0), 1, "不擋登出");
+        SendMessageW(window.hwnd(), WM_ENDSESSION, 1, 0);
+    }
+}
+
+/// 這個行程目前用掉的東西，看有沒有越來越多。
+#[derive(Clone, Copy, Debug)]
+pub struct Resources {
+    pub gdi: u32,
+    pub user: u32,
+    /// 核心物件的控制代碼。
+    pub handles: u32,
+    /// 私有位元組。
+    pub memory: usize,
+}
+
+pub fn resources() -> Resources {
+    let mut handles = 0;
+    let mut memory = PROCESS_MEMORY_COUNTERS_EX::default();
+    let size = size_of::<PROCESS_MEMORY_COUNTERS_EX>() as u32;
+    // SAFETY: 目前行程的虛擬控制代碼一直有效；指標指向有效的區域變數，大小就是它的大小（EX 版開頭和一般版相同）。
+    unsafe {
+        let process = GetCurrentProcess();
+        assert_ne!(GetProcessHandleCount(process, &mut handles), 0);
+        assert_ne!(K32GetProcessMemoryInfo(process, (&raw mut memory).cast(), size), 0);
+        let [gdi, user] = [GR_GDIOBJECTS, GR_USEROBJECTS].map(|kind| GetGuiResources(process, kind));
+        Resources { gdi, user, handles, memory: memory.PrivateUsage }
     }
 }
 

@@ -12,6 +12,7 @@ use iigy_app::keys::KeyPress;
 use iigy_app::setup::{Outside, Setup};
 use iigy_app::ui;
 use iigy_app::windows::{MainUi, RunListState};
+use iigy_core::app_paths::AppPaths;
 use iigy_core::auth::{CredentialStore, ProcessResult, ProcessRunner};
 use iigy_core::cancel::Cancel;
 use iigy_core::engine::MonitorSnapshot;
@@ -97,14 +98,14 @@ impl StartupEntry for NoStartupEntry {
 /// `name` 每個用的地方不同，同時跑的才不會互相當成同一份。
 pub fn fake_setup(
     name: &str,
-    workspace: &TempWorkspace,
+    paths: &AppPaths,
     transport: Arc<dyn HttpTransport>,
     time: Arc<dyn TimeProvider>,
 ) -> Setup {
     let log = |what: &'static str| move |text: String| println!("[{what}] {text}");
     let (urls, folders, messages) = (log("open url"), log("open folder"), log("message box"));
     Setup {
-        paths: workspace.paths().clone(),
+        paths: paths.clone(),
         names: InstanceNames::with_suffix(&format!("-{name}-{}", std::process::id())),
         title: APP_TITLE.to_owned(),
         credentials: Arc::new(NoCredentials),
@@ -235,7 +236,7 @@ impl MainStage {
         }
         let window = MainUi::new(&stage.events, Placement::CenterOfScreen, APP_TITLE).expect("a window");
         if let Some(list) = list {
-            window.list.restore(window.window.ui(), list);
+            window.list.restore(list);
         }
         let mut main = Self { logic, window, stage };
         main.refresh();
@@ -273,7 +274,7 @@ impl MainStage {
             windows: false,
         };
         let press = KeyPress::new(&SharedString::from(key), held);
-        let focus = self.window.list.focus_target(self.ui()).unwrap_or(FocusTarget::Other);
+        let focus = self.window.list.focus_target().unwrap_or(FocusTarget::Other);
         let outcome = self.logic.key_down(&mut self.stage.host, press.key, press.modifiers, focus);
         let mut effects: Vec<MainEffect> = outcome.effect.into_iter().collect();
         if outcome.handled {

@@ -7,7 +7,7 @@
 #[path = "support/mod.rs"]
 mod support;
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -15,10 +15,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
-use iigy_app::{startup, ui};
+use iigy_app::ui;
 use iigy_core::auth::{ProcessResult, ProcessRunner};
 use iigy_core::cancel::Cancel;
-use iigy_core::time::{TimeProvider, TimeSpan};
+use iigy_core::time::TimeSpan;
 use iigy_core::{BoxFuture, Result};
 use iigy_presenter::main_window::MainEffect;
 use iigy_presenter::tray::TrayAction;
@@ -30,7 +30,8 @@ use iigy_win::test_desktop::{self, FakeTaskbar, on_private_desktop};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
 use slint::{ComponentHandle, Global};
-use support::script::{Outcome, Script};
+use support::real::{self, click_label, handle, main_ui, main_window, pixels, rows, settings, tray, visible};
+use support::script::Script;
 use support::{headless, stage, world};
 
 const RUNS: usize = 60;
@@ -62,22 +63,13 @@ impl ProcessRunner for Gh {
 
 // ── 看現在的狀態 ────────────────────────────────────────────────────────
 
-fn main_ui(runtime: &Runtime) -> Option<ui::MainWindow> {
-    let window = |app: &mut iigy_app::app::App| {
-        let window = app.ui.main.as_ref()?.window.as_ref()?;
-        Some(window.window.ui().clone_strong())
-    };
-    runtime.with_app(window).flatten()
-}
-
 /// 已經露出來的主視窗。
 fn shown(runtime: &Runtime) -> Option<WindowHandle> {
-    let handle = runtime.with_app(|app| app.ui.main.as_ref()?.window.as_ref()?.window.handle()).flatten()?;
-    (window_control::is_visible(handle) && !test_desktop::is_cloaked(handle)).then_some(handle)
+    visible(runtime, main_window)
 }
 
 fn dialog(runtime: &Runtime) -> Option<WindowHandle> {
-    runtime.with_app(|app| app.ui.settings.as_ref()?.window.handle()).flatten()
+    handle(runtime, settings)
 }
 
 fn window(runtime: &Runtime) -> WindowHandle {
@@ -87,10 +79,6 @@ fn window(runtime: &Runtime) -> WindowHandle {
 /// 標題列那一區畫的內容；視窗沒開著時是 `None`。
 fn header<T>(runtime: &Runtime, read: impl FnOnce(&ui::HeaderData<'_>) -> T) -> Option<T> {
     main_ui(runtime).map(|ui| read(&ui::HeaderData::get(&ui)))
-}
-
-fn rows(runtime: &Runtime) -> usize {
-    main_ui(runtime).map_or(0, |ui| stage::row_count(&ui))
 }
 
 fn dropdown(runtime: &Runtime) -> Option<ui::HeaderDropdown> {
@@ -115,12 +103,7 @@ fn drawn_width(runtime: &Runtime) -> Option<f32> {
 }
 
 fn bounds(runtime: &Runtime) -> Rect {
-    window_control::bounds(window(runtime)).expect("an open window")
-}
-
-/// 邏輯像素換成視窗裡的實際像素。
-fn pixels(window: WindowHandle, length: f64) -> i32 {
-    (length * display::window_scale(window)).round() as i32
+    real::bounds(window(runtime))
 }
 
 /// 滑鼠在這裡（邏輯像素）按下去是什麼意思。
@@ -138,12 +121,7 @@ fn click_at(runtime: &Runtime, x: f64, y: f64) {
 
 /// 點報讀名稱是 `label` 的元件。
 fn click(runtime: &Runtime, label: &str) {
-    let (x, y) = headless::center(&headless::find(&main_ui(runtime).unwrap(), label));
-    click_at(runtime, f64::from(x), f64::from(y));
-}
-
-fn tray(runtime: &Runtime, action: TrayAction) {
-    runtime.send(Event::TrayMenuClosed(Some(action)));
+    click_label(window(runtime), &main_ui(runtime).unwrap(), label);
 }
 
 fn set_state(runtime: &Runtime, state: ShowState) {
@@ -489,18 +467,10 @@ fn 主視窗在windows上() {
         let time = Arc::new(SystemClock);
         let github = world::github(time.clone(), RUNS);
         let gh = Arc::new(Gh::default());
-        let mut setup = stage::fake_setup("real-main-window", &workspace, github.clone(), time.clone());
+        let mut setup = stage::fake_setup("real-main-window", workspace.paths(), github.clone(), time.clone());
         setup.processes = gh.clone();
         let world = World { taskbar: FakeTaskbar::new(|_| true), github, gh, remembered: Cell::default() };
-        let outcome: Rc<RefCell<Outcome>> = Rc::default();
-        let ended = outcome.clone();
-
-        startup::run_with(setup, time.utc_now(), |runtime| script(world).start(runtime, ended));
-
-        let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
-        let outcome = outcome.borrow();
-        assert_eq!(outcome.problem, None, "error.log：{log}");
-        assert!(outcome.finished, "還沒做完就結束了；error.log：{log}");
+        let log = real::run(setup, |_| script(world));
         assert_eq!(log.matches("未處理的例外").count(), 0, "{log}");
     });
 }

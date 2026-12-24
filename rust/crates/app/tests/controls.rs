@@ -287,6 +287,22 @@ fn 輸入框_打字_全選_剪下與貼上() {
     assert_eq!((gallery.get_search().as_str(), gallery.take_log().as_str()), ("", ""));
 }
 
+/// WPF 用 Tab 走進輸入框時不會全選（2026-12-24 在看不到的桌面上按過 C# 版的設定頁），接著打的字插在上次的位置。
+#[test]
+fn 用tab走進輸入框_不全選_插入點在上次的位置() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "ab");
+    press(&gallery, Key::LeftArrow);
+    press(&gallery, Key::Tab);
+    press_with(&gallery, &[Key::Shift], Key::Tab);
+    type_text(&gallery, "x");
+    assert_eq!(gallery.get_search(), "axb");
+    // 還是單行：Enter 不會換行。
+    press(&gallery, Key::Return);
+    assert_eq!(gallery.get_search(), "axb");
+}
+
 #[test]
 fn 輸入框的右鍵選單() {
     let gallery = gallery();

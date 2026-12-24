@@ -10,97 +10,38 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use i_slint_backend_testing::ElementHandle;
 use iigy_app::app::App;
 use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
-use iigy_app::startup;
 use iigy_app::ui;
 use iigy_core::github::WriteAction;
 use iigy_core::localization::write_text;
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::notifications::ToastContent;
-use iigy_core::time::{TimeProvider, TimeSpan};
+use iigy_core::time::TimeSpan;
 use iigy_presenter::dialogs::{ConfirmDialogView, NoticesDialogView};
 use iigy_presenter::main_window::MainEffect;
 use iigy_presenter::settings_view_model::SettingsEffect;
-use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::TempWorkspace;
 use iigy_win::display::{self, Rect};
 use iigy_win::test_desktop::{
-    FakeTaskbar, is_cloaked, is_enabled, is_topmost, on_private_desktop, post_click, post_close, press_enter,
-    press_escape,
+    FakeTaskbar, is_enabled, is_topmost, on_private_desktop, post_close, press_enter, press_escape,
 };
 use iigy_win::{SystemClock, WindowHandle, window_control};
-use slint::{ComponentHandle, Global, Model};
-use support::script::{Outcome, Script, bounds, center, handle};
+use slint::{Global, Model};
+use support::real::{
+    self, bounds, center, click_label, confirm, error, gone, handle, main_window, notices, open, open_dialog, pixels,
+    repo_manager, settings, shown, toast,
+};
+use support::script::Script;
 use support::{dialogs, stage, world};
 
 /// 25 筆一個 repo，所以是 3 個 repo。
 const RUNS: usize = 60;
 
 // ── 視窗 ────────────────────────────────────────────────────────────────
-
-fn main_window(app: &App) -> Option<WindowHandle> {
-    app.ui.main.as_ref()?.window.as_ref()?.window.handle()
-}
-
-fn settings(app: &App) -> Option<WindowHandle> {
-    app.ui.settings.as_ref()?.window.handle()
-}
-
-fn repo_manager(app: &App) -> Option<WindowHandle> {
-    app.ui.repo_manager.as_ref()?.window.handle()
-}
-
-fn confirm(app: &App) -> Option<WindowHandle> {
-    app.ui.confirm.as_ref()?.window.handle()
-}
-
-fn error(app: &App) -> Option<WindowHandle> {
-    app.ui.error.as_ref()?.window.handle()
-}
-
-fn notices(app: &App) -> Option<WindowHandle> {
-    app.ui.notices.as_ref()?.window.handle()
-}
-
-fn toast(app: &App) -> Option<WindowHandle> {
-    app.ui.toast.as_ref()?.window.as_ref()?.window.handle()
-}
-
-type Which = fn(&App) -> Option<WindowHandle>;
-
-/// 顯示而且畫好了。
-fn shown(which: Which) -> impl Fn(&Runtime) -> bool {
-    move |runtime| {
-        handle(runtime, which).is_some_and(|window| window_control::is_visible(window) && !is_cloaked(window))
-    }
-}
-
-fn gone(which: Which) -> impl Fn(&Runtime) -> bool {
-    move |runtime| handle(runtime, which).is_none()
-}
-
-fn open(runtime: &Runtime, which: Which) -> WindowHandle {
-    handle(runtime, which).expect("an open window")
-}
-
-/// 邏輯像素換成這個視窗的實際像素。
-fn pixels(window: WindowHandle, length: f64) -> i32 {
-    (length * display::window_scale(window)).round() as i32
-}
-
-/// 用滑鼠點報讀名稱是 `label` 的元件。
-fn click_label(window: WindowHandle, ui: &impl ComponentHandle, label: &str) {
-    let element = ElementHandle::find_by_accessible_label(ui, label).next();
-    let element = element.unwrap_or_else(|| panic!("no element is called {label}"));
-    let (position, size) = (element.absolute_position(), element.size());
-    let (x, y) = (position.x + size.width / 2.0, position.y + size.height / 2.0);
-    post_click(window, pixels(window, x.into()), pixels(window, y.into()));
-}
 
 /// 離主螢幕工作區右下角多遠。
 fn distance_from_corner(area: Rect) -> (i32, i32) {
@@ -162,10 +103,6 @@ fn click_toast(runtime: &Runtime, label: &str) {
     runtime
         .with_app(|app| click_label(window, app.ui.toast.as_ref().unwrap().window.as_ref().unwrap().window.ui(), label))
         .expect("still running");
-}
-
-fn open_dialog(runtime: &Runtime, window: DialogWindow) {
-    runtime.send(Event::TrayMenuClosed(Some(TrayAction::OpenDialog(window))));
 }
 
 /// 測試看得到的外面的世界。
@@ -377,7 +314,7 @@ fn 管理頁_對話框與提示() {
         let workspace = TempWorkspace::new();
         let time = Arc::new(SystemClock);
         let github = world::github(time.clone(), RUNS);
-        let mut setup = stage::fake_setup("real-dialogs", &workspace, github, time.clone());
+        let mut setup = stage::fake_setup("real-dialogs", workspace.paths(), github, time.clone());
         setup.processes = Arc::new(world::SignedInGh);
         let outside = Outside::default();
         let urls = outside.urls.clone();
@@ -389,18 +326,10 @@ fn 管理頁_對話框與提示() {
         setup.outside.play_error_sound = Box::new(move || sounds.set(sounds.get() + 1));
         // 系統匣要加得進去，主視窗關掉時才會收起來。
         let _taskbar = FakeTaskbar::new(|_| true);
-        let outcome: Rc<RefCell<Outcome>> = Rc::default();
-        let ended = outcome.clone();
-
-        startup::run_with(setup, time.utc_now(), |runtime| {
+        let log = real::run(setup, |_| {
             assert_eq!(localization::current(), AppLanguage::TraditionalChinese);
-            script(&outside).start(runtime, ended);
+            script(&outside)
         });
-
-        let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
-        let outcome = outcome.borrow();
-        assert_eq!(outcome.problem, None, "error.log：{log}");
-        assert!(outcome.finished, "還沒做完就結束了；error.log：{log}");
         assert_eq!(log, "", "沒有任何錯誤");
     });
 }

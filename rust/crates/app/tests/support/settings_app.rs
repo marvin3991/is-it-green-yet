@@ -192,7 +192,8 @@ impl SettingsStage {
             }),
         };
         let host = AppHost::new(parts, platform).expect("a host");
-        let mut ui = Ui::new(fake_setup("settings", &workspace, github.clone(), clock)).expect("a hidden window");
+        let mut ui =
+            Ui::new(fake_setup("settings", workspace.paths(), github.clone(), clock)).expect("a hidden window");
         let events = ui.events.clone();
         ui.main = Some(Main::new(&host, ui.hidden_window(), &events, APP_TITLE));
         let errors = AppErrors::new(paths.error_log_path(), redactor);

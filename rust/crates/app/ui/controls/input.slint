@@ -77,6 +77,8 @@ export component Press {
     in property <bool> strict;
     // 按鈕與連結收 Enter；核取方塊、單選鈕不收，讓它去按預設按鈕。
     in property <bool> takes-enter: true;
+    // 連結不收空白鍵（WPF 的 Hyperlink 只認 Enter）。
+    in property <bool> takes-space: true;
     // 滑鼠停留提示，停用時也顯示。
     in property <string> tip;
     in property <MouseCursor> cursor: pointer;
@@ -168,7 +170,7 @@ export component Press {
                 return reject;
             }
             // 空白鍵同滑鼠：放開才算按下。
-            if event.text == Key.Space {
+            if event.text == Key.Space && root.takes-space {
                 root.space-down = true;
                 return accept;
             }

@@ -10,9 +10,6 @@ use iigy_app::app::App;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_presenter::tray::TrayAction;
-use iigy_win::WindowHandle;
-use iigy_win::display::Rect;
-use iigy_win::window_control;
 use slint::{Timer, TimerMode};
 
 /// 一步：等到條件成立，再做下一步。
@@ -22,9 +19,12 @@ struct Step {
     then: Box<dyn FnOnce(&Runtime)>,
 }
 
-/// 依序做完全部的步驟；等太久就放棄並說是哪一步。
+/// 依序做完全部的步驟，然後結束程式；等太久就放棄並說是哪一步。
 #[derive(Default)]
-pub struct Script(VecDeque<Step>);
+pub struct Script {
+    steps: VecDeque<Step>,
+    ends_by_itself: bool,
+}
 
 impl Script {
     pub fn step(
@@ -33,21 +33,32 @@ impl Script {
         until: impl FnMut(&Runtime) -> bool + 'static,
         then: impl FnOnce(&Runtime) + 'static,
     ) -> Self {
-        self.0.push_back(Step { name, until: Box::new(until), then: Box::new(then) });
+        self.steps.push_back(Step { name, until: Box::new(until), then: Box::new(then) });
         self
+    }
+
+    /// 最後一步會讓程式自己結束：不替它按「結束」，結束不了就算失敗。
+    pub fn ends_by_itself(self) -> Self {
+        Self { ends_by_itself: true, ..self }
     }
 
     pub fn start(self, runtime: &Rc<Runtime>, outcome: Rc<RefCell<Outcome>>) {
         /// 只有程式真的寫錯時才會等滿。平常一步不到一秒；磁碟很忙時（例如旁邊在編譯），SQLite 等一次寫入落地實測過 8 秒，
         /// 第一份快照要寫好幾次。
         const LIMIT: Duration = Duration::from_secs(120);
-        let (timer, steps, runtime) = (Rc::new(Timer::default()), RefCell::new(self.0), Rc::downgrade(runtime));
+        let ends_by_itself = self.ends_by_itself;
+        let (timer, steps, runtime) = (Rc::new(Timer::default()), RefCell::new(self.steps), Rc::downgrade(runtime));
         let (keep, waiting_since) = (timer.clone(), Cell::new(Instant::now()));
         timer.start(TimerMode::Repeated, Duration::from_millis(15), move || {
             let Some(runtime) = runtime.upgrade() else { return keep.stop() };
             let Some(mut step) = steps.borrow_mut().pop_front() else {
+                if ends_by_itself && waiting_since.get().elapsed() <= LIMIT {
+                    return;
+                }
                 keep.stop();
-                outcome.borrow_mut().finished = true;
+                if ends_by_itself {
+                    outcome.borrow_mut().problem = Some(format!("程式沒有自己結束\n{}", describe(&runtime)));
+                }
                 return runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
             };
             let name = step.name;
@@ -61,7 +72,7 @@ impl Script {
                 Some(step)
             }));
             match checked {
-                Ok(None) => return,
+                Ok(None) => return outcome.borrow_mut().finished = steps.borrow().is_empty(),
                 Ok(Some(step)) if waiting_since.get().elapsed() <= LIMIT => {
                     return steps.borrow_mut().push_front(step);
                 }
@@ -82,7 +93,7 @@ fn describe(runtime: &Runtime) -> String {
         let main = app.ui.main.as_ref()?;
         let list = main.logic.view(app.host.settings()).run_list;
         let window = main.window.as_ref();
-        let focus = window.map(|window| (window.list.focus_target(window.window.ui()), window.window.is_active()));
+        let focus = window.map(|window| (window.list.focus_target(), window.window.is_active()));
         let dialogs = [app.ui.settings.is_some(), app.ui.repo_manager.is_some(), app.ui.error.is_some()];
         Some(format!(
             "看得到 {}、{} 筆、選取 {:?}、（清單的焦點, 用中）{focus:?}、（設定, 管理, 錯誤）{dialogs:?}",
@@ -98,16 +109,4 @@ fn describe(runtime: &Runtime) -> String {
 pub struct Outcome {
     pub finished: bool,
     pub problem: Option<String>,
-}
-
-pub fn handle(runtime: &Runtime, of: impl Fn(&App) -> Option<WindowHandle>) -> Option<WindowHandle> {
-    runtime.with_app(|app| of(app)).flatten()
-}
-
-pub fn bounds(window: WindowHandle) -> Rect {
-    window_control::bounds(window).expect("an open window")
-}
-
-pub fn center(area: Rect) -> (i32, i32) {
-    ((area.left + area.right) / 2, (area.top + area.bottom) / 2)
 }

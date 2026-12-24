@@ -18,7 +18,7 @@ use iigy_test_support::{FakeHttp, TempWorkspace};
 use iigy_win::display::{self, Rect};
 use iigy_win::test_desktop::{find_window, is_enabled, on_private_desktop, press_escape};
 use iigy_win::{SystemClock, window_control};
-use support::script::{bounds, center};
+use support::real::{bounds, center};
 use support::stage;
 
 /// 對話框關不掉時 `run` 不會返回：等夠久就直接結束，不讓測試卡住。
@@ -37,7 +37,7 @@ fn 啟動失敗時說明原因_關掉就結束() {
         let workspace = TempWorkspace::new();
         let time = Arc::new(SystemClock);
         let http = FakeHttp::new(|_| Err(TransportError::new("offline")));
-        let mut setup = stage::fake_setup("startup-failure", &workspace, http, time.clone());
+        let mut setup = stage::fake_setup("startup-failure", workspace.paths(), http, time.clone());
         setup.transport = Box::new(|| Err(CoreError::InvalidOperation("測試用的原因".to_owned())));
 
         let shown: Rc<RefCell<Vec<Rect>>> = Rc::default();

@@ -16,10 +16,8 @@ use iigy_app::app::App;
 use iigy_app::app_window::WindowId;
 use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
-use iigy_app::startup;
 use iigy_app::ui;
 use iigy_app::windows::RunListEvent;
-use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::TempWorkspace;
@@ -27,35 +25,25 @@ use iigy_win::display;
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop, pump_one};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{ComponentHandle, Global, Model};
-use support::script::{Outcome, Script, bounds, center, handle};
+use slint::{Global, Model};
+use support::real::{self, bounds, center, error, handle, main_ui, main_window, open, rows, settings, shown, toast};
+use support::script::Script;
 use support::{stage, world};
 
 const RUNS: usize = 60;
 /// VK_DOWN。
 const DOWN: u16 = 0x28;
 
-fn main_handle(app: &App) -> Option<WindowHandle> {
-    app.ui.main.as_ref()?.window.as_ref()?.window.handle()
-}
-
-fn settings_handle(app: &App) -> Option<WindowHandle> {
-    app.ui.settings.as_ref()?.window.handle()
-}
-
 fn is_enabled(window: WindowHandle) -> bool {
     iigy_win::test_desktop::is_enabled(window)
 }
 
 fn script(taskbar: Rc<FakeTaskbar>) -> Script {
-    let shown = |runtime: &Runtime| {
-        handle(runtime, main_handle).is_some_and(|window| window_control::is_visible(window) && !is_cloaked(window))
-    };
     let first_window = Rc::new(Cell::new(None));
     let (remember, compare) = (first_window.clone(), first_window);
     Script::default()
-        .step("主視窗出現、在螢幕中間、變成用中的視窗", shown, |runtime| {
-            let window = handle(runtime, main_handle).unwrap();
+        .step("主視窗出現、在螢幕中間、變成用中的視窗", shown(main_window), |runtime| {
+            let window = handle(runtime, main_window).unwrap();
             let area = bounds(window);
             let work = display::primary_monitor().unwrap().work_area;
             assert_eq!((area.width(), area.height()), (1000, 640));
@@ -74,7 +62,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             // 這個計時器也會在巢狀的迴圈裡響，所以等 `REENTERED`：在返回之前就處理好才會設。
             |runtime| REENTERED.get() && selected(runtime) == Some(0),
             |runtime| {
-                window_control::set_show_state(handle(runtime, main_handle).unwrap(), ShowState::Minimized);
+                window_control::set_show_state(handle(runtime, main_window).unwrap(), ShowState::Minimized);
             },
         )
         .step(
@@ -86,7 +74,7 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
             "還原之後最大化，只佔工作區",
             |runtime| state(runtime) == Some(ShowState::Normal),
             |runtime| {
-                let window = handle(runtime, main_handle).unwrap();
+                let window = handle(runtime, main_window).unwrap();
                 assert!(window_control::is_active(window));
                 assert!(iigy_win::test_desktop::has_window_commands(window));
                 window_control::set_show_state(window, ShowState::Maximized);
@@ -98,36 +86,29 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
         .step(
             "畫面知道自己最大化了",
             |runtime| is_maximized(runtime) == Some(true),
-            |runtime| window_control::set_show_state(handle(runtime, main_handle).unwrap(), ShowState::Normal),
+            |runtime| window_control::set_show_state(handle(runtime, main_window).unwrap(), ShowState::Normal),
         )
         .step(
             "從系統匣開設定頁",
             |runtime| is_maximized(runtime) == Some(false),
             move |runtime| {
-                remember.set(handle(runtime, main_handle));
+                remember.set(handle(runtime, main_window));
                 runtime.send(Event::TrayMenuClosed(Some(TrayAction::OpenDialog(DialogWindow::Settings))));
             },
         )
-        .step(
-            "設定頁在主視窗上面置中，主視窗停用",
-            |runtime| {
-                handle(runtime, settings_handle)
-                    .is_some_and(|window| window_control::is_visible(window) && !is_cloaked(window))
-            },
-            |runtime| {
-                let (main, dialog) = (handle(runtime, main_handle).unwrap(), handle(runtime, settings_handle).unwrap());
-                assert_eq!(center(bounds(dialog)), center(bounds(main)));
-                assert!(!is_enabled(main) && is_enabled(dialog));
-                assert!(window_control::is_active(dialog));
-                // Alt+F4 送的就是這個。
-                iigy_win::test_desktop::post_close(dialog);
-            },
-        )
+        .step("設定頁在主視窗上面置中，主視窗停用", shown(settings), |runtime| {
+            let (main, dialog) = (handle(runtime, main_window).unwrap(), handle(runtime, settings).unwrap());
+            assert_eq!(center(bounds(dialog)), center(bounds(main)));
+            assert!(!is_enabled(main) && is_enabled(dialog));
+            assert!(window_control::is_active(dialog));
+            // Alt+F4 送的就是這個。
+            iigy_win::test_desktop::post_close(dialog);
+        })
         .step(
             "設定頁關掉，主視窗恢復而且拿回焦點",
-            |runtime| handle(runtime, settings_handle).is_none(),
+            |runtime| handle(runtime, settings).is_none(),
             |runtime| {
-                let main = handle(runtime, main_handle).unwrap();
+                let main = handle(runtime, main_window).unwrap();
                 assert!(is_enabled(main) && window_control::is_active(main));
                 iigy_win::test_desktop::press_key(main, DOWN);
             },
@@ -140,11 +121,11 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
         .step(
             "捲到下面，建立了那裡的列",
             |runtime| scrolled(runtime) == Some((SCROLLED, true)),
-            |runtime| iigy_win::test_desktop::post_close(handle(runtime, main_handle).unwrap()),
+            |runtime| iigy_win::test_desktop::post_close(handle(runtime, main_window).unwrap()),
         )
         .step(
             "關掉主視窗是收到系統匣：視窗整個丟掉，程式還在",
-            |runtime| handle(runtime, main_handle).is_none(),
+            |runtime| handle(runtime, main_window).is_none(),
             {
                 let taskbar = taskbar.clone();
                 move |runtime| {
@@ -157,13 +138,13 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
         )
         .step(
             "點系統匣圖示又打開，內容、捲動的位置與選取都還在",
-            move |runtime| shown(runtime) && rows(runtime) == RUNS,
+            move |runtime| shown(main_window)(runtime) && rows(runtime) == RUNS,
             {
                 move |runtime| {
-                    assert_ne!(handle(runtime, main_handle), compare.get());
-                    assert_eq!(bounds(handle(runtime, main_handle).unwrap()).width(), 1000);
+                    assert_ne!(handle(runtime, main_window), compare.get());
+                    assert_eq!(bounds(handle(runtime, main_window).unwrap()).width(), 1000);
                     assert_eq!((scrolled(runtime), selected(runtime)), (Some((SCROLLED, true)), Some(1)));
-                    iigy_win::test_desktop::press_key(handle(runtime, main_handle).unwrap(), DOWN);
+                    iigy_win::test_desktop::press_key(handle(runtime, main_window).unwrap(), DOWN);
                 }
             },
         )
@@ -182,26 +163,17 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                 click_row(runtime, 0);
             }
         })
-        .step(
-            "callback 裡 panic：跳一次錯誤對話框，程式還在",
-            |runtime| {
-                runtime
-                    .with_app(|app| app.ui.error.as_ref().and_then(|error| error.window.handle()))
-                    .flatten()
-                    .is_some_and(|window| window_control::is_visible(window) && !is_cloaked(window))
-            },
-            |runtime| {
-                let dialog = runtime.with_app(|app| app.ui.error.as_ref().unwrap().window.handle()).flatten().unwrap();
-                assert!(!is_enabled(handle(runtime, main_handle).unwrap()));
-                assert_eq!(bounds(dialog).width(), 480);
-                iigy_win::test_desktop::press_escape(dialog);
-            },
-        )
+        .step("callback 裡 panic：跳一次錯誤對話框，程式還在", shown(error), |runtime| {
+            let dialog = open(runtime, error);
+            assert!(!is_enabled(handle(runtime, main_window).unwrap()));
+            assert_eq!(bounds(dialog).width(), 480);
+            iigy_win::test_desktop::press_escape(dialog);
+        })
         .step(
             "按 Esc 關掉，程式繼續跑",
             |runtime| runtime.with_app(|app| app.ui.error.is_none()) == Some(true),
             |runtime| {
-                assert!(is_enabled(handle(runtime, main_handle).unwrap()));
+                assert!(is_enabled(handle(runtime, main_window).unwrap()));
                 let present = |app: &mut App| {
                     let content = iigy_core::notifications::ToastContent {
                         title: "octo-org/sample-app · CI 失敗".to_owned(),
@@ -217,34 +189,14 @@ fn script(taskbar: Rc<FakeTaskbar>) -> Script {
                 runtime.send(Event::Tick(WindowId::Toast));
             },
         )
-        .step(
-            "提示在右下角，不搶焦點",
-            |runtime| {
-                handle(runtime, toast_handle)
-                    .is_some_and(|window| window_control::is_visible(window) && !is_cloaked(window))
-            },
-            |runtime| {
-                let toast = handle(runtime, toast_handle).unwrap();
-                let (area, work) = (bounds(toast), display::primary_monitor().unwrap().work_area);
-                assert_eq!((work.right - area.right, work.bottom - area.bottom), (16, 16));
-                assert!(!window_control::is_active(toast));
-                assert!(window_control::is_active(handle(runtime, main_handle).unwrap()));
-            },
-        )
-        .step("時間到提示自己關掉", |runtime| handle(runtime, toast_handle).is_none(), |_| {})
-}
-
-fn toast_handle(app: &App) -> Option<WindowHandle> {
-    app.ui.toast.as_ref()?.window.as_ref()?.window.handle()
-}
-
-fn is_cloaked(window: WindowHandle) -> bool {
-    iigy_win::test_desktop::is_cloaked(window)
-}
-
-fn rows(runtime: &Runtime) -> usize {
-    let count = |app: &mut App| Some(stage::row_count(app.ui.main.as_ref()?.window.as_ref()?.window.ui()));
-    runtime.with_app(count).flatten().unwrap_or(0)
+        .step("提示在右下角，不搶焦點", shown(toast), |runtime| {
+            let toast = handle(runtime, toast).unwrap();
+            let (area, work) = (bounds(toast), display::primary_monitor().unwrap().work_area);
+            assert_eq!((work.right - area.right, work.bottom - area.bottom), (16, 16));
+            assert!(!window_control::is_active(toast));
+            assert!(window_control::is_active(handle(runtime, main_window).unwrap()));
+        })
+        .step("時間到提示自己關掉", |runtime| handle(runtime, toast).is_none(), |_| {})
 }
 
 /// 用滑鼠點第 `row` 列標題右邊的空白處。
@@ -252,13 +204,12 @@ fn click_row(runtime: &Runtime, row: usize) {
     /// 離視窗左緣多遠，以及第一行字的中間離這一列上緣多遠；邏輯像素。
     const X: f64 = 400.0;
     const TITLE_LINE: f64 = 17.0;
-    let ui = runtime.with_app(|app| Some(app.ui.main.as_ref()?.window.as_ref()?.window.ui().clone_strong()));
-    let rows = ElementQuery::from_root(&ui.flatten().unwrap())
+    let rows = ElementQuery::from_root(&main_ui(runtime).unwrap())
         .match_descendants()
         .match_accessible_role(AccessibleRole::ListItem)
         .find_all();
     let item = rows.iter().find(|item| item.accessible_item_index() == Some(row)).expect("a visible row");
-    let window = handle(runtime, main_handle).unwrap();
+    let window = handle(runtime, main_window).unwrap();
     let scale = display::window_scale(window);
     let y = (f64::from(item.absolute_position().y) + TITLE_LINE) * scale;
     iigy_win::test_desktop::post_click(window, (X * scale) as i32, y as i32);
@@ -298,7 +249,7 @@ fn selected(runtime: &Runtime) -> Option<i32> {
 }
 
 fn state(runtime: &Runtime) -> Option<ShowState> {
-    handle(runtime, main_handle).map(window_control::show_state)
+    handle(runtime, main_window).map(window_control::show_state)
 }
 
 fn is_maximized(runtime: &Runtime) -> Option<bool> {
@@ -335,27 +286,18 @@ fn 從啟動到結束() {
         let workspace = TempWorkspace::new();
         let time = Arc::new(SystemClock);
         let github = world::github(time.clone(), RUNS);
-        let mut setup = stage::fake_setup("real-windows", &workspace, github, time.clone());
+        let mut setup = stage::fake_setup("real-windows", workspace.paths(), github, time.clone());
         setup.processes = Arc::new(world::SignedInGh);
         setup.outside.open_folder = Box::new(|_| {
             open_folder_with_nested_loop();
             Ok(())
         });
         let taskbar = Rc::new(FakeTaskbar::new(|_| true));
-        let outcome: Rc<RefCell<Outcome>> = Rc::default();
-        let ended = outcome.clone();
-
-        startup::run_with(setup, time.utc_now(), |runtime| {
+        // 每一步用完就丟掉它的 `taskbar`；這裡的要留到最後，不然系統匣會說圖示不見了。
+        let log = real::run(setup, |runtime| {
             RUNTIME.set(Rc::downgrade(runtime));
-            script(taskbar.clone()).start(runtime, ended);
+            script(taskbar.clone())
         });
-        // 步驟用完就丟掉；工作列要留到最後，不然系統匣會說圖示不見了。
-        drop(taskbar);
-
-        let log = std::fs::read_to_string(workspace.paths().error_log_path()).unwrap_or_default();
-        let outcome = outcome.borrow();
-        assert_eq!(outcome.problem, None, "error.log：{log}");
-        assert!(outcome.finished, "還沒做完就結束了；error.log：{log}");
         assert_eq!(log.matches("未處理的例外").count(), 1, "只有測試自己丟的那一個：{log}");
         // 收尾完成：資料庫的附屬檔不見了。
         assert!(!workspace.paths().root_directory().join("cache.db-wal").exists());

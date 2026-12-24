@@ -94,7 +94,7 @@ fn run(plan: Plan) {
     let workspace = TempWorkspace::new();
     let time = Arc::new(SystemClock);
     let github = world::github(time.clone(), plan.runs);
-    let mut setup = stage::fake_setup("demo", &workspace, github, time.clone());
+    let mut setup = stage::fake_setup("demo", workspace.paths(), github, time.clone());
     setup.processes = Arc::new(world::SignedInGh);
     setup.title = "IsItGreenYet (demo)".to_owned();
     println!("行程 {}，{} 筆 run", std::process::id(), plan.runs);

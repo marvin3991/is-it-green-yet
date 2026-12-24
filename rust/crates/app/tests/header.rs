@@ -725,7 +725,7 @@ fn 方向鍵移到那個方向的控制項_輸入框裡不動() {
 fn focused_run(stage: &AppStage) -> Option<i64> {
     let app = stage.app();
     let window = app.ui.main.as_ref()?.window.as_ref()?;
-    match window.list.focus_target(window.window.ui())? {
+    match window.list.focus_target()? {
         FocusTarget::RunRow(run_id) => Some(run_id),
         other => panic!("{other:?}"),
     }
@@ -981,7 +981,7 @@ fn 不是用中的視窗收起來_焦點也還在() {
     hide_while_inactive(&stage);
     let app = stage.app();
     let window = app.ui.main.as_ref().unwrap().window.as_ref().unwrap();
-    assert_eq!(window.list.focus_target(window.window.ui()), Some(FocusTarget::RowButton(second)));
+    assert_eq!(window.list.focus_target(), Some(FocusTarget::RowButton(second)));
 }
 
 #[test]

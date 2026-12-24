@@ -73,7 +73,7 @@ fn selected(main: &MainStage) -> Option<i64> {
 }
 
 fn focus(main: &MainStage) -> Option<FocusTarget> {
-    main.window.list.focus_target(main.ui())
+    main.window.list.focus_target()
 }
 
 fn offset(main: &MainStage) -> f32 {

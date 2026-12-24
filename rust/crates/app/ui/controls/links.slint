@@ -70,6 +70,7 @@ export component Link {
         active: root.enabled;
         focusable: root.focusable;
         strict: true;
+        takes-space: false;
         tip: root.tip;
         invoked => { root.clicked(); }
     }

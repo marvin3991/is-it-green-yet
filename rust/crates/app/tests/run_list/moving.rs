@@ -397,7 +397,7 @@ fn 視窗重建之後位置_選取與焦點都還在() {
     let (run_id, focused) = (selected(&main).unwrap(), focus(&main));
     assert_eq!(focused, Some(FocusTarget::RowButton(run_id)));
     let top = top_of(&main, run_id);
-    let state = main.window.list.state(main.ui());
+    let state = main.window.list.state();
     drop(main);
 
     let mut main = reopened(&state);
@@ -405,7 +405,7 @@ fn 視窗重建之後位置_選取與焦點都還在() {
     key(&mut main, Key::DownArrow);
     assert_eq!(selected(&main), Some(run_id + 1));
     // 焦點在列上收起來的，再打開時也在列上。
-    let state = main.window.list.state(main.ui());
+    let state = main.window.list.state();
     drop(main);
     let main = reopened(&state);
     assert_eq!(focus(&main), Some(FocusTarget::RunRow(run_id + 1)));
