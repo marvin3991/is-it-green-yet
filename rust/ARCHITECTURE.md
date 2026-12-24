@@ -225,7 +225,7 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | 一次性提示的識別碼 | 行程內遞增 | 相同，但不保證同一則的號碼和 C# 版一樣 | App 只用它分辨是不是同一則 |
 | run 網址不合法的提示行 | `about:blank` | `None` | 同樣不會開啟 |
 | 找不到 LocalAppData | 資料夾變成目前資料夾底下的相對路徑 | 回報錯誤 | 不把資料寫到不明的地方 |
-| 找 `gh` | 靠啟動時把目前資料夾設成 System32，避免執行到旁邊的同名檔案 | 標準函式庫本來就不找目前資料夾 | 結果相同 |
+| 找 `gh` | 交給 Windows：先找 exe 的資料夾，再找目前資料夾（啟動時設成 System32）與 `PATH` | 只找 `PATH` 裡的絕對路徑（`process_runner::find_program`） | 在「下載」裡執行時，不會把旁邊的 `gh.exe` 當成 gh 執行（C# 版的[已知限制](../docs/known-limitations.zh-TW.md)第 37 項） |
 | 載入 DLL | exe 匯入的只從 System32 找；之後載入的照 Windows 的預設，先找 exe 的資料夾 | 兩種都只從 System32 找（連結設定與 `process_info::load_system_libraries_only`） | Rust 版匯入的 DLL 比較多，在「下載」裡執行時不能載入旁邊同名的檔案 |
 | `SHA-256` 的 token 識別 | 雜湊後比較 | 標準函式庫的雜湊加上每次執行不同的亂數鍵 | 只在記憶體比較，不必為此多一個套件 |
 | 網路恢復的通知 | 任何一張網路卡從不通變成通 | Windows 判斷的連線程度變好 | 裝了 Hyper-V 或 WSL 的電腦有虛擬網路卡，C# 版可能永遠不通知。Windows 10 2004 之前沒有這個 API，會記一筆訂閱失敗，其他照常 |

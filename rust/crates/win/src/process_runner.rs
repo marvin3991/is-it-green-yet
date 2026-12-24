@@ -6,10 +6,13 @@
 //! 啟動、讀管線、等結束都會擋住執行緒，所以放在自己的執行緒上做；引擎的執行緒只等結果、取消或到期。
 
 use std::collections::BTreeSet;
+use std::env;
+use std::ffi::OsStr;
 use std::future::pending;
 use std::io::Read;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::os::windows::process::CommandExt;
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::ptr;
 use std::sync::Arc;
@@ -140,8 +143,26 @@ impl ProcessRunner for WindowsProcessRunner {
     }
 }
 
-fn create_command(file_name: &str, arguments: &[&str], remove_environment_variables: &BTreeSet<&str>) -> Command {
-    let mut command = Command::new(file_name);
+/// 在 `PATH` 裡找執行檔；沒有副檔名時是 `.exe`。找不到是 `None`。
+///
+/// 交給標準函式庫或 `CreateProcess` 的話會先找 exe 所在的資料夾：放在「下載」裡執行時，旁邊的 `gh.exe` 會被當成 gh
+/// （C# 版的已知限制第 37 項）。相對路徑的項目會跟著目前資料夾變，不看。
+fn find_program(file_name: &str, path: &OsStr) -> Option<PathBuf> {
+    let has_extension = file_name.contains('.');
+    let file_name = if has_extension { file_name.to_owned() } else { format!("{file_name}.exe") };
+    env::split_paths(path)
+        .filter(|directory| directory.is_absolute())
+        .map(|directory| directory.join(&file_name))
+        // 不跟著連結走：Microsoft Store 的執行別名（WindowsApps）可以啟動，但不能當成一般的檔案打開。
+        .find(|program| program.symlink_metadata().is_ok_and(|found| !found.is_dir()))
+}
+
+fn create_command(
+    file_name: &str,
+    arguments: &[&str],
+    remove_environment_variables: &BTreeSet<&str>,
+) -> Option<Command> {
+    let mut command = Command::new(find_program(file_name, &env::var_os("PATH")?)?);
     command
         .args(arguments)
         // stdin 接上後立即關閉：子行程若要讀輸入會直接讀到結尾，不會卡到逾時。
@@ -154,16 +175,16 @@ fn create_command(file_name: &str, arguments: &[&str], remove_environment_variab
     for name in remove_environment_variables.iter().filter(|name| !name.is_empty()) {
         command.env_remove(name);
     }
-    command
+    Some(command)
 }
 
 /// 在自己的執行緒上執行到結束。
 fn run_to_end(
-    mut command: Command,
+    command: Option<Command>,
     tree: &ProcessTree,
     process_started: Option<&(dyn Fn(u32) + Send + Sync)>,
 ) -> Result<ProcessResult> {
-    let Ok(mut child) = command.spawn() else {
+    let Some(Ok(mut child)) = command.map(|mut command| command.spawn()) else {
         // 找不到執行檔（spec §13.1：找不到 gh →「沒有安裝 gh」），或沒有權限執行。
         return Ok(ProcessResult {
             started: false,
@@ -293,5 +314,47 @@ impl ProcessTree {
     fn release(&self) {
         // 失敗時背景行程會被一起結束，不影響已經拿到的結果。
         let _ = self.set_limit(0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::Path;
+
+    use iigy_test_support::TempWorkspace;
+
+    use super::*;
+
+    fn find(file_name: &str, directories: &[&Path]) -> Option<PathBuf> {
+        find_program(file_name, &env::join_paths(directories).unwrap())
+    }
+
+    #[test]
+    fn 照path的順序找執行檔() {
+        let workspace = TempWorkspace::new();
+        let [empty, first, second] = ["空的", "第一個", "第二個"].map(|name| workspace.file(name));
+        for directory in [&empty, &first, &second] {
+            fs::create_dir(directory).unwrap();
+        }
+        fs::write(first.join("gh.exe"), "").unwrap();
+        fs::write(second.join("gh.exe"), "").unwrap();
+        fs::write(second.join("gh.cmd"), "").unwrap();
+        // 同名的資料夾不是執行檔。
+        fs::create_dir(empty.join("gh.exe")).unwrap();
+
+        assert_eq!(find("gh", &[&empty, &first, &second]), Some(first.join("gh.exe")));
+        assert_eq!(find("gh.exe", &[&second, &first]), Some(second.join("gh.exe")));
+        assert_eq!(find("gh.cmd", &[&first, &second]), Some(second.join("gh.cmd")));
+        assert_eq!(find("gh", &[&empty]), None);
+        assert_eq!(find("gh", &[]), None);
+    }
+
+    #[test]
+    fn 不看path裡的相對路徑與空的項目() {
+        // 測試的目前資料夾是這個 crate 的資料夾。
+        assert!(Path::new("src/lib.rs").is_file());
+
+        assert_eq!(find("lib.rs", &[Path::new("src"), Path::new(""), Path::new(r".\src")]), None);
     }
 }

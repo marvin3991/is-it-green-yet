@@ -165,6 +165,34 @@ fn 找不到執行檔算沒啟動() {
 }
 
 #[test]
+fn 不執行exe旁邊的同名程式() {
+    // 標準函式庫和 CreateProcess 都先找 exe 所在的資料夾：在「下載」裡執行時，旁邊的 gh.exe 會被當成 gh。
+    // `cargo test` 把測試程式的資料夾放進 PATH，所以在複製出來的那一份裡檢查。
+    const COPY: &str = "IIGY_TEST_PLANTED_PROGRAM";
+    const PLANTED: &str = "isitgreenyet-planted";
+    if std::env::var_os(COPY).is_some() {
+        let beside = std::env::current_exe().unwrap().with_file_name(format!("{PLANTED}.exe"));
+        assert!(std::process::Command::new(beside).output().unwrap().status.success(), "它本身執行得起來");
+
+        assert!(!run(PLANTED, &[]).started);
+        assert!(!run(&format!("{PLANTED}.exe"), &[]).started);
+        return;
+    }
+
+    let workspace = TempWorkspace::new();
+    let copy = workspace.file("copy.exe");
+    std::fs::copy(std::env::current_exe().unwrap(), &copy).unwrap();
+    let whoami = std::path::Path::new(&std::env::var_os("SystemRoot").unwrap()).join(r"System32\whoami.exe");
+    std::fs::copy(whoami, workspace.file(&format!("{PLANTED}.exe"))).unwrap();
+
+    let output =
+        std::process::Command::new(copy).args(["--exact", "不執行exe旁邊的同名程式"]).env(COPY, "1").output().unwrap();
+
+    let output_text = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success() && output_text.contains("1 passed"), "{output_text}");
+}
+
+#[test]
 fn 只回傳stdout不含stderr() {
     assert_eq!(run("cmd.exe", &["/c", "echo", "err", "1>&2", "&", "echo", "out"]), finished(0, "out\r\n"));
 }
