@@ -10,7 +10,7 @@ use iigy_app::app_window::{WindowId, WindowNotice};
 use iigy_app::events::{Event, Opener};
 use iigy_app::outside::Outside;
 use iigy_app::ui;
-use iigy_app::windows::HeaderEvent;
+use iigy_app::windows::{HeaderEvent, SettingsEvent};
 use iigy_core::CoreError;
 use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::engine::{BannerInfo, BannerKind, LoadingProgress, MonitorSnapshot};
@@ -22,6 +22,7 @@ use iigy_presenter::filter_view_model::FilterField;
 use iigy_presenter::main_window::SNACKBAR_DURATION;
 use iigy_presenter::main_window::keyboard::FocusTarget;
 use iigy_presenter::main_window::view::DropdownChoice;
+use iigy_presenter::settings_view_model::SettingsControl;
 use iigy_presenter::tray::TrayAction;
 use iigy_win::TrayEvent;
 use iigy_win::display::Point;
@@ -1037,6 +1038,22 @@ fn 重畫一直失敗時不跳對話框_只用橫幅說明() {
     }
     assert!(stage.app().ui.error.is_none());
     assert_eq!(ui::HeaderData::get(&stage.ui()).get_banner_text(), "發生未預期的錯誤，已記錄到 error.log。");
+}
+
+/// 每個視窗各自更新：主視窗的計時器設不了時，開著的設定頁還是要跟著使用者點的變。
+#[test]
+fn 主視窗更新不了時_設定頁照樣更新() {
+    let stage = docs();
+    click(&stage, "設定");
+    iigy_win::test_desktop::destroy(stage.app().ui.hidden_window().handle());
+    let includes_forks = || {
+        let app = stage.app();
+        let settings = app.ui.settings.as_ref().expect("the settings page");
+        ui::SettingsData::get(settings.window.ui()).get_choices().include_forks
+    };
+    assert!(!includes_forks());
+    stage.send(Event::Settings(SettingsEvent::Toggled(SettingsControl::IncludeForks)));
+    assert!(includes_forks());
 }
 
 /// 選單有自己的訊息迴圈：打開的話，要等使用者關掉它，程式才真的結束。

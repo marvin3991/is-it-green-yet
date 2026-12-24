@@ -139,9 +139,11 @@ impl App {
 
     /// 重讀每個視窗的 `view()` 與 `next_tick()`，只設變了的部分。
     fn refresh(&mut self) -> Result<()> {
-        if let Some(main) = &mut self.ui.main {
-            main.refresh(self.host.settings())?;
-        }
+        // 主視窗更新不了時，其他視窗照樣更新。
+        let main = match &mut self.ui.main {
+            Some(main) => attempt(|| main.refresh(self.host.settings())),
+            None => Ok(()),
+        };
         if let Some(settings) = &mut self.ui.settings {
             settings.refresh();
         }
@@ -153,7 +155,7 @@ impl App {
         {
             self.toast_failed(&error);
         }
-        Ok(())
+        main
     }
 
     /// 按鍵先問那個視窗的畫面邏輯；回 `true` 是處理掉了。這裡在 Slint 送按鍵的途中，要做的動作一律排進佇列。
