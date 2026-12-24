@@ -270,7 +270,8 @@ fn 正常結束時不碰它留在背景的行程() {
     let result =
         run_with(&started.runner(), "powershell.exe", &arguments, &[], GENEROUS_TIMEOUT, &Cancel::none()).unwrap();
 
-    // 2026-12 有一次失敗沒有留下原因，之後重跑 260 次（同時跑 5 到 16 個）都沒有再出現：訊息要分得出是哪一種。
+    // 只看 ping：電腦忙的時候，剛結束的 conhost.exe 還在行程清單裡，也掛在 PowerShell 下面（2026-12-24 同時跑 16 個，
+    // 320 次看到 29 次，ping 每次都還在）。以前連它一起檢查，偶爾會失敗。
     assert_eq!((result.exit_code, result.timed_out), (0, false), "PowerShell 啟動不了 ping，或逾時");
     let left: Vec<OwnedHandle> = pings_of(started.id()).into_iter().filter_map(open).collect();
     assert!(!left.is_empty(), "找不到 ping：跟著 PowerShell 一起結束了，或沒有掛在它下面");
