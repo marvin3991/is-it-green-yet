@@ -15,7 +15,7 @@ use iigy_presenter::app_host::HostEvent;
 use iigy_presenter::settings_view_model::{SettingsControl, SettingsEffect};
 use iigy_test_support::Reply;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, Global};
+use slint::{ComponentHandle, Global, LogicalSize};
 use support::headless;
 use support::picture::{Picture, luminance};
 use support::settings::{FakeHost, PAT, account};
@@ -246,6 +246,20 @@ fn 捲軸拖過之後仍跟著內容() {
 }
 
 // ── 畫面 ────────────────────────────────────────────────────────────────
+
+/// 視窗比內容高（最大化）：內容照原本的間距排在上面，不會被拉開。
+#[test]
+fn 視窗很高時內容不會被拉開() {
+    let stage = opened();
+    let ui = stage.ui();
+    let place = |label: &str| stage.find(BUTTON, label).absolute_position().y;
+    ui.window().set_size(LogicalSize::new(720.0, 1555.0));
+    stage.settle();
+    let fits = place("開啟資料夾");
+    ui.window().set_size(LogicalSize::new(720.0, 1900.0));
+    stage.settle();
+    assert_eq!(place("開啟資料夾"), fits);
+}
 
 /// 整頁不必捲動時，每個元件的上緣（參考圖 settings-full-720 量到的）。名稱接錯、少一個間距都會對不上。
 #[test]

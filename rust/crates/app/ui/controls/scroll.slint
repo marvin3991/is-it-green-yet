@@ -133,12 +133,12 @@ export component ScrollArea {
         mouse-drag-pan-enabled: false;
         // 底下的東西移走了，提示不能留在原地。
         changed content-y => { Tips.dismiss(); }
-        // 滾輪：裡面的東西都不要的才到這裡。
+        // 滾輪：裡面的東西都不要的才到這裡。高度剛好是內容，不是看得見的範圍：比較高的話，放得下時內容會被拉開。
         TouchArea {
             x: 0;
             y: 0;
             width: flick.content-width;
-            height: max(flick.content-height, flick.height);
+            height: flick.content-height;
             enabled: root.scrollable;
             scroll-event(event) => {
                 root.scroll-to(root.offset + Wheel.travel(event, flick.height));

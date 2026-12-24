@@ -624,6 +624,24 @@ fn 管理頁_只露出一部分的按鈕也按得到() {
     assert!(y + height <= bottom);
 }
 
+/// 滑鼠在列的空白處、在按鈕上、在捲軸上都一樣：一格捲的距離照系統的設定。
+#[test]
+fn 管理頁_滾輪() {
+    const LABEL: &str = "靜音 octocat/api-server";
+    let stage = repos(720.0, 360.0);
+    let (left, top, width, height) = area(&find(&stage.ui, "repo 清單"));
+    let before = area(&find(&stage.ui, LABEL));
+    let step = headless::wheel_step(height);
+    for x in [left + 60.0, before.0 + 10.0, left + width - 5.0] {
+        // 半格：移動之後那一列還看得見。
+        headless::wheel(&stage.ui, x, before.1 + 5.0, 0.5);
+        let moved = before.1 - area(&find(&stage.ui, LABEL)).1;
+        assert!((moved - step / 2.0).abs() < 1.0, "{x}：{moved}，一格 {step}");
+        headless::wheel(&stage.ui, x, top + 5.0, -100.0);
+        assert_eq!(area(&find(&stage.ui, LABEL)).1, before.1);
+    }
+}
+
 /// 引擎每一步都會發布快照：焦點、選取與捲動的位置跟著那個 repo，不是跟著第幾列。
 #[test]
 fn 管理頁_快照更新時焦點與選取留在同一個repo() {
