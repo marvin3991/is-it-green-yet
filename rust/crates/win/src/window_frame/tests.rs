@@ -141,7 +141,10 @@ fn 對話框開著時停用其他視窗() {
     on_private_desktop(|| {
         let (main, already_disabled, invisible, dialog) = (shown(), shown(), hidden(), hidden());
         set_enabled(already_disabled.0, false);
-        bring_to_front(main.0, false);
+        // 不用 `bring_to_front`：主視窗已經顯示時它只搶前景，Windows 可以不給，用中的就還是另一個視窗。
+        // SAFETY: 視窗屬於這個執行緒。
+        unsafe { SetActiveWindow(main.0.hwnd()) };
+        assert_eq!(active(), main.0.hwnd());
 
         let scope = ModalScope::begin(dialog.0);
         show(&dialog, SW_SHOW);
