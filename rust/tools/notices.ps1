@@ -4,10 +4,11 @@
     產生 Rust 版的第三方聲明 rust/THIRD-PARTY-NOTICES.md，或檢查它是不是最新的。
 
 .DESCRIPTION
-    從 Cargo.lock 決定的相依套件（Windows 目標、編進 exe 的，含程序巨集）收集授權文字，內容相同的合併成一份。
-    有得選的時候選 MIT。套件沒有附授權檔、或出現沒看過的授權時直接失敗，不會漏掉不說。
+    從 Cargo.lock 決定的相依套件（Windows 目標、編進 exe 的）收集授權文字，內容相同的合併成一份。
+    有得選的時候選 MIT；Slint 選它的免費授權（Royalty-free 2.0）。出現沒看過的授權時直接失敗，不會漏掉不說。
+    套件沒有附授權檔時用 rust/licenses 裡的，那是從套件的原始碼 repo、發行那一版的 commit 取來的；那裡也沒有就失敗。
 
-    只供建置時使用的套件（build-dependencies）與測試用的套件不在 exe 裡，不列。
+    建置時才執行的（build-dependencies、程序巨集）與測試用的套件不在 exe 裡，不列。
 
 .PARAMETER Check
     只比對，不寫檔；不一樣時印出原因，結束碼 1。CI 用這個。
@@ -29,8 +30,21 @@ $Workspace = Split-Path -Parent $PSScriptRoot
 $Target = 'x86_64-pc-windows-msvc'
 $OutputPath = Join-Path $Workspace 'THIRD-PARTY-NOTICES.md'
 
+# Slint 給桌面程式用的免費授權。條件是在下載頁放 Slint 的標誌（README 與 release 說明）；另外兩個選項是 GPL 與付費授權。
+$SlintLicense = 'LicenseRef-Slint-Royalty-free-2.0'
+
 # 可以接受的授權。出現清單以外的授權就停下來，由人決定能不能用。
-$AcceptedLicenses = @('MIT', 'Apache-2.0', 'Zlib', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Unicode-3.0', 'Unicode-DFS-2016', '0BSD', 'CC0-1.0', 'Unlicense', 'BSL-1.0')
+$AcceptedLicenses = @('MIT', 'Apache-2.0', 'Zlib', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Unicode-3.0', 'Unicode-DFS-2016', '0BSD', 'CC0-1.0', 'Unlicense', 'BSL-1.0', $SlintLicense)
+
+# 發行的套件裡沒有授權檔的：原始碼 repo → rust/licenses 底下的資料夾。
+$SupplementFolder = Join-Path $Workspace 'licenses'
+$Supplements = @{
+    'https://github.com/AccessKit/accesskit' = 'accesskit'
+    'https://github.com/DioxusLabs/taffy' = 'taffy'
+    'https://github.com/DoumanAsh/clipboard-win' = 'clipboard-win'
+    'https://github.com/kornelski/imgref' = 'imgref'
+    'https://github.com/nical/lyon' = 'lyon'
+}
 
 function Get-LicenseChoice([string]$Expression) {
     # 每個 AND 的部分各選一個；同一部分有 MIT 就選 MIT。
@@ -46,22 +60,33 @@ function Get-LicenseChoice([string]$Expression) {
     return @($chosen | Select-Object -Unique)
 }
 
+function Find-LicenseFile([string]$Folder) {
+    Get-ChildItem -LiteralPath $Folder -File | Where-Object { $_.Name -match '^(LICEN[SC]E|COPYING|COPYRIGHT|NOTICE|UNLICENSE)' }
+}
+
 function Get-LicenseFiles($Package, [string[]]$Licenses) {
     $folder = Split-Path -Parent $Package.manifest_path
-    $all = @(Get-ChildItem -LiteralPath $folder -File |
-            Where-Object { $_.Name -match '^(LICEN[SC]E|COPYING|COPYRIGHT|NOTICE|UNLICENSE)' })
+    $all = @(Find-LicenseFile $folder)
+    if ($all.Count -eq 0 -and $Package.repository -and $Supplements[$Package.repository]) {
+        $all = @(Find-LicenseFile (Join-Path $SupplementFolder $Supplements[$Package.repository]))
+    }
     $files = foreach ($license in $Licenses) {
+        # REUSE 的放法：LICENSES 資料夾裡每個授權一個檔案，檔名就是授權的代號。
+        $reuse = Join-Path $folder 'LICENSES'
+        $named = if (Test-Path -LiteralPath $reuse) { @(Get-ChildItem -LiteralPath $reuse -File | Where-Object BaseName -EQ $license) }
+        if ($named) { $named; continue }
         $pattern = switch ($license) {
             'MIT' { '(?i)mit' }
             'Apache-2.0' { '(?i)apache' }
             'Unicode-3.0' { '(?i)unicode' }
+            'CC0-1.0' { '(?i)cc0' }
             default { [regex]::Escape($license) }
         }
         $named = @($all | Where-Object { $_.Name -match "^(?i)licen[sc]e" -and $_.Name -match $pattern })
         if ($named.Count -gt 0) { $named } else { $all | Where-Object { $_.Name -match '^(?i)(licen[sc]e|copying)(\.(txt|md))?$' } }
     }
-    # NOTICE 與 COPYRIGHT 不管選哪個授權都要附。
-    $files = @($files) + @($all | Where-Object { $_.Name -match '^(?i)(notice|copyright)' })
+    # NOTICE、COPYRIGHT 與 LICENSE.chromium（AccessKit 裡來自 Chromium 的部分）不管選哪個授權都要附。
+    $files = @($files) + @($all | Where-Object { $_.Name -match '^(?i)(notice|copyright|license\.chromium)' })
     return @($files | Where-Object { $_ } | Sort-Object FullName -Unique)
 }
 
@@ -75,32 +100,25 @@ if ($LASTEXITCODE -ne 0) {
     throw "cargo metadata 失敗（結束碼 $LASTEXITCODE）。"
 }
 
-$metadata = $json | ConvertFrom-Json
-$packageById = @{}
-$metadata.packages | ForEach-Object { $packageById[$_.id] = $_ }
-$nodes = @{}
-$metadata.resolve.nodes | ForEach-Object { $nodes[$_.id] = $_ }
+$packageByName = @{}
+($json | ConvertFrom-Json).packages | ForEach-Object { $packageByName["$($_.name) v$($_.version)"] = $_ }
 
-$roots = @($metadata.packages | Where-Object { $Packages -contains $_.name })
-if ($roots.Count -ne $Packages.Count) {
-    throw "找不到要發行的套件：$($Packages -join '、')"
+# cargo metadata 把測試與沒開的功能也算進來；真正編進 exe 的要問 cargo tree。
+$roots = $Packages | ForEach-Object { '--package', $_ }
+$tree = & cargo tree --locked --target $Target --edges normal,no-proc-macro --prefix none --format '{p}' --manifest-path (Join-Path $Workspace 'Cargo.toml') @roots
+if ($LASTEXITCODE -ne 0) {
+    throw "cargo tree 失敗（結束碼 $LASTEXITCODE）。"
 }
 
-$seen = [System.Collections.Generic.HashSet[string]]::new()
-$pending = [System.Collections.Generic.Queue[string]]::new()
-$roots | ForEach-Object { $pending.Enqueue($_.id) }
-while ($pending.Count -gt 0) {
-    $id = $pending.Dequeue()
-    if (-not $seen.Add($id)) { continue }
-    foreach ($dependency in $nodes[$id].deps) {
-        # dep_kinds 的 kind 是 null 代表一般相依；build、dev 不進 exe。
-        if (@($dependency.dep_kinds | Where-Object { $null -eq $_.kind }).Count -gt 0) {
-            $pending.Enqueue($dependency.pkg)
-        }
-    }
+# 一行是「名稱 v版本」，後面可能有來源或 (*)。
+$names = @($tree | Where-Object { $_ } | ForEach-Object { ($_ -split ' ')[0..1] -join ' ' } | Sort-Object -Unique)
+$unknown = @($names | Where-Object { -not $packageByName[$_] })
+if ($unknown.Count -gt 0) {
+    throw "cargo metadata 裡找不到：$($unknown -join '、')"
 }
 
-$shipped = @($seen | ForEach-Object { $packageById[$_] } | Where-Object { $_.source } |
+# 沒有來源的是這個工作區自己的。
+$shipped = @($names | ForEach-Object { $packageByName[$_] } | Where-Object { $_.source } |
         Sort-Object @{ Expression = { $_.name } }, @{ Expression = { [version]($_.version -replace '[-+].*$', '') } })
 
 $texts = [ordered]@{}
@@ -111,7 +129,7 @@ $rows = foreach ($package in $shipped) {
     $licenses = Get-LicenseChoice $package.license
     $files = Get-LicenseFiles $package $licenses
     if ($files.Count -eq 0) {
-        throw "$($package.name) $($package.version)（$($package.license)）沒有附授權檔，要在這支腳本裡補來源。"
+        throw "$($package.name) $($package.version)（$($package.license)）沒有附授權檔：從它的原始碼 repo 取來放進 rust/licenses，再加進 `$Supplements。"
     }
     foreach ($file in $files) {
         $text = Read-Text $file.FullName
@@ -130,7 +148,9 @@ $add = { param([string]$line = '') [void]$builder.Append($line).Append("`n") }
 & $add '# 第三方聲明（Third-Party Notices）'
 & $add
 & $add 'Rust 版的 `IsItGreenYet.exe` 與 `IsItGreenYet-cli.exe` 裡的第三方元件。這個檔案由 `rust/tools/notices.ps1` 產生，不要手改。'
-& $add '有多個授權可以選的套件一律選 MIT。Windows 內建的字型只用名稱參照，程式不附字型檔。'
+& $add '有多個授權可以選的套件一律選 MIT，Slint 選 Slint Royalty-free 2.0。Windows 內建的字型只用名稱參照，程式不附字型檔。'
+& $add
+& $add 'C 執行階段程式庫來自 Visual C++ 的建置工具，靜態連結在 exe 裡，依 Microsoft 的條款散布；條款沒有逐條確認。'
 & $add
 & $add '本專案不是 GitHub 的官方產品，也和 GitHub, Inc. 沒有關聯。'
 & $add

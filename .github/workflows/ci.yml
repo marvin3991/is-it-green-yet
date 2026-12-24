@@ -126,8 +126,8 @@ jobs:
   rust:
     name: Rust 版（建置與測試）
     runs-on: windows-latest
-    # 還沒有在 runner 上的時間紀錄；本機乾淨建置加測試的時間見 rust/ARCHITECTURE.md。上限抓 45 分鐘。
-    timeout-minutes: 45
+    # 還沒有在 runner 上的時間紀錄，上限先抓 60 分鐘。
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -149,6 +149,10 @@ jobs:
       - name: 格式
         run: cargo fmt --all --check
 
+      # 換了相依套件卻沒有重新產生聲明時失敗。
+      - name: 檢查第三方聲明
+        run: ./tools/notices.ps1 -Check
+
       # --locked：Cargo.lock 和 Cargo.toml 不符時失敗，不會自己改寫。
       - name: 靜態檢查
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -157,4 +161,31 @@ jobs:
         run: cargo test --workspace --locked
 
       - name: 發行建置（只檢查）
-        run: cargo build --release --locked
+        run: |
+          cargo build --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/check-exe.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      # Rust 版的測試拿 C# 版的輸出當標準答案。改了 C# 版的規則卻沒有重新產生時，這裡會不一樣：Rust 版還沒跟上。
+      - name: 標準答案和 C# 版一致
+        working-directory: .
+        run: |
+          chcp 65001 > $null
+          $runs = @(
+              , @('golden', 'rust/crates/core/tests/golden')
+              , @('golden', 'rust/crates/presenter/tests/golden')
+              , @('golden-shell', 'rust/crates/presenter/tests/golden')
+              , @('engine-diff', 'golden', 'rust/crates/core/tests/golden')
+          )
+          foreach ($run in $runs) {
+              $arguments = $run[1..($run.Count - 1)]
+              dotnet run --project "rust/tools/$($run[0])" -c Release -- @arguments
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --stat --exit-code -- rust/crates/*/tests/golden
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

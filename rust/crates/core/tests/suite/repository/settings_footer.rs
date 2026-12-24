@@ -10,7 +10,7 @@ const MARK_RESOURCE_WORD: &str = "GitHubMark";
 #[test]
 fn 第三方聲明拿掉圖示但保留非官方聲明() {
     // 顯示在設定頁的授權對話框裡。
-    let notices = repo_file("THIRD-PARTY-NOTICES.md");
+    let notices = repo_file("rust/THIRD-PARTY-NOTICES.md");
 
     assert!(notices.contains("不是 GitHub 的官方產品，也和 GitHub, Inc. 沒有關聯"));
     for mark in [MARK_NAME, MARK_NICKNAME, MARK_RESOURCE_WORD] {

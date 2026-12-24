@@ -15,7 +15,7 @@ fn 內嵌的LICENSE等於repo的檔案() {
 
 #[test]
 fn 內嵌的第三方聲明等於repo的檔案() {
-    assert_eq!(with_lf(&read_third_party_notices()), repo_file("THIRD-PARTY-NOTICES.md"));
+    assert_eq!(with_lf(&read_third_party_notices()), repo_file("rust/THIRD-PARTY-NOTICES.md"));
 }
 
 /// C# 版在執行時丟 `IOException`；這裡的內容編譯時就固定了，由測試擋下空的檔案。
