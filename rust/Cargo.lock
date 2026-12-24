@@ -2122,6 +2122,7 @@ dependencies = [
  "iigy-win",
  "rusqlite",
  "serde_json",
+ "winresource",
 ]
 
 [[package]]

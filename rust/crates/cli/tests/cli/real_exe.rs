@@ -13,6 +13,30 @@ fn cli(argument: impl AsRef<OsStr>) -> Command {
     command
 }
 
+/// 檔案總管的「內容 > 詳細資料」與發版的檢查（tools/check-release-exes.ps1）看的欄位，和 C# 版的 exe 相同。
+#[test]
+fn exe帶著版本資訊() {
+    let utf16 = |text: &str| text.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<u8>>();
+    let exe = std::fs::read(env!("CARGO_BIN_EXE_IsItGreenYet-cli")).expect("exe");
+    let version = iigy_version::INFORMATIONAL_VERSION;
+    let number = version.split('+').next().expect("a version number");
+    for (name, value) in [
+        ("FileVersion", format!("{number}.0").as_str()),
+        ("ProductVersion", version),
+        ("ProductName", "IsItGreenYet"),
+        ("FileDescription", "IsItGreenYet-cli"),
+        ("LegalCopyright", "Copyright (c) 2026 Marvin (marvin3991)"),
+    ] {
+        let (field, value) = (utf16(&format!("{name}\0")), utf16(&format!("{value}\0")));
+        // 欄位名稱後面補齊到 4 個位元組，接著就是內容。
+        let found = (0..exe.len().saturating_sub(field.len() + value.len() + 4)).any(|at| {
+            exe[at..].starts_with(&field)
+                && [0, 2].iter().any(|padding| exe[at + field.len() + padding..].starts_with(&value))
+        });
+        assert!(found, "{name}");
+    }
+}
+
 /// 退出碼 0，stderr 沒有內容。
 fn assert_quiet_success(output: &Output) {
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
