@@ -192,6 +192,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 | `tests/header.rs`、`tests/header_language.rs` | 主視窗的其他部分，以及和清單之間的鍵盤與選單，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
 | `tests/settings.rs`、`tests/settings_language.rs` | 設定頁，接上整個 App：假的 GitHub、記憶體裡的登錄檔與認證管理員，沒有視窗 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
+| `tests/dll_search.rs` | exe 旁邊放著和系統同名的 DLL 時不載入它 |
 | `tests/end_to_end.rs` | 使用者會遇到的事，從啟動到結束：真的視窗、`AppHost` 與引擎，假的 GitHub 與工作列。每一段是另一個行程，所以「重新啟動」「第二個實例」是真的 |
 | `tests/real_*.rs` | 同上，每個視窗在 Windows 上的細節：位置、模態、焦點、拖曳與縮放的範圍、最大化、輸入法、啟動失敗的對話框 |
 
