@@ -1087,6 +1087,15 @@ fn 提示_換成新的內容() {
     assert_eq!(stage.ui().get_border_color(), slint::Color::from_rgb_u8(0x4F, 0xC3, 0xB6));
 }
 
+/// 名稱裡有換行時還是一行：workflow 的名稱是使用者寫在 YAML 裡的。
+#[test]
+fn 提示_一行裡的換行變成空白() {
+    let mut content = dialogs::toast("two");
+    content.lines[0].text = "失敗：octo-org/sample-app · Build\n #128".to_owned();
+    let stage = ToastStage::new(ZH, || content);
+    assert!(exists(stage.ui(), "失敗：octo-org/sample-app · Build  #128"));
+}
+
 /// 大小照內容，和 C# 版的參考圖比；寬度最多差 1（WPF 四捨五入，這裡往上取整）。
 #[test]
 fn 提示_大小照內容_最寬與最窄都有限制() {

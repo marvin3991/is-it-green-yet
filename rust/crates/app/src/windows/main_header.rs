@@ -12,6 +12,7 @@ use iigy_presenter::main_window::view::{
 use iigy_presenter::window_navigator::DialogWindow;
 use slint::{Global, Model, VecModel};
 
+use super::on_one_line;
 use crate::app::App;
 use crate::events::{Event, Events};
 use crate::ui;
@@ -311,7 +312,7 @@ fn filter_of(button: &FilterButtonView) -> ui::FilterButton {
 }
 
 fn option_of(item: &DropdownItem) -> ui::MenuEntry {
-    ui::MenuEntry { text: (&item.text).into(), enabled: true, checked: item.checked, ..Default::default() }
+    ui::MenuEntry { text: on_one_line(&item.text), enabled: true, checked: item.checked, ..Default::default() }
 }
 
 impl App {

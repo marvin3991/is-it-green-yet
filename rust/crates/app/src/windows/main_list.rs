@@ -21,6 +21,7 @@ use iigy_presenter::run_row_view_model::status_icon::{StatusGlyph, StatusIconVie
 use slint::private_unstable_api::re_exports::{ItemWeak, WindowInner};
 use slint::{ComponentHandle, Global, ModelRc, SharedString, VecModel};
 
+use super::on_one_line;
 use crate::app::App;
 use crate::events::{Event, Events};
 use crate::ui;
@@ -443,7 +444,7 @@ fn draw(placed: &PlacedRow) -> ui::RunRow {
         title_tip: text(&row.title_tooltip),
         repo: (&row.repo_name).into(),
         repo_tip: (&row.repo_full_name).into(),
-        middle: format!("{}{}", row.workflow_segment, row.trigger_separator).into(),
+        middle: on_one_line(&format!("{}{}", row.workflow_segment, row.trigger_separator)),
         trigger: (&row.trigger_text).into(),
         trigger_is_link: row.trigger_link.is_some(),
         trigger_tip: or_meta(&row.trigger_tooltip),

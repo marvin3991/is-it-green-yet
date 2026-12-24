@@ -10,8 +10,9 @@ use iigy_presenter::window_host::WindowHost;
 use iigy_win::custom_frame::FrameSpec;
 use iigy_win::tray_image::{self, Color};
 use iigy_win::{HiddenWindow, UiTimer};
-use slint::{ComponentHandle, Global, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
+use slint::{ComponentHandle, Global, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
+use super::on_one_line;
 use crate::app::App;
 use crate::app_window::{AppWindow, Placement, WindowId, WindowNotice, WindowSpec};
 use crate::events::{Event, Events, Opener};
@@ -128,7 +129,7 @@ impl ToastUi {
         data.set_close_label(view.close_text.into());
         data.set_title((&view.title).into());
         if old.is_none_or(|old| old.lines != view.lines) {
-            let lines = view.lines.iter().map(SharedString::from);
+            let lines = view.lines.iter().map(|line| on_one_line(line));
             data.set_lines(ModelRc::new(VecModel::from_iter(lines)));
         }
         data.set_more_text(view.more_text.as_deref().unwrap_or_default().into());
