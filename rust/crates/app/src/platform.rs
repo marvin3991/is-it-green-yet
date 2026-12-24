@@ -48,9 +48,23 @@ struct Guard {
 impl Guard {
     fn attempt(&self, work: impl FnOnce() -> Result<()>) {
         if let Err(error) = attempt(work) {
+            drawing_failed();
             self.events.send(Event::DrawingFailed(error));
         }
     }
+}
+
+thread_local! {
+    static DRAWING_FAILURES: Cell<u32> = const { Cell::new(0) };
+}
+
+/// 到目前為止失敗過幾次：變了的話，視窗的點陣圖可能沒有建成。
+pub(crate) fn drawing_failures() -> u32 {
+    DRAWING_FAILURES.get()
+}
+
+pub(crate) fn drawing_failed() {
+    DRAWING_FAILURES.set(DRAWING_FAILURES.get().wrapping_add(1));
 }
 
 impl CustomApplicationHandler for Guard {

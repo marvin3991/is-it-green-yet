@@ -590,19 +590,28 @@ fn has_focused_item(window: &slint::Window) -> bool {
 // ── 畫一格之前先看記憶體 ─────────────────────────────────────────────
 
 /// 畫圖用的點陣圖建不起來時，softbuffer 是 `assert!`，整個訊息迴圈會跟著結束：放不下就跳過這一格，晚點再畫。
-/// 只有大小變了才會重新建立，所以也只在那時候檢查。
+/// 只有大小變了，或上次沒畫成，才會重新建立，所以也只在那時候檢查。
 #[derive(Default)]
 struct PaintGuard {
-    painted: Cell<Option<(u32, u32)>>,
+    /// 上次放行的大小，以及那時畫失敗過幾次。
+    painted: Cell<Option<((u32, u32), u32)>>,
     retrying: Rc<Cell<bool>>,
 }
 
 impl PaintGuard {
+    /// 放得下，或點陣圖已經有了。
+    fn has_room(&self, size: (u32, u32), fits: impl FnOnce(u32, u32) -> bool) -> bool {
+        let current = Some((size, platform::drawing_failures()));
+        let has_room = self.painted.get() == current || fits(size.0, size.1);
+        if has_room {
+            self.painted.set(current);
+        }
+        has_room
+    }
+
     fn may_paint(&self, window: &slint::Window) -> bool {
         let size = window.size();
-        let size = (size.width, size.height);
-        if self.painted.get() == Some(size) || memory_guard::frame_fits(size.0, size.1) {
-            self.painted.set(Some(size));
+        if self.has_room((size.width, size.height), memory_guard::frame_fits) {
             return true;
         }
         if let Some(handle) = native_handle(window)
@@ -669,6 +678,25 @@ mod tests {
         assert_eq!(centered(outside, work, 400, 200), Rect { left: 600, top: 0, right: 1000, bottom: 200 });
         // 比工作區還大：左上角看得到。
         assert_eq!(centered(owner, work, 1200, 900), Rect { left: 0, top: 0, right: 1200, bottom: 900 });
+    }
+
+    #[test]
+    fn 上次沒畫成時_同樣大小也要重新看放不放得下() {
+        let (guard, asked) = (PaintGuard::default(), Cell::new(0));
+        let has_room = |size, fits| {
+            guard.has_room(size, |_, _| {
+                asked.set(asked.get() + 1);
+                fits
+            })
+        };
+        // 同樣大小的點陣圖已經有了，不必再問。
+        assert!(has_room((100, 50), true) && has_room((100, 50), false));
+        assert_eq!(asked.get(), 1);
+        assert!(!has_room((200, 50), false) && has_room((200, 50), true));
+        assert_eq!(asked.get(), 3);
+        // 畫的時候才失敗：點陣圖其實沒有建成。
+        platform::drawing_failed();
+        assert!(!has_room((200, 50), false));
     }
 
     #[test]
