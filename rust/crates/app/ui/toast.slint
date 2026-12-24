@@ -66,6 +66,37 @@ component ToastLine {
     }
 }
 
+// 量標題在哪裡換行用的，量完就丟掉（windows/toast.rs 的 `title_width`）。只有輸入框說得出一個字排在第幾行；
+// 但是一設定選取的範圍，Slint 就開始替它的插入點計時，直到它不在了為止，所以不能放在提示的視窗裡。
+export component TitleBreaker inherits Window {
+    in property <string> text;
+    in property <length> text-width;
+    private property <length> caret-y;
+
+    // 照 text-width 換行時，第 offset 個位元組離第一行多遠；0 是還在第一行。
+    public function measure-line(offset: int) -> length {
+        breaker.set-selection-offsets(offset, offset);
+        return root.caret-y;
+    }
+
+    default-font-family: Look.font-family;
+
+    breaker := TextInput {
+        x: 0;
+        y: 0;
+        width: root.text-width;
+        // 不能是 0：那樣 Slint 不排版，問到的位置都是 0。
+        height: 100px;
+        text: root.text;
+        single-line: false;
+        read-only: true;
+        wrap: word-wrap;
+        font-size: Look.font-title;
+        font-weight: Look.emphasis;
+        cursor-position-changed(position) => { root.caret-y = position.y; }
+    }
+}
+
 export component ToastWindow inherits Window {
     in property <string> window-title;
     // 框線的顏色依語氣（ToastTone）。
@@ -73,20 +104,12 @@ export component ToastWindow inherits Window {
 
     public function take-focus() { frame.take-focus(); }
 
-    // ── 量標題用（windows/toast.rs 的 `title_width`）──
-    // 一行放得下時的寬度。
+    // 標題排成一行時的寬度（windows/toast.rs 的 `title_width`）。
     public function measure-title(text: string) -> length {
         root.measured = text;
         return ruler.preferred-width;
     }
-    // 照最大寬度換行時，第 offset 個位元組離第一行多遠；0 是還在第一行。
-    public function measure-line(text: string, offset: int) -> length {
-        breaker.text = text;
-        breaker.set-selection-offsets(offset, offset);
-        return root.caret-y;
-    }
     private property <string> measured;
-    private property <length> caret-y;
 
     // Size.Toast.MinWidth、MaxWidth 與 Padding.Toast，加上框線。
     private property <length> padding-x: 18px;
@@ -121,23 +144,6 @@ export component ToastWindow inherits Window {
         visible: false;
         wrap: no-wrap;
         text: root.measured;
-        accessible-role: none;
-    }
-    breaker := TextInput {
-        x: 0;
-        y: 0;
-        visible: false;
-        width: root.max-content;
-        // 看不見，但不能是 0：那樣 Slint 不排版，問到的位置都是 0。
-        height: 100px;
-        single-line: false;
-        read-only: true;
-        enabled: false;
-        wrap: word-wrap;
-        font-size: Look.font-title;
-        font-weight: Look.emphasis;
-        accessible-role: none;
-        cursor-position-changed(position) => { root.caret-y = position.y; }
     }
 
     frame := WindowFrame {

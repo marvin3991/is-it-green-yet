@@ -10,7 +10,7 @@ publish.workspace = true
 
 [features]
 # 看不到的測試桌面（`test_desktop`），給別的 crate 的測試用。
-test-desktop = []
+test-desktop = ["dep:windows", "dep:windows-core"]
 
 [dependencies]
 iigy-core = { workspace = true }
@@ -54,6 +54,25 @@ features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ]
+
+# 只有 `test-desktop` 用：從外面當報讀軟體（UI 自動化的用戶端），`windows-sys` 沒有 COM 介面。
+# 版本同 Slint 帶進來的 accesskit_windows，所以沒有多出套件。
+[target."cfg(windows)".dependencies.windows]
+version = "0.62"
+optional = true
+features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+]
+
+# `#[implement]` 產生的程式碼直接用它。
+[target."cfg(windows)".dependencies.windows-core]
+version = "0.62"
+optional = true
 
 [dev-dependencies]
 iigy-test-support.workspace = true

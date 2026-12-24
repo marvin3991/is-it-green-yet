@@ -113,6 +113,7 @@ export component IconButton {
     in property <length> size: Look.icon-button;
     in property <bool> enabled: true;
     in property <bool> focusable: true;
+    in property <bool> tab-stop: true;
     // 置頂中的圖示用強調色，滑過時也不變（程式直接設 Foreground，蓋過樣式）。
     in property <bool> accented;
     out property <bool> has-focus: press.has-focus;
@@ -150,6 +151,7 @@ export component IconButton {
     press := Press {
         active: root.enabled;
         focusable: root.focusable;
+        tab-stop: root.tab-stop;
         tip: root.label;
         invoked => { root.clicked(); }
     }
@@ -192,7 +194,7 @@ export component Chip {
     in property <bool> expandable;
     in property <bool> open;
     in property <length> max-text-width: 10000px;
-    in property <bool> focusable: true;
+    in property <bool> tab-stop: true;
     out property <bool> has-focus: press.has-focus;
     out property <bool> hover: press.hover;
     callback clicked();
@@ -258,7 +260,7 @@ export component Chip {
     }
     press := Press {
         active: root.enabled;
-        focusable: root.focusable;
+        tab-stop: root.tab-stop;
         tip: root.tip;
         invoked => { root.clicked(); }
     }

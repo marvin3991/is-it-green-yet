@@ -176,16 +176,17 @@ fn 方向鍵移到旁邊的元件_輸入框自己用() {
     assert_eq!(stage.focused(), SettingsItem::ClearPat);
 }
 
-/// 方向鍵移到的連結與「儲存」也看得到焦點框（畫面邏輯把焦點還回去時不畫，同 FocusVisualStyle）。
+/// 強調色按鈕左緣中間是不是焦點框的顏色。
+fn has_ring(window: &impl ComponentHandle, button: &ElementHandle) -> bool {
+    const RING: [u8; 3] = [0xF2, 0xF5, 0xF7];
+    Picture::of(window).at(button.absolute_position().x as u32, headless::center(button).1 as u32) == RING
+}
+
+/// 方向鍵移到的連結與「儲存」也看得到焦點框（程式設定焦點時不畫，同 FocusVisualStyle）。
 #[test]
 fn 方向鍵移到的連結有焦點框() {
-    const RING: [u8; 3] = [0xF2, 0xF5, 0xF7];
     let stage = opened();
-    let ring = |stage: &SettingsStage| {
-        let save = stage.find(BUTTON, "儲存");
-        let position = save.absolute_position();
-        Picture::of(&stage.ui()).at(position.x as u32, headless::center(&save).1 as u32) == RING
-    };
+    let ring = |stage: &SettingsStage| has_ring(&stage.ui(), &stage.find(BUTTON, "儲存"));
     stage.focus(SettingsItem::Save);
     assert!(!ring(&stage));
     stage.press(Key::LeftArrow);
@@ -592,6 +593,29 @@ fn pat通過之後存進認證管理員_視窗關掉_哪裡都看不到內容() 
     }
 }
 
+/// 「儲存」失敗之後焦點回到它上面。用鍵盤按的要看得到焦點框，用滑鼠按的不畫（2026-12-24 量過 C# 版，兩種都一樣）。
+#[test]
+fn 儲存失敗之後_用鍵盤的人看得到焦點框() {
+    let stage = opened_with_pat();
+    let fail = |stage: &SettingsStage| {
+        assert_eq!(stage.focused(), SettingsItem::None);
+        stage.answer(Reply::json(503, "{}"));
+        assert_eq!(stage.messages().0, "無法驗證 PAT（狀態碼 503），沒有儲存。");
+        assert_eq!(stage.focused(), SettingsItem::Save);
+        has_ring(&stage.ui(), &stage.find(BUTTON, "儲存"))
+    };
+    stage.click(FIELD, "PAT");
+    stage.type_text(PAT);
+    stage.click(BUTTON, "儲存");
+    assert!(!fail(&stage), "滑鼠");
+
+    stage.click(FIELD, "PAT");
+    stage.type_text(PAT);
+    stage.focus(SettingsItem::Save);
+    stage.press(Key::Return);
+    assert!(fail(&stage), "鍵盤");
+}
+
 /// 使用者在等的時候自己移到「取消」：不搶回來，按 Enter 就是取消；之後才來的結果沒有人要。
 #[test]
 fn 驗證途中移到取消_關掉之後結果不算() {
@@ -766,6 +790,26 @@ fn 授權開在設定頁上面_關掉之後還沒存的變更都在() {
     stage.press(Key::Return);
     stage.click(BUTTON, "取消");
     assert!(stage.change(|app| app.ui.notices.is_none() && app.ui.settings.is_none()));
+}
+
+/// 用鍵盤打開的，一開始就看得到焦點在「關閉」上；用滑鼠打開的不畫（同 C# 版的錯誤與授權對話框）。
+#[test]
+fn 用鍵盤打開的授權_看得到焦點框() {
+    for by_keyboard in [true, false] {
+        let stage = opened();
+        stage.focus(SettingsItem::Notices);
+        if by_keyboard {
+            stage.press(Key::Return);
+        } else {
+            stage.click(BUTTON, "授權與第三方聲明");
+        }
+        let ui = stage.change(|app| app.ui.notices.as_ref().expect("the notices").window.ui().clone_strong());
+        headless::show(&ui, 720.0, 560.0);
+        // 右下角的「關閉」；標題列還有一顆同名的 ✕。
+        let buttons = ElementHandle::find_by_accessible_label(&ui, "關閉");
+        let close = buttons.max_by(|a, b| headless::center(a).1.total_cmp(&headless::center(b).1)).unwrap();
+        assert_eq!(has_ring(&ui, &close), by_keyboard);
+    }
 }
 
 // ── 關閉 ────────────────────────────────────────────────────────────────

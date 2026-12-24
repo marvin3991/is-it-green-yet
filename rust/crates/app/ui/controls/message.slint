@@ -119,6 +119,11 @@ export component MessageText {
                         area.scroll-to(root.before);
                         return EventResult.accept;
                     }
+                    // WPF 的輸入框也收這一組；Slint 只有 Ctrl+C。
+                    if event.text == Key.Insert && event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt {
+                        self.copy();
+                        return EventResult.accept;
+                    }
                     if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {
                         root.open-menu(self.x + root.caret.x, max(0px, root.caret.y - area.offset) + root.font-size);
                         return EventResult.accept;

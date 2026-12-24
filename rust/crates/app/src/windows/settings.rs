@@ -92,7 +92,7 @@ impl Settings {
         if self.focused_control().is_some() {
             self.suspended = None;
         } else if let Some(control) = self.suspended.take_if(|control| self.logic.view().is_enabled(*control)) {
-            self.focus(control, false);
+            self.give_focus_back(control);
         }
     }
 
@@ -101,9 +101,14 @@ impl Settings {
         control_of(self.window.ui().get_focused())
     }
 
-    /// 把焦點移到這個元件；`by_key` 是使用者按方向鍵移過來的。
+    /// 把焦點移到這個元件；`by_key` 是使用者用鍵盤移過來的。
     fn focus(&self, control: SettingsControl, by_key: bool) {
         self.window.ui().invoke_focus_item(item_of(control), by_key);
+    }
+
+    /// 停用過的元件又能用了，把焦點還給它：使用者最近用的是鍵盤時也畫焦點框（同 WPF，2026-12-24 量過「儲存」）。
+    fn give_focus_back(&self, control: SettingsControl) {
+        self.focus(control, self.window.events().is_keyboard_used_last());
     }
 
     /// 方向鍵：移到畫面上那個方向的下一個元件，跳過停用的；沒有就不動。
@@ -436,7 +441,7 @@ impl App {
             SettingsEffect::Focus(control) => {
                 // 先畫好：停用中的元件收不到焦點，而它可能剛剛才恢復。
                 settings.refresh();
-                settings.focus(control, false);
+                settings.give_focus_back(control);
             }
             SettingsEffect::Close => self.close_settings(),
         }

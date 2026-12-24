@@ -27,6 +27,42 @@ export component CaptionText inherits BaseText {
     color: Look.text-secondary;
 }
 
+// 報讀軟體看不到的文字：內容已經在那一列或那一組的報讀名稱裡，或只是拿來量寬度。
+// 一定要包一層：Slint 的 Text 自己就是報讀元件，在使用端（或繼承它的元件）寫 accessible-role: none 只會變成沒有角色的元件，
+// 還是在報讀軟體看得到的樹裡；直接寫在 Text 上才真的沒有。
+component SilentText {
+    in property <string> text;
+    in property <length> font-size;
+    in property <color> color;
+    min-width: label.min-width;
+    preferred-width: label.preferred-width;
+    preferred-height: label.preferred-height;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    label := Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        font-size: root.font-size;
+        color: root.color;
+        vertical-alignment: center;
+        overflow: elide;
+        // 同 BaseText。
+        line-height-factor: 0.996;
+        accessible-role: none;
+    }
+}
+
+export component SilentBody inherits SilentText {
+    font-size: Look.font-body;
+    color: Look.text;
+}
+
+export component SilentCaption inherits SilentText {
+    font-size: Look.font-caption;
+    color: Look.text-secondary;
+}
+
 export component MutedText inherits BaseText {
     font-size: Look.font-micro;
     color: Look.text-muted;

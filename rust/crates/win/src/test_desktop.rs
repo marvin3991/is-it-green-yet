@@ -3,6 +3,9 @@
 //! 會顯示視窗、開選單、改前景視窗的測試都在自己建立的桌面（`CreateDesktopW`）上跑：那個桌面從來不會切換到螢幕上，
 //! 使用電腦的人看不到、焦點不會被搶走，也碰不到正在跑的 App。上面沒有工作列，需要時由 [`FakeTaskbar`] 假裝。
 
+#[cfg(feature = "test-desktop")]
+pub mod ui_automation;
+
 use std::cell::RefCell;
 use std::ops::Deref;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
@@ -12,7 +15,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::JobObjects::{
@@ -31,13 +34,14 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIM_DELETE, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, DispatchMessageW, FindWindowW, GW_OWNER,
-    GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HMENU, HTCAPTION, MINMAXINFO, MSG,
-    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SC_MOVE,
-    SendMessageW, SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION,
-    WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE,
-    WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WM_SYSCOMMAND,
-    WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    CreateMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, DispatchMessageW, FLASHW_STOP, FLASHWINFO,
+    FindWindowW, FlashWindowEx, GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HMENU,
+    HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT,
+    RegisterClassExW, SC_MOVE, SendMessageW, SetWindowLongPtrW, TranslateMessage, USER_DEFAULT_SCREEN_DPI,
+    WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_DPICHANGED, WM_ENDSESSION, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP,
+    WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK,
+    WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WM_SYSCOMMAND, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST,
+    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -442,6 +446,39 @@ pub fn post_activation(window: WindowHandle, active: bool) {
         PostMessageW(window.hwnd(), WM_NCACTIVATE, usize::from(active), 0);
         PostMessageW(window.hwnd(), focus, 0, 0);
     }
+}
+
+/// 像移到縮放比例不同的螢幕（或使用者改了縮放）一樣：Windows 建議的大小是照比例放大的，左上角不變。
+/// 只有這則訊息：`GetDpiForWindow` 還是真的螢幕的，所以滑鼠範圍的換算沒有測到。
+/// `from` 是現在的比例（1.0 是 100%）。
+pub fn change_dpi(window: WindowHandle, from: f64, dpi: u32) {
+    /// 水平與垂直的 DPI 各占 16 位元。
+    const AXIS_BITS: u32 = 16;
+    let Some(bounds) = window_control::bounds(window) else { return };
+    let ratio = f64::from(dpi) / f64::from(USER_DEFAULT_SCREEN_DPI) / from;
+    let scaled = |length: i32| (f64::from(length) * ratio).round() as i32;
+    let suggested = RECT {
+        left: bounds.left,
+        top: bounds.top,
+        right: bounds.left + scaled(bounds.width()),
+        bottom: bounds.top + scaled(bounds.height()),
+    };
+    let both = dpi as usize;
+    // SAFETY: 這則訊息的 `lParam` 要指向建議的範圍，處理完就返回。
+    unsafe { SendMessageW(window.hwnd(), WM_DPICHANGED, both << AXIS_BITS | both, (&raw const suggested) as isize) };
+}
+
+/// 看不到的桌面拿不到前景，Windows 改成讓視窗閃幾秒，用中的狀態跟著開開關關；停下來，之後用 [`post_activation`] 決定。
+pub fn stop_flashing(window: WindowHandle) {
+    let flash = FLASHWINFO {
+        cbSize: size_of::<FLASHWINFO>() as u32,
+        hwnd: window.hwnd(),
+        dwFlags: FLASHW_STOP,
+        uCount: 0,
+        dwTimeout: 0,
+    };
+    // SAFETY: 結構在呼叫期間有效；視窗不在時只會失敗。
+    unsafe { FlashWindowEx(&flash) };
 }
 
 /// Windows 正在登出：先問能不能結束，再說真的要結束。返回時收尾已經做完。

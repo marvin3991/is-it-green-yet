@@ -287,6 +287,70 @@ fn 輸入框_打字_全選_剪下與貼上() {
     assert_eq!((gallery.get_search().as_str(), gallery.take_log().as_str()), ("", ""));
 }
 
+/// 復原之後又打了新的字，就沒有東西可以重做。Slint 會留著舊的紀錄，位置和新的內容對不上，再按一次 Ctrl+Y 就 panic。
+#[test]
+fn 復原與重做_打了新的字之後不能重做舊的() {
+    let gallery = gallery();
+    let keys = |keys: &str| {
+        for key in keys.chars() {
+            press_with(&gallery, &[Key::Control], key);
+        }
+        String::from(gallery.get_search())
+    };
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abcdef");
+    press(&gallery, Key::LeftArrow);
+    type_text(&gallery, "x");
+    assert_eq!(gallery.get_search(), "abcdexf");
+    assert_eq!(keys("z"), "abcdef");
+    assert_eq!(keys("y"), "abcdexf", "可以重做");
+    assert_eq!(keys("zz"), "");
+    assert_eq!(keys("yyy"), "abcdexf", "兩次都可以，再多沒有作用");
+
+    assert_eq!(keys("z"), "abcdef");
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "漢");
+    assert_eq!(keys("yY"), "漢", "新的內容沒有可以重做的");
+    // 復原新打的字之後，只能重做它，不會碰到更早的紀錄。
+    let undone = keys("Z");
+    assert_ne!(undone, "漢");
+    keys("yyyyy");
+    assert_eq!(gallery.get_search().chars().last(), Some('漢'));
+}
+
+/// 還按著 Shift 或 Alt 的不是復原與重做（同 WPF）。Slint 不看 Alt：交給它的話，舊的重做紀錄一樣會 panic。
+#[test]
+fn 復原與重做_只有ctrl才算() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abcdef");
+    press(&gallery, Key::LeftArrow);
+    type_text(&gallery, "x");
+    press_with(&gallery, &[Key::Control], 'z');
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "漢");
+    for other in [Key::Shift, Key::Alt] {
+        for key in ['y', 'Y', 'z', 'Z'] {
+            press_with(&gallery, &[Key::Control, other], key);
+            assert_eq!(gallery.get_search(), "漢", "{key}");
+        }
+    }
+}
+
+/// Alt+Backspace 是另一個復原（WPF 的輸入框兩個都收）；Slint 當成 Backspace，想復原的人反而又少一個字。
+#[test]
+fn 用alt與backspace復原() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "ab");
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Delete);
+    press_with(&gallery, &[Key::Alt], Key::Backspace);
+    assert_eq!(gallery.get_search(), "ab");
+    press_with(&gallery, &[Key::Control], 'y');
+    assert_eq!(gallery.get_search(), "", "一樣可以重做");
+}
+
 /// WPF 用 Tab 走進輸入框時不會全選（2026-12-24 在看不到的桌面上按過 C# 版的設定頁），接著打的字插在上次的位置。
 #[test]
 fn 用tab走進輸入框_不全選_插入點在上次的位置() {
@@ -336,6 +400,18 @@ fn 輸入框的右鍵選單() {
     press(&gallery, Key::Escape);
     type_text(&gallery, "e");
     assert_eq!(gallery.get_search(), "abcde");
+
+    // 括號裡的便捷鍵：剪下(T)、複製(C)、貼上(P)。停用的不動作，選單也不關。
+    press(&gallery, Key::Menu);
+    press(&gallery, 't');
+    assert!(exists(&gallery, "剪下"), "沒有選取");
+    press(&gallery, 'p');
+    assert!(!exists(&gallery, "剪下"));
+    assert_eq!(gallery.get_search(), "abcdeabc");
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Menu);
+    press(&gallery, 'T');
+    assert_eq!((gallery.get_search().as_str(), exists(&gallery, "剪下")), ("", false));
 }
 
 /// PAT：複製不了、報讀不到、右鍵選單的剪下與複製停用，有焦點時通知 Rust 關掉輸入法。
@@ -387,6 +463,57 @@ fn 密碼框的內容拿不出來() {
         press_with(&gallery, &[Key::Control], undo);
         assert_eq!(gallery.get_secret(), "", "Ctrl+{undo}");
     }
+    // 選起來直接打新的，舊的也叫不回來；開著 Caps Lock 時送來的是大寫。
+    type_text(&gallery, SECRET);
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "x");
+    for undo in ['z', 'y', 'Z', 'Y'] {
+        press_with(&gallery, &[Key::Control], undo);
+        assert_eq!(gallery.get_secret(), "x", "Ctrl+{undo}");
+        // Slint 不看 Alt：Ctrl+Alt+Z 也會復原。
+        press_with(&gallery, &[Key::Control, Key::Alt], undo);
+        assert_eq!(gallery.get_secret(), "x", "Ctrl+Alt+{undo}");
+    }
+    press_with(&gallery, &[Key::Alt], Key::Backspace);
+    assert_eq!(gallery.get_secret(), "x", "Alt+Backspace");
+}
+
+/// Ctrl+Insert、Shift+Insert、Shift+Delete：WPF 的輸入框除了 Ctrl+C、V、X 也收這一組（2026-12-24 列出 C# 版的按鍵）。
+#[test]
+fn 剪貼簿的另一組按鍵() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abc");
+    press_with(&gallery, &[Key::Control], 'a');
+    press_with(&gallery, &[Key::Control], Key::Insert);
+    assert_eq!(gallery.get_search(), "abc", "複製不會改內容");
+    press(&gallery, Key::End);
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc");
+    press_with(&gallery, &[Key::Control], 'a');
+    gallery.take_log();
+    press_with(&gallery, &[Key::Shift], Key::Delete);
+    assert_eq!((gallery.get_search().as_str(), gallery.take_log().as_str()), ("", "search=;"));
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc", "剪下的在剪貼簿裡");
+
+    // PAT 貼得進去，拿不出來。
+    let field = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&gallery, "PAT")
+        .find(|element| element.accessible_role() == Some(AccessibleRole::TextInput))
+        .unwrap();
+    let (x, y) = center(&field);
+    click(&gallery, x, y, PointerEventButton::Left);
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_secret(), "abcabc");
+    type_text(&gallery, "secret");
+    press_with(&gallery, &[Key::Control], 'a');
+    press_with(&gallery, &[Key::Control], Key::Insert);
+    press_with(&gallery, &[Key::Shift], Key::Delete);
+    assert_eq!(gallery.get_secret(), "abcabcsecret", "剪不掉");
+    click_on(&gallery, "搜尋");
+    gallery.set_search("".into());
+    press_with(&gallery, &[Key::Shift], Key::Insert);
+    assert_eq!(gallery.get_search(), "abcabc", "剪貼簿還是原本的");
 }
 
 /// 繞過擋住 Ctrl+Z 的那一層，直接叫 Slint 復原：紀錄裡還有東西的話就會出現在輸入框裡。

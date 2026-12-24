@@ -102,7 +102,7 @@ fn 管理頁_報讀得到名稱_狀態_位置與停用的原因() {
     let rows = rows(&stage);
     assert_eq!(rows.len(), 9);
     for (index, row) in rows.iter().enumerate() {
-        assert_eq!((row.accessible_item_index(), row.accessible_item_count()), (Some(index), Some(9)));
+        assert_eq!(row.accessible_item_index(), Some(index));
         assert_eq!(row.accessible_item_selectable(), Some(true));
     }
     assert_eq!(rows[3].accessible_label().as_deref(), Some("someone/collab-tool，協作，略過，協作 repo"));
@@ -114,7 +114,8 @@ fn 管理頁_報讀得到名稱_狀態_位置與停用的原因() {
     assert_eq!(force.accessible_enabled(), Some(false));
     assert_eq!(force.accessible_description().as_deref(), Some("已封存，不能強制納入"));
 
-    assert_eq!(find(&stage.ui, "repo 清單").accessible_role(), Some(AccessibleRole::List));
+    let list = find(&stage.ui, "repo 清單");
+    assert_eq!((list.accessible_role(), list.accessible_item_count()), (Some(AccessibleRole::List), Some(9)));
     assert_eq!(find(&stage.ui, "搜尋").accessible_role(), Some(AccessibleRole::TextInput));
     assert_eq!(find(&stage.ui, "只看略過").accessible_checked(), Some(false));
     assert!(exists(&stage.ui, "共 9 個 repo · 監看中 4 · 略過 5"));
@@ -255,9 +256,12 @@ fn 管理頁_滑過一列換底色_按鈕上也算() {
     let (x, y, ..) = area(&rows(&stage)[1]);
     let corner = ((x + 20.0) as u32, (y + 3.0) as u32);
     let color = |stage: &RepoStage| Picture::of(&stage.ui).at(corner.0, corner.1);
+    // 底色在框線的裡面：相鄰的兩列不會連在一起。
+    let edge = |stage: &RepoStage| Picture::of(&stage.ui).at(corner.0, y as u32);
     assert_ne!(color(&stage), HOVER);
     hover(&stage.ui, x + 250.0, y + 20.0);
     assert_eq!(color(&stage), HOVER);
+    assert_ne!(edge(&stage), HOVER);
     hover_on(&stage.ui, "靜音 octo-org/sample-app");
     assert_eq!(color(&stage), HOVER, "滑鼠在按鈕上，列也還是滑過");
     hover_on(&stage.ui, "靜音 octocat/api-server");
@@ -1085,6 +1089,25 @@ fn 提示_換成新的內容() {
     stage.present(dialogs::toast("success"));
     assert_eq!(size(&stage), before);
     assert_eq!(stage.ui().get_border_color(), slint::Color::from_rgb_u8(0x4F, 0xC3, 0xB6));
+}
+
+/// 量換行的標題時用過輸入框，它的插入點會一直計時；量完就不能留著，提示開著時才不會一直喚醒。
+#[test]
+fn 提示_換行的標題不留下計時器() {
+    for name in ["success", "long"] {
+        let stage = toast(name);
+        assert_eq!(slint::platform::duration_until_next_timer_update(), None, "{name}");
+        drop(stage);
+    }
+}
+
+/// 名稱裡有換行時還是一行：workflow 的名稱是使用者寫在 YAML 裡的。
+#[test]
+fn 提示_一行裡的換行變成空白() {
+    let mut content = dialogs::toast("two");
+    content.lines[0].text = "失敗：octo-org/sample-app · Build\n #128".to_owned();
+    let stage = ToastStage::new(ZH, || content);
+    assert!(exists(stage.ui(), "失敗：octo-org/sample-app · Build  #128"));
 }
 
 /// 大小照內容，和 C# 版的參考圖比；寬度最多差 1（WPF 四捨五入，這裡往上取整）。

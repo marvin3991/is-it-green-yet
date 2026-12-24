@@ -2,7 +2,7 @@
 import { Look } from "../theme.slint";
 import {
     BannerFrame, BannerTone, BodyText, CaptionText, CheckBox, Chip, IconButton, Icons, MenuEntry, MenuLayer,
-    PushButton, Snackbar, TextField, TipArea, TitleBar, TitleText,
+    PushButton, SilentCaption, Snackbar, TextField, TipArea, TitleBar, TitleText,
 } from "../controls.slint";
 
 // 按鈕要做的事（iigy_presenter 的 MainAction）。用列舉回報，不用「第幾顆」：事件還在排隊時，按鈕可能已經換掉了。
@@ -178,10 +178,7 @@ component SummaryRow {
         y: (root.row-height - self.height) / 2;
         width: root.width - refresh-mode.width - Look.gap-small;
         height: self.preferred-height;
-        for part in HeaderData.summary-parts: CaptionText {
-            text: part;
-            accessible-role: none;
-        }
+        for part in HeaderData.summary-parts: SilentCaption { text: part; }
     }
     // 滑鼠停留提示只在有字的地方：一行放得下時不含後面的空白。
     TipArea {

@@ -34,6 +34,13 @@ pub use toast::{Toast, ToastEvent, ToastUi};
 use iigy_core::tuning;
 use iigy_win::custom_frame::{CaptionButtons, FrameSpec};
 use iigy_win::tray_image::Color;
+use slint::SharedString;
+
+/// 只有一行的地方用的文字：換行變成空白。workflow 的名稱是使用者寫在 YAML 裡的，`name: >` 的寫法結尾就有一個換行；
+/// 照畫的話會變成兩行，擠在一行的高度裡。
+pub(crate) fn on_one_line(text: &str) -> SharedString {
+    text.replace("\r\n", " ").replace(['\r', '\n', '\u{0085}', '\u{2028}', '\u{2029}'], " ").into()
+}
 
 /// `Brush.Border`：用中視窗的框線（ui/theme.slint 的 `Look.border`）。
 pub(crate) const BORDER: Color = Color { red: 0x5A, green: 0x6F, blue: 0x7C };

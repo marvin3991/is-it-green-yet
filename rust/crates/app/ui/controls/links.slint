@@ -8,8 +8,7 @@ export component Link {
     // 強調色粗體（repo 名稱、設定頁的連結）；false 時沿用周圍的文字色。
     in property <bool> prominent: true;
     in property <string> tip;
-    // 清單列裡的連結不用 Tab 走到。
-    in property <bool> focusable: true;
+    in property <bool> tab-stop: true;
     // 清單列裡的連結（Style.Hyperlink.Repo、Inline）的 FocusVisualStyle 是空的，有焦點也不畫框。
     in property <bool> focus-ring: true;
     out property <bool> hover: press.hover;
@@ -68,7 +67,7 @@ export component Link {
     }
     press := Press {
         active: root.enabled;
-        focusable: root.focusable;
+        tab-stop: root.tab-stop;
         strict: true;
         takes-space: false;
         tip: root.tip;

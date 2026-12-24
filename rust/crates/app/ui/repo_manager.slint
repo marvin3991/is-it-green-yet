@@ -1,6 +1,6 @@
 // repo 管理頁（Views/RepoManagerWindow.xaml）。Rust 那邊是 src/windows/repo_manager.rs。
 import { Look } from "theme.slint";
-import { Badge, BodyText, CaptionText, CheckBox, Chip, ListView, TextField, TipArea, TitleBar, WindowFrame } from "controls.slint";
+import { Badge, BodyText, CaptionText, CheckBox, Chip, FocusCatcher, ListView, TextField, TipArea, TitleBar, WindowFrame } from "controls.slint";
 
 // 一列。Rust 那邊是 src/windows/repo_manager.rs 的 `row_of`，兩邊的欄位要一起改。
 export struct RepoRow {
@@ -131,7 +131,6 @@ component RepoItem {
     accessible-role: list-item;
     accessible-label: root.item.name;
     accessible-item-index: root.index;
-    accessible-item-count: root.count;
     accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     accessible-action-default => { root.select(); }
@@ -179,6 +178,9 @@ component RepoItem {
         root.take-focus();
     }
 
+    // 報讀軟體把焦點放到這一列上。
+    FocusCatcher { caught => { scope.focus(); } }
+
     scope := FocusScope {
         focus-on-click: false;
         focus-gained(reason) => {
@@ -224,11 +226,18 @@ component RepoItem {
                 return EventResult.accept;
             }
 
-            // Style.ListBoxItem.Record
+            // Style.ListBoxItem.Record：底色在框線的裡面，沒選取時四周留 1（同主視窗的清單）。
             Rectangle {
+                x: Look.border-width;
+                y: Look.border-width;
+                width: parent.width - 2 * Look.border-width;
+                height: parent.height - 2 * Look.border-width;
                 background: touch.has-hover || root.selected ? Look.surface-hover : transparent;
+                border-radius: Look.radius-button - Look.border-width;
+            }
+            if root.selected: Rectangle {
                 border-width: Look.border-width;
-                border-color: root.selected ? Look.accent : transparent;
+                border-color: Look.accent;
                 border-radius: Look.radius-button;
             }
 
@@ -478,6 +487,8 @@ export component RepoManagerDialog inherits Window {
                 width: parent.width - 2 * self.x;
                 height: parent.height - self.y - Look.gap-medium - 1px;
                 accessible-name: RepoManagerData.list-name;
+                // 一共幾列寫在清單上，同主視窗的清單。
+                accessible-item-count: RepoManagerData.rows.length;
                 changed visible-width => { root.report-metrics(); }
                 changed width => { root.report-metrics(); }
                 for row[index] in RepoManagerData.rows: RepoItem {

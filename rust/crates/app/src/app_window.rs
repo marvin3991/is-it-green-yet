@@ -118,6 +118,7 @@ pub trait FrameComponent: ComponentHandle + 'static {
     fn edit_menu(&self) -> ui::EditMenu<'_>;
     fn tips(&self) -> ui::Tips<'_>;
     fn wheel(&self) -> ui::Wheel<'_>;
+    fn last_input(&self) -> ui::LastInput<'_>;
     /// 把焦點放在視窗本身。
     fn take_focus(&self);
 }
@@ -141,6 +142,9 @@ macro_rules! frame_component {
                 self.global()
             }
             fn wheel(&self) -> ui::Wheel<'_> {
+                self.global()
+            }
+            fn last_input(&self) -> ui::LastInput<'_> {
                 self.global()
             }
             fn take_focus(&self) {
@@ -256,8 +260,12 @@ impl<C: FrameComponent> AppWindow<C> {
 
         let events = self.events.clone();
         self.component.keys().on_pressed(move |text, control, shift, alt, windows| {
+            events.set_keyboard_used_last(true);
             events.key_down(id, KeyPress::new(&text, Modifiers { control, shift, alt, windows }))
         });
+
+        let events = self.events.clone();
+        self.component.last_input().on_pointer_used(move || events.set_keyboard_used_last(false));
 
         let edit_menu = self.component.edit_menu();
         edit_menu.on_label(|command| edit_label(command, localization::current()).into());

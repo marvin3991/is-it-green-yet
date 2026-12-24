@@ -24,6 +24,10 @@ const PARAGRAPH: &str = "Consolas Paragraph";
 /// 中文與全形標點用的字型。`.slint` 檔只能寫一個名稱，Consolas 沒有的字才輪到這個。
 const FALLBACK: &str = "Microsoft JhengHei UI";
 
+/// 微軟正黑體也沒有的字，依序再找：符號（✓、⚠、⬆、➡、𝕏）與罕用的漢字（𠮷）。WPF 內建的後備清單裡有它們；
+/// 這裡不列的話，Slint 畫成一塊空白，連方框都沒有。
+const REST: [&str; 2] = ["Segoe UI Symbol", "MingLiU-ExtB"];
+
 /// 用後備字型的文字：漢字、注音，以及共用的標點（全形逗號、引號等）。ISO 15924 的代碼。
 const FALLBACK_SCRIPTS: [[u8; 4]; 3] = [*b"Hani", *b"Bopo", *b"Zyyy"];
 
@@ -35,9 +39,10 @@ pub fn install() {
     for family in [PRIMARY, FALLBACK] {
         let _ = align(&mut fonts, family, &WPF, None);
     }
-    if let Some(fallback) = fonts.family_id(FALLBACK) {
+    let fallbacks: Vec<_> = [FALLBACK].iter().chain(&REST).filter_map(|family| fonts.family_id(family)).collect();
+    if !fallbacks.is_empty() {
         for script in FALLBACK_SCRIPTS {
-            fonts.set_fallbacks(FallbackKey::new(Script::from_bytes(script), None), [fallback].into_iter());
+            fonts.set_fallbacks(FallbackKey::new(Script::from_bytes(script), None), fallbacks.iter().copied());
         }
     }
 }

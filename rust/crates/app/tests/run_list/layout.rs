@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use iigy_core::tuning;
-use slint::LogicalSize;
+use slint::{LogicalSize, Model};
 
 use super::support::data;
 use super::*;
@@ -133,6 +133,16 @@ fn 第二行只在一個地方截斷() {
         assert!(shown[cut + 1..].iter().all(|width| *width == 0.0), "寬 {width}：{shown:?}");
     }
     assert_eq!(cut_at, [true; TEXTS.len()], "每一段都碰得到");
+}
+
+/// workflow 的名稱是使用者寫在 YAML 裡的，`name: >` 的寫法結尾就有一個換行；照畫的話第二行會擠成兩行。
+#[test]
+fn 名稱裡的換行變成空白() {
+    let mut snapshot = data::snapshot("docs");
+    Arc::make_mut(&mut snapshot.rows)[0].workflow_name = "Build and test\n".to_owned();
+    let main = sized(snapshot, 1200.0, 640.0);
+    let middle = &list(&main).get_rows().row_data(0).expect("a row").middle;
+    assert_eq!(middle, " · Build and test  #128 · ");
 }
 
 #[test]

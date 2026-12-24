@@ -246,7 +246,7 @@ export component SettingsDialog inherits Window {
     public function take-focus() { frame.take-focus(); }
     public function scroll-to(offset: length) { area.scroll-to(offset); }
 
-    // 把焦點移到這個元件；看不到時捲過去。by-key 是方向鍵移過來的，連結與「儲存」也畫焦點框。
+    // 把焦點移到這個元件；看不到時捲過去。by-key 是使用者用的是鍵盤，連結與「儲存」也畫焦點框。
     public function focus-item(item: SettingsItem, by-key: bool) {
         if item == SettingsItem.title-close { title-bar.focus-close(); }
         else if item == SettingsItem.gh-cli { gh-cli.focus(); }
