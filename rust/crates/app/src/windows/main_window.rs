@@ -315,7 +315,8 @@ impl App {
     }
 
     pub(crate) fn open_dialog(&mut self, window: DialogWindow) {
-        let always_on_top = false;
+        // 開著的對話框屬於主視窗：替它取消置頂的話，Windows 會連主視窗的一起取消。
+        let always_on_top = self.is_main_visible() && self.host.settings().always_on_top;
         match self.ui.navigator.open(window, self.is_main_visible()) {
             Navigation::BringToFront(DialogWindow::Settings) => {
                 if let Some(settings) = &mut self.ui.settings {
