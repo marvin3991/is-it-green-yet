@@ -14,11 +14,10 @@ pub(crate) struct EnvironmentProxy {
     pub bypass: Option<String>,
 }
 
-/// `read` 讀環境變數。沒有設定，或寫法是 WinHTTP 做不到的（帶帳號密碼、SOCKS、和代理之間用 TLS）時是 `None`，
-/// 由呼叫端用 Windows 的設定。
+/// `read` 讀環境變數。`HTTPS_PROXY` 不能用時看 `ALL_PROXY`。兩個都沒有設定，或寫法是這裡做不到的（帶帳號密碼、SOCKS、
+/// 和代理之間用 TLS、IPv6 位址）時是 `None`，由呼叫端用 Windows 的設定。
 pub(crate) fn find(read: impl Fn(&str) -> Option<String>) -> Option<EnvironmentProxy> {
-    let value = ["HTTPS_PROXY", "ALL_PROXY"].into_iter().filter_map(&read).find(|value| !value.is_empty())?;
-    let server = parse_server(&value)?;
+    let server = ["HTTPS_PROXY", "ALL_PROXY"].into_iter().filter_map(&read).find_map(|value| parse_server(&value))?;
     // 只有 https 走它：同 .NET，兩種協定各看各的變數。
     Some(EnvironmentProxy {
         server: format!("https={server}"),
@@ -26,13 +25,18 @@ pub(crate) fn find(read: impl Fn(&str) -> Option<String>) -> Option<EnvironmentP
     })
 }
 
-/// `[http://]主機[:埠號][/]`。
+/// `[http://]主機[:埠號]`，後面有路徑也可以。
 fn parse_server(value: &str) -> Option<String> {
     let scheme = value.get(..HTTP_SCHEME.len()).filter(|start| start.eq_ignore_ascii_case(HTTP_SCHEME));
-    let authority = value[scheme.map_or(0, str::len)..].trim_end_matches('/');
-    let (host, port) = match authority.split_once(':') {
-        Some((host, port)) => (host, port.parse().ok()?),
-        None => (authority, DEFAULT_PORT),
+    let address = &value[scheme.map_or(0, str::len)..];
+    if address.contains('@') {
+        // 帶帳號密碼。要先擋掉：數字開頭的密碼看起來像埠號。
+        return None;
+    }
+    let (host, port) = match address.rsplit_once(':') {
+        // 埠號只看開頭的數字，同 .NET：`set HTTPS_PROXY=… && …` 會在後面多一個空白。
+        Some((host, rest)) => (host, rest.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()?),
+        None => (address.split('/').next()?, DEFAULT_PORT),
     };
     is_host(host).then(|| format!("{host}:{port}"))
 }
@@ -72,11 +76,17 @@ mod tests {
             ("http://proxy.test:3128", Some("https=proxy.test:3128")),
             ("HTTP://10.0.0.1/", Some("https=10.0.0.1:80")),
             ("proxy", Some("https=proxy:80")),
+            ("proxy.test:3128 ", Some("https=proxy.test:3128")),
+            ("http://proxy.test:3128/path", Some("https=proxy.test:3128")),
+            ("http://proxy/path", Some("https=proxy:80")),
             ("http://user:secret@proxy.test:3128", None),
+            ("http://user:3128@proxy.test", None),
             ("socks5://proxy.test:1080", None),
             ("https://proxy.test", None),
             ("http://proxy.test:port", None),
             ("http://proxy.test:99999", None),
+            ("http://proxy.test:+80", None),
+            ("http://[::1]:3128", None),
             ("http://", None),
             ("a;http=evil", None),
             ("中文", None),
@@ -87,10 +97,11 @@ mod tests {
     }
 
     #[test]
-    fn 先看https的_沒有才看all_不看http的() {
+    fn 先看https的_沒有或不能用才看all_不看http的() {
         let server = |variables: &[(&str, &str)]| found(variables).map(|(server, _)| server);
         assert_eq!(server(&[("HTTPS_PROXY", "a"), ("ALL_PROXY", "b")]).as_deref(), Some("https=a:80"));
         assert_eq!(server(&[("HTTPS_PROXY", ""), ("ALL_PROXY", "b")]).as_deref(), Some("https=b:80"));
+        assert_eq!(server(&[("HTTPS_PROXY", "http://a:port"), ("ALL_PROXY", "b")]).as_deref(), Some("https=b:80"));
         assert_eq!(server(&[("HTTP_PROXY", "a")]), None);
         assert_eq!(server(&[]), None);
     }
