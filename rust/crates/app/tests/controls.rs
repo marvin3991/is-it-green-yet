@@ -337,6 +337,20 @@ fn 復原與重做_只有ctrl才算() {
     }
 }
 
+/// Alt+Backspace 是另一個復原（WPF 的輸入框兩個都收）；Slint 當成 Backspace，想復原的人反而又少一個字。
+#[test]
+fn 用alt與backspace復原() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "ab");
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Delete);
+    press_with(&gallery, &[Key::Alt], Key::Backspace);
+    assert_eq!(gallery.get_search(), "ab");
+    press_with(&gallery, &[Key::Control], 'y');
+    assert_eq!(gallery.get_search(), "", "一樣可以重做");
+}
+
 /// WPF 用 Tab 走進輸入框時不會全選（2026-12-24 在看不到的桌面上按過 C# 版的設定頁），接著打的字插在上次的位置。
 #[test]
 fn 用tab走進輸入框_不全選_插入點在上次的位置() {
@@ -460,6 +474,8 @@ fn 密碼框的內容拿不出來() {
         press_with(&gallery, &[Key::Control, Key::Alt], undo);
         assert_eq!(gallery.get_secret(), "x", "Ctrl+Alt+{undo}");
     }
+    press_with(&gallery, &[Key::Alt], Key::Backspace);
+    assert_eq!(gallery.get_secret(), "x", "Alt+Backspace");
 }
 
 /// Ctrl+Insert、Shift+Insert、Shift+Delete：WPF 的輸入框除了 Ctrl+C、V、X 也收這一組（2026-12-24 列出 C# 版的按鍵）。
