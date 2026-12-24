@@ -2175,6 +2175,8 @@ dependencies = [
  "parking_lot 0.13.0",
  "serde_json",
  "tokio",
+ "windows",
+ "windows-core",
  "windows-sys 0.101.0",
 ]
 
