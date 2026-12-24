@@ -109,6 +109,24 @@ fn 中英文的行高一樣_基線也一樣() {
     assert_eq!(paragraph.get_line_height(), 3.0 * 17.0);
 }
 
+/// commit 的標題常有這些字。Consolas 與微軟正黑體都沒有，要再往後找；找不到時 Slint 畫成空白，連方框都沒有。
+#[test]
+fn 符號與罕用的漢字畫得出來() {
+    headless::install();
+    let cases = [("Segoe UI Symbol", "✓✗✔⇒➜➡❯▶⬆⚠♻𝕏"), ("MingLiU-ExtB", "𠮷")];
+    for (family, characters) in cases {
+        if is_missing(family) {
+            continue;
+        }
+        for character in characters.chars() {
+            let window = line(&character.to_string(), LATIN, 14.0);
+            let (width, height) = (window.get_line_width() as u32, window.get_line_height() as u32);
+            let drawn = Picture::of(&window).area(0, 0, width, height).any(|pixel| luminance(pixel) > 0.0);
+            assert!(drawn, "{character}（U+{:04X}）是空白", u32::from(character));
+        }
+    }
+}
+
 fn close_to(pixel: [u8; 3], expected: [u8; 3]) -> bool {
     /// 四捨五入與半透明疊色的誤差。
     const TOLERANCE: u8 = 2;
