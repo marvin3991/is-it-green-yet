@@ -255,9 +255,12 @@ fn 管理頁_滑過一列換底色_按鈕上也算() {
     let (x, y, ..) = area(&rows(&stage)[1]);
     let corner = ((x + 20.0) as u32, (y + 3.0) as u32);
     let color = |stage: &RepoStage| Picture::of(&stage.ui).at(corner.0, corner.1);
+    // 底色在框線的裡面：相鄰的兩列不會連在一起。
+    let edge = |stage: &RepoStage| Picture::of(&stage.ui).at(corner.0, y as u32);
     assert_ne!(color(&stage), HOVER);
     hover(&stage.ui, x + 250.0, y + 20.0);
     assert_eq!(color(&stage), HOVER);
+    assert_ne!(edge(&stage), HOVER);
     hover_on(&stage.ui, "靜音 octo-org/sample-app");
     assert_eq!(color(&stage), HOVER, "滑鼠在按鈕上，列也還是滑過");
     hover_on(&stage.ui, "靜音 octocat/api-server");

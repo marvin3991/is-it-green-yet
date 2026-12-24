@@ -224,11 +224,18 @@ component RepoItem {
                 return EventResult.accept;
             }
 
-            // Style.ListBoxItem.Record
+            // Style.ListBoxItem.Record：底色在框線的裡面，沒選取時四周留 1（同主視窗的清單）。
             Rectangle {
+                x: Look.border-width;
+                y: Look.border-width;
+                width: parent.width - 2 * Look.border-width;
+                height: parent.height - 2 * Look.border-width;
                 background: touch.has-hover || root.selected ? Look.surface-hover : transparent;
+                border-radius: Look.radius-button - Look.border-width;
+            }
+            if root.selected: Rectangle {
                 border-width: Look.border-width;
-                border-color: root.selected ? Look.accent : transparent;
+                border-color: Look.accent;
                 border-radius: Look.radius-button;
             }
 
