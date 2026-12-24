@@ -448,6 +448,12 @@ pub fn end_session(window: WindowHandle) {
     }
 }
 
+/// 視窗被摧毀了，不管是誰的：之後用它的系統呼叫都會失敗。
+pub fn destroy(window: WindowHandle) {
+    // SAFETY: 視窗屬於這個執行緒；已經不在時只會失敗。
+    unsafe { DestroyWindow(window.hwnd()) };
+}
+
 /// 把這個行程能用的 USER 物件（視窗、選單）用完，丟掉時還回去：這期間建不了任何視窗。
 pub struct NoMoreWindows(Vec<HMENU>);
 

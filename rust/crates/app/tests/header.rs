@@ -1022,3 +1022,16 @@ fn 主視窗顯示不出來就收掉_下次重新建立() {
     assert!(stage.is_open() && stage.logic().is_visible());
     assert_eq!(rows(&stage), 11);
 }
+
+/// 每個事件之後都會重畫，一直失敗時（例如系統的計時器用完）跳對話框的話，關掉又跳。
+#[test]
+fn 重畫一直失敗時不跳對話框_只用橫幅說明() {
+    let stage = docs();
+    // 計時器設在隱藏視窗上。
+    iigy_win::test_desktop::destroy(stage.app().ui.hidden_window().handle());
+    for _ in 0..3 {
+        stage.send(Event::HostEvents);
+    }
+    assert!(stage.app().ui.error.is_none());
+    assert_eq!(ui::HeaderData::get(&stage.ui()).get_banner_text(), "發生未預期的錯誤，已記錄到 error.log。");
+}

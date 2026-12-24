@@ -23,6 +23,9 @@ use crate::keys::KeyPress;
 use crate::outside::Outside;
 use crate::shell::Ui;
 
+/// 重畫失敗時 error.log 的標題。
+const REFRESH_FAILED_CONTEXT: &str = "更新畫面";
+
 pub struct App {
     pub host: AppHost,
     pub errors: AppErrors,
@@ -75,13 +78,14 @@ impl App {
 
     /// 處理一個事件，然後重畫有變的部分。回傳的動作要等 App 放開之後才做。
     ///
-    /// 處理常式的錯誤（含 panic）都在這裡攔下：寫 error.log、跳一次對話框，程式繼續跑。
+    /// 處理常式的錯誤（含 panic）都在這裡攔下：寫 error.log、跳一次對話框，程式繼續跑。重畫的錯誤不跳對話框。
     pub fn handle(&mut self, event: Event) -> Vec<Outside> {
         if let Err(error) = attempt(|| self.dispatch(event)) {
             self.report(error);
         }
         if let Err(error) = attempt(|| self.refresh()) {
-            self.report(error);
+            // 每個事件之後都會重畫，一直失敗時跳對話框的話，關掉又跳：只寫記錄，用橫幅提示一次。
+            self.host.report_background_error(REFRESH_FAILED_CONTEXT, &error);
         }
         std::mem::take(&mut self.ui.outside)
     }
