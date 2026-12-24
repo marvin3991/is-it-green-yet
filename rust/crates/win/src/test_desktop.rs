@@ -11,13 +11,14 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use windows_sys::Win32::Foundation::{GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, CreateDesktopW, SetThreadDesktop};
+use windows_sys::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime;
 use windows_sys::Win32::System::Threading::{
-    GR_GDIOBJECTS, GR_USEROBJECTS, GetCurrentProcess, GetGuiResources, GetProcessHandleCount,
+    GR_GDIOBJECTS, GR_USEROBJECTS, GetCurrentProcess, GetGuiResources, GetProcessHandleCount, GetProcessTimes,
 };
 use windows_sys::Win32::UI::Input::Ime::{ImmAssociateContext, ImmCreateContext};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
@@ -470,6 +471,20 @@ pub fn resources() -> Resources {
         let [gdi, user] = [GR_GDIOBJECTS, GR_USEROBJECTS].map(|kind| GetGuiResources(process, kind));
         Resources { gdi, user, handles, memory: memory.PrivateUsage }
     }
+}
+
+/// 這個行程建立到現在過了多久，含載入 exe 的時間。
+pub fn process_age() -> Duration {
+    /// FILETIME 的單位是 100 奈秒。
+    const NANOSECONDS_PER_TICK: u64 = 100;
+    let [mut created, mut exited, mut kernel, mut user, mut now] = [FILETIME::default(); 5];
+    // SAFETY: 目前行程的虛擬控制代碼一直有效；指標指向有效的區域變數。
+    unsafe {
+        assert_ne!(GetProcessTimes(GetCurrentProcess(), &mut created, &mut exited, &mut kernel, &mut user), 0);
+        GetSystemTimePreciseAsFileTime(&mut now);
+    }
+    let ticks = |time: FILETIME| u64::from(time.dwHighDateTime) << 32 | u64::from(time.dwLowDateTime);
+    Duration::from_nanos(ticks(now).saturating_sub(ticks(created)) * NANOSECONDS_PER_TICK)
 }
 
 /// 能不能從工作列縮到最小、最大化、從邊緣縮放，以及有沒有系統選單（Alt+空白鍵）。

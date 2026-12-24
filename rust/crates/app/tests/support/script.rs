@@ -83,6 +83,10 @@ impl Script {
             }
             keep.stop();
             runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
+            if runtime.with_app(|_| ()).is_none() {
+                // App 已經收掉了（登出），沒有人處理上面那一個；不離開的話測試永遠不會結束。
+                let _ = slint::quit_event_loop();
+            }
         });
     }
 }

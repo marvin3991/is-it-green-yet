@@ -449,11 +449,13 @@ fn 收起來再打開三十次_資源沒有增加() {
             .step("數量和暖機之後一樣", gone(main_window), move |_| {
                 let (before, after) = (before.get().expect("measured"), test_desktop::resources());
                 println!("{before:?}\n{after:?}");
-                /// 系統的執行緒池偶爾多幾個；漏掉一次就會多出 `ROUNDS` 個。
+                /// 剛收掉的視窗有時還沒放完（看過差 4 個）；每次漏掉一個的話會多出 `ROUNDS` 個。
+                const OBJECTS: u32 = 10;
+                /// 系統的執行緒池偶爾多幾個。
                 const HANDLES: u32 = 15;
                 /// 配置器留著的空間會起伏；一個主視窗的點陣圖就有 2.4 MB，漏掉一次以上看得出來。
                 const MEMORY: usize = 2 * 1024 * 1024;
-                assert!(after.gdi <= before.gdi && after.user <= before.user, "GDI、USER 物件");
+                assert!(after.gdi <= before.gdi + OBJECTS && after.user <= before.user + OBJECTS, "GDI、USER 物件");
                 assert!(after.handles <= before.handles + HANDLES, "控制代碼");
                 assert!(after.memory <= before.memory + MEMORY, "記憶體");
             });
