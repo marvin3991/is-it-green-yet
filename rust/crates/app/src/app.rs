@@ -289,6 +289,8 @@ impl App {
             TrayEvent::Activated { .. } => self.run_tray(Some(TrayAction::Open))?,
             // 第一下已經開了。
             TrayEvent::DoubleClicked { .. } => {}
+            // 已經要結束了：選單有自己的訊息迴圈，打開的話要等使用者關掉它才結束得了。
+            TrayEvent::MenuRequested { .. } if self.errors.lifetime.is_shutdown_requested() => {}
             TrayEvent::MenuRequested { anchor } => {
                 let entries = TrayIconController::menu(self.host.settings()).to_vec();
                 self.ui.outside.push(Outside::TrayMenu { entries, anchor });

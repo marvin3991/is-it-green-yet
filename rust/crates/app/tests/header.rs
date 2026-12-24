@@ -22,6 +22,9 @@ use iigy_presenter::filter_view_model::FilterField;
 use iigy_presenter::main_window::SNACKBAR_DURATION;
 use iigy_presenter::main_window::keyboard::FocusTarget;
 use iigy_presenter::main_window::view::DropdownChoice;
+use iigy_presenter::tray::TrayAction;
+use iigy_win::TrayEvent;
+use iigy_win::display::Point;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Global, LogicalSize, Model};
 use support::app_stage::AppStage;
@@ -1034,4 +1037,16 @@ fn 重畫一直失敗時不跳對話框_只用橫幅說明() {
     }
     assert!(stage.app().ui.error.is_none());
     assert_eq!(ui::HeaderData::get(&stage.ui()).get_banner_text(), "發生未預期的錯誤，已記錄到 error.log。");
+}
+
+/// 選單有自己的訊息迴圈：打開的話，要等使用者關掉它，程式才真的結束。
+#[test]
+fn 按了結束之後不再開系統匣選單() {
+    let stage = docs();
+    let request = || Event::Tray(TrayEvent::MenuRequested { anchor: Point::default() });
+    stage.send(request());
+    assert!(matches!(stage.take_outside()[..], [Outside::TrayMenu { .. }]));
+    stage.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
+    stage.send(request());
+    assert!(stage.take_outside().is_empty());
 }
