@@ -33,7 +33,7 @@ use iigy_core::time::TimeProvider;
 use iigy_presenter::tray::TrayAction;
 use iigy_test_support::TempWorkspace;
 use iigy_win::memory_guard::WaitingAllocator;
-use iigy_win::test_desktop::{self, FakeTaskbar, on_private_desktop};
+use iigy_win::test_desktop::{self, FakeTaskbar, on_private_desktop_for};
 use iigy_win::{SystemClock, WinHttpTransport};
 use slint::platform::WindowEvent;
 use slint::{ComponentHandle, Global, LogicalPosition, Timer, TimerMode};
@@ -88,7 +88,7 @@ fn main() {
     if plan.visible {
         run(plan);
     } else {
-        on_private_desktop(move || {
+        on_private_desktop_for(Duration::MAX, move || {
             let _taskbar = FakeTaskbar::new(|_| true);
             run(plan);
         });

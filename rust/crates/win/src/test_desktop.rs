@@ -15,6 +15,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use windows_sys::Win32::Foundation::{FILETIME, GENERIC_ALL, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
@@ -53,21 +54,45 @@ use crate::window_handle::WindowHandle;
 /// 防止測試卡住的上限，遠大於實際需要的時間。
 const GENEROUS: Duration = Duration::from_secs(20);
 
-/// 在新的桌面上、新的執行緒裡跑 `test`；裡面的 panic 照樣讓測試失敗。
+/// 測試最久可以跑多久。有兩種情形會停在 Windows 裡回不來（2026-12-24 都遇過）：螢幕保護程式在跑的時候 DWM 停止更新，
+/// 縮到最小與最大化的 `ShowWindow` 要等到它結束；以及 [`on_private_desktop`] 寫的那一種。沒有上限的話，只看得到測試一直不結束。
+/// 最久的測試（報讀軟體、記憶體不夠）自己的上限是兩分鐘，要比它長。
+const STUCK: Duration = Duration::from_secs(300);
+
+/// 多久看一次測試跑完了沒有。
+const CHECK_INTERVAL: Duration = Duration::from_millis(5);
+
+/// 在新的桌面上、新的執行緒裡跑 `test`；裡面的 panic 照樣讓測試失敗。同一個行程裡一次只跑一個，其他的排隊。
 pub fn on_private_desktop(test: impl FnOnce() + Send + 'static) {
+    on_private_desktop_for(STUCK, test);
+}
+
+/// 同 [`on_private_desktop`]，自己決定最久可以跑多久。
+pub fn on_private_desktop_for(limit: Duration, test: impl FnOnce() + Send + 'static) {
     static NEXT: AtomicU32 = AtomicU32::new(0);
+    /// 好幾個桌面同時關掉最後一個視窗時，Windows 的文字輸入服務（msctfmonitor）偶爾漏掉結束的通知：它的執行緒一直空轉，
+    /// `DestroyWindow` 永遠不回來，整個測試就卡住。
+    /// 2026-12-24 用八條執行緒反覆開關：約 8,000 個桌面卡住 1 次；一個一個來，6,400 個都沒有。
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let _alone = ONE_AT_A_TIME.lock();
     let name = format!("iigy-test-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
     let name = wide(&name);
     // SAFETY: 名稱以 0 結尾；其他參數是 null 或 0，表示用預設值。
     let desktop =
         unsafe { CreateDesktopW(name.as_ptr(), ptr::null(), ptr::null(), 0, GENERIC_ALL, ptr::null()) } as isize;
     assert_ne!(desktop, 0, "{}", crate::os_error::last());
-    let outcome = thread::spawn(move || {
+    let running = thread::spawn(move || {
         // SAFETY: 這個執行緒還沒有建立任何視窗，控制代碼有效。
         assert_ne!(unsafe { SetThreadDesktop(desktop as _) }, 0, "{}", crate::os_error::last());
         test();
-    })
-    .join();
+    });
+    let started = Instant::now();
+    while !running.is_finished() {
+        // 那條執行緒停在系統裡，沒有辦法叫它結束；桌面也不能關。行程結束時一起消失。
+        assert!(started.elapsed() < limit, "停在 Windows 裡回不來：螢幕保護程式在跑嗎？不是的話重跑一次（見 `STUCK`）");
+        thread::sleep(CHECK_INTERVAL);
+    }
+    let outcome = running.join();
     // SAFETY: 使用它的執行緒已經結束。
     unsafe { CloseDesktop(desktop as _) };
     if let Err(panic) = outcome {
