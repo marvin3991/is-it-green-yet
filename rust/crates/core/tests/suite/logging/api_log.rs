@@ -77,9 +77,11 @@ fn length(directory: &Path, name: &str) -> usize {
     fs::metadata(directory.join(name)).unwrap().len() as usize
 }
 
+/// 不含 `.tmp`：記錄檔從不用這個副檔名，有些電腦上別的程式會在暫存資料夾放一下子的 API.ROTATING.LOG.tmp。
 fn file_names(directory: &Path) -> Vec<String> {
     let mut names: Vec<String> =
         fs::read_dir(directory).unwrap().map(|file| file.unwrap().file_name().into_string().unwrap()).collect();
+    names.retain(|name| !name.ends_with(".tmp"));
     names.sort();
     names
 }

@@ -25,12 +25,20 @@ internal sealed class DataWorkspace : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
+        try
         {
-            File.SetAttributes(file, FileAttributes.Normal);
-        }
+            foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
 
-        Directory.Delete(Root, recursive: true);
+            Directory.Delete(Root, recursive: true);
+        }
+        catch (IOException)
+        {
+            // 有些電腦上別的程式會在暫存資料夾放一下子的檔案（CACHE.DB-SHM.tmp），列出來時已經不見，或正被它開著。
+            // 刪不掉就留給系統的暫存清理。
+        }
     }
 
     /// <summary>已經建好表的空白資料庫。每次都從頭建很慢，建一次之後用複製的。</summary>
