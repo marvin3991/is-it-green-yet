@@ -35,7 +35,7 @@ use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
 use iigy_win::test_desktop::{
-    self, FakeTaskbar, on_private_desktop, post_click, post_right_click, press_escape, press_key,
+    self, FakeTaskbar, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape, press_key,
 };
 use iigy_win::{InstanceNames, SystemClock, WindowHandle, display, window_control};
 use slint::{Global, Model};
@@ -48,6 +48,9 @@ use support::{headless, stage, world};
 
 /// 60 筆分在 3 個 repo。
 const RUNS: usize = 60;
+
+/// 這個程式的視窗類別。
+const CLASS: &str = "IsItGreenYet.Window";
 
 /// 虛擬鍵碼：空白鍵、「下」、選單鍵。
 const SPACE: u16 = 0x20;
@@ -680,6 +683,53 @@ fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
     })]);
 }
 
+/// 系統的視窗資源用完了：開不了的就是開不了，程式留著，之後照常。
+#[test]
+fn 建不了視窗時不結束程式_之後打得開() {
+    one_after_another(&[("建不了視窗", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let shortage = Rc::new(RefCell::new(None));
+        let (begins, ends) = (shortage.clone(), shortage);
+        let waited = Cell::new(None::<Instant>);
+        let script = Script::default()
+            .step("收到系統匣", loaded(RUNS), click_close)
+            // 等 Windows 的視窗真的收掉：它還回來的也要用完。
+            .step(
+                "用完之後點系統匣圖示，又要開設定頁",
+                |_| test_desktop::find_window(CLASS).is_none(),
+                move |runtime| {
+                    begins.replace(Some(NoMoreWindows::begin()));
+                    taskbar.click_icon();
+                    open_dialog(runtime, DialogWindow::Settings);
+                },
+            )
+            .step(
+                "過幾秒程式還在",
+                move |_| {
+                    /// 每秒一份快照，中間會處理好幾個事件。
+                    const WHILE_SHORT: Duration = Duration::from_secs(3);
+                    waited.replace(waited.get().or_else(|| Some(Instant::now())));
+                    waited.get().is_some_and(|since| since.elapsed() >= WHILE_SHORT)
+                },
+                move |runtime| {
+                    assert!(gone(main_window)(runtime) && gone(settings)(runtime));
+                    drop(ends.take());
+                    tray(runtime, TrayAction::Open);
+                },
+            )
+            .step("還回來之後打得開", loaded(RUNS), |runtime| open_dialog(runtime, DialogWindow::Settings))
+            .step("設定頁也是", shown(settings), |runtime| press_escape(open(runtime, settings)))
+            .step("關掉", gone(settings), |_| {});
+        let log = real::run(setup, |_| script);
+        assert!(log.contains("建不了視窗"), "{log}");
+        // 一直失敗的時候不可以一直寫。
+        const A_FEW: usize = 20;
+        assert!(log.matches("未處理的例外").count() < A_FEW, "{log}");
+    })]);
+}
+
 // ── 第二個實例 ──────────────────────────────────────────────────────────
 
 #[test]
@@ -707,7 +757,7 @@ fn 再執行一次_把收在系統匣的視窗叫出來() {
         let (setup, _) = arrange(&paths, RUNS);
         let time = setup.time.clone();
         startup::run_with(setup, time.utc_now(), |_| panic!("不可以再開一份"));
-        assert_eq!(test_desktop::find_window("IsItGreenYet.Window").map(WindowHandle::raw), None, "沒有任何視窗");
+        assert_eq!(test_desktop::find_window(CLASS).map(WindowHandle::raw), None, "沒有任何視窗");
     });
     if run_part(&[first, second]) {
         return;
@@ -841,7 +891,7 @@ fn fails_to_start(paths: &AppPaths) {
     // 音效在畫好之後才播：這時對話框一定在畫面上。
     setup.outside.play_error_sound = Box::new(move || {
         count.set(count.get() + 1);
-        press_escape(test_desktop::find_window("IsItGreenYet.Window").expect("自己的對話框"));
+        press_escape(test_desktop::find_window(CLASS).expect("自己的對話框"));
     });
     setup.outside.show_message = Box::new(|_, message| panic!("用了系統訊息框：{message}"));
     let time = setup.time.clone();

@@ -179,6 +179,8 @@ impl<C: FrameComponent> AppWindow<C> {
         spec: WindowSpec,
         create: impl FnOnce() -> std::result::Result<C, PlatformError>,
     ) -> Result<Self> {
+        // 輪到 Slint 自己建立時才失敗的話，它會結束訊息迴圈，也就是整個程式，沒有地方攔得到。
+        window_control::check_creation().map_err(|error| error.context("建不了視窗"))?;
         let serial = next_serial();
         NEXT_IS_OWNED.set(spec.owner.is_some());
         let component = create().map_err(platform_error);

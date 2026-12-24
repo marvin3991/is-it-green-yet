@@ -26,13 +26,13 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows_sys::Win32::UI::Shell::{ABE_LEFT, ABM_GETAUTOHIDEBAREX, NIM_ADD, NIM_DELETE, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GW_OWNER, GWL_EXSTYLE, GWL_STYLE,
-    GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HTCAPTION, MINMAXINFO, MSG, MsgWaitForMultipleObjects, PM_REMOVE,
-    PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW, SetWindowLongPtrW, TranslateMessage,
-    WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION, WM_GETMINMAXINFO, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION,
-    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WNDCLASSEXW, WNDPROC, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
-    WS_SYSMENU, WS_THICKFRAME,
+    CreateMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, DispatchMessageW, FindWindowW, GW_OWNER,
+    GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetWindow, GetWindowLongPtrW, HMENU, HTCAPTION, MINMAXINFO, MSG,
+    MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, PostMessageW, QS_ALLINPUT, RegisterClassExW, SendMessageW,
+    SetWindowLongPtrW, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COPYDATA, WM_ENDSESSION, WM_GETMINMAXINFO,
+    WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCACTIVATE, WM_NCHITTEST,
+    WM_NCLBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETFOCUS, WNDCLASSEXW, WNDPROC,
+    WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::custom_frame::FramePart;
@@ -445,6 +445,26 @@ pub fn end_session(window: WindowHandle) {
     unsafe {
         assert_eq!(SendMessageW(window.hwnd(), WM_QUERYENDSESSION, 0, 0), 1, "不擋登出");
         SendMessageW(window.hwnd(), WM_ENDSESSION, 1, 0);
+    }
+}
+
+/// 把這個行程能用的 USER 物件（視窗、選單）用完，丟掉時還回去：這期間建不了任何視窗。
+pub struct NoMoreWindows(Vec<HMENU>);
+
+impl NoMoreWindows {
+    pub fn begin() -> Self {
+        // SAFETY: 沒有前提；用完了就是 null。
+        let menus = std::iter::from_fn(|| Some(unsafe { CreateMenu() }).filter(|menu| !menu.is_null()));
+        Self(menus.collect())
+    }
+}
+
+impl Drop for NoMoreWindows {
+    fn drop(&mut self) {
+        for menu in &self.0 {
+            // SAFETY: 由這裡建立，沒有接到任何視窗，只釋放這一次。
+            unsafe { DestroyMenu(*menu) };
+        }
     }
 }
 

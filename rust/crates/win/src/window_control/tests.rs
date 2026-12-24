@@ -4,7 +4,7 @@ use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows_sys::Win32::UI::WindowsAndMessaging::{WS_OVERLAPPEDWINDOW, WS_VISIBLE};
 
 use super::*;
-use crate::test_desktop::{TestWindow, on_private_desktop, pump_one};
+use crate::test_desktop::{TestWindow, find_window, on_private_desktop, pump_one};
 
 const PLACE: Rect = Rect { left: 40, top: 60, right: 540, bottom: 460 };
 
@@ -66,6 +66,14 @@ fn 叫到前景之後是用中的視窗() {
         assert!(is_active(first.0) && !is_active(second.0));
         activate(second.0);
         assert!(!is_active(first.0) && is_active(second.0));
+    });
+}
+
+#[test]
+fn 試建視窗之後不留下東西() {
+    on_private_desktop(|| {
+        check_creation().unwrap();
+        assert!(find_window("Static").is_none());
     });
 }
 

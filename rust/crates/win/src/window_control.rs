@@ -4,6 +4,7 @@
 
 use std::ptr;
 
+use iigy_core::Result;
 use windows_sys::Win32::Foundation::{POINT, RECT, S_OK};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAK, DwmSetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect};
@@ -11,14 +12,15 @@ use windows_sys::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetActiveWindow, SetActiveWindow};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetClientRect, GetSystemMetrics, GetWindowPlacement, GetWindowRect, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsIconic,
-    IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW, MB_ICONERROR, SM_CXICON, SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE,
-    SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW, SetForegroundWindow, SetWindowPos, ShowWindow,
-    WINDOWPLACEMENT, WM_SETICON,
+    CreateWindowExW, DestroyWindow, GetClientRect, GetSystemMetrics, GetWindowPlacement, GetWindowRect, ICON_BIG,
+    ICON_SMALL, IMAGE_ICON, IsIconic, IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW, MB_ICONERROR, SM_CXICON,
+    SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW,
+    SetForegroundWindow, SetWindowPos, ShowWindow, WINDOWPLACEMENT, WM_SETICON, WS_POPUP,
 };
-use windows_sys::core::BOOL;
+use windows_sys::core::{BOOL, w};
 
 use crate::display::{self, Rect};
+use crate::os_error;
 use crate::window_handle::WindowHandle;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,6 +110,44 @@ pub fn set_bounds(window: WindowHandle, bounds: Rect) {
     unsafe {
         SetWindowPos(window.hwnd(), ptr::null_mut(), bounds.left, bounds.top, bounds.width(), bounds.height(), flags)
     };
+}
+
+/// 設計選擇：建一個視窗要留幾個的空間。真的建立之前，計時器、輸入法也會用掉同一種資源。
+const ROOM_FOR_ONE: usize = 8;
+
+/// 現在建得了視窗嗎：建幾個看不到的，馬上收掉。建不了時是原因：系統的資源用完了（記憶體，或太多視窗與選單）。
+pub fn check_creation() -> Result<()> {
+    let mut windows = Vec::with_capacity(ROOM_FOR_ONE);
+    let mut result = Ok(());
+    while result.is_ok() && windows.len() < ROOM_FOR_ONE {
+        // SAFETY: 類別是系統內建的，名稱以 0 結尾；其他指標是 null，表示沒有標題、父視窗、選單與參數。
+        let window = unsafe {
+            CreateWindowExW(
+                0,
+                w!("Static"),
+                ptr::null(),
+                WS_POPUP,
+                0,
+                0,
+                0,
+                0,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null(),
+            )
+        };
+        if window.is_null() {
+            result = Err(os_error::last());
+        } else {
+            windows.push(window);
+        }
+    }
+    for window in windows {
+        // SAFETY: 剛剛由這個執行緒建立。
+        unsafe { DestroyWindow(window) };
+    }
+    result
 }
 
 /// 變成前景視窗，鍵盤跟著過來。使用者正在用別的程式時，Windows 可能只讓工作列上的按鈕閃一下；
