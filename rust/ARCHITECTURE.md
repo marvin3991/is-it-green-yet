@@ -211,7 +211,7 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | 項目 | C# | Rust | 原因 |
 |---|---|---|---|
 | 網址解析 | `System.Uri` | `uri.rs`，看不懂就拒絕 | 主機判斷決定 token 送給誰，寧可嚴格。主機名稱含底線、結尾有點、空的埠號、帶帳號密碼、IPv6 都拒絕；`%7E`、`%2e%2e` 照原樣保留。記錄檔只會多遮、不會少遮 |
-| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件。不保留 cookie、允許 HTTP/2；GET 遇到對方沒回應就關閉連線時換一條連線重送 3 次，同 .NET，POST 一律不重送 |
+| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件。不保留 cookie、允許 HTTP/2；GET 遇到對方沒回應就關閉連線時換一條連線重送 3 次，同 .NET，POST 一律不重送。代理伺服器用 4xx、5xx 拒絕建立通道時是 `ProxyTunnelError`，同 .NET；用其他狀態碼拒絕（少見）時是 `ResponseEnded` |
 | 轉址目標不是 http／https | 記下目標、不跟隨 | 當成目標不能用 | 同樣不跟隨 |
 | 日期與數字的文字 | `DateTimeOffset.Parse` 很寬鬆 | 只接受程式自己會寫的格式與 GitHub 的格式 | 只有手改過的 `cache.db` 才碰得到 |
 | 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 31 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |

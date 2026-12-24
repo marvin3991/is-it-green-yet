@@ -61,11 +61,16 @@ pub struct WinHttpTransport {
 
 impl WinHttpTransport {
     pub fn new() -> iigy_core::Result<Self> {
+        Self::open(WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, None)
+    }
+
+    /// `proxy` 只有 `WINHTTP_ACCESS_TYPE_NAMED_PROXY` 時才有，測試用。
+    fn open(access: WINHTTP_ACCESS_TYPE, proxy: Option<&str>) -> iigy_core::Result<Self> {
+        let proxy = proxy.map(wide);
+        let proxy = proxy.as_ref().map_or(ptr::null(), |proxy| proxy.as_ptr());
         // 不給 User-Agent：由請求的標頭決定，沒有就不送。
-        // SAFETY: 三個字串都可以是 null。
-        let session = unsafe {
-            WinHttpOpen(ptr::null(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, ptr::null(), ptr::null(), WINHTTP_FLAG_ASYNC)
-        };
+        // SAFETY: 三個字串都可以是 null，不是的以 0 結尾。
+        let session = unsafe { WinHttpOpen(ptr::null(), access, proxy, ptr::null(), WINHTTP_FLAG_ASYNC) };
         let session = Handle::new(session).ok_or_else(os_error::last)?;
 
         let timeout = i32::try_from(SAFETY_TIMEOUT.ticks() / TimeSpan::TICKS_PER_MILLISECOND).expect("minutes");
@@ -122,6 +127,9 @@ async fn exchange_once(session: Arc<Handle>, request: &HttpRequest) -> Result<Ht
     exchange.expect(|event| matches!(event, Event::RequestSent)).await?;
     exchange.receive()?;
     exchange.expect(|event| matches!(event, Event::HeadersAvailable)).await?;
+    if request.url.is_https() && exchange.is_proxy_response() {
+        return Err(TransportError::new(PROXY_TUNNEL_ERROR));
+    }
 
     let status = exchange.status()?;
     let headers = exchange.headers()?;
@@ -288,6 +296,23 @@ impl Exchange {
             event if expected(&event) => Ok(event),
             _ => Err(TransportError::new(UNKNOWN)),
         }
+    }
+
+    /// 收到的是代理伺服器對 CONNECT 的回答（4xx、5xx），不是網站的回應。WinHTTP 照樣當成回應交出來，但它沒有加密，
+    /// 也不是網站說的：連 https 時不能拿它判斷 token 或 run 的狀態。問不到時當成不是。
+    fn is_proxy_response(&self) -> bool {
+        let mut value = 0u32;
+        let mut length = size_of::<u32>() as u32;
+        // SAFETY: 標頭已經收到；這個選項的值是 BOOL，長度就是它的大小。
+        let read = unsafe {
+            WinHttpQueryOption(
+                self.request.raw(),
+                WINHTTP_OPTION_IS_PROXY_CONNECT_RESPONSE,
+                (&raw mut value).cast(),
+                &mut length,
+            )
+        };
+        read != 0 && value != 0
     }
 
     fn status(&self) -> Result<u16, TransportError> {
@@ -586,6 +611,7 @@ impl HttpBody for Body {
 const NAME_RESOLUTION_ERROR: &str = "NameResolutionError";
 const CONNECTION_ERROR: &str = "ConnectionError";
 const SECURE_CONNECTION_ERROR: &str = "SecureConnectionError";
+const PROXY_TUNNEL_ERROR: &str = "ProxyTunnelError";
 const RESPONSE_ENDED: &str = "ResponseEnded";
 const CONFIGURATION_LIMIT_EXCEEDED: &str = "ConfigurationLimitExceeded";
 const UNKNOWN: &str = "Unknown";
@@ -623,6 +649,13 @@ fn last_transport_error() -> TransportError {
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::mpsc;
+    use std::thread;
+
+    use iigy_core::uri::Uri;
+
     use super::*;
 
     fn option(session: &Handle, option: u32) -> u32 {
@@ -648,6 +681,63 @@ mod tests {
         ] {
             let value = TimeSpan::from_millis(option(&transport.session, timeout).into());
             assert!(value > longest, "{name}: {value:?}");
+        }
+    }
+
+    /// 每個連線都回 `reply` 的代理伺服器；第二個值依序是收到的請求。測試結束時跟著行程收掉。
+    fn proxy_replying(reply: &'static str) -> (String, mpsc::Receiver<String>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        let (sender, received) = mpsc::channel();
+        thread::spawn(move || {
+            while let Ok((mut stream, _)) = listener.accept() {
+                let mut head = Vec::new();
+                let mut byte = [0];
+                while !head.ends_with(b"\r\n\r\n") && matches!(stream.read(&mut byte), Ok(1)) {
+                    head.push(byte[0]);
+                }
+                // 先記下再回應：對方收到回應之後馬上就會看這裡。
+                let _ = sender.send(String::from_utf8(head).unwrap());
+                let _ = stream.write_all(reply.as_bytes());
+                // 等對方關掉：先關的話，還沒讀完的回應會跟著不見。
+                let _ = stream.read(&mut byte);
+            }
+        });
+        (address, received)
+    }
+
+    /// 代理伺服器說的話沒有加密，也不是 GitHub 說的：401 不能當成 token 無效，404 不能當成 run 不見了。
+    /// 名稱是拿同樣的代理伺服器實測 `SocketsHttpHandler` 得到的 `HttpRequestError`。
+    #[test]
+    fn 代理伺服器不肯建立通道時不當成網站的回應_也看不到token() {
+        for reply in [
+            "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"x\"\r\n",
+            "HTTP/1.1 401 Unauthorized\r\n",
+            "HTTP/1.1 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n",
+            "HTTP/1.1 404 Not Found\r\n",
+            "HTTP/1.1 503 Service Unavailable\r\nRetry-After: 3600\r\n",
+        ] {
+            let reply: &'static str = format!("{reply}Content-Length: 2\r\n\r\n{{}}").leak();
+            for method in [Method::Get, Method::Post] {
+                let (proxy, received) = proxy_replying(reply);
+                let transport = WinHttpTransport::open(WINHTTP_ACCESS_TYPE_NAMED_PROXY, Some(&proxy)).unwrap();
+                let url = Uri::parse("https://api.test.invalid/user").unwrap();
+                let headers = [("Authorization", "Bearer fake"), ("User-Agent", "agent")].into_iter().collect();
+
+                let result = tokio::runtime::Builder::new_current_thread()
+                    .build()
+                    .unwrap()
+                    .block_on(transport.send(HttpRequest { method, url, headers }));
+
+                let result = result.map(|response| response.status);
+                assert_eq!(result, Err(TransportError::new("ProxyTunnelError")), "{method:?} {reply}");
+                let requests: Vec<String> = received.try_iter().collect();
+                assert_eq!(
+                    requests,
+                    ["CONNECT api.test.invalid:443 HTTP/1.1\r\nHost: api.test.invalid:443\r\n\r\n"],
+                    "{method:?} {reply}"
+                );
+            }
         }
     }
 
