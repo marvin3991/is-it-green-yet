@@ -130,10 +130,13 @@ impl Pump for Runtime {
     }
 
     fn end_session(&self) {
-        // 正在處理別的事時拿不走，只好不收尾：資料庫下次開啟時自己接得上，頂多系統匣圖示晚一點才消失。
+        // 正在處理別的事時拿不走，離開訊息迴圈之後才收尾；來不及的話，資料庫下次開啟時自己接得上，頂多系統匣圖示晚一點才消失。
         if let Some(app) = self.finish() {
             app.end_session();
         }
+        // 登出時 Windows 接著就結束這個行程。安裝程式請程式關掉時（Restart Manager）送的訊息一樣，但要自己離開，
+        // 不然會留下一個沒有視窗、沒有圖示的行程，一直佔著 exe。
+        let _ = slint::quit_event_loop();
     }
 }
 

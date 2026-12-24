@@ -59,7 +59,7 @@ impl Script {
                 if ends_by_itself {
                     outcome.borrow_mut().problem = Some(format!("程式沒有自己結束\n{}", describe(&runtime)));
                 }
-                return runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
+                return exit(&runtime);
             };
             let name = step.name;
             // panic 不能穿過訊息迴圈：迴圈會停在半路，測試就不會結束。記下來，結束後再失敗。
@@ -82,12 +82,17 @@ impl Script {
                 Err(_) => outcome.borrow_mut().problem = Some(format!("失敗：{name}（訊息在上面）")),
             }
             keep.stop();
-            runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
-            if runtime.with_app(|_| ()).is_none() {
-                // App 已經收掉了（登出），沒有人處理上面那一個；不離開的話測試永遠不會結束。
-                let _ = slint::quit_event_loop();
-            }
+            exit(&runtime);
         });
+    }
+}
+
+/// 像使用者在系統匣的選單按「結束」。
+fn exit(runtime: &Runtime) {
+    runtime.send(Event::TrayMenuClosed(Some(TrayAction::Exit)));
+    if runtime.with_app(|_| ()).is_none() {
+        // App 已經收掉了（登出），沒有人處理上面那一個；不離開的話測試永遠不會結束。
+        let _ = slint::quit_event_loop();
     }
 }
 

@@ -466,7 +466,7 @@ fn 收起來再打開三十次_資源沒有增加() {
 }
 
 #[test]
-fn 登出時當場收尾() {
+fn 登出時當場收尾_然後自己結束() {
     one_after_another(&[("登出", |paths| {
         save_settings(&paths, |_| {});
         let (setup, _) = arrange(&paths, RUNS);
@@ -484,8 +484,7 @@ fn 登出時當場收尾() {
                 assert!(runtime.with_app(|_| ()).is_none(), "收尾了");
                 assert!(is_database_closed(&checked));
                 assert_eq!(saved_settings(&checked).window.width, 900.0, "視窗的位置存好了");
-                // 真的登出時行程就此結束；這裡要自己離開訊息迴圈。
-                slint::quit_event_loop().expect("a running loop");
+                // 安裝程式請程式關掉時（Restart Manager）送的訊息一樣，但 Windows 不會替它結束行程。
             })
             .ends_by_itself();
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");

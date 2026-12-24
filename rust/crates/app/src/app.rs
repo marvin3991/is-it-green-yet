@@ -475,7 +475,7 @@ impl App {
         app_startup::shut_down(&mut ui, Some(host), &errors);
     }
 
-    /// Windows 正在登出或關機：同 [`Self::shut_down`]，但不再結束訊息迴圈、之後也不跳任何視窗。
+    /// Windows 正在登出或關機：同 [`Self::shut_down`]，但之後不跳任何視窗。
     pub(crate) fn end_session(mut self) {
         self.errors.lifetime.mark_session_ending();
         self.shut_down();
