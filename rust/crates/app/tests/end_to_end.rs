@@ -65,6 +65,8 @@ fn run_part(parts: &[Part]) -> bool {
     let paths = AppPaths::new(std::env::var_os(FOLDER).expect("a folder"));
     let (_, part) = parts.iter().find(|(known, _)| *known == name).expect("a known part");
     let part = *part;
+    // 同正式的 main：整個流程都不能靠 exe 旁邊或 PATH 裡的 DLL。
+    iigy_win::process_info::load_system_libraries_only().expect("the DLL search order");
     on_private_desktop(move || part(paths));
     true
 }

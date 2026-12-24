@@ -28,6 +28,13 @@ fn main() {
     println!("cargo::rerun-if-changed={ICON}");
     println!("cargo::rerun-if-changed=app.manifest");
     windows_resources();
+    // 匯入的 DLL 只從 System32 找（LOAD_LIBRARY_SEARCH_SYSTEM32）：平常先找 exe 所在的資料夾，在「下載」裡執行時
+    // 會載入旁邊別人放的 dwmapi.dll、winhttp.dll。C# 版的 exe 也是這樣設。測試的執行檔也套用，才測得到。
+    println!("cargo::rustc-link-arg=/DEPENDENTLOADFLAG:0x800");
+    // wtsapi32.dll 自己又匯入 sspicli.dll，那一層不照上面的設定。延後到第一次用到才載入，
+    // 那時 `process_info::load_system_libraries_only` 已經擋住了。
+    println!("cargo::rustc-link-arg=/DELAYLOAD:wtsapi32.dll");
+    println!("cargo::rustc-link-arg=delayimp.lib");
 }
 
 /// 欄位同 C# 版的 exe。

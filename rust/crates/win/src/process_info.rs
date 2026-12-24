@@ -22,6 +22,9 @@ use windows_sys::Win32::Foundation::{
     E_OUTOFMEMORY, ERROR_COMMITMENT_LIMIT, ERROR_NO_SYSTEM_RESOURCES, ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY,
 };
 use windows_sys::Win32::System::Diagnostics::Debug::{GetErrorMode, SEM_FAILCRITICALERRORS, SetErrorMode};
+use windows_sys::Win32::System::LibraryLoader::{
+    LOAD_LIBRARY_SEARCH_SYSTEM32, LOAD_LIBRARY_SEARCH_USER_DIRS, SetDefaultDllDirectories,
+};
 use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
 use crate::os_error;
@@ -31,6 +34,15 @@ use crate::wide::until_nul;
 const RESERVED_BYTES: usize = 256 * 1024;
 
 static RESERVE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
+
+/// 之後載入的 DLL 只從 System32 找，不找 exe 所在的資料夾與 PATH：Windows 自己的元件也會只用名稱載入別的 DLL
+/// （例如 windowscodecs.dll、winsta.dll），在「下載」裡執行時會拿到旁邊別人放的那一個。元件自己用 `AddDllDirectory`
+/// 加的資料夾照樣有效。exe 匯入的 DLL 在這之前就載入了，由連結時的設定擋（iigy-app 的 build.rs）。
+pub fn load_system_libraries_only() -> Result<()> {
+    // SAFETY: 沒有前提。
+    let set = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) };
+    if set == 0 { Err(os_error::last()) } else { Ok(()) }
+}
 
 /// 把目前資料夾設成 System32（C# 的 `Environment.CurrentDirectory = Environment.SystemDirectory`）：
 /// 從別的資料夾啟動時，不會佔住那個資料夾，也不會載入或執行到那裡的同名檔案。程式裡的路徑都是絕對路徑，不受影響。

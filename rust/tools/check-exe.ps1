@@ -82,6 +82,12 @@ foreach ($dll in $imports) {
     elseif (-not (Test-Path (Join-Path ([Environment]::SystemDirectory) $dll))) { $problems.Add("$dll 不是 Windows 內建的") }
 }
 
+# IMAGE_LOAD_CONFIG_DIRECTORY64.DependentLoadFlags；0x800 是 LOAD_LIBRARY_SEARCH_SYSTEM32。
+$loadConfig = Get-FileOffset $headers.PEHeader.LoadConfigTableDirectory.RelativeVirtualAddress
+if ([BitConverter]::ToUInt16($bytes, $loadConfig + 78) -ne 0x800) {
+    $problems.Add('匯入的 DLL 會先從 exe 的資料夾找：沒有 /DEPENDENTLOADFLAG:0x800')
+}
+
 # ── 版本資訊、圖示、manifest ────────────────────────────────────────────
 
 $workspace = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\Cargo.toml'))
