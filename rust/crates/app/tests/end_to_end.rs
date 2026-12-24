@@ -35,13 +35,14 @@ use iigy_presenter::app_startup::TRAY_ARGUMENT;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
+use iigy_win::display::Point;
 use iigy_win::memory_guard::WaitingAllocator;
 use iigy_win::test_desktop::{
     self, FakeTaskbar, MemoryLimit, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape,
     press_key,
 };
 use iigy_win::window_control::ShowState;
-use iigy_win::{InstanceNames, SystemClock, WindowHandle, display, window_control};
+use iigy_win::{InstanceNames, SystemClock, TrayEvent, WindowHandle, display, window_control};
 use slint::{Global, Model};
 use support::real::{
     self, center, click_label, confirm, gone, handle, main_ui, main_window, open, open_dialog, pixels, repo_manager,
@@ -522,6 +523,40 @@ fn 登出時當場收尾_然後自己結束() {
             .ends_by_itself();
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
         assert_eq!(taskbar.take().last().map(|call| call.message), Some(test_desktop::ICON_REMOVED));
+    })]);
+}
+
+/// 選單有自己的訊息迴圈，不關掉的話程式要等使用者來關才結束。
+#[test]
+fn 登出時系統匣選單開著_一樣自己結束() {
+    one_after_another(&[("選單開著時登出", |paths| {
+        /// 沒有人會來關選單：程式自己關不掉的話，隔這麼久替它關，測試才會結束。
+        const ENOUGH: Duration = Duration::from_secs(20);
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let (closed_for_it, closes) = std::sync::mpsc::channel();
+        let script = Script::default()
+            .step("打開系統匣選單", loaded(RUNS), |runtime| {
+                runtime.send(Event::Tray(TrayEvent::MenuRequested { anchor: Point::default() }));
+            })
+            .step(
+                "選單開著時登出",
+                |_| window_control::in_system_loop(),
+                move |runtime| {
+                    let window = runtime.with_app(|app| app.ui.hidden_window().handle()).expect("still running");
+                    std::thread::spawn(move || {
+                        std::thread::sleep(ENOUGH);
+                        // 收的那一邊不在了，就是已經結束了。
+                        let _ = closed_for_it.send(());
+                        press_escape(window);
+                    });
+                    test_desktop::end_session(window);
+                },
+            )
+            .ends_by_itself();
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+        assert!(closes.try_recv().is_err(), "選單一直開著");
     })]);
 }
 

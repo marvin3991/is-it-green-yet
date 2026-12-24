@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
 use iigy_core::error::attempt;
-use iigy_win::HiddenWindow;
+use iigy_win::{HiddenWindow, popup_menu};
 
 use crate::app::App;
 use crate::app_window::WindowId;
@@ -135,7 +135,8 @@ impl Pump for Runtime {
             app.end_session();
         }
         // 登出時 Windows 接著就結束這個行程。安裝程式請程式關掉時（Restart Manager）送的訊息一樣，但要自己離開，
-        // 不然會留下一個沒有視窗、沒有圖示的行程，一直佔著 exe。
+        // 不然會留下一個沒有視窗、沒有圖示的行程，一直佔著 exe。選單有自己的訊息迴圈，開著的話要先關掉。
+        popup_menu::dismiss();
         let _ = slint::quit_event_loop();
     }
 }
