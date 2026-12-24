@@ -253,16 +253,16 @@ fn in_the_list(script: Script, names: &Rc<RefCell<Vec<String>>>) -> Script {
             |runtime| main_ui(runtime).is_some_and(|ui| ui.invoke_focused_control() == ui::HeaderControl::Pin),
             |runtime| open_dialog(runtime, DialogWindow::RepoManager),
         )
-        .step(
-            "管理頁",
-            shown(repo_manager),
+        .step("管理頁", shown(repo_manager), |runtime| {
+            // 不是用中的視窗不會通知焦點移動。
+            settle(runtime, repo_manager);
             from_outside(repo_manager, |client, window| {
                 let rows: Vec<_> =
                     client.read(window)?.into_iter().filter(|element| element.kind == LIST_ITEM).collect();
                 assert_eq!(rows.iter().map(|row| row.position).collect::<Vec<_>>(), [Some((1, 2)), Some((2, 2))]);
                 client.focus(window, LIST_ITEM, &rows[1].name)
-            }),
-        )
+            })(runtime);
+        })
         .step(
             "報讀軟體把焦點放到第二個 repo",
             listen("octo-org/service-01，組織，監看中"),
