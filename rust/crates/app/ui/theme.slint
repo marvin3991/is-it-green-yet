@@ -1,0 +1,119 @@
+// 顏色、字級、圓角與間距：Themes/Design.xaml 與 Themes/Controls.xaml 的資源，名稱在註解裡。
+// 視窗與控制項只用這裡的值，不自己寫顏色。
+
+export global Look {
+    // ── 顏色（Brush.*）──────────────────────────────────────────────
+    out property <color> window: #12171C;               // Window.Background
+    out property <color> surface: #1A2229;              // Surface
+    out property <color> surface-hover: #222D36;        // Surface.Hover
+    out property <color> border: #5A6F7C;               // Border
+    out property <color> text: #F2F5F7;                 // Text.Primary
+    out property <color> text-secondary: #BCC6CD;       // Text.Secondary
+    out property <color> text-muted: #94A2AC;           // Text.Muted
+    out property <color> accent: #4FC3B6;               // Accent
+    out property <color> accent-hover: #62D0C4;         // Accent.Hover
+    out property <color> accent-pressed: #36A99E;       // Accent.Pressed
+    out property <color> accent-foreground: #071513;    // Accent.Foreground
+    out property <color> danger: #FF7B79;               // Danger
+    out property <color> danger-hover: #FF9694;         // Danger.Hover
+    out property <color> danger-pressed: #E56260;       // Danger.Pressed
+    out property <color> warning: #F3C969;              // Warning
+
+    // WPF 的選取色蓋在文字下面，不透明度是 TextBoxBase.SelectionOpacity 的預設值 0.4；文字顏色不變。
+    out property <color> selection: #4FC3B666;
+    // 輸入框的選取色疊在字的上面，所以字也變色（Text 混 0.4 的 Accent）。
+    out property <color> selected-text: #B1E1DD;
+
+    // ── 字型 ────────────────────────────────────────────────────────
+    // Slint 只收一個名稱；中文改用微軟正黑體 UI、行高與基線照 WPF，都是 Rust 那邊設的（src/fonts.rs）。
+    out property <string> font-family: "Consolas";
+    // 14 px、會換行的內文用這個：同一個字型，但每一行剛好 17 px（一般的是 16.39，WPF 每一行都對齊像素）。
+    // 其他字級差不到半個像素，不必分。
+    out property <string> paragraph-family: "Consolas Paragraph";
+    // FontWeight.Emphasis 是 575，Consolas 與微軟正黑體在 575 挑到的都是 Bold。
+    out property <int> emphasis: 700;
+    out property <length> font-title: 18px;             // FontSize.Title
+    out property <length> font-body: 14px;              // FontSize.Body
+    out property <length> font-caption: 12px;           // FontSize.Caption
+    out property <length> font-micro: 11px;             // FontSize.Micro
+
+    // 一行字的高度：字型的行高（字級的 1.1709 倍）對齊像素，參考圖的座標量出來的就是這幾個值。
+    out property <length> line-title: 22px;
+    out property <length> line-body: 17px;
+    out property <length> line-caption: 14px;
+    out property <length> line-micro: 13px;
+
+
+    // ── 圓角（Radius.*）─────────────────────────────────────────────
+    out property <length> radius-card: 14px;            // Card
+    out property <length> radius-button: 12px;          // Button
+    out property <length> radius-control: 4px;          // Control
+    out property <length> radius-check: 6px;            // Style.CheckBox 的方框
+    out property <length> radius-scroll-bar: 3px;       // ScrollBar
+
+    // ── 間距（Spacing.*、Padding.*、Margin.*）─────────────────────────
+    out property <length> gap-small: 6px;               // Spacing.Small、Margin.Gap.*
+    out property <length> gap-medium: 12px;             // Spacing.Medium、Margin.Section 的左右
+    out property <length> gap-large: 20px;              // Spacing.Large、Margin.EmptyState
+    out property <length> padding-card: 16px;           // Padding.Card
+    out property <length> padding-dialog: 24px;         // Padding.Dialog
+    out property <length> padding-button-x: 14px;       // Padding.Button.Secondary
+    out property <length> padding-button-y: 8px;
+    out property <length> padding-chip-x: 11px;         // Padding.Button.Chip
+    out property <length> padding-chip-y: 5px;
+    out property <length> padding-record-x: 10px;       // Padding.Record
+    out property <length> padding-record-y: 8px;
+    out property <length> padding-input-x: 10px;        // Padding.Input、Padding.Search
+    out property <length> padding-input-y: 7px;
+    out property <length> title-bar-left: 16px;         // Margin.TitleBar
+    out property <length> title-bar-right: 6px;
+
+    // ── 大小（Size.*、Thickness.*）───────────────────────────────────
+    out property <length> title-bar: 44px;              // Window.DragRegionHeight
+    out property <length> button-height: 36px;          // Button.Secondary.MinHeight
+    out property <length> button-height-primary: 88px;  // Button.Primary.MinHeight
+    out property <length> icon-button: 36px;            // Button.Icon.Side
+    out property <length> chip-height: 28px;            // Button.Chip.MinHeight
+    out property <length> icon: 16px;                   // Icon
+    out property <length> icon-stroke: 1.6px;           // Icon.StrokeThickness
+    out property <length> status-stroke: 2px;           // StatusIcon.StrokeThickness
+    out property <length> check-box: 20px;              // RadioButton，Style.CheckBox 的方框也是 20
+    out property <length> check-gap: 10px;              // Margin.Toggle.Content
+    out property <length> number-box: 90px;             // NumberBox.Width
+    out property <length> search-box: 200px;            // Search.Width
+    out property <length> progress: 4px;                // ProgressBar.Thin
+    // C# 的樣式寫 6，但系統主題的 ScrollBar 有 MinWidth，實際是系統捲軸的寬 17（MainWindow.VerticalScrollBarWidth 的說明）。
+    out property <length> scroll-bar: 17px;
+    out property <length> dropdown-max-height: 360px;   // Dropdown.MaxHeight
+    out property <length> dropdown-item-max: 320px;     // Dropdown.ItemMaxWidth
+    out property <length> empty-state-max: 420px;       // EmptyState.MaxWidth
+    out property <length> branch-chip-max: 220px;       // Chip.Branch.MaxWidth
+    out property <length> dialog-width: 480px;          // Dialog.Width
+    out property <length> message-max-height: 320px;    // Dialog.MessageMaxHeight
+    out property <length> dialog-icon: 20px;            // Dialog.Icon
+    out property <length> border-width: 1px;            // Border.Standard
+    out property <length> focus-width: 2px;             // Border.Focus
+
+    // ── 不透明度（Opacity.*）─────────────────────────────────────────
+    out property <float> disabled: 0.42;                // Disabled
+    out property <float> scroll-bar-opacity: 0.72;      // ScrollBar
+}
+
+// 旋轉的圖示。角度只有一份：沒有旋轉中的圖示在畫面上時，改它不會讓任何東西重畫。
+export global Motion {
+    // Rust 設：有旋轉中的圖示在畫面上、視窗沒有縮到最小，而且 Windows 的動畫效果開著。
+    in property <bool> spinning;
+    in-out property <angle> spin;
+}
+
+// 每個視窗放一個（WindowFrame 裡有）。
+export component SpinClock {
+    width: 0;
+    height: 0;
+    Timer {
+        // 一秒一圈、最多 30 幀（iigy_presenter 的 SPIN_PERIOD、SPIN_FRAMES_PER_SECOND），所以每幀 12 度。
+        interval: 1s / 30;
+        running: Motion.spinning;
+        triggered => { Motion.spin = Math.mod(Motion.spin / 1deg + 12, 360) * 1deg; }
+    }
+}

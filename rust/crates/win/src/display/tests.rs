@@ -75,4 +75,19 @@ fn 系統設定在合理的範圍() {
     let double_click = double_click_time();
     assert!(double_click > TimeSpan::ZERO && double_click <= TimeSpan::from_millis(5000), "{double_click:?}");
     println!("動畫：{}，系統縮放：{}", animations_enabled(), system_scale());
+    // 控制台可以設 0（關掉）到 100 行，或一次一頁。
+    let wheel = wheel_scroll_lines();
+    assert!(wheel.is_none_or(|lines| lines <= 100), "{wheel:?}");
+}
+
+/// 使用者可能正在用滑鼠，所以只看是不是落在某個螢幕裡；鎖定畫面時問不到。
+#[test]
+fn 滑鼠游標在其中一個螢幕上() {
+    let Some(point) = cursor_position() else {
+        println!("問不到游標的位置，跳過");
+        return;
+    };
+    let bounds = monitor_at(point).unwrap().bounds;
+    assert!((bounds.left..bounds.right).contains(&point.x), "{point:?} {bounds:?}");
+    assert!((bounds.top..bounds.bottom).contains(&point.y), "{point:?} {bounds:?}");
 }

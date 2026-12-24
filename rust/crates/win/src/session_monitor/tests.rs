@@ -132,7 +132,7 @@ fn 別的執行緒來的網路通知排進佇列() {
     // SAFETY: 和系統呼叫時一樣，視窗的控制代碼有效。
     std::thread::spawn(move || unsafe { on_network_change(window.raw() as *const c_void, hint) }).join().unwrap();
     assert_eq!(fixture.events.len(), 0);
-    pump_until("網路通知", || fixture.events.len() > 0);
+    pump_until("網路通知", || !fixture.events.is_empty());
     assert_eq!(fixture.events.take(), ["NetworkAvailable"]);
 }
 

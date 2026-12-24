@@ -135,7 +135,7 @@ fn 重試成功就停止計時() {
         let tray = tray(&window, &events);
         let taskbar = FakeTaskbar::new(|_| true);
         // 真的等一次計時器，確認有開。
-        crate::test_desktop::pump_until("重試", || events.len() > 0);
+        crate::test_desktop::pump_until("重試", || !events.is_empty());
         assert_eq!((tray.state(), events.take()), (TrayState::Added, vec!["Added".to_owned()]));
         assert_eq!(messages(&taskbar.take()), [NIM_ADD, NIM_SETVERSION]);
         // SAFETY: 視窗屬於這個執行緒。計時器已經停了，所以沒有東西可以關。

@@ -7,7 +7,9 @@ use std::ptr;
 
 use iigy_core::CoreError;
 use windows_sys::Win32::Foundation::{GlobalFree, HGLOBAL};
-use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData};
+use windows_sys::Win32::System::DataExchange::{
+    CloseClipboard, EmptyClipboard, IsClipboardFormatAvailable, OpenClipboard, SetClipboardData,
+};
 use windows_sys::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows_sys::Win32::System::Ole::CF_UNICODETEXT;
 
@@ -30,6 +32,12 @@ impl ClipboardError {
             Self::Busy(error) | Self::Other(error) => error,
         }
     }
+}
+
+/// 剪貼簿裡有沒有文字；只看格式，不打開剪貼簿，也不讀內容。
+pub fn has_text() -> bool {
+    // SAFETY: 沒有前提。
+    unsafe { IsClipboardFormatAvailable(u32::from(CF_UNICODETEXT)) != 0 }
 }
 
 /// 換掉剪貼簿的內容。文字留在剪貼簿裡，程式結束後還在。

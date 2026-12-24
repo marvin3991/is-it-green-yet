@@ -1,0 +1,164 @@
+// 每一種控制項與它的狀態。滑過、按下與焦點由測試用真的事件做出來。
+import { Look } from "../../ui/theme.slint";
+import {
+    Badge, BadgeText, EditCommand, EditMenu, InputMethod, BannerFrame, BannerTone, BodyText, ButtonKind, CaptionText, Card, CheckBox, Chip, Icon, IconButton,
+    Icons, Link, MenuEntry, MenuLayer, MessageText, MutedText, NumberField, PasswordField, PushButton, RadioButton,
+    ScrollArea, Snackbar, StatusGlyph, StatusIcon, StatusTone, TextField, ThinProgress, TipArea, Tips, TitleBar,
+    TitleText, Wheel, WindowFrame,
+} from "../../ui/controls.slint";
+
+export { EditCommand, EditMenu, InputMethod, MenuEntry, Tips, Wheel }
+
+export component Gallery inherits Window {
+    in property <string> message;
+    in-out property <bool> checked;
+    in-out property <string> log;
+    in-out property <string> search <=> search-field.text;
+    in-out property <string> secret <=> secret-field.text;
+    in-out property <bool> menu-open;
+    in-out property <bool> menu-from-keyboard;
+    in property <[MenuEntry]> entries: root.sample-entries;
+    private property <[MenuEntry]> sample-entries: [
+        { text: "開啟 run", enabled: true },
+        { text: "a_branch_with_underscores", enabled: true },
+        { separator: true },
+        { text: "重跑失敗的 job", tip: "這筆還沒完成", enabled: false },
+        { text: "這筆完成時通知我", accessible-name: "這筆完成時通知我（已標記）", checked: true, enabled: true },
+    ];
+    in property <length> menu-x: 300px;
+    in property <length> menu-y: 60px;
+
+    out property <bool> secondary-focused: secondary.has-focus;
+    out property <bool> disabled-focused: disabled.has-focus;
+    out property <bool> accent-focused: accent.has-focus;
+    out property <bool> check-focused: check.has-focus;
+    out property <bool> message-has-selection: message.has-selection;
+    in property <length> message-height: 90px;
+    out property <bool> message-scrollable: message.scrollable;
+    out property <length> message-offset: message.offset;
+
+    public function focus-secondary() { secondary.focus(); }
+    public function focus-accent() { accent.focus(); }
+
+    title: "Gallery";
+    no-frame: true;
+    background: Look.window;
+    default-font-family: Look.font-family;
+    default-font-size: Look.font-body;
+    preferred-width: 800px;
+    preferred-height: 860px;
+
+    function note(text: string) { root.log += text + ";"; }
+
+    frame := WindowFrame {
+        window-width: root.width;
+        window-height: root.height;
+        TitleBar {
+            text: "Gallery";
+            close-label: "關閉";
+            close-clicked => { root.note("close"); }
+            IconButton { icon: Icons.pin; label: "視窗置頂"; accented: true; clicked => { root.note("pin"); } }
+            IconButton { icon: Icons.repos; label: "repo 管理"; }
+            IconButton { icon: Icons.settings; label: "設定"; }
+        }
+        VerticalLayout {
+            y: 52px;
+            x: 12px;
+            width: parent.width - 24px;
+            height: self.preferred-height;
+            spacing: 10px;
+
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                secondary := PushButton { text: "檢查連線"; clicked => { root.note("secondary"); } }
+                disabled := PushButton { text: "停用"; enabled: false; tip: "停用的原因"; clicked => { root.note("disabled"); } }
+                accent := PushButton { text: "儲存"; kind: ButtonKind.accent; clicked => { root.note("accent"); } }
+                PushButton { text: "儲存"; kind: ButtonKind.accent; enabled: false; }
+                PushButton { text: "強制取消"; kind: danger; clicked => { root.note("danger"); } }
+                PushButton { text: "刪除"; kind: danger-subtle; }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                chip := Chip { text: "feature/login"; tip: "feature/login"; clicked => { root.note("chip"); } }
+                Chip { text: "hubot:patch-1"; enabled: false; }
+                Chip { text: "清除篩選"; selected: true; }
+                Chip { text: "Repo"; expandable: true; clicked => { root.menu-open = true; } }
+                Chip { text: "Repo（2）"; expandable: true; selected: true; }
+                Chip { text: "Repo"; expandable: true; open: true; }
+                Chip { text: "Actor"; expandable: true; enabled: false; }
+                Chip { text: "一個很長很長很長很長的分支名稱"; max-text-width: 120px; }
+                Badge { text: "第 2 次嘗試"; }
+            }
+            HorizontalLayout {
+                spacing: 20px;
+                alignment: start;
+                check := CheckBox { text: "只看需要注意"; checked: root.checked; toggled => { root.checked = !root.checked; root.note("check"); } }
+                CheckBox { text: "已勾選"; checked: true; }
+                CheckBox { text: "停用"; checked: true; enabled: false; }
+                RadioButton { text: "gh CLI"; checked: true; }
+                RadioButton { text: "PAT"; }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                search-field := TextField { width: 200px; placeholder: "搜尋（Ctrl+F）"; accessible-name: "搜尋"; edited(text) => { root.note("search=" + text); } }
+                secret-field := PasswordField { width: 200px; accessible-name: "PAT"; }
+                NumberField { text: "12"; accessible-name: "秒數"; }
+                TextField { width: 120px; text: "停用"; enabled: false; accessible-name: "停用的輸入框"; }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                for tone[index] in [StatusTone.success, StatusTone.failure, StatusTone.warning, StatusTone.muted]: HorizontalLayout {
+                    spacing: 4px;
+                    for glyph in [StatusGlyph.check, StatusGlyph.cross, StatusGlyph.clock-hands, StatusGlyph.slash,
+                        StatusGlyph.dash, StatusGlyph.question, StatusGlyph.center-dot]: StatusIcon {
+                        tone: tone;
+                        glyph: glyph;
+                        filled: index < 2;
+                    }
+                    StatusIcon { tone: tone; arc: true; }
+                }
+                Icon { commands: Icons.bell; }
+                Icon { commands: Icons.more; filled: true; }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Link { text: "octo-org/sample-app"; tip: "octo-org/sample-app"; clicked => { root.note("link"); } }
+                Link { text: "Pull request #17"; prominent: false; }
+                CaptionText { text: " · by alice"; }
+                MutedText { text: "版本 0.4.1"; }
+                BadgeText { text: "小標"; }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                ThinProgress { percent: 40.67; }
+                ThinProgress { percent: 100; overrun: true; }
+            }
+            BannerFrame {
+                tone: BannerTone.warning;
+                BodyText { text: "離線 · 最後更新 01:07:33"; }
+            }
+            Snackbar { text: "已靜音 octo-org/sample-app，可到 repo 管理取消。"; }
+            Card {
+                MutedText { text: "卡片"; }
+                TitleText { text: "標題 Title 18"; }
+                BodyText { text: "內文 Body 14"; }
+            }
+            message := MessageText { max-height: root.message-height; text: root.message; accessible-name: "訊息"; }
+        }
+        if root.menu-open: MenuLayer {
+            entries: root.entries;
+            has-check-column: true;
+            accessible-name: "選單";
+            anchor-x: root.menu-x;
+            anchor-y: root.menu-y;
+            from-keyboard: root.menu-from-keyboard;
+            activated(index) => { root.note("menu=" + index); }
+            dismissed => { root.menu-open = false; root.note("dismissed"); }
+        }
+    }
+}

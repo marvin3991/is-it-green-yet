@@ -27,6 +27,11 @@ tokio = { version = "1.55", default-features = false, features = ["rt", "sync", 
 tokio-util = { version = "0.7.20", default-features = false }
 windows-sys = "0.101"
 
+# Slint 畫字用的 swash 換成打開字型提示的那一個（crates/swash 說明原因）。沒換到時 cargo 只會警告，
+# 用 `cargo tree -i swash@0.2.99` 看得出來；iigy-app 的 hinting 測試也會失敗。
+[patch.crates-io]
+swash = { path = "crates/swash" }
+
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 

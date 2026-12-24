@@ -1,0 +1,237 @@
+// 輸入框：Style.TextBox、Style.TextBox.Input 與 Style.PasswordBox，以及它們的右鍵選單。
+import { Look } from "../theme.slint";
+import { Tips } from "input.slint";
+
+export enum EditCommand { none, cut, copy, paste }
+
+// 輸入框的右鍵選單，一個視窗一份；畫在 WindowFrame 的 EditMenuLayer。
+export global EditMenu {
+    in-out property <bool> open;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <bool> can-cut;
+    in-out property <bool> can-copy;
+    in-out property <bool> can-paste;
+    // 選單屬於哪個輸入框：它的名稱與位置。
+    in-out property <string> owner;
+    in-out property <EditCommand> command;
+    // 每按一個項目加一。
+    in-out property <int> serial;
+
+    // 項目的文字，由 Rust 回答。每次打開選單才問，所以一定是目前的語言。
+    pure callback label(EditCommand) -> string;
+    // 剪貼簿裡有沒有文字可以貼，由 Rust 回答。
+    callback clipboard-has-text() -> bool;
+    // 選單打開或關掉了。
+    callback open-changed(bool);
+
+    public function show(owner: string, x: length, y: length, can-cut: bool, can-copy: bool, can-paste: bool) {
+        root.owner = owner;
+        root.x = x;
+        root.y = y;
+        root.can-cut = can-cut;
+        root.can-copy = can-copy;
+        root.can-paste = can-paste;
+        root.open = true;
+        root.open-changed(true);
+    }
+
+    public function choose(command: EditCommand) {
+        root.open = false;
+        root.open-changed(false);
+        root.command = command;
+        root.serial += 1;
+    }
+}
+
+// 焦點在 PAT 輸入框上：Rust 把這個視窗的輸入法關掉，離開時打開。
+export global InputMethod {
+    callback password-focused(bool);
+}
+
+export component TextField {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <string> accessible-name;
+    in property <bool> enabled: true;
+    in property <bool> password;
+    // 打進去的字離框線多遠；提示字固定在 Margin.Search.Placeholder 的 13。
+    in property <length> text-inset: Look.padding-input-x + 2px;
+    // 0 是照內容（一行字加上下內距）。
+    in property <length> fixed-height;
+    out property <bool> has-focus: input.has-focus;
+    // 選取的範圍，從 anchor 到插入點，單位是位元組；沒有選取時兩個相同。
+    out property <int> selection-anchor: input.anchor-position-byte-offset;
+    out property <int> selection-cursor: input.cursor-position-byte-offset;
+    // 使用者改了內容；程式設定 text 時不會呼叫。
+    callback edited(string);
+
+    public function select-all() { input.select-all(); }
+    public function select(anchor: int, cursor: int) { input.set-selection-offsets(anchor, cursor); }
+    // 清空，連同復原紀錄（Slint 在 text 由程式改變時清掉復原紀錄）。
+    public function clear() { input.text = ""; }
+
+    // 右鍵選單開著時焦點在選單上，外觀還是有焦點的樣子（同 WPF）。
+    private property <bool> focused-look: input.has-focus || root.menu-open;
+    private property <bool> menu-open;
+    // 用 Tab 走進來時 Slint 會全選單行的輸入框；WPF 不會，插入點留在上次的位置。Slint 在得到焦點的那一刻看是不是單行，
+    // 所以那一刻先說不是，changed 之後才說是。
+    private property <bool> settled;
+    private property <length> edge: root.focused-look ? Look.focus-width : Look.border-width;
+    private property <string> owner: root.accessible-name + "@" + root.absolute-position.x / 1px + "," + root.absolute-position.y / 1px;
+
+    private property <bool> menu-is-mine: EditMenu.open && EditMenu.owner == root.owner;
+    // 打開選單時選取的範圍。
+    private property <length> caret-x;
+    private property <int> selection-start;
+    private property <int> selection-end;
+
+    forward-focus: input;
+    // 一行字加上下內距是 31，加上框線：平常 33，有焦點時框線變粗，35（量自參考圖）。
+    min-height: root.fixed-height > 0px ? root.fixed-height : Look.line-body + 2 * Look.padding-input-y + 2 * root.edge;
+    preferred-height: self.min-height;
+    max-height: self.min-height;
+    min-width: 40px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : Look.disabled;
+
+    Rectangle {
+        border-radius: Look.radius-button;
+        border-width: root.edge;
+        border-color: root.focused-look ? Look.accent : Look.border;
+        background: hover.has-hover ? Look.surface : Look.window;
+    }
+
+    // 滑鼠在上面時換底色、右鍵開選單；左鍵交給裡面的 TextInput。
+    hover := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+
+        clip := Rectangle {
+            x: root.edge + root.text-inset - 2px;
+            width: parent.width - 2 * self.x;
+            clip: true;
+            input := TextInput {
+                // 游標超出看得見的範圍時移動整行字。
+                private property <length> margin: 2px;
+                x: self.margin;
+                width: max(clip.width - 2 * self.margin, self.preferred-width);
+                height: 100%;
+                vertical-alignment: center;
+                single-line: !self.has-focus || root.settled;
+                enabled: root.enabled;
+                input-type: root.password ? InputType.password : InputType.text;
+                color: Look.text;
+                font-size: Look.font-body;
+                text-cursor-width: 1px;
+                selection-background-color: Look.selection;
+                selection-foreground-color: Look.selected-text;
+                accessible-role: text-input;
+                accessible-label: root.accessible-name;
+                accessible-placeholder-text: root.placeholder;
+                accessible-enabled: root.enabled;
+                // Slint 預設把內容原樣交給 UI 自動化，密碼也是；別的程式就讀得到 PAT。
+                accessible-value: root.password ? "" : self.text;
+                edited => {
+                    root.edited(self.text);
+                    // 使用者自己把 PAT 刪光時，復原紀錄裡還留著它。內容由程式換掉之後，undo() 會先丟掉整份紀錄，
+                    // 就沒有東西可以還原；焦點與輸入法的狀態都不動。
+                    if root.password && self.text == "" {
+                        self.text = " ";
+                        self.undo();
+                        self.text = "";
+                    }
+                }
+                cursor-position-changed(position) => {
+                    root.caret-x = position.x;
+                    if position.x + self.x < self.margin {
+                        self.x = self.margin - position.x;
+                    } else if position.x + self.x > clip.width - self.margin - self.text-cursor-width {
+                        self.x = clip.width - self.margin - self.text-cursor-width - position.x;
+                    }
+                }
+                // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
+                // Shift+F10 與選單鍵打開右鍵選單。
+                key-pressed(event) => {
+                    if root.password && event.modifiers.control && (event.text == "z" || event.text == "y") {
+                        return EventResult.accept;
+                    }
+                    if event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift) {
+                        root.open-context-menu();
+                        return EventResult.accept;
+                    }
+                    EventResult.reject
+                }
+                changed has-focus => {
+                    root.settled = self.has-focus;
+                    // 選單開著時焦點在選單上，Slint 這時會取消選取；放回去，剪下與複製才有東西。
+                    // 沒有選取時不必放：放了插入點會留在畫面上。
+                    if !self.has-focus && root.menu-is-mine && root.selection-start != root.selection-end {
+                        self.set-selection-offsets(root.selection-start, root.selection-end);
+                    }
+                    if root.password {
+                        InputMethod.password-focused(self.has-focus);
+                    }
+                }
+            }
+        }
+        if input.text == "" && input.preedit-text == "": Text {
+            x: 13px;
+            width: parent.width - 2 * self.x;
+            height: 100%;
+            vertical-alignment: center;
+            overflow: elide;
+            text: root.placeholder;
+            color: Look.text-muted;
+            font-size: Look.font-body;
+            accessible-role: none;
+        }
+        pointer-event(event) => {
+            if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                root.open-menu(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+
+    function open-menu(x: length, y: length) {
+        input.focus();
+        Tips.dismiss();
+        root.selection-start = input.anchor-position-byte-offset;
+        root.selection-end = input.cursor-position-byte-offset;
+        root.menu-open = true;
+        EditMenu.show(root.owner, root.absolute-position.x + x, root.absolute-position.y + y,
+            input.has-selection && !root.password, input.has-selection && !root.password, EditMenu.clipboard-has-text());
+    }
+
+    // 用鍵盤打開：在插入點下面；全選時插入點在最後，WPF 開在選取範圍的開頭。
+    function open-context-menu() {
+        root.open-menu(clip.x + input.x + (input.anchor-position-byte-offset == 0 ? 0px : root.caret-x),
+            floor((root.height + Look.line-body) / 2px) * 1px);
+    }
+
+    private property <int> menu-serial: EditMenu.serial;
+    changed menu-serial => {
+        if EditMenu.owner == root.owner {
+            root.menu-open = false;
+            if EditMenu.command == EditCommand.cut {
+                input.cut();
+            } else if EditMenu.command == EditCommand.copy {
+                input.copy();
+            } else if EditMenu.command == EditCommand.paste {
+                input.paste();
+            }
+            input.focus();
+        }
+    }
+}
+
+// PAT 輸入框：看不到內容、不能剪下或複製，焦點在上面時輸入法關著。
+export component PasswordField inherits TextField {
+    password: true;
+}
+
+// 秒數、行數。C# 版就是一般的輸入框，範圍在儲存時才檢查。
+export component NumberField inherits TextField {
+    width: Look.number-box;
+}

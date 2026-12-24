@@ -88,16 +88,33 @@ pub fn create(ico: &[u8], badge: bool, palette: &BadgePalette, size: i32) -> Res
 
 /// 畫出圖示的點陣圖（[`create`] 與測試共用）。
 pub fn render(ico: &[u8], badge: bool, palette: &BadgePalette, size: i32) -> Result<TrayImage> {
-    // app.ico 最大一格是 256，Windows 的小圖示也不會更大；擋掉不合理的值，不讓它要一大塊記憶體。
-    let Some(size) = usize::try_from(size).ok().filter(|size| (1..=LARGEST_ICON).contains(size)) else {
-        return Err(CoreError::Argument(format!("圖示的邊長不合理：{size}。")));
-    };
+    let size = checked_size(size)?;
     let frame = load_frame(ico, size)?;
     let mut image = if frame.size == size { frame } else { frame.scaled_to(size) };
     if badge {
         image.draw_badge(palette);
     }
     Ok(image)
+}
+
+/// app.ico 最大一格是 256，Windows 的小圖示也不會更大；擋掉不合理的值，不讓它要一大塊記憶體。
+fn checked_size(size: i32) -> Result<usize> {
+    let checked = usize::try_from(size).ok().filter(|size| (1..=LARGEST_ICON).contains(size));
+    checked.ok_or_else(|| CoreError::Argument(format!("圖示的邊長不合理：{size}。")))
+}
+
+/// `ico` 裡每一格的邊長，照檔案裡的順序。
+pub fn frame_sizes(ico: &[u8]) -> Result<Vec<u32>> {
+    Ok(entries(ico)?.iter().map(|entry| entry.size() as u32).collect())
+}
+
+/// `ico` 的第 `index` 格，縮放成邊長 `size`；一樣大時就是原圖。提示標頭的 App 圖示用。
+pub fn render_frame(ico: &[u8], index: usize, size: i32) -> Result<TrayImage> {
+    let size = checked_size(size)?;
+    let entries = entries(ico)?;
+    let entry = entries.get(index).ok_or_else(|| CoreError::Argument(format!("App 圖示沒有第 {index} 格。")))?;
+    let frame = decode_frame(entry.data, entry.size())?;
+    Ok(if frame.size == size { frame } else { frame.scaled_to(size) })
 }
 
 impl TrayImage {
@@ -305,17 +322,26 @@ struct IcoEntry<'a> {
     data: &'a [u8],
 }
 
+impl IcoEntry<'_> {
+    fn size(&self) -> usize {
+        if self.stored_size == 0 { LARGEST_ICON } else { self.stored_size }
+    }
+}
+
+fn entries(ico: &[u8]) -> Result<Vec<IcoEntry<'_>>> {
+    parse_ico(ico).ok_or_else(|| CoreError::Data("App 圖示不是正確的 ICO 檔。".to_owned()))
+}
+
 /// app.ico 裡最接近 `size` 的一格。
 fn load_frame(ico: &[u8], size: usize) -> Result<TrayImage> {
-    let entries = parse_ico(ico).ok_or_else(|| CoreError::Data("App 圖示不是正確的 ICO 檔。".to_owned()))?;
+    let entries = entries(ico)?;
     // 同 .NET 的 `Icon(stream, size, size)`：大小相差最少的，一樣近時用排在前面的。
     // 256 在目錄裡是 0，.NET 就拿 0 去比，所以很大的尺寸會選到 128 那一格；照搬。
     let best = entries
         .into_iter()
         .min_by_key(|entry| entry.stored_size.abs_diff(size))
         .ok_or_else(|| CoreError::Data("App 圖示裡沒有圖。".to_owned()))?;
-    let frame_size = if best.stored_size == 0 { LARGEST_ICON } else { best.stored_size };
-    decode_frame(best.data, frame_size)
+    decode_frame(best.data, best.size())
 }
 
 /// 格式不對，或目錄指到檔案外面時是 `None`。

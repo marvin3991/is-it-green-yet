@@ -1,0 +1,40 @@
+// Style.Text.*。單行、太長時加省略號；要換行的把 wrap 設成 word-wrap、height 交給版面。
+import { Look } from "../theme.slint";
+
+component BaseText inherits Text {
+    vertical-alignment: center;
+    overflow: elide;
+    // Slint 把文字的高度往上取整；12 px 的 14.05 在 WPF 是 14，不是 15。
+    line-height-factor: 0.996;
+}
+
+// 視窗標題以外的標題：對話框、空狀態。
+export component TitleText inherits BaseText {
+    font-size: Look.font-title;
+    // 一行 22（字型的行高是 21.08）；換行時每一行都是。
+    line-height-factor: 1.0436;
+    font-weight: Look.emphasis;
+    color: Look.text;
+}
+
+export component BodyText inherits BaseText {
+    font-size: Look.font-body;
+    color: Look.text;
+}
+
+export component CaptionText inherits BaseText {
+    font-size: Look.font-caption;
+    color: Look.text-secondary;
+}
+
+export component MutedText inherits BaseText {
+    font-size: Look.font-micro;
+    color: Look.text-muted;
+}
+
+// 小標與 chip 裡的字。
+export component BadgeText inherits BaseText {
+    font-size: Look.font-caption;
+    font-weight: Look.emphasis;
+    color: Look.text-secondary;
+}

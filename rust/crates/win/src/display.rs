@@ -16,7 +16,8 @@ use windows_sys::Win32::UI::Shell::{
     ABE_BOTTOM, ABE_LEFT, ABE_RIGHT, ABE_TOP, ABM_GETAUTOHIDEBAREX, APPBARDATA, SHAppBarMessage,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, MONITORINFOF_PRIMARY, SM_CXSMICON, SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+    GetCursorPos, GetSystemMetrics, MONITORINFOF_PRIMARY, SM_CXSMICON, SPI_GETCLIENTAREAANIMATION,
+    SPI_GETWHEELSCROLLLINES, SystemParametersInfoW,
 };
 use windows_sys::core::BOOL;
 
@@ -110,6 +111,13 @@ pub fn monitor_of_window(window: WindowHandle) -> Option<Monitor> {
 pub fn monitor_at(point: Point) -> Option<Monitor> {
     // SAFETY: 沒有前提。
     monitor(unsafe { MonitorFromPoint(POINT { x: point.x, y: point.y }, MONITOR_DEFAULTTONEAREST) })
+}
+
+/// 滑鼠游標現在的位置；問不到時（例如鎖定畫面）是 `None`。
+pub fn cursor_position() -> Option<Point> {
+    let mut point = POINT::default();
+    // SAFETY: 指標指向有效的區域變數。
+    (unsafe { GetCursorPos(&mut point) } != 0).then_some(Point { x: point.x, y: point.y })
 }
 
 fn monitor(handle: HMONITOR) -> Option<Monitor> {
@@ -209,6 +217,19 @@ pub fn animations_enabled() -> bool {
     // SAFETY: 這一項的輸出是一個 BOOL，指標指向有效的區域變數；失敗時不會寫入。
     unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut enabled).cast(), 0) };
     enabled != 0
+}
+
+/// 滾輪轉一格捲幾行（「設定 > 滑鼠」；WPF 的 `SystemParameters.WheelScrollLines`）；`None` 是一次捲一個畫面。
+/// 問不到時用系統的預設。
+pub fn wheel_scroll_lines() -> Option<u32> {
+    /// Windows 的預設值。
+    const DEFAULT: u32 = 3;
+    /// `WHEEL_PAGESCROLL`（winuser.h）；windows-sys 沒有這個常數。
+    const WHOLE_PAGE: u32 = u32::MAX;
+    let mut lines = DEFAULT;
+    // SAFETY: 這一項的輸出是一個 UINT，指標指向有效的區域變數；失敗時不會寫入。
+    unsafe { SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, (&raw mut lines).cast(), 0) };
+    (lines != WHOLE_PAGE).then_some(lines)
 }
 
 /// 兩下之間最多隔多久才算按兩下。
