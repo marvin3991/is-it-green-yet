@@ -18,10 +18,12 @@ use std::time::{Duration, Instant};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use iigy_app::app::App;
+use iigy_app::events::Event;
 use iigy_app::runtime::Runtime;
 use iigy_app::setup::Setup;
 use iigy_app::startup;
 use iigy_app::ui::{self, SettingsItem};
+use iigy_app::windows::HeaderEvent;
 use iigy_core::app_paths::AppPaths;
 use iigy_core::localization::AppLanguage;
 use iigy_core::models::AppSettings;
@@ -35,7 +37,7 @@ use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
 use iigy_win::test_desktop::{
     self, FakeTaskbar, on_private_desktop, post_click, post_right_click, press_escape, press_key,
 };
-use iigy_win::{InstanceNames, SystemClock, WindowHandle, window_control};
+use iigy_win::{InstanceNames, SystemClock, WindowHandle, display, window_control};
 use slint::{Global, Model};
 use support::real::{
     self, center, click_label, confirm, gone, handle, main_ui, main_window, open, open_dialog, pixels, repo_manager,
@@ -616,7 +618,7 @@ fn 每個視窗都開著時換語言_全部跟著換() {
                     app.ui.toast.as_mut().expect("the toast").logic.present(lasting());
                 };
                 runtime.with_app(present).expect("still running");
-                runtime.send(iigy_app::events::Event::HostEvents);
+                runtime.send(Event::HostEvents);
             })
             .step("四個視窗都在，選英文", shown(toast), move |runtime| {
                 assert_eq!((title(runtime).as_str(), toast_button(runtime).as_str()), ("repo 管理", "關閉"));
@@ -642,6 +644,39 @@ fn 每個視窗都開著時換語言_全部跟著換() {
                 },
             )
             .step("關掉 repo 管理", gone(repo_manager), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+// ── 事情擠在一起 ────────────────────────────────────────────────────────
+
+/// 電腦很忙時，點了「設定」又馬上關掉主視窗：兩件事在同一輪處理完，輪到真的建立設定頁的視窗時，它的擁有者已經不在了。
+#[test]
+fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
+    one_after_another(&[("擠在一起", |paths| {
+        save_settings(&paths, |_| {});
+        let (setup, _) = arrange(&paths, RUNS);
+        let taskbar = taskbar();
+        let script = Script::default()
+            .step("開設定頁，同時收起主視窗", loaded(RUNS), |runtime| {
+                open_dialog(runtime, DialogWindow::Settings);
+                runtime.send(Event::Header(HeaderEvent::CloseClicked));
+            })
+            .step(
+                "設定頁在螢幕中間，主視窗收起來了",
+                |runtime| shown(settings)(runtime) && gone(main_window)(runtime),
+                move |runtime| {
+                    let window = open(runtime, settings);
+                    let work = display::monitor_of_window(window).expect("a monitor").work_area;
+                    assert_eq!(center(real::bounds(window)), center(work));
+                    assert!(window_control::is_active(window));
+                    taskbar.click_icon();
+                },
+            )
+            .step("主視窗又叫得出來", loaded(RUNS), |runtime| press_escape(open(runtime, settings)))
+            .step("設定頁關得掉", gone(settings), |runtime| {
+                assert!(test_desktop::is_enabled(open(runtime, main_window)));
+            });
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
     })]);
 }

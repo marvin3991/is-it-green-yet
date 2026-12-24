@@ -180,9 +180,9 @@ impl<C: FrameComponent> AppWindow<C> {
         create: impl FnOnce() -> std::result::Result<C, PlatformError>,
     ) -> Result<Self> {
         let serial = next_serial();
-        NEXT_OWNER.set(spec.owner);
+        NEXT_IS_OWNED.set(spec.owner.is_some());
         let component = create().map_err(platform_error);
-        NEXT_OWNER.set(None);
+        NEXT_IS_OWNED.set(false);
         let component = component?;
         platform::scroll_at_once(component.window());
 
@@ -335,6 +335,9 @@ impl<C: FrameComponent> AppWindow<C> {
         window_control::set_cloaked(handle, true);
         self.waiting_for_paint.set(true);
         self.native = Some(Native { modal: None, frame, handle });
+        if self.spec.owner.is_some() {
+            window_frame::set_owner(handle, self.spec.owner);
+        }
 
         self.place();
         if self.spec.modal {
@@ -419,10 +422,13 @@ impl<C: FrameComponent> AppWindow<C> {
 
     /// 擁有者要先關掉了（主視窗收到系統匣）：Windows 會連帶關掉它擁有的視窗，所以先脫離。
     pub fn detach_owner(&mut self) {
-        if self.spec.owner.take().is_some()
-            && let Some(handle) = self.handle()
-        {
-            window_frame::set_owner(handle, None);
+        if self.spec.owner.take().is_none() {
+            return;
+        }
+        match self.handle() {
+            Some(handle) => window_frame::set_owner(handle, None),
+            // 還沒建好，沒有擁有者可以對齊了。
+            None => self.spec.placement = Placement::CenterOfScreen,
         }
     }
 
@@ -614,8 +620,8 @@ impl PaintGuard {
 // ── 建立視窗時的屬性 ─────────────────────────────────────────────────
 
 thread_local! {
-    /// 正在建立的那個視窗的擁有者。Slint 只有一個全域的函式可以改屬性，參數只能這樣傳。
-    static NEXT_OWNER: Cell<Option<WindowHandle>> = const { Cell::new(None) };
+    /// 正在建立的那個視窗有沒有擁有者。Slint 只有一個全域的函式可以改屬性，參數只能這樣傳。
+    static NEXT_IS_OWNED: Cell<bool> = const { Cell::new(false) };
 }
 
 /// 給 `BackendSelector::with_winit_window_attributes_hook`。
@@ -626,11 +632,12 @@ pub(crate) fn window_attributes(attributes: WindowAttributes) -> WindowAttribute
         .with_class_name(CLASS_NAME)
         .with_drag_and_drop(false)
         .with_theme(Some(Theme::Dark));
-    match NEXT_OWNER.get() {
-        // 有擁有者的不出現在工作列。
-        Some(owner) => attributes.with_owner_window(owner.raw()),
-        None => attributes,
+    if !NEXT_IS_OWNED.get() {
+        return attributes;
     }
+    // 有擁有者的不出現在工作列。真的擁有者由 `present` 接上：Slint 建立視窗還要等一輪訊息，那時它可能已經關掉了，
+    // 視窗會建不起來，整個訊息迴圈跟著結束。桌面視窗一直都在，Windows 把它當成沒有擁有者。
+    attributes.with_owner_window(window_frame::desktop_window())
 }
 
 /// 輸入框右鍵選單的文字，同 WPF 內建的選單（括號裡是便捷鍵，中文版一直看得到）。
