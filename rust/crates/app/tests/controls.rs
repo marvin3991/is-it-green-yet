@@ -318,6 +318,25 @@ fn 復原與重做_打了新的字之後不能重做舊的() {
     assert_eq!(gallery.get_search().chars().last(), Some('漢'));
 }
 
+/// 還按著 Shift 或 Alt 的不是復原與重做（同 WPF）。Slint 不看 Alt：交給它的話，舊的重做紀錄一樣會 panic。
+#[test]
+fn 復原與重做_只有ctrl才算() {
+    let gallery = gallery();
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abcdef");
+    press(&gallery, Key::LeftArrow);
+    type_text(&gallery, "x");
+    press_with(&gallery, &[Key::Control], 'z');
+    press_with(&gallery, &[Key::Control], 'a');
+    type_text(&gallery, "漢");
+    for other in [Key::Shift, Key::Alt] {
+        for key in ['y', 'Y', 'z', 'Z'] {
+            press_with(&gallery, &[Key::Control, other], key);
+            assert_eq!(gallery.get_search(), "漢", "{key}");
+        }
+    }
+}
+
 /// WPF 用 Tab 走進輸入框時不會全選（2026-12-24 在看不到的桌面上按過 C# 版的設定頁），接著打的字插在上次的位置。
 #[test]
 fn 用tab走進輸入框_不全選_插入點在上次的位置() {
@@ -437,6 +456,9 @@ fn 密碼框的內容拿不出來() {
     for undo in ['z', 'y', 'Z', 'Y'] {
         press_with(&gallery, &[Key::Control], undo);
         assert_eq!(gallery.get_secret(), "x", "Ctrl+{undo}");
+        // Slint 不看 Alt：Ctrl+Alt+Z 也會復原。
+        press_with(&gallery, &[Key::Control, Key::Alt], undo);
+        assert_eq!(gallery.get_secret(), "x", "Ctrl+Alt+{undo}");
     }
 }
 

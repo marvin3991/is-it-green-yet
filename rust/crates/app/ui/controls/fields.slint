@@ -168,16 +168,17 @@ export component TextField {
                 // 開著 Caps Lock 時，字母送來的是大寫。Shift+F10 與選單鍵打開右鍵選單。
                 key-pressed(event) => {
                     // PasswordBox 沒有復原：使用者自己清空之後，也不能用 Ctrl+Z 把 PAT 叫回來。
-                    if event.modifiers.control && !event.modifiers.alt && event.text.to-lowercase() == "z" {
-                        if !root.password {
+                    // 還按著 Shift 或 Alt 的沒有作用（同 WPF），但是一樣要收下：Slint 不看 Alt，交給它就復原或重做了。
+                    if event.modifiers.control && event.text.to-lowercase() == "z" {
+                        if !root.password && !event.modifiers.shift && !event.modifiers.alt {
                             root.undoing = true;
                             self.undo();
                             root.undoing = false;
                         }
                         return EventResult.accept;
                     }
-                    if event.modifiers.control && !event.modifiers.alt && event.text.to-lowercase() == "y" {
-                        if !root.password && root.redoable > 0 {
+                    if event.modifiers.control && event.text.to-lowercase() == "y" {
+                        if !root.password && !event.modifiers.shift && !event.modifiers.alt && root.redoable > 0 {
                             root.redoing = true;
                             self.redo();
                             root.redoing = false;
