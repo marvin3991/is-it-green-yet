@@ -41,7 +41,7 @@ param(
     [int]$Runs = 200,
     [ValidateRange(1, 20)]
     [int]$Rounds = 3,
-    [ValidateRange(6, 3600)]
+    [ValidateRange(10, 3600)]
     [int]$Seconds = 60,
     [string]$Output,
     [switch]$SkipBuild
@@ -82,6 +82,19 @@ if (-not $SkipBuild) {
 }
 if (-not (Test-Path -LiteralPath $Demo)) { throw "找不到 $Demo，請不要加 -SkipBuild" }
 
+# 目前這個行程的記憶體。PROCESS_MEMORY_COUNTERS_EX2 要 Windows 10 22H2 以後；效能計數器也查得到，但問一次要好幾百毫秒。
+Add-Type -Namespace Iigy -Name Memory -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)]
+public struct Counters {
+    public uint Size, PageFaults;
+    public UIntPtr PeakWorkingSet, WorkingSet, PeakPagedPool, PagedPool, PeakNonPagedPool, NonPagedPool, Pagefile, PeakPagefile;
+    public UIntPtr Private, PrivateWorkingSet;
+    public ulong SharedCommit;
+}
+[DllImport("kernel32", SetLastError = true)]
+public static extern bool K32GetProcessMemoryInfo(IntPtr process, ref Counters counters, uint size);
+'@
+
 function Get-Median([double[]]$Values) {
     if (-not $Values) { return [double]::NaN }
     $sorted = @($Values | Sort-Object)
@@ -94,13 +107,16 @@ function Get-Median([double[]]$Values) {
 function Get-Sample([Diagnostics.Process]$Process) {
     $Process.Refresh()
     if ($Process.HasExited) { return }
-    # 效能計數器的類別名稱不隨 Windows 的語言改變；工作管理員顯示的就是 WorkingSetPrivate。
-    $counters = Get-CimInstance Win32_PerfRawData_PerfProc_Process -Filter "IDProcess = $($Process.Id)" -Verbose:$false
-    if (-not $counters) { return }
+    $counters = [Iigy.Memory+Counters]::new()
+    $counters.Size = [Runtime.InteropServices.Marshal]::SizeOf($counters)
+    if (-not [Iigy.Memory]::K32GetProcessMemoryInfo($Process.Handle, [ref]$counters, $counters.Size)) {
+        if ($Process.HasExited) { return }
+        throw '問不到記憶體用量（要 Windows 10 22H2 以後）'
+    }
     [pscustomobject]@{
-        Private = [double]$counters.PrivateBytes / 1MB
-        TaskManager = [double]$counters.WorkingSetPrivate / 1MB
-        Handles = [int]$counters.HandleCount
+        Private = [double]$counters.Private.ToUInt64() / 1MB
+        TaskManager = [double]$counters.PrivateWorkingSet.ToUInt64() / 1MB
+        Handles = $Process.HandleCount
         CpuSeconds = $Process.TotalProcessorTime.TotalSeconds
         At = [Diagnostics.Stopwatch]::GetTimestamp() / [double][Diagnostics.Stopwatch]::Frequency
     }

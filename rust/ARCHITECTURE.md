@@ -180,10 +180,12 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 
 ```powershell
 cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG；IIGY_REFERENCES 設成參考圖的資料夾時順便比較
-cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完整的 App，量記憶體用
+pwsh -File tools/measure.ps1     # 啟動時間、記憶體與 CPU，用假的 GitHub 跑完整的 App（examples/demo.rs）；電腦閒著時才準
+pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版本、圖示；加 -Start 時在看不到的桌面上執行一次（只收 preview 建置）
 ```
 
-`preview` 功能（`--features preview`）建出來的 App 用另一個資料夾、另一組名稱與認證，標題會標出來，可以和安裝的那一份同時開著。
+`preview` 功能（`--features preview`）建出來的 App 用另一個資料夾、另一組名稱與認證，標題會標出來，可以和安裝的那一份同時開著。用 release 跑測試時要自己設環境變數
+`SLINT_EMIT_DEBUG_INFO=1`，不然測試找不到畫面上的元件。
 
 ## 刻意和 C# 版不同的地方
 
