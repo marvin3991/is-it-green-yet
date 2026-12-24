@@ -276,7 +276,6 @@ component RunRowItem inherits FocusScope {
     accessible-role: list-item;
     accessible-label: root.run.name;
     accessible-item-index: root.run.index;
-    accessible-item-count: RunListData.row-count;
     accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     accessible-action-default => { RunListData.row-chosen(root.run.index, false); }
@@ -479,6 +478,8 @@ export component ListArea {
         accessible-role: AccessibleRole.list;
         accessible-label: RunListData.accessible-name;
         accessible-orientation: vertical;
+        // 一共幾列寫在清單上，不是每一列：報讀軟體往外找，寫在列上的話那一列自己反而沒有。
+        accessible-item-count: RunListData.row-count;
         // 焦點在清單上時，報讀軟體看到的是那一列有焦點。
         accessible-delegate-focus: RunListData.focused-row;
 

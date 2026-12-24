@@ -102,7 +102,7 @@ fn 管理頁_報讀得到名稱_狀態_位置與停用的原因() {
     let rows = rows(&stage);
     assert_eq!(rows.len(), 9);
     for (index, row) in rows.iter().enumerate() {
-        assert_eq!((row.accessible_item_index(), row.accessible_item_count()), (Some(index), Some(9)));
+        assert_eq!(row.accessible_item_index(), Some(index));
         assert_eq!(row.accessible_item_selectable(), Some(true));
     }
     assert_eq!(rows[3].accessible_label().as_deref(), Some("someone/collab-tool，協作，略過，協作 repo"));
@@ -114,7 +114,8 @@ fn 管理頁_報讀得到名稱_狀態_位置與停用的原因() {
     assert_eq!(force.accessible_enabled(), Some(false));
     assert_eq!(force.accessible_description().as_deref(), Some("已封存，不能強制納入"));
 
-    assert_eq!(find(&stage.ui, "repo 清單").accessible_role(), Some(AccessibleRole::List));
+    let list = find(&stage.ui, "repo 清單");
+    assert_eq!((list.accessible_role(), list.accessible_item_count()), (Some(AccessibleRole::List), Some(9)));
     assert_eq!(find(&stage.ui, "搜尋").accessible_role(), Some(AccessibleRole::TextInput));
     assert_eq!(find(&stage.ui, "只看略過").accessible_checked(), Some(false));
     assert!(exists(&stage.ui, "共 9 個 repo · 監看中 4 · 略過 5"));

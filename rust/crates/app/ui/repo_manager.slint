@@ -131,7 +131,6 @@ component RepoItem {
     accessible-role: list-item;
     accessible-label: root.item.name;
     accessible-item-index: root.index;
-    accessible-item-count: root.count;
     accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     accessible-action-default => { root.select(); }
@@ -485,6 +484,8 @@ export component RepoManagerDialog inherits Window {
                 width: parent.width - 2 * self.x;
                 height: parent.height - self.y - Look.gap-medium - 1px;
                 accessible-name: RepoManagerData.list-name;
+                // 一共幾列寫在清單上，同主視窗的清單。
+                accessible-item-count: RepoManagerData.rows.length;
                 changed visible-width => { root.report-metrics(); }
                 changed width => { root.report-metrics(); }
                 for row[index] in RepoManagerData.rows: RepoItem {

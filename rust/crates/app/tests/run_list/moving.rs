@@ -22,8 +22,8 @@ fn 五百列只建立看得見的_報讀得到位置與總數() {
     let shown = indexes(&main);
     let visible = (list(&main).get_view_height() / ROW).ceil() as usize;
     assert_eq!(shown, (0..visible).collect::<Vec<_>>());
+    assert_eq!(headless::find(main.ui(), "執行清單").accessible_item_count(), Some(500));
     for row in rows(&main) {
-        assert_eq!(row.accessible_item_count(), Some(500));
         assert!(row.accessible_label().is_some_and(|name| !name.is_empty()));
     }
     assert_eq!(list(&main).get_content_height(), 500.0 * ROW);
