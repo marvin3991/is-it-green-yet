@@ -2,7 +2,7 @@
 // Rust 那邊是 src/windows/confirm.rs、error.rs、notices.rs。
 import { Look } from "theme.slint";
 import {
-    ButtonKind, MessageKeys, MessageText, PushButton, ScrollStep, StatusGlyph, StatusIcon, StatusTone, TitleBar, TitleText, WindowFrame,
+    ButtonKind, MessageKeys, MessageText, PushButton, ScrollStep, StatusGlyph, StatusShape, StatusTone, TitleBar, TitleText, WindowFrame,
 } from "controls.slint";
 
 // 按鈕列：另一層底色、上緣一條線，按鈕平分寬度、中間隔 12。只有一顆時佔右半邊。
@@ -151,13 +151,12 @@ export component ErrorDialog inherits Window {
                         // 清單列的失敗圖示放大；標題已經說明是錯誤，不另外報讀。
                         VerticalLayout {
                             alignment: center;
-                            StatusIcon {
+                            StatusShape {
                                 width: Look.dialog-icon;
                                 height: Look.dialog-icon;
                                 glyph: StatusGlyph.cross;
                                 tone: StatusTone.failure;
                                 filled: true;
-                                accessible-role: none;
                             }
                         }
                         TitleText { text: root.heading; }

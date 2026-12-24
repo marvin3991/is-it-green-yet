@@ -76,9 +76,8 @@ component StatusArc inherits StatusStroke {
     }
 }
 
-// 狀態圖示。大小由使用端設（清單 16，錯誤對話框 20）。
-// label 是報讀名稱與 tooltip 的文字；tooltip 由使用端顯示（TipArea）。
-export component StatusIcon {
+// 狀態圖示的圖，不報讀。大小由使用端設（清單 16，錯誤對話框 20）。
+export component StatusShape {
     in property <StatusGlyph> glyph: none;
     in property <StatusTone> tone: muted;
     // 實心圓，記號改用深色（成功、失敗）。
@@ -86,7 +85,6 @@ export component StatusIcon {
     // 進行中的圓弧；spins 是 false 時停在靜態的圓弧。
     in property <bool> arc;
     in property <bool> spins;
-    in property <string> label;
 
     private property <color> color: root.tone == StatusTone.success ? Look.accent
         : root.tone == StatusTone.failure ? Look.danger
@@ -95,8 +93,6 @@ export component StatusIcon {
 
     width: Look.icon;
     height: Look.icon;
-    accessible-role: image;
-    accessible-label: root.label;
 
     if root.arc: StatusArc {
         turn: root.spins ? Motion.spin : 0deg;
@@ -125,4 +121,11 @@ export component StatusIcon {
             ? "M 7.2,8 A 0.8,0.8 0 1 1 8.8,8 A 0.8,0.8 0 1 1 7.2,8 Z"
             : "M 7.85,11.6 A 0.15,0.15 0 1 1 8.15,11.6 A 0.15,0.15 0 1 1 7.85,11.6 Z";
     }
+}
+
+// 會報讀的狀態圖示。label 是報讀名稱與 tooltip 的文字；tooltip 由使用端顯示。
+export component StatusIcon inherits StatusShape {
+    in property <string> label;
+    accessible-role: image;
+    accessible-label: root.label;
 }

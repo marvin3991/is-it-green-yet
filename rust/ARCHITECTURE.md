@@ -179,6 +179,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - 被 `clip` 切掉、完全看不見的元件，遇到按鍵時會失去焦點；被 `Flickable` 切掉的不會。
 - 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
 - 不透明度是每一塊各自疊上去，不是整個畫好再疊：重疊的地方（填色上的框線、勾）顏色會不對，要自己算好。
+- 不想讓報讀軟體看到的文字用 `Silent…`（`controls/text.slint`）：在使用端寫 `accessible-role: none` 蓋不掉元件自己的角色，會變成沒有角色的元件留在樹裡。
 - `TextInput` 說自己是不是密碼時，看的是 `input-type` 上次算出來的值，自己不去算（`fields.slint` 的 `announce-kind`）。
 - `TextInput` 只要設過選取的範圍，插入點就開始計時，直到元件不在為止：量東西用的放在用完就丟的視窗裡（`TitleBreaker`）。
 - `TextInput` 復原之後又打了新的字，不會丟掉重做的紀錄，再重做就 panic：`TextField` 自己數能重做幾次。

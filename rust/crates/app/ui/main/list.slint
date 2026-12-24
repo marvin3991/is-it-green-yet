@@ -4,8 +4,8 @@
 // 這裡照著畫，並把滑鼠與按鍵送回去。
 import { Look, Motion } from "../theme.slint";
 import {
-    Badge, BodyText, CaptionText, Chip, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, StatusGlyph,
-    StatusIcon, StatusTone, ThinProgress, Tips, Wheel,
+    Badge, Chip, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, SilentBody, SilentCaption,
+    StatusGlyph, StatusIcon, StatusTone, ThinProgress, Tips, Wheel,
 } from "../controls.slint";
 
 // 一列裡面可以點的東西；none 是那一列本身。
@@ -305,13 +305,12 @@ component RunRowItem inherits FocusScope {
         spins: root.run.spins && Motion.spinning;
         label: root.run.state-label;
     }
-    title := BodyText {
+    title := SilentBody {
         x: root.text-x;
         y: root.first-y;
         width: max(0px, root.main-right - self.x);
         height: Look.line-body;
         text: root.run.title;
-        accessible-role: none;
     }
 
     repo := Link {
@@ -325,13 +324,12 @@ component RunRowItem inherits FocusScope {
         clicked => { root.clicked(RowTarget.repo, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
     }
-    middle := CaptionText {
+    middle := SilentCaption {
         x: root.middle-x;
         y: root.meta-y;
         width: root.shown-width(self.x, self.preferred-width);
         height: Look.line-caption;
         text: root.run.middle;
-        accessible-role: none;
     }
     // 不能點時連報讀軟體的連結清單裡都不該有它。
     trigger := Link {
@@ -348,21 +346,19 @@ component RunRowItem inherits FocusScope {
         clicked => { root.clicked(RowTarget.trigger, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
     }
-    plain-trigger := CaptionText {
+    plain-trigger := SilentCaption {
         x: root.trigger-x;
         y: root.meta-y;
         width: root.shown-width(self.x, self.preferred-width);
         height: Look.line-caption;
         text: root.run.trigger-is-link ? "" : root.run.trigger;
-        accessible-role: none;
     }
-    actor := CaptionText {
+    actor := SilentCaption {
         x: root.actor-x;
         y: root.meta-y;
         width: root.shown-width(self.x, self.preferred-width);
         height: Look.line-caption;
         text: root.run.actor;
-        accessible-role: none;
     }
 
     attempt := Badge {
@@ -391,22 +387,20 @@ component RunRowItem inherits FocusScope {
         commands: Icons.bell;
     }
 
-    start := CaptionText {
+    start := SilentCaption {
         x: root.time-right - self.width;
         y: root.first-y;
         width: ceil(self.preferred-width / 1px) * 1px;
         height: Look.line-caption;
         visible: root.run.show-start;
         text: root.run.start;
-        accessible-role: none;
     }
-    duration := CaptionText {
+    duration := SilentCaption {
         x: root.time-right - self.width;
         y: root.time-y;
         width: ceil(self.preferred-width / 1px) * 1px;
         height: Look.line-caption;
         text: root.run.duration;
-        accessible-role: none;
     }
     if root.run.show-progress: ThinProgress {
         x: root.time-right - self.width;
@@ -427,7 +421,7 @@ component RunRowItem inherits FocusScope {
         clicked => { root.clicked(RowTarget.more, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
     }
-    ellipsis-probe := CaptionText { visible: false; text: "…"; accessible-role: none; }
+    ellipsis-probe := SilentCaption { visible: false; text: "…"; }
 
     function clicked(target: RowTarget, x: length, y: length, width: length, height: length) {
         RunListData.target-clicked(root.run.index, target, x, y, width, height);
@@ -471,7 +465,7 @@ export component ListArea {
     }
 
     // 時間欄的寬度。
-    time-probe := CaptionText { visible: false; text: RunListData.widest-time; accessible-role: none; }
+    time-probe := SilentCaption { visible: false; text: RunListData.widest-time; }
 
     list := FocusScope {
         // 左右與下面各 12，再加上 ListBox 自己的內距 1。
