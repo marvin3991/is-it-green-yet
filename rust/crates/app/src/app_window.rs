@@ -14,6 +14,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use iigy_core::error::attempt;
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::{CoreError, Result};
 use iigy_presenter::keyboard::Modifiers;
@@ -471,10 +472,11 @@ impl<C: FrameComponent> AppWindow<C> {
         Some(PixelRect { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom })
     }
 
-    /// 處理每個視窗都一樣的通知。
+    /// 處理每個視窗都一樣的通知。回錯誤時是顯示不出來，要丟掉這個視窗：它看不到，模態的還停用著其他視窗。
     pub fn on_notice(&mut self, notice: &WindowNotice) -> Result<()> {
         match notice {
-            WindowNotice::Ready => self.present()?,
+            // 顯示的途中就會畫第一格，點陣圖建不起來是 panic，也要變成錯誤。
+            WindowNotice::Ready => attempt(|| self.present())?,
             WindowNotice::Painted => self.reveal(),
             WindowNotice::Resized => self.sync_state(),
             WindowNotice::ActiveChanged(active) => {

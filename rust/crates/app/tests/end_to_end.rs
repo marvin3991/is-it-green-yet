@@ -35,6 +35,7 @@ use iigy_presenter::app_startup::TRAY_ARGUMENT;
 use iigy_presenter::tray::TrayAction;
 use iigy_presenter::window_navigator::DialogWindow;
 use iigy_test_support::{FakeGitHub, TempWorkspace, fake_data};
+use iigy_win::memory_guard::WaitingAllocator;
 use iigy_win::test_desktop::{
     self, FakeTaskbar, MemoryLimit, NoMoreWindows, on_private_desktop, post_click, post_right_click, press_escape,
     press_key,
@@ -47,6 +48,10 @@ use support::real::{
 };
 use support::script::Script;
 use support::{headless, stage, world};
+
+// 和正式的執行檔一樣：記憶體不夠的那幾段靠它。
+#[global_allocator]
+static ALLOCATOR: WaitingAllocator = WaitingAllocator;
 
 /// 60 筆分在 3 個 repo。
 const RUNS: usize = 60;
@@ -92,7 +97,7 @@ fn start_part(folder: &Path, part: &str) -> Child {
 fn finish(part: &str, child: Child) {
     let output = child.wait_with_output().expect("the process ended");
     let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
-    println!("── {part} ──\n{}{}", text(&output.stdout), text(&output.stderr));
+    println!("── {part}（{}）──\n{}{}", output.status, text(&output.stdout), text(&output.stderr));
     assert!(output.status.success(), "「{part}」失敗，內容在上面");
 }
 
@@ -782,6 +787,61 @@ fn 記憶體不夠時點了好幾次_之後只打開一次() {
             .step("放開之後自己打開，馬上關掉", loaded(RUNS), click_close)
             .step("不會又跳出來", waited(Duration::from_secs(2)), |runtime| assert!(gone(main_window)(runtime)));
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 對話框在顯示的途中就要畫第一格；畫不出來時不可以留下一個看不到的對話框，主視窗還被它停用著。
+#[test]
+fn 記憶體不夠時打不開設定頁_主視窗照樣能用() {
+    one_after_another(&[("記憶體不夠", |paths| {
+        /// 不夠畫設定頁的第一格（720 × 560，每個像素 4 個位元組，1.5 MB），其他的都夠。
+        const LEFT: usize = 1024 * 1024;
+        const SHORTAGE: Duration = Duration::from_secs(2);
+        save_settings(&paths, |_| {});
+        let (mut setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let explained = Rc::new(Cell::new(false));
+        let told = explained.clone();
+        setup.outside.show_message = Box::new(move |_, _| told.set(true));
+        let script = Script::default()
+            .step("主視窗出現", loaded(RUNS), |_| {})
+            // 剛啟動時系統還在替這個行程開執行緒，那時不夠的話 Windows 會直接結束它。
+            .step(
+                "安靜下來之後，記憶體不夠時開設定頁",
+                waited(Duration::from_secs(2)),
+                move |runtime| {
+                    // 由別的執行緒放開：配置失敗時整個 UI 執行緒都在等，做不了下一步。先開好執行緒，它的堆疊也要記憶體。
+                    let (limited, ready) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let limit = MemoryLimit::begin(LEFT);
+                        limited.send(()).expect("still waiting");
+                        std::thread::sleep(SHORTAGE);
+                        drop(limit);
+                    });
+                    ready.recv().expect("a limit");
+                    open_dialog(runtime, DialogWindow::Settings);
+                },
+            )
+            .step(
+                "說明原因：自己的對話框，也開不了時是系統訊息框",
+                move |runtime| explained.get() || shown(real::error)(runtime),
+                |runtime| {
+                    if handle(runtime, real::error).is_some() {
+                        press_escape(open(runtime, real::error));
+                    }
+                },
+            )
+            .step(
+                "設定頁收掉了，主視窗能用",
+                |runtime| gone(settings)(runtime) && gone(real::error)(runtime),
+                |runtime| assert!(test_desktop::is_enabled(open(runtime, main_window))),
+            )
+            .step("記憶體夠了再開一次", waited(SHORTAGE), |runtime| {
+                open_dialog(runtime, DialogWindow::Settings)
+            })
+            .step("打得開", shown(settings), |runtime| press_escape(open(runtime, settings)))
+            .step("關掉", gone(settings), |_| {});
+        real::run(setup, |_| script);
     })]);
 }
 
