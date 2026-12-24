@@ -126,7 +126,7 @@ jobs:
   rust:
     name: Rust 版（建置與測試）
     runs-on: windows-latest
-    # 還沒有在 runner 上的時間紀錄，上限先抓 60 分鐘。
+    # 2026-12-24 第一次在 runner 上跑：靜態檢查 8 分 32 秒，測試（含編譯）約 14 分鐘。上限抓 60 分鐘。
     timeout-minutes: 60
     defaults:
       run:
@@ -157,8 +157,9 @@ jobs:
       - name: 靜態檢查
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+      # --no-fail-fast：有測試失敗時其他的照跑，一次看得到全部。
       - name: 測試
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
 
       - name: 發行建置（只檢查）
         run: |
