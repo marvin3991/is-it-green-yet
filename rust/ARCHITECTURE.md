@@ -63,6 +63,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | `src/shell.rs` | 視窗、系統匣、提示與計時器的主人 |
 | `src/app_window.rs`、`platform.rs`、`fonts.rs` | 一個真的視窗：建立、擺位置、藏好再露出來、模態；Slint 的設定；字型 |
 | `src/windows/` | 每個視窗一個模組 |
+| `src/rows.rs`、`row_geometry.rs` | 清單的列：沒變的不動；高度不同的列的位置 |
 | `src/arrow_keys.rs` | 方向鍵把焦點移到那個方向的控制項：WPF 內建、Slint 沒有的行為，照 WPF 的算法 |
 | `ui/theme.slint`、`ui/controls/` | 顏色、尺寸，以及所有控制項（不用 Slint 現成的控制項：它們跟著 Windows 的強調色，樣子不同） |
 | `ui/*.slint`、`ui/main/` | 每個視窗的版面 |
@@ -110,7 +111,9 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 
 ### 主視窗收起來就是丟掉
 
-收到系統匣時主視窗整個丟掉，再打開時重新建立；篩選與選取在畫面邏輯裡，捲動的位置由各區的 `state()`／`restore()` 記下來。
+收到系統匣時主視窗整個丟掉，再打開時重新建立；篩選與選取在畫面邏輯裡，捲動的位置與焦點由各區的 `state()`／`restore()` 記下來。
+切到別的視窗時 Slint 把每個元件的 `has-focus` 都關掉，所以從工作列關掉沒在用的主視窗時，要先用 `AppWindow::show_logical_focus`
+才問得到焦點原本在哪裡。
 其他視窗只在開著時存在。顯示之前先藏好（DWM cloak）：建立、最大化與移到定位都做完、畫好第一格才露出來。
 
 ### run 清單
@@ -123,7 +126,8 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - 內容更新時捲過的距離不變，選取與焦點照 run id 走，和 C# 版相同（2026-12-24 在看不到的桌面上操作 C# 版的視窗，比對過 Tab 的順序、
   Page Up／Page Down、點只露出一部分的列、插入與重排之後的位置，以及用鍵盤打開的選單在哪裡）。
 - 焦點平常在整個清單上，用 `accessible-delegate-focus` 告訴報讀軟體是哪一列。列上的按鈕只有在有焦點的那一列才是 Tab 停駐點，
-  順序同 WPF 的 `ListBox`：那一列、repo、觸發連結、分支、⋯，再走出清單。
+  順序同 WPF 的 `ListBox`：那一列、repo、觸發連結、分支、⋯，再走出清單。repo 與觸發連結有焦點時不畫框，只出現提示（同 C# 版，
+  那兩種連結的 `FocusVisualStyle` 是空的）。
 - 時間欄每一列一樣寬：Rust 挑出最長的那段文字，由 Slint 量。
 
 三個寬度斷點沿用 C# 版的值（`tuning::HIDE_…_BELOW`）。用 Slint 重量同一份偏長的資料（2026-12-24），第二行不截斷需要的列內容寬度，
@@ -144,13 +148,15 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 - 自己的元件不放在版面裡又沒寫大小時是 0，畫面看不出來，但點不到。`tests/windows.rs` 會檢查每個視窗。
 - `Timer.restart()` 對沒在跑的計時器沒有作用，要用 `start()`。
 - 會換行的內容，高度看寬度；捲軸要不要出現不能直接綁在高度上（繞成一圈），用 `ScrollArea`。
-- 密碼框以外的輸入框，內容會交給 UI 自動化。
+- 輸入框的內容會交給 UI 自動化，密碼也是；PAT 用 `PasswordField`，它不交出去、不能複製，刪光時連復原紀錄一起清掉。
+- 用 Tab 走進單行的 `TextInput` 時它會全選，WPF 不會；`TextField` 已經擋掉。
+- `Flickable` 自己的滾輪固定一格 60，不管系統的設定：會捲動的地方都接 `Wheel`（`controls/scroll.slint`）。
+- `ListView` 的 `for` 要直接放在 `Flickable` 底下，中間不能有別的元件，所以滾輪由每一列轉交（`ListView.wheel`）。
 - `Window` 底下只拿來量大小、看不見的元件要寫 `x`、`y`，否則它的大小會算進視窗想要的大小，視窗一打開就是最小的。
 - `WindowMoveArea` 要墊在內容下面，不能包住內容：包住的話，在文字上拖曳會變成移動視窗。
-- `Path` 把 `viewbox` 縮進「大小減去筆畫」的範圍；圖示用 `Icon`，已經抵銷了。
 - `TextInput` 一定是 Tab 停駐點，除非停用（`MessageText` 的做法）。
 - 清單只建立看得見的列，Tab 走到邊緣時 Slint 找不到下一列，會跳出清單：自己移（`ui/repo_manager.slint` 的 `go`）。
-- `Path` 會把整個 viewbox 縮進「元件扣掉筆畫寬度」的範圍，圖形會變小；要 1:1 時 viewbox 也扣掉同樣多（`controls/icons.slint`）。
+- `Path` 會把整個 viewbox 縮進「元件扣掉筆畫寬度」的範圍，圖形會變小；圖示用 `Icon`，已經扣掉同樣多，比例是 1:1。
 - 被 `clip` 切掉、完全看不見的元件，遇到按鍵時會失去焦點；被 `Flickable` 切掉的不會。
 - 會換行的版面（`FlexboxLayout`）放在另一個裡面時，不會自己說「排成一行要多寬」，要寫出 `width`（`ui/main/header.slint` 的 `FilterBar`）。
 - 不透明度是每一塊各自疊上去，不是整個畫好再疊：重疊的地方（填色上的框線、勾）顏色會不對，要自己算好。
@@ -163,18 +169,17 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 |---|---|
 | `tests/controls.rs`、`tests/windows.rs` | 沒有視窗：滑鼠、鍵盤、焦點、報讀的名稱與狀態、事件 |
 | `tests/dialogs.rs`、`tests/dialogs_english.rs` | repo 管理頁、對話框與提示：每一個操作與結果，鍵盤的順序和 C# 版實測的相同；換語言 |
-| `tests/run_list.rs` | run 清單與選單：捲動、選取、鍵盤、連結、提示、斷點，以及更新與重建之後位置與焦點還在 |
+| `tests/run_list.rs`、`tests/run_list_english.rs` | run 清單與選單：捲動、選取、鍵盤、連結、提示、斷點，以及更新與重建之後位置與焦點還在 |
+| `tests/header.rs`、`tests/header_language.rs` | 主視窗的其他部分，以及和清單之間的鍵盤與選單，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
+| `tests/settings.rs`、`tests/settings_language.rs` | 設定頁，接上整個 App：假的 GitHub、記憶體裡的登錄檔與認證管理員，沒有視窗 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
-| `tests/real_windows.rs`、`tests/real_dialogs.rs`、`tests/real_startup_failure.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
-| `tests/header.rs`、`tests/header_language.rs` | 主視窗清單以外的部分，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
-| `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
-| `tests/settings.rs`、`tests/settings_language.rs` | 設定頁，接上整個 App：假的 GitHub、記憶體裡的登錄檔與認證管理員，沒有視窗。換語言會影響整個行程，所以分開 |
-| `tests/real_settings.rs` | 設定頁在真的視窗裡：打字、輸入法、模態、驗證途中關掉 |
-| `tests/real_windows.rs` | 整個 App 從啟動到結束：真的視窗與引擎、假的 GitHub，在看不到的桌面上跑，不會打擾使用電腦的人 |
-| `tests/real_main_window.rs` | 同上，主視窗在 Windows 上的部分：拖曳與縮放的範圍、最大化、自動隱藏的工作列、最小的大小、置頂、記住位置 |
+| `tests/end_to_end.rs` | 使用者會遇到的事，從啟動到結束：真的視窗、`AppHost` 與引擎，假的 GitHub 與工作列。每一段是另一個行程，所以「重新啟動」「第二個實例」是真的 |
+| `tests/real_*.rs` | 同上，每個視窗在 Windows 上的細節：位置、模態、焦點、拖曳與縮放的範圍、最大化、輸入法、啟動失敗的對話框 |
+
+後兩種在看不到的桌面（`CreateDesktopW`）上跑，不會打擾使用電腦的人。語言是整個行程共用的，所以換語言的測試自己一個執行檔。
 
 ```powershell
-cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG
+cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG；IIGY_REFERENCES 設成參考圖的資料夾時順便比較
 cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完整的 App，量記憶體用
 ```
 
@@ -208,11 +213,12 @@ cargo run -p iigy-app --release --example demo -- 200 window=20 tray=60   # 完�
 | 用 Tab 走進 run 清單 | 焦點在第一列，但沒有選取，畫面上看不出來 | 同時選取那一列 | 看得到焦點在哪裡 |
 | run 清單的時間欄 | 跟著附近幾列裡最寬的文字，捲動時會變 | 跟著整個清單裡最寬的文字 | 捲動時右邊的東西不會左右移動 |
 | 滾輪與觸控板 | 每個滾輪訊息都捲一格，不管轉了多少 | 照轉的量捲 | 觸控板與高解析度滾輪一次送的不到一格 |
-| 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4% | Slint 沒有這個選項 |
-| 輸入框的插入點 | 強調色 | 和字同色 | Slint 沒有這個選項 |
-| 滾輪一格 | 48 | 60 | Slint 的預設；兩邊都直接到位，沒有動畫 |
+| run 清單與 repo 清單的其他操作 | Ctrl＋方向鍵只移焦點、Ctrl＋點取消選取、打字跳到那一列、在 repo 清單按住拖曳選取 | 沒有 | 都是 `ListBox` 內建的，單選的清單用不到；打字比對的是類別名稱，本來就跳不到 |
+| 設定頁、對話框與下拉的滾輪 | 固定一格 48 | 照系統的設定，同兩個版本的清單（預設 3 行也是 48） | 改過系統設定的人，每個地方捲的距離相同 |
+| 清單沒有列時的方向鍵 | 先找空的清單，有些按鍵因此停在原地 | 直接找下一個控制項 | 空的清單本來就停不住焦點 |
+| 連結與選單項目的報讀角色 | 連結、選單項目 | 按鈕（可以勾選的是核取方塊） | Slint 沒有這兩種角色 |
 | 捲到外面的元件 | 報讀軟體找得到 | 捲進來或焦點移過去才找得到 | Slint 把看不見的元件標成隱藏 |
-| 插入點的顏色 | 強調色 | 和文字同色 | Slint 沒有這個屬性 |
+| 輸入框插入點的顏色 | 強調色 | 和文字同色 | Slint 沒有這個屬性 |
 | SQLite 連線池 | 結束行程時自動收 | 結束前要呼叫 `data::clear_all_pools()` | Rust 不會解構靜態變數；漏掉時 `-wal` 檔會留著，資料不會少 |
 
 ## 建置與測試

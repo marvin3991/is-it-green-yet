@@ -392,7 +392,8 @@ fn 從系統匣啟動_提示不搶焦點_點了開連結_收起來再結束() {
                 assert!(gone(main_window)(runtime));
                 let world = github.world(fake_data::REPO_NAME);
                 let run = world.runs.lock().iter().find(|run| run.id() == 9_000_002).cloned().expect("a running run");
-                fake_data::complete(&run, "failure", SystemClock.utc_now());
+                // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
+                fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
                 tray(runtime, TrayAction::Refresh);
             })
             .step(

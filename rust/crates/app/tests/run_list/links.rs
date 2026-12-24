@@ -77,7 +77,7 @@ fn 連結不收空白鍵() {
     click(&mut main, 480.0, 20.0, PointerEventButton::Left);
     key(&mut main, Key::Tab);
     assert!(main.press(&[], Key::Space).is_empty());
-    assert_eq!(opened(&key(&mut main, Key::Return)), "https://github.com/octo-org/sample-app");
+    assert_eq!(opened(&key(&mut main, Key::Return)), ACTIONS);
 }
 
 /// 從前面的元件用 Tab 走進清單：上次的那一列；沒有的話是選取的，再沒有是看得到的第一列。
