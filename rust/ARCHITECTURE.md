@@ -203,6 +203,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 | `tests/end_to_end.rs` | 使用者會遇到的事，從啟動到結束：真的視窗、`AppHost` 與引擎，假的 GitHub 與工作列。每一段是另一個行程，所以「重新啟動」「第二個實例」是真的 |
 | `tests/real_*.rs` | 同上，每個視窗在 Windows 上的細節：位置、模態、焦點、拖曳與縮放的範圍、最大化、輸入法、啟動失敗的對話框 |
 | `tests/real_accessibility.rs` | 真的 UI 自動化用戶端從外面讀與操作：名稱、第幾個、焦點移動的通知、PAT 是密碼而且讀不到內容 |
+| `tests/real_scaling.rs` | 送一則假的 WM_DPICHANGED：100% 到 200% 之間來回換，邏輯大小不變。真的移到另一個螢幕沒有測到 |
 
 從 `tests/end_to_end.rs` 起的幾種在看不到的桌面（`CreateDesktopW`）上跑，不會打擾使用電腦的人。語言是整個行程共用的，所以換語言的測試自己一個執行檔。
 
