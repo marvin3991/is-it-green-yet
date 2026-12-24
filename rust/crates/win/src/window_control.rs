@@ -16,8 +16,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, GUI_INMENUMODE, GUI_INMOVESIZE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE,
     GUITHREADINFO, GUITHREADINFO_FLAGS, GetClientRect, GetGUIThreadInfo, GetSystemMetrics, GetWindowPlacement,
     GetWindowRect, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsIconic, IsWindowVisible, IsZoomed, LR_SHARED, LoadImageW,
-    MB_ICONERROR, SM_CXICON, SM_CXSMICON, SW_MAXIMIZE, SW_MINIMIZE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOZORDER,
-    SendMessageW, SetForegroundWindow, SetWindowPos, ShowWindow, WINDOWPLACEMENT, WM_SETICON, WS_POPUP,
+    MB_ICONERROR, SM_CXICON, SM_CXMAXTRACK, SM_CXSMICON, SM_CYMAXTRACK, SW_MAXIMIZE, SW_MINIMIZE, SW_SHOWNORMAL,
+    SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW, SetForegroundWindow, SetWindowPos, ShowWindow, WINDOWPLACEMENT,
+    WM_SETICON, WS_POPUP,
 };
 use windows_sys::core::{BOOL, w};
 
@@ -103,6 +104,12 @@ pub fn normal_bounds(window: WindowHandle) -> Option<Rect> {
         rect = Rect { left: rect.left + x, top: rect.top + y, right: rect.right + x, bottom: rect.bottom + y };
     }
     Some(rect)
+}
+
+/// 視窗最大可以多大（寬、高）：全部的螢幕合起來，再多一圈邊框。
+pub fn largest_size() -> (i32, i32) {
+    // SAFETY: 沒有前提。
+    unsafe { (GetSystemMetrics(SM_CXMAXTRACK), GetSystemMetrics(SM_CYMAXTRACK)) }
 }
 
 /// 移動並改變大小；不改前後順序，也不啟用。

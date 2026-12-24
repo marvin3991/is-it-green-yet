@@ -161,6 +161,12 @@ fn loaded(runs: usize) -> impl Fn(&Runtime) -> bool {
     move |runtime| shown(main_window)(runtime) && rows(runtime) == runs
 }
 
+/// 從輪到這一步起過了 `time`。
+fn waited(time: Duration) -> impl FnMut(&Runtime) -> bool {
+    let mut started = None;
+    move |_| started.get_or_insert_with(Instant::now).elapsed() >= time
+}
+
 /// 在第 `row` 列標題右邊的空白處按右鍵。
 fn right_click_row(runtime: &Runtime, row: usize) {
     /// 第一行字的中間離這一列上緣多遠。
@@ -503,6 +509,23 @@ fn 登出時當場收尾_然後自己結束() {
     })]);
 }
 
+#[test]
+fn 存下來的大小大得離譜_主視窗照樣打得開() {
+    one_after_another(&[("離譜的大小", |paths| {
+        const ABSURD: f64 = 1e9;
+        save_settings(&paths, |settings| {
+            settings.window.left = Some(0.0);
+            settings.window.top = Some(0.0);
+            settings.window.width = ABSURD;
+            settings.window.height = ABSURD;
+        });
+        let (setup, _) = arrange(&paths, RUNS);
+        let _taskbar = taskbar();
+        let script = Script::default().step("主視窗出現", loaded(RUNS), |_| {});
+        assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
 // ── 設定、語言、靜音 ────────────────────────────────────────────────────
 
 #[test]
@@ -755,7 +778,6 @@ fn 建不了視窗時不結束程式_之後打得開() {
         let taskbar = taskbar();
         let shortage = Rc::new(RefCell::new(None));
         let (begins, ends) = (shortage.clone(), shortage);
-        let waited = Cell::new(None::<Instant>);
         let script = Script::default()
             .step("收到系統匣", loaded(RUNS), click_close)
             // 等 Windows 的視窗真的收掉：它還回來的也要用完。
@@ -768,20 +790,12 @@ fn 建不了視窗時不結束程式_之後打得開() {
                     open_dialog(runtime, DialogWindow::Settings);
                 },
             )
-            .step(
-                "過幾秒程式還在",
-                move |_| {
-                    /// 每秒一份快照，中間會處理好幾個事件。
-                    const WHILE_SHORT: Duration = Duration::from_secs(3);
-                    waited.replace(waited.get().or_else(|| Some(Instant::now())));
-                    waited.get().is_some_and(|since| since.elapsed() >= WHILE_SHORT)
-                },
-                move |runtime| {
-                    assert!(gone(main_window)(runtime) && gone(settings)(runtime));
-                    drop(ends.take());
-                    tray(runtime, TrayAction::Open);
-                },
-            )
+            // 每秒一份快照，中間會處理好幾個事件。
+            .step("過幾秒程式還在", waited(Duration::from_secs(3)), move |runtime| {
+                assert!(gone(main_window)(runtime) && gone(settings)(runtime));
+                drop(ends.take());
+                tray(runtime, TrayAction::Open);
+            })
             .step("還回來之後打得開", loaded(RUNS), |runtime| open_dialog(runtime, DialogWindow::Settings))
             .step("設定頁也是", shown(settings), |runtime| press_escape(open(runtime, settings)))
             .step("關掉", gone(settings), |_| {});

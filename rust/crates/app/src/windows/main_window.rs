@@ -13,7 +13,7 @@ use iigy_presenter::main_window::view::MainView;
 use iigy_presenter::main_window::{CloseDecision, MainEffect, MainWindow};
 use iigy_presenter::window_navigator::{DialogWindow, Navigation};
 use iigy_presenter::window_placement::{DipRect, MainWindowPlacement, PixelRect, Screens, WindowState};
-use iigy_win::{HiddenWindow, UiTimer, clipboard, display, memory_guard};
+use iigy_win::{HiddenWindow, UiTimer, clipboard, display, memory_guard, window_control};
 use slint::{ComponentHandle, Global};
 
 use super::{BORDER, Header, HeaderState, RunList, RunListState, resizable_frame};
@@ -165,6 +165,16 @@ fn screens() -> Screens {
     }
 }
 
+/// Windows 本來就不讓視窗比全部的螢幕合起來還大。先縮到那麼大，否則設定檔裡離譜的大小會被當成記憶體永遠不夠。
+fn no_larger_than_allowed(bounds: PixelRect) -> PixelRect {
+    let (width, height) = window_control::largest_size();
+    PixelRect {
+        right: bounds.left.saturating_add(bounds.width().min(width)),
+        bottom: bounds.top.saturating_add(bounds.height().min(height)),
+        ..bounds
+    }
+}
+
 impl App {
     // ── 顯示與隱藏 ──────────────────────────────────────────────────
 
@@ -176,7 +186,7 @@ impl App {
             let scale = display::system_scale();
             // 位置在收起來時存進設定了；螢幕可能換過，所以每次都重新檢查看不看得到。
             let (_, bounds) = MainWindowPlacement::restore(&settings.window, &screens(), scale);
-            let bounds = bounds.to_pixels(scale);
+            let bounds = no_larger_than_allowed(bounds.to_pixels(scale));
             let fits = memory_guard::frame_fits(bounds.width().unsigned_abs(), bounds.height().unsigned_abs());
             if !fits {
                 // 建立視窗途中配置失敗會結束整個程式；現在放不下就晚點再開。
