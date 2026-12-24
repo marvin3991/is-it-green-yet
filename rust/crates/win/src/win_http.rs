@@ -228,6 +228,16 @@ impl Exchange {
         let disabled = WINHTTP_DISABLE_COOKIES | WINHTTP_DISABLE_REDIRECTS | WINHTTP_DISABLE_AUTHENTICATION;
         handle.set_u32(WINHTTP_OPTION_DISABLE_FEATURE, disabled).map_err(transport_error)?;
 
+        if url.is_https() {
+            // 對方問「有沒有用戶端憑證」時回答沒有，照常連線（同 .NET）；不先說好的話，WinHTTP 會直接失敗
+            // （ERROR_WINHTTP_CLIENT_AUTH_CERT_NEEDED，2026-12-24 用本機的 TLS 伺服器實測）。
+            // SAFETY: 這個選項用 null 表示沒有憑證（WINHTTP_NO_CLIENT_CERT_CONTEXT），長度是 0。
+            let set = unsafe { WinHttpSetOption(handle.raw(), WINHTTP_OPTION_CLIENT_CERT_CONTEXT, ptr::null(), 0) };
+            if set == 0 {
+                return Err(last_transport_error());
+            }
+        }
+
         let shared = Arc::new(Shared::default());
         let context = Arc::into_raw(shared.clone()).expose_provenance();
         // SAFETY: 這個選項的值是 DWORD_PTR，長度就是它的大小。
