@@ -26,6 +26,8 @@ use crate::windows::ErrorWindow;
 pub fn main() {
     // 通知的時間界線是程式啟動時間，在做任何耗時的事之前記下來。
     let started_at_utc = SystemClock.utc_now();
+    // 要在建立任何視窗或連線之前。做不到時照常啟動，只是少一層保護。
+    let _ = process_info::load_system_libraries_only();
     // 換不了目前的資料夾時照常啟動：程式裡的路徑都是絕對路徑。
     let _ = process_info::use_system_directory();
     process_info::suppress_critical_error_dialogs();

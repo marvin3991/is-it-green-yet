@@ -192,6 +192,7 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 | `tests/header.rs`、`tests/header_language.rs` | 主視窗的其他部分，以及和清單之間的鍵盤與選單，接上真的 `App`（`support/app_stage.rs`）：從滑鼠、鍵盤到設定檔，再回到畫面 |
 | `tests/settings.rs`、`tests/settings_language.rs` | 設定頁，接上整個 App：假的 GitHub、記憶體裡的登錄檔與認證管理員，沒有視窗 |
 | `tests/drawing.rs` | 畫進記憶體：字夠不夠亮、行高、大小 |
+| `tests/dll_search.rs` | exe 旁邊放著和系統同名的 DLL 時不載入它 |
 | `tests/end_to_end.rs` | 使用者會遇到的事，從啟動到結束：真的視窗、`AppHost` 與引擎，假的 GitHub 與工作列。每一段是另一個行程，所以「重新啟動」「第二個實例」是真的 |
 | `tests/real_*.rs` | 同上，每個視窗在 Windows 上的細節：位置、模態、焦點、拖曳與縮放的範圍、最大化、輸入法、啟動失敗的對話框 |
 
@@ -211,7 +212,8 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | 項目 | C# | Rust | 原因 |
 |---|---|---|---|
 | 網址解析 | `System.Uri` | `uri.rs`，看不懂就拒絕 | 主機判斷決定 token 送給誰，寧可嚴格。主機名稱含底線、結尾有點、空的埠號、帶帳號密碼、IPv6 都拒絕；`%7E`、`%2e%2e` 照原樣保留。記錄檔只會多遮、不會少遮 |
-| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件。不保留 cookie、允許 HTTP/2；GET 遇到對方沒回應就關閉連線時換一條連線重送 3 次，同 .NET，POST 一律不重送 |
+| HTTP | `SocketsHttpHandler` | WinHTTP | 用 Windows 的 TLS 與代理設定（含 PAC），不必自帶憑證與加密套件。不保留 cookie、允許 HTTP/2；GET 遇到對方沒回應就關閉連線時換一條連線重送 3 次，同 .NET，POST 一律不重送。代理伺服器用 4xx、5xx 拒絕建立通道時是 `ProxyTunnelError`，同 .NET；用其他狀態碼拒絕（少見）時是 `ResponseEnded` |
+| 代理伺服器的環境變數 | `HTTPS_PROXY`、`ALL_PROXY`、`NO_PROXY` 優先於 Windows 的設定，帳號密碼、SOCKS、IPv6 位址與 `https://` 的代理也行。只設了 `HTTP_PROXY` 時直接連線 | 同樣優先（`environment_proxy.rs`），但只支援沒有帳號密碼的 HTTP 代理，位址是名稱或 IPv4；其他寫法與只設了 `HTTP_PROXY` 時用 Windows 的設定（那裡的代理要登入時，兩個版本都連不上） | WinHTTP 不看環境變數，也沒有 SOCKS |
 | 轉址目標不是 http／https | 記下目標、不跟隨 | 當成目標不能用 | 同樣不跟隨 |
 | 日期與數字的文字 | `DateTimeOffset.Parse` 很寬鬆 | 只接受程式自己會寫的格式與 GitHub 的格式 | 只有手改過的 `cache.db` 才碰得到 |
 | 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 31 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |
@@ -224,6 +226,7 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | run 網址不合法的提示行 | `about:blank` | `None` | 同樣不會開啟 |
 | 找不到 LocalAppData | 資料夾變成目前資料夾底下的相對路徑 | 回報錯誤 | 不把資料寫到不明的地方 |
 | 找 `gh` | 靠啟動時把目前資料夾設成 System32，避免執行到旁邊的同名檔案 | 標準函式庫本來就不找目前資料夾 | 結果相同 |
+| 載入 DLL | exe 匯入的只從 System32 找；之後載入的照 Windows 的預設，先找 exe 的資料夾 | 兩種都只從 System32 找（連結設定與 `process_info::load_system_libraries_only`） | Rust 版匯入的 DLL 比較多，在「下載」裡執行時不能載入旁邊同名的檔案 |
 | `SHA-256` 的 token 識別 | 雜湊後比較 | 標準函式庫的雜湊加上每次執行不同的亂數鍵 | 只在記憶體比較，不必為此多一個套件 |
 | 網路恢復的通知 | 任何一張網路卡從不通變成通 | Windows 判斷的連線程度變好 | 裝了 Hyper-V 或 WSL 的電腦有虛擬網路卡，C# 版可能永遠不通知。Windows 10 2004 之前沒有這個 API，會記一筆訂閱失敗，其他照常 |
 | 系統匣圖示加不進去 | 不檢查 | 每 3 秒重試，共 10 次；Explorer 重新啟動時再來一次 | 登入時 Explorer 可能還沒準備好，C# 版會沒有圖示 |

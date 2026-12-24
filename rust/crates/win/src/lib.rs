@@ -16,6 +16,7 @@ pub mod credential_store;
 pub mod custom_frame;
 pub mod display;
 pub mod display_language;
+mod environment_proxy;
 pub mod folders;
 pub mod hidden_window;
 pub mod input_method;
