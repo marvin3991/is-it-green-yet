@@ -367,6 +367,18 @@ fn 輸入框的右鍵選單() {
     press(&gallery, Key::Escape);
     type_text(&gallery, "e");
     assert_eq!(gallery.get_search(), "abcde");
+
+    // 括號裡的便捷鍵：剪下(T)、複製(C)、貼上(P)。停用的不動作，選單也不關。
+    press(&gallery, Key::Menu);
+    press(&gallery, 't');
+    assert!(exists(&gallery, "剪下"), "沒有選取");
+    press(&gallery, 'p');
+    assert!(!exists(&gallery, "剪下"));
+    assert_eq!(gallery.get_search(), "abcdeabc");
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Menu);
+    press(&gallery, 'T');
+    assert_eq!((gallery.get_search().as_str(), exists(&gallery, "剪下")), ("", false));
 }
 
 /// PAT：複製不了、報讀不到、右鍵選單的剪下與複製停用，有焦點時通知 Rust 關掉輸入法。
