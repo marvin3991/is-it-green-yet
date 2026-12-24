@@ -103,6 +103,7 @@ component RepoItem {
     callback go(int, bool);
     // 從這一列往下（1）或往上（-1）一頁。
     callback page(int);
+    callback wheel(PointerScrollEvent);
     // 這一列是看得見的範圍裡第一個、最後一個完整的（或緊鄰它的）時，回報是第幾列。
     callback first-seen(int);
     callback last-seen(int);
@@ -218,6 +219,10 @@ component RepoItem {
 
         touch := TouchArea {
             pointer-event(event) => { root.pressed(event); }
+            scroll-event(event) => {
+                root.wheel(event);
+                return EventResult.accept;
+            }
 
             // Style.ListBoxItem.Record
             Rectangle {
@@ -497,6 +502,7 @@ export component RepoManagerDialog inherits Window {
                     focus-taken => { root.waiting = false; }
                     go(target, last) => { root.go(target, last); }
                     page(step) => { root.page(index, step); }
+                    wheel(event) => { list.wheel(event); }
                     first-seen(row) => { root.first-seen = row; }
                     last-seen(row) => { root.last-seen = row; }
                 }

@@ -20,6 +20,7 @@ use iigy_core::settings::SettingsService;
 use iigy_core::time::TimeSpan;
 use iigy_presenter::filter_view_model::FilterField;
 use iigy_presenter::main_window::SNACKBAR_DURATION;
+use iigy_presenter::main_window::keyboard::FocusTarget;
 use iigy_presenter::main_window::view::DropdownChoice;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Global, LogicalSize, Model};
@@ -27,6 +28,7 @@ use support::app_stage::AppStage;
 use support::data;
 use support::headless::{self, center, dead_areas};
 use support::picture::{Picture, luminance};
+use support::stage::row_count;
 
 const WIDTH: f32 = 1000.0;
 const HEIGHT: f32 = 640.0;
@@ -85,7 +87,7 @@ fn place(stage: &AppStage, label: &str) -> [f32; 4] {
 }
 
 fn rows(stage: &AppStage) -> usize {
-    ui::RunListData::get(&stage.ui()).get_rows().row_count()
+    row_count(&stage.ui())
 }
 
 fn focused(stage: &AppStage) -> ui::HeaderControl {
@@ -717,6 +719,121 @@ fn 方向鍵移到那個方向的控制項_輸入框裡不動() {
     assert_eq!(focused(&stage), Attention);
 }
 
+// ── 和清單之間 ──────────────────────────────────────────────────────────
+
+/// 清單裡有焦點的那一列；焦點不在清單上時是 `None`。
+fn focused_run(stage: &AppStage) -> Option<i64> {
+    let app = stage.app();
+    let window = app.ui.main.as_ref()?.window.as_ref()?;
+    match window.list.focus_target(window.window.ui())? {
+        FocusTarget::RunRow(run_id) => Some(run_id),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// 清單由上到下的 run id。
+fn run_ids(stage: &AppStage) -> Vec<i64> {
+    let app = stage.app();
+    app.ui.main.as_ref().unwrap().logic.view(app.host.settings()).run_list.rows.iter().map(|row| row.run_id).collect()
+}
+
+fn run_menu(stage: &AppStage) -> bool {
+    ui::RunListData::get(&stage.ui()).get_menu_open()
+}
+
+#[test]
+fn 方向鍵從篩選列走進清單_tab再走出來() {
+    let stage = docs();
+    let runs = run_ids(&stage);
+    for control in [ui::HeaderControl::Repo, ui::HeaderControl::Actor, ui::HeaderControl::Attention] {
+        stage.ui().invoke_focus_control(control);
+        stage.settle();
+        press(&stage, Key::DownArrow);
+        assert_eq!((focused_run(&stage), focused(&stage)), (Some(runs[0]), ui::HeaderControl::None), "{control:?}");
+        // 看得出焦點在哪裡：那一列也選取了。
+        assert_eq!(ui::RunListData::get(&stage.ui()).get_selected(), 0);
+        press_with(&stage, Key::Shift, Key::Backtab);
+        assert_eq!((focused_run(&stage), focused(&stage)), (None, ui::HeaderControl::Attention));
+    }
+    // 清單裡的方向鍵只在清單裡走，到頂也不會跑到篩選列。
+    press(&stage, Key::Tab);
+    press(&stage, Key::DownArrow);
+    assert_eq!(focused_run(&stage), Some(runs[1]));
+    for _ in 0..3 {
+        press(&stage, Key::UpArrow);
+    }
+    assert_eq!(focused_run(&stage), Some(runs[0]));
+    // 從篩選列回來時，是上次那一列。
+    press(&stage, Key::DownArrow);
+    press_with(&stage, Key::Shift, Key::Backtab);
+    press(&stage, Key::DownArrow);
+    assert_eq!(focused_run(&stage), Some(runs[1]));
+    // 視窗上緣再往上：繞到最下面，也就是清單（同 C# 版）。
+    stage.ui().invoke_focus_control(ui::HeaderControl::Pin);
+    press(&stage, Key::UpArrow);
+    assert_eq!(focused_run(&stage), Some(runs[1]));
+}
+
+#[test]
+fn 清單裡的快速鍵_ctrl_f到搜尋框_enter開啟run() {
+    let stage = docs();
+    stage.ui().invoke_focus_control(ui::HeaderControl::Status);
+    press(&stage, Key::DownArrow);
+    press(&stage, Key::Return);
+    assert!(matches!(&stage.take_outside()[..], [Outside::OpenLink(Opener::Main, _)]));
+    press_with(&stage, Key::Control, 'f');
+    assert_eq!((focused_run(&stage), focused(&stage)), (None, ui::HeaderControl::Search));
+    // 搜尋框裡 Enter 不開 run，打的字也不會到清單。
+    type_text(&stage, "eslint");
+    press(&stage, Key::Return);
+    assert_eq!((rows(&stage), stage.take_outside().len()), (1, 0));
+    // 篩選之後選取的那一列不見了：走進清單是看得到的第一列。
+    press(&stage, Key::Tab);
+    press(&stage, Key::DownArrow);
+    assert_eq!(focused_run(&stage), run_ids(&stage).first().copied());
+}
+
+/// 三種疊在上面的東西：run 選單、篩選的下拉、輸入框的右鍵選單。一次只有一個，關掉之後焦點回到原本的地方。
+#[test]
+fn 右鍵選單與下拉_各自的鍵盤與焦點() {
+    let stage = docs();
+    stage.ui().invoke_focus_control(ui::HeaderControl::Repo);
+    press(&stage, Key::DownArrow);
+    let runs = run_ids(&stage);
+    press_with(&stage, Key::Shift, Key::F10);
+    assert!(run_menu(&stage));
+    // 選單開著時快速鍵不作用，按鍵都是選單的。
+    press_with(&stage, Key::Control, 'f');
+    press(&stage, Key::DownArrow);
+    assert!(run_menu(&stage) && focused(&stage) == ui::HeaderControl::None);
+    // 點篩選列：只關掉選單，不會同時打開下拉（同 WPF）。
+    let (x, y) = center(&find(&stage, "Status"));
+    headless::click(&stage.ui(), x, y, PointerEventButton::Left);
+    stage.settle();
+    assert!(!run_menu(&stage) && options(&stage).is_empty());
+    assert_eq!(focused_run(&stage), Some(runs[0]));
+
+    // 下拉開著時在清單上按右鍵：一樣只關掉下拉。
+    click(&stage, "Status");
+    assert!(!options(&stage).is_empty());
+    headless::click(&stage.ui(), 480.0, 500.0, PointerEventButton::Right);
+    stage.settle();
+    assert!(options(&stage).is_empty() && !run_menu(&stage));
+    assert_eq!(focused(&stage), ui::HeaderControl::Status);
+
+    // 搜尋框的選單鍵開的是輸入框的選單；Esc 只關掉它，不會清掉搜尋。
+    press_with(&stage, Key::Control, 'f');
+    type_text(&stage, "build");
+    press(&stage, Key::Menu);
+    assert!(exists(&stage, "剪下(T)") && !run_menu(&stage));
+    press(&stage, Key::Escape);
+    assert!(!exists(&stage, "剪下(T)"));
+    assert_eq!(ui::HeaderData::get(&stage.ui()).get_search_text(), "build");
+    assert_eq!(focused(&stage), ui::HeaderControl::Search);
+    type_text(&stage, "x");
+    assert_eq!(ui::HeaderData::get(&stage.ui()).get_search_text(), "buildx");
+}
+
 // ── 版面 ────────────────────────────────────────────────────────────────
 
 #[test]
@@ -829,6 +946,42 @@ fn 再打開時和收起來之前一樣() {
     stage.publish(data::snapshot("few"));
     stage.open();
     assert_eq!(rows(&stage), 3);
+}
+
+/// 切到別的視窗之後才收起來（例如從工作列關掉）：再打開時焦點一樣在原地。
+#[test]
+fn 不是用中的視窗收起來_焦點也還在() {
+    let stage = docs();
+    let hide_while_inactive = |stage: &AppStage| {
+        let serial = stage.window_serial();
+        stage.ui().window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        stage.send(Event::Window { window: WindowId::Main, serial, notice: WindowNotice::ActiveChanged(false) });
+        stage.send(Event::Window { window: WindowId::Main, serial, notice: WindowNotice::CloseRequested });
+        assert!(!stage.is_open());
+        stage.open();
+    };
+    press_with(&stage, Key::Control, 'f');
+    type_text(&stage, "build");
+    hide_while_inactive(&stage);
+    assert_eq!(focused(&stage), ui::HeaderControl::Search);
+    press(&stage, Key::Escape);
+
+    stage.ui().invoke_focus_control(ui::HeaderControl::Status);
+    stage.settle();
+    hide_while_inactive(&stage);
+    assert_eq!(focused(&stage), ui::HeaderControl::Status);
+
+    // 清單的第二列，以及它裡面的按鈕。
+    press(&stage, Key::DownArrow);
+    press(&stage, Key::DownArrow);
+    let second = run_ids(&stage)[1];
+    hide_while_inactive(&stage);
+    assert_eq!(focused_run(&stage), Some(second));
+    press(&stage, Key::Tab);
+    hide_while_inactive(&stage);
+    let app = stage.app();
+    let window = app.ui.main.as_ref().unwrap().window.as_ref().unwrap();
+    assert_eq!(window.list.focus_target(window.window.ui()), Some(FocusTarget::RowButton(second)));
 }
 
 #[test]

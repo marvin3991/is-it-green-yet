@@ -10,10 +10,11 @@ use std::time::Duration;
 
 use i_slint_backend_testing::AccessibleRole;
 use slint::platform::{Key, PointerEventButton};
+use slint::private_unstable_api::re_exports::{TextInput, WindowInner};
 use slint::{ComponentHandle, Global, ModelRc, VecModel};
 use support::gallery::{Gallery, InputMethod, MenuEntry};
 use support::headless::{
-    center, click, click_on, dead_areas, exists, find, hover, hover_on, press, press_with, settle, wait,
+    self, center, click, click_on, dead_areas, exists, find, hover, hover_on, press, press_with, settle, wait,
 };
 use support::picture::Picture;
 
@@ -372,6 +373,56 @@ fn 密碼框的內容拿不出來() {
     }
 }
 
+/// 繞過擋住 Ctrl+Z 的那一層，直接叫 Slint 復原：紀錄裡還有東西的話就會出現在輸入框裡。
+fn undo_directly(gallery: &Gallery) {
+    let window = WindowInner::from_pub(gallery.window());
+    let item = window.focus_item.borrow().upgrade().expect("a focused field");
+    item.downcast::<TextInput>().expect("a text field").as_pin_ref().undo(&window.window_adapter(), &item);
+    settle();
+}
+
+#[test]
+fn 自己刪光的密碼_不會留在復原紀錄裡() {
+    const SECRET: &str = "not-a-real-token";
+    let gallery = gallery();
+    // 對照：一般的輸入框叫得回來，表示 undo_directly 真的有作用。
+    click_on(&gallery, "搜尋");
+    type_text(&gallery, "abc");
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Delete);
+    undo_directly(&gallery);
+    assert_eq!(gallery.get_search(), "abc");
+
+    let focused: Rc<RefCell<Vec<bool>>> = Rc::default();
+    let record = focused.clone();
+    InputMethod::get(&gallery).on_password_focused(move |on| record.borrow_mut().push(on));
+    let field = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&gallery, "PAT")
+        .find(|element| element.accessible_role() == Some(AccessibleRole::TextInput))
+        .unwrap();
+    let (x, y) = center(&field);
+    click(&gallery, x, y, PointerEventButton::Left);
+    gallery.take_log();
+
+    // 全選之後刪掉，以及一個字一個字刪。
+    type_text(&gallery, SECRET);
+    press_with(&gallery, &[Key::Control], 'a');
+    press(&gallery, Key::Delete);
+    undo_directly(&gallery);
+    assert_eq!(gallery.get_secret(), "");
+    type_text(&gallery, SECRET);
+    for _ in SECRET.chars() {
+        press(&gallery, Key::Backspace);
+    }
+    undo_directly(&gallery);
+    assert_eq!(gallery.get_secret(), "");
+
+    // 焦點與輸入法沒有動過，接著打的字從頭開始；使用端只知道使用者改了什麼。
+    assert_eq!(*focused.borrow(), [true]);
+    type_text(&gallery, "x");
+    assert_eq!(gallery.get_secret(), "x");
+    assert!(!gallery.take_log().contains(' '));
+}
+
 // ── 可以選取的訊息 ──────────────────────────────────────────────────────
 
 #[test]
@@ -441,12 +492,9 @@ fn 捲軸_點軌道捲一頁_按住連續捲_拖拇指() {
     gallery.window().dispatch_event(PointerReleased { position: at(-60.0), button });
     assert_eq!(offset(&gallery), 0.0);
     // 滾輪往下捲。
-    let delta_y = -20.0;
-    gallery.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled {
-        position: slint::LogicalPosition::new(100.0, top + 10.0),
-        delta_x: 0.0,
-        delta_y,
-    });
-    settle();
-    assert!(offset(&gallery) > 0.0);
+    headless::wheel(&gallery, 100.0, top + 10.0, 0.5);
+    assert_eq!(offset(&gallery), 24.0, "Gallery 設成一格 48");
+    // 到底為止。
+    headless::wheel(&gallery, 100.0, top + 10.0, 100.0);
+    assert_eq!(offset(&gallery), last);
 }

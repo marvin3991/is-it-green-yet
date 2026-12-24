@@ -20,6 +20,10 @@ export global EditMenu {
 
     // 項目的文字，由 Rust 回答。每次打開選單才問，所以一定是目前的語言。
     pure callback label(EditCommand) -> string;
+    // 剪貼簿裡有沒有文字可以貼，由 Rust 回答。
+    callback clipboard-has-text() -> bool;
+    // 選單打開或關掉了。
+    callback open-changed(bool);
 
     public function show(owner: string, x: length, y: length, can-cut: bool, can-copy: bool, can-paste: bool) {
         root.owner = owner;
@@ -29,10 +33,12 @@ export global EditMenu {
         root.can-copy = can-copy;
         root.can-paste = can-paste;
         root.open = true;
+        root.open-changed(true);
     }
 
     public function choose(command: EditCommand) {
         root.open = false;
+        root.open-changed(false);
         root.command = command;
         root.serial += 1;
     }
@@ -124,7 +130,16 @@ export component TextField {
                 accessible-enabled: root.enabled;
                 // Slint 預設把內容原樣交給 UI 自動化，密碼也是；別的程式就讀得到 PAT。
                 accessible-value: root.password ? "" : self.text;
-                edited => { root.edited(self.text); }
+                edited => {
+                    root.edited(self.text);
+                    // 使用者自己把 PAT 刪光時，復原紀錄裡還留著它。內容由程式換掉之後，undo() 會先丟掉整份紀錄，
+                    // 就沒有東西可以還原；焦點與輸入法的狀態都不動。
+                    if root.password && self.text == "" {
+                        self.text = " ";
+                        self.undo();
+                        self.text = "";
+                    }
+                }
                 cursor-position-changed(position) => {
                     root.caret-x = position.x;
                     if position.x + self.x < self.margin {
@@ -182,7 +197,7 @@ export component TextField {
         root.selection-end = input.cursor-position-byte-offset;
         root.menu-open = true;
         EditMenu.show(root.owner, root.absolute-position.x + x, root.absolute-position.y + y,
-            input.has-selection && !root.password, input.has-selection && !root.password, true);
+            input.has-selection && !root.password, input.has-selection && !root.password, EditMenu.clipboard-has-text());
     }
 
     // 用鍵盤打開：在插入點下面；全選時插入點在最後，WPF 開在選取範圍的開頭。

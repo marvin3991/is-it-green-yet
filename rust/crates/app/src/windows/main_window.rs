@@ -80,6 +80,7 @@ impl Main {
     /// 丟掉視窗，記下捲動位置等。
     fn drop_window(&mut self) {
         if let Some(window) = self.window.take() {
+            window.window.show_logical_focus();
             self.kept = KeptState {
                 header: window.header.state(window.window.ui()),
                 list: window.list.state(window.window.ui()),

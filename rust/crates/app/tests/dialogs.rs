@@ -909,10 +909,9 @@ fn 訊息_鍵盤與滾輪捲動() {
     assert_eq!([Key::DownArrow, Key::Home, Key::UpArrow].map(&mut after), [bottom, 0.0, 0.0]);
 
     let (x, y, ..) = area(&find(&stage.ui, "錯誤訊息"));
-    let position = LogicalPosition::new(x + 20.0, y + 20.0);
-    stage.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -40.0 });
-    settle();
-    assert!(stage.ui.get_message_offset() > 0.0);
+    // 訊息最高 320（Size.Message.MaxHeight）。
+    headless::wheel(&stage.ui, x + 20.0, y + 20.0, 1.0);
+    assert_eq!(stage.ui.get_message_offset(), headless::wheel_step(320.0));
 }
 
 /// 授權全文有 2300 多行：打開、捲到底都要很快，不能卡住畫面。

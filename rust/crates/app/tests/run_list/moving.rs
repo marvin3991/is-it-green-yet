@@ -6,11 +6,10 @@ use std::time::Duration;
 
 use iigy_app::windows::RunListState;
 use iigy_core::time::TimeSpan;
-use iigy_win::display;
 use slint::Model;
 
 use super::support::data;
-use super::support::headless::wait;
+use super::support::headless::{wait, wheel_step};
 use super::support::picture::Picture;
 use super::*;
 
@@ -19,9 +18,10 @@ use super::*;
 #[test]
 fn 五百列只建立看得見的_報讀得到位置與總數() {
     let mut main = showing(many(500));
-    // 看得到的高度約 580，一列 65，下面多準備一列。
+    // 看得見的列（下面多準備的那一列在畫面外，找不到）。
     let shown = indexes(&main);
-    assert!((9..=11).contains(&shown.len()) && shown[0] == 0, "{shown:?}");
+    let visible = (list(&main).get_view_height() / ROW).ceil() as usize;
+    assert_eq!(shown, (0..visible).collect::<Vec<_>>());
     for row in rows(&main) {
         assert_eq!(row.accessible_item_count(), Some(500));
         assert!(row.accessible_label().is_some_and(|name| !name.is_empty()));
@@ -32,7 +32,7 @@ fn 五百列只建立看得見的_報讀得到位置與總數() {
     const FAR: f32 = 20_000.0;
     scroll_to(&mut main, FAR);
     let far = indexes(&main);
-    assert!((9..=12).contains(&far.len()) && far.contains(&((FAR / ROW) as usize)), "{far:?}");
+    assert!((visible..=visible + 1).contains(&far.len()) && far.contains(&((FAR / ROW) as usize)), "{far:?}");
 }
 
 /// 記下模型通知的事：沒變的列不可以被通知，那一列上的焦點、提示與動畫才會留著。
@@ -83,7 +83,7 @@ fn 同一份快照再來一次_一列都不動_變了的只動那一列() {
 fn 滾輪一格捲的距離照系統的設定_不會超出範圍() {
     let mut main = showing(many(100));
     let page = list(&main).get_view_height();
-    let notch = display::wheel_scroll_lines().map_or(page, |lines| lines as f32 * 16.0);
+    let notch = wheel_step(page);
     wheel(&mut main, 300.0, 100.0, 1.0);
     assert_eq!(offset(&main), notch);
     wheel(&mut main, 300.0, 100.0, 2.0);

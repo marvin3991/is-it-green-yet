@@ -30,8 +30,8 @@ use iigy_presenter::main_window::{MainEffect, MainWindow};
 use iigy_presenter::window_placement::{MainWindowPlacement, PixelRect, Screens};
 use iigy_test_support::{FakeHttp, ManualClock, TempWorkspace};
 use iigy_win::InstanceNames;
-use slint::SharedString;
 use slint::platform::Key;
+use slint::{Global, SharedString};
 
 use super::{data, headless};
 
@@ -173,6 +173,11 @@ impl HostStage {
         let host = AppHost::new(parts, platform).expect("a host");
         Self { host, clock, events: Events::unattended(), workspace }
     }
+}
+
+/// 清單有幾筆；`get_rows` 只有建立了的那幾列。
+pub fn row_count(ui: &ui::MainWindow) -> usize {
+    ui::RunListData::get(ui).get_row_count().try_into().expect("a count")
 }
 
 /// 主視窗。

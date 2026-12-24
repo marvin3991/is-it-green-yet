@@ -83,6 +83,23 @@ pub fn click(window: &impl ComponentHandle, x: f32, y: f32, button: PointerEvent
     settle();
 }
 
+/// Slint 把滾輪的一格換算成這麼多。
+pub const NOTCH: f32 = 60.0;
+
+/// 滑鼠移到這裡，滾輪往下轉幾格；負的是往上。
+pub fn wheel(window: &impl ComponentHandle, x: f32, y: f32, notches: f32) {
+    hover(window, x, y);
+    let position = slint::LogicalPosition::new(x, y);
+    let delta_y = -notches * NOTCH;
+    window.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+    settle();
+}
+
+/// 滾輪一格應該捲多遠：這台電腦設定的行數（一行 16），或看得到的高度 `page`。
+pub fn wheel_step(page: f32) -> f32 {
+    iigy_win::display::wheel_scroll_lines().map_or(page, |lines| lines as f32 * 16.0)
+}
+
 /// 報讀名稱是 `label` 的元件；有好幾個時是第一個。
 pub fn find(window: &impl ComponentHandle, label: &str) -> ElementHandle {
     let mut found = ElementHandle::find_by_accessible_label(window, label);

@@ -24,7 +24,7 @@ use iigy_win::display::{self, Rect};
 use iigy_win::tray_image::Color;
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::window_frame::{self, Corner, ModalScope};
-use iigy_win::{CustomFrame, WindowHandle, input_method, memory_guard};
+use iigy_win::{CustomFrame, WindowHandle, clipboard, input_method, memory_guard};
 use slint::winit_030::winit::event::{ElementState, WindowEvent};
 use slint::winit_030::winit::platform::windows::WindowAttributesExtWindows;
 use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -72,6 +72,8 @@ pub enum WindowNotice {
     Resized,
     /// 焦點進了密碼輸入框。
     PasswordFocused,
+    /// 輸入框的右鍵選單打開（或關掉）了。
+    EditMenuOpen(bool),
 }
 
 /// 視窗要擺在哪裡。
@@ -114,6 +116,7 @@ pub trait FrameComponent: ComponentHandle + 'static {
     fn input_method(&self) -> ui::InputMethod<'_>;
     fn edit_menu(&self) -> ui::EditMenu<'_>;
     fn tips(&self) -> ui::Tips<'_>;
+    fn wheel(&self) -> ui::Wheel<'_>;
     /// 把焦點放在視窗本身。
     fn take_focus(&self);
 }
@@ -136,6 +139,9 @@ macro_rules! frame_component {
             fn tips(&self) -> ui::Tips<'_> {
                 self.global()
             }
+            fn wheel(&self) -> ui::Wheel<'_> {
+                self.global()
+            }
             fn take_focus(&self) {
                 self.invoke_take_focus();
             }
@@ -155,6 +161,7 @@ pub struct AppWindow<C: FrameComponent> {
     front_when_shown: bool,
     /// 選單或下拉開著，見 [`Self::set_popup_open`]。
     popup_open: bool,
+    edit_menu_open: bool,
     waiting_for_paint: Rc<Cell<bool>>,
 }
 
@@ -196,6 +203,7 @@ impl<C: FrameComponent> AppWindow<C> {
             native: None,
             front_when_shown: false,
             popup_open: false,
+            edit_menu_open: false,
             waiting_for_paint: Rc::default(),
         };
         window.connect();
@@ -248,7 +256,12 @@ impl<C: FrameComponent> AppWindow<C> {
             events.key_down(id, KeyPress::new(&text, Modifiers { control, shift, alt, windows }))
         });
 
-        self.component.edit_menu().on_label(|command| edit_label(command, localization::current()).into());
+        let edit_menu = self.component.edit_menu();
+        edit_menu.on_label(|command| edit_label(command, localization::current()).into());
+        edit_menu.on_clipboard_has_text(clipboard::has_text);
+        let menu = notify.clone();
+        edit_menu.on_open_changed(move |open| menu(WindowNotice::EditMenuOpen(open)));
+        self.component.wheel().on_distance(wheel_distance);
 
         let password = notify.clone();
         let in_password: Rc<Cell<bool>> = Rc::default();
@@ -436,6 +449,14 @@ impl<C: FrameComponent> AppWindow<C> {
         self.handle().map_or_else(|| self.component.chrome().get_active(), window_control::is_active)
     }
 
+    /// 之後讀 `.slint` 檔的 `has-focus` 是「焦點放在哪裡」，不管是不是用中的視窗。
+    ///
+    /// 切到別的視窗時，Slint 把 `has-focus` 都關掉，切回來才打開；從工作列關掉沒在用的視窗時，直接讀就找不到焦點。
+    /// 只在快要丟掉視窗時用：Slint 會以為它是用中的。
+    pub fn show_logical_focus(&self) {
+        self.component.window().dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+    }
+
     /// 一般狀態的範圍（最大化或縮到最小時是還原之後的），實際像素。
     pub fn normal_bounds(&self) -> Option<PixelRect> {
         let bounds = window_control::normal_bounds(self.handle()?)?;
@@ -464,6 +485,10 @@ impl<C: FrameComponent> AppWindow<C> {
                     input_method::set_enabled(handle, false);
                 }
             }
+            WindowNotice::EditMenuOpen(open) => {
+                self.edit_menu_open = *open;
+                self.sync_frame();
+            }
             WindowNotice::CloseRequested => {}
         }
         Ok(())
@@ -486,7 +511,7 @@ impl<C: FrameComponent> AppWindow<C> {
     fn sync_frame(&self) {
         let Some(native) = &self.native else { return };
         let mut frame = self.spec.frame.clone();
-        if self.popup_open {
+        if self.popup_open || self.edit_menu_open {
             frame.caption_height = 0.0;
             frame.resize_border = 0.0;
         } else if self.state() == WindowState::Maximized
@@ -510,6 +535,13 @@ impl<C: FrameComponent> Drop for AppWindow<C> {
         // 只有視窗系統已經不能用時才會失敗，那時視窗也不在了。
         let _ = self.component.hide();
     }
+}
+
+/// 滾輪轉了 `notches` 格要捲多遠；`page` 是看得到的高度。每次都問系統的設定：改了馬上有作用。
+fn wheel_distance(notches: f32, page: f32) -> f32 {
+    /// 捲一行的距離（WPF 的 `ScrollViewer._scrollLineDelta`）。
+    const LINE: f32 = 16.0;
+    notches * display::wheel_scroll_lines().map_or(page, |lines| lines as f32 * LINE)
 }
 
 /// 置中，再移進工作區；放不下時左上角優先（WPF 的 `CenterOwner`）。

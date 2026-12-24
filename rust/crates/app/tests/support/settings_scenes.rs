@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use iigy_app::ui::SettingsItem;
+use iigy_app::ui::{self, SettingsItem};
 use iigy_app::windows::Settings;
 use iigy_core::CoreError;
 use iigy_core::auth::{AuthStatus, TokenSource};
@@ -11,6 +11,7 @@ use iigy_core::github::{ApiOutcome, ApiResult};
 use iigy_core::localization::{self, AppLanguage};
 use iigy_core::models::{AccountInfo, AppSettings, AuthMode, ConnectionIssue};
 use iigy_presenter::settings_view_model::{PatText, SettingsControl, SettingsDraft, SettingsEffect};
+use slint::Global;
 use slint::platform::Key;
 
 use super::headless;
@@ -213,6 +214,8 @@ fn focused_pat(menu: bool) -> Picture {
     ui.invoke_focus_item(SettingsItem::PatBox, false);
     headless::settle();
     if menu {
+        // 參考圖的剪貼簿裡有文字。
+        ui::EditMenu::get(ui).on_clipboard_has_text(|| true);
         headless::press_with(ui, &[Key::Control], 'a');
         headless::press_with(ui, &[Key::Shift], Key::F10);
     }

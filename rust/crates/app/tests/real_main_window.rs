@@ -29,11 +29,13 @@ use iigy_win::display::{self, Rect};
 use iigy_win::test_desktop::{self, FakeTaskbar, on_private_desktop};
 use iigy_win::window_control::{self, ShowState};
 use iigy_win::{SystemClock, WindowHandle};
-use slint::{ComponentHandle, Global, Model};
+use slint::{ComponentHandle, Global};
 use support::script::{Outcome, Script};
 use support::{headless, stage, world};
 
 const RUNS: usize = 60;
+/// VK_APPS：選單鍵。
+const MENU_KEY: u16 = 0x5D;
 
 /// 一開始沒有登入，之後登入的 gh。
 #[derive(Default)]
@@ -88,11 +90,15 @@ fn header<T>(runtime: &Runtime, read: impl FnOnce(&ui::HeaderData<'_>) -> T) -> 
 }
 
 fn rows(runtime: &Runtime) -> usize {
-    main_ui(runtime).map_or(0, |ui| ui::RunListData::get(&ui).get_rows().row_count())
+    main_ui(runtime).map_or(0, |ui| stage::row_count(&ui))
 }
 
 fn dropdown(runtime: &Runtime) -> Option<ui::HeaderDropdown> {
     header(runtime, |data| data.get_dropdown())
+}
+
+fn edit_menu(runtime: &Runtime) -> Option<bool> {
+    main_ui(runtime).map(|ui| ui::EditMenu::get(&ui).get_open())
 }
 
 fn state(runtime: &Runtime) -> Option<ShowState> {
@@ -420,6 +426,16 @@ fn typing(script: Script) -> Script {
         .step(
             "Esc 清掉搜尋，視窗還開著",
             |runtime| header(runtime, |data| data.get_search_text() == "") == Some(true) && rows(runtime) == RUNS,
+            |runtime| test_desktop::press_key(window(runtime), MENU_KEY),
+        )
+        .step(
+            "輸入框的右鍵選單開著時，標題列也是內容",
+            |runtime| edit_menu(runtime) == Some(true) && part(runtime, 300.0, 20.0) == FramePart::Client,
+            |runtime| click_at(runtime, 300.0, 20.0),
+        )
+        .step(
+            "點標題列只關掉選單，之後又可以拖",
+            |runtime| edit_menu(runtime) == Some(false) && part(runtime, 300.0, 20.0) == FramePart::Caption,
             |_| {},
         )
 }

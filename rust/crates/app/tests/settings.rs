@@ -234,17 +234,13 @@ fn 捲軸拖過之後仍跟著內容() {
     let has_thumb = |y: u32| Picture::of(&ui).at(THUMB as u32, y) != TRACK;
     assert!(has_thumb(480) && !has_thumb(60));
     // 滾輪往上捲，滑鼠先在內容上，再在捲軸上。
-    let wheel = |x: f32, delta_y: f32| {
-        let position = slint::LogicalPosition::new(x, 300.0);
-        window.dispatch_event(WindowEvent::PointerMoved { position });
-        window.dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
-        headless::settle();
-    };
-    wheel(300.0, 900.0);
-    assert_eq!(ui.get_scrolled(), 95.0, "直接到位，沒有動畫");
-    wheel(THUMB, 60.0);
-    assert_eq!(ui.get_scrolled(), 35.0);
-    wheel(THUMB, 60.0);
+    let area = ElementHandle::find_by_element_id(&ui, "SettingsDialog::area").next().expect("the page");
+    let step = headless::wheel_step(area.size().height);
+    headless::wheel(&ui, 300.0, 300.0, -1.0);
+    assert_eq!(ui.get_scrolled(), 995.0 - step, "直接到位，沒有動畫");
+    headless::wheel(&ui, THUMB, 300.0, -0.5);
+    assert_eq!(ui.get_scrolled(), 995.0 - 1.5 * step);
+    headless::wheel(&ui, THUMB, 300.0, -100.0);
     assert_eq!(ui.get_scrolled(), 0.0);
     assert!(has_thumb(60) && !has_thumb(480), "拇指跟著回到最上面");
 }

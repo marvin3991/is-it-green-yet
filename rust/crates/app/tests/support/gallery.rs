@@ -2,7 +2,7 @@
 
 slint::slint! {
     #[edition = "1.19"]
-    export { EditCommand, EditMenu, Gallery, InputMethod, MenuEntry, Tips } from "tests/support/gallery.slint";
+    export { EditCommand, EditMenu, Gallery, InputMethod, MenuEntry, Tips, Wheel } from "tests/support/gallery.slint";
 }
 
 impl Gallery {
@@ -23,6 +23,9 @@ impl Gallery {
             };
             text.into()
         });
+        EditMenu::get(&gallery).on_clipboard_has_text(|| true);
+        // 系統的預設：一格 3 行，一行 16。
+        Wheel::get(&gallery).on_distance(|notches, _| notches * 48.0);
         super::headless::show(&gallery, width, height);
         gallery
     }

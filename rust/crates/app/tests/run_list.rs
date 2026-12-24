@@ -162,10 +162,9 @@ fn scroll_to(main: &mut MainStage, offset: f32) {
 
 /// 滾輪往下轉幾格；負的是往上。
 fn wheel(main: &mut MainStage, x: f32, y: f32, notches: f32) {
-    /// Slint 把一格換算成 60。
-    const NOTCH: f32 = 60.0;
-    let position = position(main, x, y);
-    send(main, WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -notches * NOTCH });
+    let (x, y) = at(main, x, y);
+    headless::wheel(main.ui(), x, y, notches);
+    assert!(main.pump().is_empty());
 }
 
 /// 開啟的是哪個網址。

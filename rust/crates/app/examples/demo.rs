@@ -33,7 +33,7 @@ use iigy_win::memory_guard::WaitingAllocator;
 use iigy_win::test_desktop::{FakeTaskbar, on_private_desktop};
 use slint::platform::WindowEvent;
 use slint::{ComponentHandle, Global, LogicalPosition, Timer, TimerMode};
-use support::{stage, world};
+use support::{headless, stage, world};
 
 // 和正式的執行檔一樣，量出來的才準。
 #[global_allocator]
@@ -140,8 +140,6 @@ fn next_step(runtime: &Rc<Runtime>, steps: Rc<RefCell<VecDeque<Step>>>, started:
 /// 每 50 毫秒轉一格滾輪，到底就往回，像使用者一直捲。
 fn scroll(runtime: &Rc<Runtime>, duration: Duration) {
     const EVERY: Duration = Duration::from_millis(50);
-    /// Slint 的一格。
-    const NOTCH: f32 = 60.0;
     let (weak, timer, started) = (Rc::downgrade(runtime), Rc::new(Timer::default()), Instant::now());
     let (keep, up) = (timer.clone(), Cell::new(false));
     timer.start(TimerMode::Repeated, EVERY, move || {
@@ -152,7 +150,7 @@ fn scroll(runtime: &Rc<Runtime>, duration: Duration) {
         let bottom = list.get_content_height() - list.get_view_height();
         up.set(if up.get() { list.get_offset() > 0.0 } else { list.get_offset() >= bottom });
         let position = LogicalPosition::new(list.get_view_x() + 300.0, list.get_view_y() + 100.0);
-        let delta_y = if up.get() { NOTCH } else { -NOTCH };
+        let delta_y = if up.get() { headless::NOTCH } else { -headless::NOTCH };
         ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
     });
 }

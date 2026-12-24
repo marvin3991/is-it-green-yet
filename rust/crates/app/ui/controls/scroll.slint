@@ -2,6 +2,17 @@
 import { Look } from "../theme.slint";
 import { Tips } from "input.slint";
 
+// 滾輪轉一格要捲多遠，每個視窗一份；每一個會捲動的地方都用它，不用 Flickable 自己的（固定一格 60）。
+export global Wheel {
+    // 轉了幾格（觸控板是幾分之一，往下是正的）、看得到的高度；由 Rust 依系統的設定回答。
+    callback distance(float, length) -> length;
+
+    // Slint 把一格換算成 60。
+    public function travel(event: PointerScrollEvent, page: length) -> length {
+        return root.distance(-event.delta-y / 60px, page);
+    }
+}
+
 // Style.ScrollBar.Thin。只有直向；內容放得下時由使用端不要放它。
 export component ScrollBar {
     // 已經捲過的距離，0 到 content - page。這裡只回報要捲到哪裡（scrolled）：自己改 offset 的話，它就不再跟著內容走，
@@ -27,7 +38,7 @@ export component ScrollBar {
 
     // 滑鼠在捲軸上面時滾輪一樣有作用（ScrollViewer）：捲軸在 Flickable 外面，要自己接。
     function wheel(event: PointerScrollEvent) -> EventResult {
-        root.scroll-to(root.offset - event.delta-y);
+        root.scroll-to(root.offset + Wheel.travel(event, root.page));
         return EventResult.accept;
     }
 
@@ -122,7 +133,19 @@ export component ScrollArea {
         mouse-drag-pan-enabled: false;
         // 底下的東西移走了，提示不能留在原地。
         changed content-y => { Tips.dismiss(); }
-        @children
+        // 滾輪：裡面的東西都不要的才到這裡。
+        TouchArea {
+            x: 0;
+            y: 0;
+            width: flick.content-width;
+            height: max(flick.content-height, flick.height);
+            enabled: root.scrollable;
+            scroll-event(event) => {
+                root.scroll-to(root.offset + Wheel.travel(event, flick.height));
+                return EventResult.accept;
+            }
+            @children
+        }
     }
     if root.scrollable: ScrollBar {
         x: root.width - self.width;
@@ -136,6 +159,7 @@ export component ScrollArea {
 
 // 虛擬化的清單：裡面直接放一個 for，只有看得見的列會建立。
 // 名稱一定要是 ListView，而且要有下面這五個屬性：編譯器靠它們把 for 換成清單用的版本。
+// 裡面的 for 也一定要直接放在 Flickable 底下，中間不能有接滾輪的 TouchArea：每一列自己把滾輪交給 wheel。
 export component ListView {
     out property <length> visible-width: flick.width;
     out property <length> visible-height: flick.height;
@@ -156,6 +180,10 @@ export component ListView {
 
     public function scroll-to(target: length) {
         flick.content-y = -max(0px, min(max(0px, flick.content-height - flick.height), target));
+    }
+
+    public function wheel(event: PointerScrollEvent) {
+        root.scroll-to(-flick.content-y + Wheel.travel(event, flick.height));
     }
 
     flick := Flickable {

@@ -7,7 +7,7 @@
 
 mod state;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use iigy_presenter::app_host::AppHost;
@@ -18,8 +18,8 @@ use iigy_presenter::main_window::view::MainView;
 use iigy_presenter::main_window::{MainEffect, MainWindow, RowPart};
 use iigy_presenter::run_row_view_model::RunRowView;
 use iigy_presenter::run_row_view_model::status_icon::{StatusGlyph, StatusIconView, StatusRing, StatusTone};
-use iigy_win::display;
-use slint::{Global, ModelRc, SharedString, VecModel};
+use slint::private_unstable_api::re_exports::{ItemWeak, WindowInner};
+use slint::{ComponentHandle, Global, ModelRc, SharedString, VecModel};
 
 use crate::app::App;
 use crate::events::{Event, Events};
@@ -27,9 +27,6 @@ use crate::ui;
 
 pub use state::RunListState;
 use state::{ListState, PlacedRow};
-
-/// 滾輪捲一行的距離（WPF 的 `ScrollViewer._scrollLineDelta`）。
-const WHEEL_LINE: f32 = 16.0;
 
 /// 使用者在清單裡做的事。發生的當下就換成 run id：排隊期間列的位置可能變了。
 #[derive(Debug)]
@@ -104,10 +101,6 @@ impl RunList {
 
         let list = state.clone();
         data.on_arrange(move |offset, viewport| list.borrow_mut().arrange(offset, viewport));
-        data.on_wheel_distance(|notches, viewport| match display::wheel_scroll_lines() {
-            Some(lines) => notches * lines as f32 * WHEEL_LINE,
-            None => notches * viewport,
-        });
         let resized = events.clone();
         data.on_metrics_changed(move |viewport, list, bar_visible, bar, insets| {
             resized.send(Event::RunList(RunListEvent::MetricsChanged(ListMetrics {
@@ -119,7 +112,7 @@ impl RunList {
             })));
         });
         connect_pointer(&data, &state);
-        connect_keyboard(&data, &state);
+        connect_keyboard(ui, &data, &state);
         data.set_connected(true);
         Self { state, texts: None, menu: None, menu_anchor: None, focus_after_menu: ui::RowTarget::None }
     }
@@ -306,7 +299,8 @@ fn connect_pointer(data: &ui::RunListData, state: &Rc<RefCell<ListState>>) {
     data.on_menu_dismissed(move || list.borrow().send(RunListEvent::MenuDismissed));
 }
 
-fn connect_keyboard(data: &ui::RunListData, state: &Rc<RefCell<ListState>>) {
+fn connect_keyboard(ui: &ui::MainWindow, data: &ui::RunListData, state: &Rc<RefCell<ListState>>) {
+    let (list_focus, target_focus) = (FocusMemory::new(ui), FocusMemory::new(ui));
     let list = state.clone();
     data.on_stepped(move |step| list.borrow().send(RunListEvent::Stepped(step)));
     let list = state.clone();
@@ -317,14 +311,46 @@ fn connect_keyboard(data: &ui::RunListData, state: &Rc<RefCell<ListState>>) {
         }
     });
     let list = state.clone();
-    data.on_list_focused(move |focused| list.borrow_mut().list_has_focus = focused);
+    data.on_list_focused(move |focused| {
+        if list_focus.changed(focused) {
+            list.borrow_mut().list_has_focus = focused;
+        }
+    });
     let list = state.clone();
     data.on_target_focused(move |row, target| {
+        if !target_focus.changed(target != ui::RowTarget::None) {
+            return;
+        }
         let mut list = list.borrow_mut();
         if let Some(run_id) = list.run_id_of(row) {
             list.target_focused(run_id, target);
         }
     });
+}
+
+/// 分得出「焦點移走了」和「切到別的視窗」：兩種 Slint 都說失去焦點，但切回來時焦點還在原地。
+/// 不分的話，不是用中的時候收到系統匣，再打開就沒有焦點了。
+struct FocusMemory {
+    ui: slint::Weak<ui::MainWindow>,
+    /// 上次得到焦點的元件。
+    item: Cell<ItemWeak>,
+}
+
+impl FocusMemory {
+    fn new(ui: &ui::MainWindow) -> Self {
+        Self { ui: ui.as_weak(), item: Cell::default() }
+    }
+
+    /// 元件說它得到或失去焦點；回 `false` 時不算數。
+    fn changed(&self, focused: bool) -> bool {
+        let Some(ui) = self.ui.upgrade() else { return false };
+        // 不管是不是用中的視窗，Slint 都記著焦點在誰身上。
+        let current = WindowInner::from_pub(ui.window()).focus_item.borrow().clone();
+        let last = self.item.take();
+        let still_here = last.upgrade().is_some_and(|item| current.upgrade() == Some(item));
+        self.item.set(if focused { current } else { last });
+        focused || !still_here
+    }
 }
 
 /// 選單開在滑鼠的位置。

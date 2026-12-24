@@ -157,9 +157,7 @@ pub const SCENES: &[Scene] = &[
     ("menu-filter-branch-many", || many_branches(|_| {})),
     ("menu-filter-branch-many-end", || {
         many_branches(|stage| {
-            let position = LogicalPosition::new(500.0, 300.0);
-            let (delta_x, delta_y) = (0.0, -5000.0);
-            stage.ui().window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x, delta_y });
+            headless::wheel(&stage.ui(), 500.0, 300.0, 100.0);
         })
     }),
     ("menu-refresh", || docs(ZH, NORMAL, |stage| click(stage, "自動更新：自動"))),
@@ -175,14 +173,14 @@ pub const SCENES: &[Scene] = &[
     ("menu-edit-empty", || {
         docs(ZH, NORMAL, |stage| {
             stage.ui().invoke_focus_search();
-            headless::press(&stage.ui(), Key::Menu);
+            edit_menu(stage);
         })
     }),
     ("menu-edit-selected", || {
         docs(ZH, NORMAL, |stage| {
             search(stage, "build");
             headless::press_with(&stage.ui(), &[Key::Control], 'a');
-            headless::press(&stage.ui(), Key::Menu);
+            edit_menu(stage);
         })
     }),
     // ── 滑鼠停留提示 ──
@@ -192,6 +190,12 @@ pub const SCENES: &[Scene] = &[
         tip("11 筆執行 · 2 進行中 · 1 失敗 · 最後更新 01:22:49 · API 剩餘 4870/5000 · 2 個 repo 無法更新")
     }),
 ];
+
+/// 用鍵盤打開輸入框的右鍵選單；參考圖的剪貼簿裡有文字。
+fn edit_menu(stage: &AppStage) {
+    ui::EditMenu::get(&stage.ui()).on_clipboard_has_text(|| true);
+    headless::press(&stage.ui(), Key::Menu);
+}
 
 const UNAUTHORIZED: &str = "尚未登入 GitHub。請在終端機執行 gh auth login，或到設定貼上 PAT。";
 const OFFLINE: &str = "離線 · 最後更新 01:07:33";

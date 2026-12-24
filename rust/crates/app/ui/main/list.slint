@@ -5,7 +5,7 @@
 import { Look, Motion } from "../theme.slint";
 import {
     Badge, BodyText, CaptionText, Chip, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, StatusGlyph,
-    StatusIcon, StatusTone, ThinProgress, Tips,
+    StatusIcon, StatusTone, ThinProgress, Tips, Wheel,
 } from "../controls.slint";
 
 // 一列裡面可以點的東西；none 是那一列本身。
@@ -89,8 +89,6 @@ export global RunListData {
 
     // 捲動或大小改變之後：要建立哪些列。回傳修正過的捲動位置（捲過頭時拉回來）。
     callback arrange(length, length) -> length;
-    // 滾輪轉了幾格要捲多遠；參數是格數與看得到的高度。
-    callback wheel-distance(float, length) -> length;
     // 看得到的寬度、整個清單的寬度、捲軸有沒有出現、捲軸出現時的寬度、每一列左右合計的內距與框線（ListMetrics）。
     callback metrics-changed(length, length, bool, length, length);
 
@@ -439,8 +437,6 @@ component RunRowItem inherits FocusScope {
 export component ListArea {
     private property <bool> bar-visible: RunListData.content-height > view.height && view.height > 0px;
     private property <length> range: max(0px, RunListData.content-height - view.height);
-    // Slint 把滾輪的一格換算成 60。
-    private property <length> notch: 60px;
 
     function report-metrics() {
         RunListData.view-x = view.absolute-position.x;
@@ -526,7 +522,7 @@ export component ListArea {
                 if event.delta-y == 0px {
                     return reject;
                 }
-                root.scroll-to(RunListData.offset + RunListData.wheel-distance(-event.delta-y / root.notch, view.height));
+                root.scroll-to(RunListData.offset + Wheel.travel(event, view.height));
                 accept
             }
             pointer-event(event) => {
