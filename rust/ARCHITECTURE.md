@@ -14,6 +14,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 | `crates/cli`（`iigy-cli`） | `IsItGreenYet-cli.exe` | `IsItGreenYet.Cli` |
 | `crates/presenter`（`iigy-presenter`） | 畫面的邏輯，不含 UI 套件 | App 的 `ViewModels` |
 | `crates/app`（`iigy-app`） | `IsItGreenYet.exe`：視窗、系統匣、提示 | App 的 `Views`、`Themes` |
+| `crates/swash` | 原版 swash 加上一件事：打開字型提示；用 `[patch.crates-io]` 換掉 Slint 用的那一個 | 無 |
 | `crates/test-support` | 測試共用的假物件 | `tests/*/TestSupport` |
 
 ## 移植規則
@@ -35,7 +36,7 @@ macOS 版（`src/IsItGreenYet.Mac`）仍用 C#。
 10. **機密**：含 token 的型別手寫 `Debug`，不可以 derive。token 只當參數傳，不放進全域或執行緒變數。
 11. **註解**沿用 C# 版的繁體中文註解（型別名稱改成 Rust 的），講「為什麼」。不寫 magic number，數值放 `tuning.rs` 或具名常數。
 12. **測試注入失敗**：C# 用呼叫堆疊判斷執行到哪裡，Rust 在同步函式開頭寫 `hook_scope!("方法名")`，測試用 `hooks::called_from`。
-    正式建置沒有這段程式。
+    正式建置沒有這段程式：`Cargo.toml` 的 `default-members` 只有 App 與命令列；加 `--workspace` 一起建時，`iigy-test-support` 會把它打開。
 13. **相依套件**越少越好；新增之前先看 Windows 或標準函式庫有沒有。版本鎖在 `Cargo.lock`。
 
 ### 監看引擎裡容易弄錯的地方
@@ -121,7 +122,8 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 移動視窗、開選單、系統訊息框都會在裡面跑另一個訊息迴圈，這時別的處理常式會在目前這一個還沒做完時執行。
 直接呼叫的話，同一份狀態會被借用兩次。規則只有三條：
 
-1. `.slint` 的 callback、計時器與系統訊息的處理常式**只做 `events.send(…)`**。
+1. `.slint` 的 callback、計時器與系統訊息的處理常式**只做 `events.send(…)`**。不碰 `App` 的可以當場做（方向鍵移動焦點、畫不下一格時重試）。
+   登出與關機是例外：返回之後行程隨時會被結束，所以當場取出 `App` 收尾（`runtime` 的 `end_session`）。
 2. `App::handle` 一次處理一件事，做完才重讀 `view()`、更新畫面、依 `next_tick()` 設計時器。沒有要等的時間就沒有計時器。
    收在系統匣時，UI 執行緒只被引擎的快照叫醒，每秒一到兩份（2026-12-24 量 165 秒，整個行程用掉 0.22 秒 CPU）。
 3. 會跑訊息迴圈的動作放進 `Outside`，等 `App` 還回去之後才做，結果再當成一個事件排回來。
@@ -129,8 +131,8 @@ Slint 的版本用 `=` 固定，因為用到兩個標成 unstable 的功能（�
 唯一當場回答的是按鍵（`key_down`）：畫面邏輯要先說「這個鍵我處理了嗎」。它只回答，動作一樣排進佇列；`App` 被佔用時當成沒處理。
 主視窗的清單另外在捲動時當場決定要建立哪些列（下面的「run 清單」），那份狀態和 `App` 分開，不會借用兩次。
 
-每個處理常式都包在 `attempt` 裡，錯誤與 panic 都變成一個事件，由錯誤回報決定要不要跳對話框。重畫的錯誤只寫記錄、用橫幅提示一次：
-每個事件之後都會重畫，跳對話框的話關掉又跳。攔不到的只有 Slint 自己排的工作（報讀軟體按下元件也走那裡）：panic 時訊息迴圈會結束，
+每個處理常式都包在 `attempt` 裡，錯誤與 panic 都變成一個事件，由錯誤回報決定要不要跳對話框。重畫（`App::refresh`）的錯誤只寫記錄、用橫幅提示一次：
+每個事件之後都會重畫，跳對話框的話關掉又跳。Slint 畫圖途中的 panic 由 `platform.rs` 攔下，照平常跳對話框；一分鐘內 5 次就當成畫面引擎壞了，收尾後結束程式。攔不到的只有 Slint 自己排的工作（報讀軟體按下元件也走那裡）：panic 時訊息迴圈會結束，
 App 收尾、通知使用者後離開，所以那裡的 callback 也只排事件。
 
 ### 主視窗收起來就是丟掉
@@ -166,7 +168,7 @@ App 收尾、通知使用者後離開，所以那裡的 callback 也只排事件
 3. **處理**：`impl App` 的 `on_…`。畫面邏輯回傳的動作交給 `run_…`，結果用 `finish_…` 還給它。
 
 視窗建不起來或顯示不出來時（`AppWindow::new`、`on_notice` 回錯誤），呼叫端要丟掉它並回報：留著的話看不到，模態的還停用著其他視窗。
-Slint 自己建立視窗失敗會結束整個訊息迴圈，所以 `AppWindow::new` 先試建一次；擁有者到顯示之前才接上，中間它可能已經關掉了。
+Slint 自己建立視窗失敗會結束整個訊息迴圈，所以 `AppWindow::new` 先試建幾個看不到的視窗（`window_control::check_creation`），建不了就回錯誤；擁有者到顯示之前才接上，中間它可能已經關掉了。
 
 新的視窗另外要：`WindowId` 多一個、`ui/app.slint` 匯出、`frame_component!` 登記、`WindowSpec` 寫外框與位置，`App::handle` 多一條。
 
@@ -235,7 +237,7 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | 代理伺服器的環境變數 | `HTTPS_PROXY`、`ALL_PROXY`、`NO_PROXY` 優先於 Windows 的設定，帳號密碼、SOCKS、IPv6 位址與 `https://` 的代理也行。只設了 `HTTP_PROXY` 時直接連線 | 同樣優先（`environment_proxy.rs`），但只支援沒有帳號密碼的 HTTP 代理，位址是名稱或 IPv4；其他寫法與只設了 `HTTP_PROXY` 時用 Windows 的設定（那裡的代理要登入時，兩個版本都連不上） | WinHTTP 不看環境變數，也沒有 SOCKS |
 | 轉址目標不是 http／https | 記下目標、不跟隨 | 當成目標不能用 | 同樣不跟隨 |
 | 日期與數字的文字 | `DateTimeOffset.Parse` 很寬鬆 | 只接受程式自己會寫的格式與 GitHub 的格式 | 只有手改過的 `cache.db` 才碰得到 |
-| 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 31 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |
+| 大小寫不分的搜尋 | .NET 的 Unicode 資料 | Rust 的 Unicode 資料，較新 | 多 33 組少見字母會互相符合（`golden/ignore_case.rs` 有清單） |
 | error.log 的內容 | 例外型別、訊息、呼叫堆疊 | 錯誤種類與訊息，沒有堆疊 | Rust 的錯誤不帶堆疊；panic 另記檔名與行號。系統、SQLite 與「JSON 格式錯誤：」後面的說明文字由函式庫決定，也不同。每筆比較短，所以比較晚換檔 |
 | 走訪集合的順序 | `Dictionary`、`HashSet` 把移除後的空格拿來重用 | 一律依放入的順序（`IndexMap`、`IndexSet`） | .NET 沒有保證順序。只影響同一刻、同一級、同時到期的目標誰先送，例如鎖定畫面後重新排程的幾個 repo；送到一半剛好被限流時，排在後面的要等恢復才送，結果與提示也跟著晚 |
 | 不到 1 毫秒的等待 | `Task.Delay` 捨去，提早醒來再空轉到那一刻 | 進位，多等不到 1 毫秒 | 各自的執行階段。間隔不是整數毫秒時才有（安靜的 repo、額度不足時拉長的間隔） |
@@ -251,12 +253,14 @@ pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版�
 | 系統匣圖示加不進去 | 不檢查 | 每 3 秒重試，共 10 次；曾經加進去過、後來不見的共 60 次；Explorer 重新啟動時再來一次。都不行才改成一般視窗 | 登入時 Explorer 可能還沒準備好，C# 版會沒有圖示；Explorer 當掉之後可能要一分鐘才回來 |
 | 系統匣角標的圓 | GDI+ 的折線 | 真的圓 | 自己畫，不用 GDI+。邊緣像素的顏色會不同（`tray_image` 的測試記了容許的差距） |
 | 開啟資料夾 | 直接交給 Shell | 路徑結尾補 `\` | 旁邊有同名的 `.exe` 時不會變成執行它 |
-| 記憶體配置失敗 | 丟出 `OutOfMemoryException`，可以攔 | App 先等一下再試，一次短缺合計最多等 30 秒；還是不夠時行程直接中止，不會寫 error.log | 穩定版的 Rust 沒有攔截的方法 |
+| 記憶體配置失敗 | 丟出 `OutOfMemoryException`，可以攔 | App 先等一下再試，一次短缺合計最多等 30 秒；還是不夠時行程直接中止，不會寫 error.log。畫面放不下時另外處理：主視窗先不打開，每秒再試，還回來就自己打開；一格畫不下就跳過，半秒後再畫 | 穩定版的 Rust 沒有攔截的方法 |
 | 下拉、選單與滑鼠停留提示 | 獨立的彈出視窗，可以超出視窗 | 畫在視窗裡，放不下時翻面、往內移或捲動 | Slint 沒有不搶焦點的彈出視窗 |
 | 收到系統匣 | 視窗藏起來 | 視窗丟掉，再打開時重新建立 | 常駐時少用記憶體 |
 | 系統匣選單、系統訊息框開著，或正抓著視窗移動、縮放時 | 提示與新的視窗馬上出現 | 等那件事結束才出現，提示那時才開始倒數 | Slint 要回到自己的訊息迴圈才建得了視窗 |
 | repo 管理頁用 Tab 移到一列 | 焦點過去了，畫面上看不出來 | 順便選取那一列 | 只用鍵盤的人才知道焦點在哪裡；選取只影響外觀 |
 | 英文字寬 | WPF 對齊成整數像素 | 照字型，大約窄 4%；英文的 repo 管理頁因此在視窗寬 613 就換成寬版（C# 版 627） | Slint 沒有這個選項 |
+| 表情符號 | 單色 | 彩色 | WPF 不支援彩色字型 |
+| 少數罕用的符號（例如 ㍿、㌔） | WPF 內建的後備字型清單 | 只有三個後備字型（`fonts.rs`），都沒有的字畫成空白 | Slint 只用指定的後備字型，也不畫方框 |
 | run 清單裡有焦點的列換了順序 | 焦點掉到清單本身，再按「下」會捲到最底、焦點跳到標題列 | 焦點留在同一筆 run | WPF 移動列時會重新建立它 |
 | 用 Tab 走進 run 清單 | 焦點在第一列，但沒有選取，畫面上看不出來 | 同時選取那一列 | 看得到焦點在哪裡 |
 | run 清單的時間欄 | 跟著附近幾列裡最寬的文字，捲動時會變 | 跟著整個清單裡最寬的文字 | 捲動時右邊的東西不會左右移動 |
@@ -288,7 +292,8 @@ cargo build --release
 ## 和 C# 版比對
 
 `rust/tools/golden` 是一個小的 C# 程式：把固定的輸入交給 C# 版的 Core，輸入與結果寫成 `rust/crates/core/tests/golden/*.jsonl`，
-Rust 的測試（`tests/suite/golden/`）逐行比對。改了 C# 版的規則時重新產生：
+Rust 的測試逐行比對：大部分在 `crates/core/tests/suite/golden/`，引擎的在 `crates/core/tests/engine/golden/`，命令列、`iigy-win` 與畫面邏輯的在各自的 `tests/`。
+改了 C# 版的規則時重新產生：
 
 ```powershell
 dotnet run --project rust/tools/golden -c Release -- rust/crates/core/tests/golden

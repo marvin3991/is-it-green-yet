@@ -26,18 +26,18 @@ UI 層只做四件事：轉送事件、做完回傳的動作、把結果交回�
 - 這個 crate 的東西都只在 UI 執行緒用。引擎在 `AppHost` 自己的執行緒上，每秒的 `tick` 也是，UI 不必管。
 - `AppHostPlatform::wake_ui` 會在任何執行緒上呼叫：排一次「`for event in host.take_events()`」到 UI 執行緒，不可以當場執行。
 - 只有 `activation_signal()`、`refresh_signal()`、`background_errors()` 的回傳值可以帶到別的執行緒。
-- 引擎每走一步就發布一份快照，沒事做時也是每秒一份（同 C# 版），所以 UI 執行緒每秒會被 `Snapshot` 叫醒一次。
+- 引擎每走一步就發布一份快照，沒事做時也是每秒一份（同 C# 版），所以 UI 執行緒每秒會被 `Snapshot` 叫醒一到兩次。
   除此之外沒有例行的喚醒：沒有事件、`next_tick()` 都是 `None` 時就不該醒來。
 
 ## 啟動與結束
 
-1. 主程式先記下現在時間，呼叫 `process_info` 的 `use_system_directory`、`suppress_critical_error_dialogs`、`install_failure_guard`，
+1. 主程式先記下現在時間，呼叫 `process_info` 的 `load_system_libraries_only`（要在建立任何視窗或連線之前）、`use_system_directory`、`suppress_critical_error_dialogs`、`install_failure_guard`，
    問 `display_culture()`；建立 `AppErrors`，實作 `app_startup::Shell`（每個方法的說明在 trait 上），呼叫 `launch`。
 2. `Running` 跑訊息迴圈；`AlreadyRunning` 直接到第 3 步；`Failed(box)` 先顯示那個錯誤。
 3. 不管哪一種都以 `shut_down(&mut shell, host, &errors)` 收尾，最多等引擎 5 秒。
 4. 迴圈在這幾種時候結束：`ErrorEffect::Quit`、`lifetime.main_window_closed()` 回 `true`、登出或關機。
-5. 建立主視窗：`MainWindowPlacement::restore(&settings.window, &screens, 系統 DPI ÷ 96)` → `MainWindow::new` → 用給的位置建好、不顯示
-   → `window_created()` 回 `true` 就設成最大化。帶 `--tray` 也要真的建立。
+5. 建立主視窗：`MainWindowPlacement::restore(&settings.window, &screens, 系統 DPI ÷ 96)` → `MainWindow::new`，這時只有畫面邏輯。
+   視窗要顯示時才照給的位置建立，設定裡是最大化就設成最大化；帶 `--tray` 時先不建立，系統事件由另外的隱藏視窗收。
 
 ## `HostEvent`
 
@@ -56,7 +56,7 @@ UI 層只做四件事：轉送事件、做完回傳的動作、把結果交回�
 |---|---|
 | 顯示或隱藏（最小化仍算顯示） | `set_visible` |
 | 狀態改變（一般、最大化、最小化） | `window_state_changed` |
-| ✕、Alt+F4 | `close_requested(狀態, 一般狀態的位置)`，沒顯示過傳 `None`；接著 `lifetime.main_window_closing(是不是 HideToTray)`。`HideToTray` 只隱藏；`Close` 先關開著的對話框，再關自己，然後 `closed()` 與 `lifetime.main_window_closed()` |
+| ✕、Alt+F4 | `close_requested(狀態, 一般狀態的位置)`，沒顯示過傳 `None`；接著 `lifetime.main_window_closing(是不是 HideToTray)`。`HideToTray` 收起來（App 讓對話框先脫離，再把視窗整個丟掉）；`Close` 先關開著的對話框，再關自己，然後 `closed()` 與 `lifetime.main_window_closed()` |
 | 登出、關機 | `lifetime.mark_session_ending()`，然後在返回之前走完 `shut_down`；`Shell::close_windows` 裡呼叫 `shutdown_started` |
 | 叫到前景 | `bring_to_front` 給步驟：顯示 → 還原成 `restore_to` → 置頂 → 啟用 → 置頂改成 `topmost_after`（`window_frame::bring_to_front` 做同樣的事） |
 | 清單第一次排版、尺寸改變 | `set_list_metrics`；`scroll_bar_width` 是捲軸「出現時」的寬度，現在沒出現也要給 |
