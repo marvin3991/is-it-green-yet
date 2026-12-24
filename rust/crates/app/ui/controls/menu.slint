@@ -2,7 +2,7 @@
 // 外觀是 Style.ContextMenu、Style.MenuItem 與 ToolTip；超出視窗時翻到上面、往內移，太長時捲動。
 import { Look } from "../theme.slint";
 import { Icon, Icons } from "icons.slint";
-import { Tips } from "input.slint";
+import { FocusCatcher, Tips } from "input.slint";
 import { EditMenu, EditCommand } from "fields.slint";
 import { ScrollArea } from "scroll.slint";
 
@@ -28,6 +28,8 @@ component MenuRow {
     in property <bool> current;
     callback entered();
     callback activated();
+    // 報讀軟體把焦點放到這一項上。
+    callback focused();
 
     private property <length> check-column: root.has-check-column ? 22px : 0px;    // Size.MenuItem.CheckColumn
     private property <length> gesture-width: root.entry.gesture == "" ? 0px : gesture.preferred-width + Look.gap-large;
@@ -61,6 +63,7 @@ component MenuRow {
             accessible-checkable: true;
             accessible-checked: root.entry.checked;
             accessible-action-default => { if root.entry.enabled { root.activated(); } }
+            FocusCatcher { caught => { root.focused(); } }
         }
         if !root.entry.separator && !root.checkable: Rectangle {
             accessible-role: button;
@@ -71,6 +74,7 @@ component MenuRow {
             accessible-checkable: root.entry.checked;
             accessible-checked: root.entry.checked;
             accessible-action-default => { if root.entry.enabled { root.activated(); } }
+            FocusCatcher { caught => { root.focused(); } }
         }
 
         if root.entry.checked: Icon {
@@ -258,6 +262,10 @@ export component MenuLayer {
                         checkable: root.checkable;
                         current: root.current == index;
                         entered => { root.current = index; keys.focus(); }
+                        focused => {
+                            if entry.enabled { root.current = index; }
+                            keys.focus();
+                        }
                         activated => { root.activated(index); }
                     }
                 }

@@ -4,7 +4,7 @@
 // 這裡照著畫，並把滑鼠與按鍵送回去。
 import { Look, Motion } from "../theme.slint";
 import {
-    Badge, Chip, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, SilentBody, SilentCaption,
+    Badge, Chip, FocusCatcher, Icon, IconButton, Icons, Link, MenuEntry, MenuLayer, ScrollBar, SilentBody, SilentCaption,
     StatusGlyph, StatusIcon, StatusTone, ThinProgress, Tips, Wheel,
 } from "../controls.slint";
 
@@ -248,10 +248,9 @@ component RunRowItem inherits FocusScope {
     // 平常焦點在整個清單上。只有報讀軟體會把焦點放到一列上：選取那一列，再交回清單。
     focus-on-click: false;
     focus-on-tab-navigation: false;
-    focus-gained => { RunListData.row-chosen(root.run.index, true); }
+    FocusCatcher { caught => { RunListData.row-chosen(root.run.index, true); } }
 
     // 有焦點的列裡，每個按鈕與連結都是 Tab 停駐點，其他列的不是（ListBox 的 TabNavigation="Once"、ListBoxItem 的 "Local"）。
-    // 滑鼠點下去的當下也要能拿到焦點。
     changed focused-target => { RunListData.target-focused(root.run.index, root.focused-target); }
     changed over-target => { RunListData.pointer-over-target(root.run.index, root.over-target); }
     private property <bool> focus-wanted: RunListData.focus-wanted && root.current && RunListData.focus-target != RowTarget.none;
@@ -318,7 +317,7 @@ component RunRowItem inherits FocusScope {
         width: root.shown-width(self.x, self.preferred-width);
         text: root.run.repo;
         tip: root.run.repo-tip;
-        focusable: root.current || self.hover;
+        tab-stop: root.current;
         focus-ring: false;
         clicked => { root.clicked(RowTarget.repo, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
@@ -340,7 +339,7 @@ component RunRowItem inherits FocusScope {
         prominent: false;
         text: root.run.trigger-is-link ? root.run.trigger : "";
         tip: root.run.trigger-is-link ? root.run.trigger-tip : "";
-        focusable: root.current || self.hover;
+        tab-stop: root.current;
         focus-ring: false;
         clicked => { root.clicked(RowTarget.trigger, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
@@ -375,7 +374,7 @@ component RunRowItem inherits FocusScope {
         text: root.run.branch;
         tip: self.enabled ? root.run.branch : "";
         max-text-width: Look.branch-chip-max - 2 * (Look.padding-chip-x + Look.border-width);
-        focusable: root.current || self.hover;
+        tab-stop: root.current;
         clicked => { root.clicked(RowTarget.branch, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
     }
@@ -416,7 +415,7 @@ component RunRowItem inherits FocusScope {
         icon: Icons.more;
         filled: true;
         label: RunListData.more-label;
-        focusable: root.current || self.hover;
+        tab-stop: root.current;
         clicked => { root.clicked(RowTarget.more, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
         secondary(x, y) => { RunListData.target-secondary(root.run.index, x, y); }
     }

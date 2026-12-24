@@ -1,6 +1,6 @@
 // repo 管理頁（Views/RepoManagerWindow.xaml）。Rust 那邊是 src/windows/repo_manager.rs。
 import { Look } from "theme.slint";
-import { Badge, BodyText, CaptionText, CheckBox, Chip, ListView, TextField, TipArea, TitleBar, WindowFrame } from "controls.slint";
+import { Badge, BodyText, CaptionText, CheckBox, Chip, FocusCatcher, ListView, TextField, TipArea, TitleBar, WindowFrame } from "controls.slint";
 
 // 一列。Rust 那邊是 src/windows/repo_manager.rs 的 `row_of`，兩邊的欄位要一起改。
 export struct RepoRow {
@@ -177,6 +177,9 @@ component RepoItem {
         if root.last-mark >= 0 { root.last-seen(root.last-mark); }
         root.take-focus();
     }
+
+    // 報讀軟體把焦點放到這一列上。
+    FocusCatcher { caught => { scope.focus(); } }
 
     scope := FocusScope {
         focus-on-click: false;

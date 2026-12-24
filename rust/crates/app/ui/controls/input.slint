@@ -71,6 +71,24 @@ export component TipArea inherits TouchArea {
     changed tip => { if self.has-hover { root.refresh(); } }
 }
 
+// 報讀軟體把焦點放到元件上時（UI 自動化的 SetFocus），Slint 當成滑鼠點了它：從那個元件開始往後找第一個「點了會拿焦點」的，
+// 我們的控制項都自己處理滑鼠，所以都不是，結果停在後面不相干的輸入框。要讓報讀軟體放得到焦點的元件，把這個放在它的最前面，
+// 收到之後再把焦點放到該去的地方。沒有大小，滑鼠點不到；Tab 也不停。
+export component FocusCatcher {
+    callback caught();
+    width: 100%;
+    height: 100%;
+    FocusScope {
+        // 放在正中間：只露出一部分的元件，角落可能看不見，Slint 就會跳過它。
+        x: root.width / 2;
+        y: root.height / 2;
+        width: 0;
+        height: 0;
+        focus-on-tab-navigation: false;
+        focus-gained(reason) => { root.caught(); }
+    }
+}
+
 // 按下、放開與焦點，不含外觀。放在控制項裡、蓋滿整個控制項。
 //
 // 焦點框什麼時候畫（focus-visible）：
@@ -80,6 +98,8 @@ export component TipArea inherits TouchArea {
 export component Press {
     in property <bool> active: true;
     in property <bool> focusable: true;
+    // Tab 停不停；不停的，用滑鼠點或報讀軟體指定時照樣拿得到焦點。
+    in property <bool> tab-stop: true;
     in property <bool> strict;
     // 按鈕與連結收 Enter；核取方塊、單選鈕不收，讓它去按預設按鈕。
     in property <bool> takes-enter: true;
@@ -127,6 +147,14 @@ export component Press {
         }
     }
 
+    FocusCatcher {
+        caught => {
+            if root.active && root.focusable {
+                scope.focus();
+            }
+        }
+    }
+
     area := TouchArea {
         enabled: root.active || root.tip != "";
         mouse-cursor: root.active ? root.cursor : MouseCursor.default;
@@ -158,6 +186,7 @@ export component Press {
     scope := FocusScope {
         enabled: root.active && root.focusable;
         focus-on-click: false;
+        focus-on-tab-navigation: root.tab-stop;
         focus-gained(reason) => {
             // 切回視窗時維持原本有沒有畫。
             if reason != FocusReason.window-activation {
