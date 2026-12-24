@@ -14,6 +14,10 @@ internal sealed class ScenarioGenerator
     private const int Hour = 60 * Minute;
     private const int Day = 24 * Hour;
 
+    /// <summary>記錄檔換檔的大小（Tuning.ApiLogMaxBytes、ErrorLogMaxBytes）。</summary>
+    private const int ApiLogLimit = 2 * 1024 * 1024;
+    private const int ErrorLogLimit = 512 * 1024;
+
     private const long MyId = 1001;
     private const long OtherId = 1002;
     private const long OrgId = 3001;
@@ -94,6 +98,22 @@ internal sealed class ScenarioGenerator
         if (Database() is { Count: > 0 } sql)
         {
             scenario["db"] = sql;
+        }
+
+        if (Chance(8))
+        {
+            // api.log 寫幾行就滿；error.log 第一筆或第二筆就換檔（C# 版的每一筆比較長，差更多的話換檔的時機會不同）。
+            scenario["logs"] = new JsonObject { ["api"] = ApiLogLimit - Pick(0, 150, 2000, 12_000), ["error"] = ErrorLogLimit + _random.Next(2) };
+        }
+
+        if (Chance(12))
+        {
+            scenario["throws"] = new JsonObject
+            {
+                ["snapshot"] = new JsonArray([.. Enumerable.Range(0, _random.Next(0, 4)).Select(_ => (JsonNode)_random.Next(1, 60))]),
+                ["toast"] = new JsonArray(_random.Next(1, 4)),
+                ["record"] = new JsonArray(_random.Next(1, 3)),
+            };
         }
 
         return scenario;
@@ -795,10 +815,13 @@ internal sealed class ScenarioGenerator
             return;
         }
 
-        switch (_random.Next(16))
+        switch (_random.Next(17))
         {
             case <= 6:
                 _steps.Add(Command());
+                break;
+            case 16:
+                SaveTwice();
                 break;
             case 7:
                 _steps.Add(new JsonArray("batch", Command(), Command()));
@@ -828,6 +851,35 @@ internal sealed class ScenarioGenerator
                 _steps.Add(new JsonArray("net", Chance(60)));
                 break;
         }
+    }
+
+    /// <summary>引擎還沒處理就又存了一次設定：在同一刻，或請求還在路上時。兩個指令看到的都是最後的值。</summary>
+    private void SaveTwice()
+    {
+        var name = Pick("collab", "collab", "forks", "auth", "ignoreEnv", "writes", "updates", "lang", "mode");
+        JsonNode Value() => name switch
+        {
+            "auth" => Pick("GhCli", "Pat"),
+            "lang" => Pick("TraditionalChinese", "English"),
+            "mode" => Pick("Auto", "Seconds30", "Paused"),
+            _ => Chance(50),
+        };
+        var saves = new JsonArray(new JsonArray("settings", new JsonObject { [name] = Value() }));
+        if (Chance(50))
+        {
+            saves.Add(Command());
+        }
+
+        saves.Add(new JsonArray("settings", new JsonObject { [name] = Value() }));
+        if (Chance(50))
+        {
+            _steps.Add(new JsonArray([(JsonNode)"batch", .. saves.Select(save => save!.DeepClone())]));
+            return;
+        }
+
+        _steps.Add(new JsonArray("rule", new JsonObject { ["n"] = 1, ["delay"] = Pick(400, 6200), ["do"] = saves }));
+        _steps.Add(new JsonArray("cmd", "RefreshAll"));
+        Advance(Pick(2 * Second, 16 * Second), 0);
     }
 
     /// <summary>要好幾步接在一起才碰得到的情況。</summary>
@@ -860,10 +912,10 @@ internal sealed class ScenarioGenerator
                 Pick<Action>(VerifyOnce, RejectedAtTheLimit, SwitchAccount)();
                 break;
             case Theme.Lists or Theme.Pages when Chance(60):
-                Pick<Action>(PauseInTheMiddleOfTheList, MissingWhileTheListFails, SwitchAccount, RebuildWithCollaborators)();
+                Pick<Action>(PauseInTheMiddleOfTheList, MissingWhileTheListFails, MissingWhilePaused, SwitchAccount, TwoBaselines, RebuildWithCollaborators)();
                 break;
             case Theme.PullRequests when Chance(60):
-                LatePullRequest();
+                Pick<Action>(LatePullRequest, SeedPutBack)();
                 break;
             case Theme.Database when Chance(50):
                 Pick<Action>(RebuildWithCollaborators, TwoNotices)();
@@ -1109,6 +1161,64 @@ internal sealed class ScenarioGenerator
         Advance(Hour + 5 * Second, 0);
     }
 
+    /// <summary>第二次 404 的當下暫停：確認用的完整清單移出排程，過了重試的時間按 F5 也不重送那個端點。</summary>
+    private void MissingWhilePaused()
+    {
+        var tag = "lost" + (++_nextTag).ToString(CultureInfo.InvariantCulture);
+        var target = PlainRepo().Json.Text("name") + Pick("/actions/runs?per_page=30", "/actions/workflows?");
+        var pause = new JsonObject { ["tag"] = tag, ["u"] = target, ["n"] = 1, ["skip"] = 1, ["do"] = new JsonArray(new JsonArray("cmd", "SetRefreshMode", "Paused")) };
+        var missing = new JsonObject { ["tag"] = tag, ["u"] = target };
+        Fail(missing, 404, "Not Found");
+        _steps.Add(new JsonArray("cmd", "SetRefreshMode", "Minutes5"));
+        _steps.Add(new JsonArray("rule", pause));
+        _steps.Add(new JsonArray("rule", missing));
+        _steps.Add(new JsonArray("cmd", "RefreshAll"));
+        Advance(Hour + Pick(30, 700) * Second, 0);
+        if (Chance(50))
+        {
+            _steps.Add(new JsonArray("cmd", "RefreshAll"));
+        }
+
+        Advance(Hour + Pick(-40, 1, 1) * Second, 0);
+        _steps.Add(new JsonArray("cmd", "RefreshAll"));
+        Advance(Pick(3 * Second, Minute), 0);
+        _steps.Add(new JsonArray("unrule", tag));
+        _steps.Add(new JsonArray("cmd", "SetRefreshMode", Pick("Auto", "Minute1")));
+        Advance(5 * Minute, 0);
+    }
+
+    /// <summary>打開協作 repo、清單還沒抓到就換了帳號：之後才看到的 repo 以較晚的那個操作為界線。</summary>
+    private void TwoBaselines()
+    {
+        var tag = "listb" + (++_nextTag).ToString(CultureInfo.InvariantCulture);
+        var rule = new JsonObject { ["tag"] = tag, ["u"] = "affiliation=collaborator" };
+        Fail(rule, 500, "Server Error");
+        _steps.Add(new JsonArray("rule", rule));
+        _steps.Add(new JsonArray("world", "user", "B", new JsonArray(OtherId, "bob")));
+        var operations = new List<Action>
+        {
+            () => _steps.Add(new JsonArray("batch", new JsonArray("settings", new JsonObject { ["collab"] = false }), new JsonArray("cmd", "TimeZoneChanged"))),
+            () => _steps.Add(new JsonArray("settings", new JsonObject { ["collab"] = true })),
+            () => _steps.Add(new JsonArray("batch", new JsonArray("tokens", new JsonArray(new JsonObject { ["t"] = "B" })), new JsonArray("cmd", "RecheckAuth"))),
+        };
+        if (Chance(50))
+        {
+            // 先換帳號再打開。
+            operations = [operations[0], operations[2], operations[1]];
+        }
+
+        foreach (var operation in operations)
+        {
+            operation();
+            Advance(Pick(3 * Second, 20 * Second, 50 * Second), 0);
+        }
+
+        AppearWithFailure();
+        _steps.Add(new JsonArray("unrule", tag));
+        _steps.Add(new JsonArray("cmd", Pick("RefreshAll", "RepoManagerOpened")));
+        Advance(Pick(40 * Second, 12 * Minute), 0);
+    }
+
     /// <summary>未登入時按重新檢查，拿到同一把 token：只驗證一次，不會一直試。</summary>
     private void VerifyOnce()
     {
@@ -1250,6 +1360,31 @@ internal sealed class ScenarioGenerator
         Advance(Pick(3 * Second, 12 * Minute), 0);
         _steps.Add(new JsonArray("unrule", "seed"));
         Advance(6 * Minute, 0);
+    }
+
+    /// <summary>PR 的補抓剛排入就被移出排程，之後才排回去：在第一次排入之後完成的失敗照樣通知。</summary>
+    private void SeedPutBack()
+    {
+        var repo = PlainRepo();
+        var run = NewRun(repo, _now / Second, fresh: true);
+        run["st"] = "in_progress";
+        run["ev"] = Pick("push", "push", "workflow_dispatch");
+        run["br"] = "feature/late";
+        run["sha"] = "eeee555";
+        run["old"] = true;
+        run.Remove("head");
+        _steps.Add(new JsonArray("world", "runEnd", repo.Id, run));
+        _steps.Add(new JsonArray("world", "pr", repo.Id, new JsonArray(new JsonObject { ["n"] = 31, ["ref"] = "feature/late", ["sha"] = "eeee555" })));
+        var (stop, resume) = Chance(50)
+            ? (new JsonArray("cmd", "SetRefreshMode", "Paused"), new JsonArray("cmd", "SetRefreshMode", "Auto"))
+            : (new JsonArray("cmd", "SetOverride", repo.Id, true, false), new JsonArray("cmd", "SetOverride", repo.Id, false, false));
+        _steps.Add(new JsonArray("rule", new JsonObject { ["u"] = repo.Json.Text("name") + "/pulls?", ["n"] = 1, ["do"] = new JsonArray(stop) }));
+        _steps.Add(new JsonArray("cmd", "RefreshAll"));
+        Advance(Pick(3 * Second, 40 * Second), 0);
+        _steps.Add(new JsonArray("world", "set", repo.Id, run.Long("id"), new JsonObject { ["st"] = "completed", ["con"] = "failure" }));
+        Advance(Pick(3 * Second, 6 * Minute), 0);
+        _steps.Add(resume);
+        Advance(Pick(10 * Second, 6 * Minute), 0);
     }
 
     /// <summary>同一刻刷新很多次，直到一分鐘的額度用完；之後的使用者操作要排隊。</summary>

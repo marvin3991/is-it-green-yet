@@ -62,6 +62,12 @@ internal sealed class ScenarioRunner
     private (int Requests, TimeSpan At) _idleSince;
     private FileStream? _held;
 
+    /// <summary>另一個程式的連線，拿著 cache.db 的寫入鎖。</summary>
+    private SqliteConnection? _locker;
+
+    /// <summary>每一種事件呼叫過幾次處理常式；<c>throws</c> 裡列出的那幾次要丟例外。</summary>
+    private readonly Dictionary<string, int> _raised = [];
+
     private ScenarioRunner(JsonObject scenario)
     {
         _scenario = scenario;
@@ -76,7 +82,12 @@ internal sealed class ScenarioRunner
         {
             Patch(settings);
         }
+
+        FillLog(ApiLogPath, scenario["logs"].Long("api"));
+        FillLog(paths.ErrorLogPath, scenario["logs"].Long("error"));
     }
+
+    private string ApiLogPath => Path.Combine(_workspace.Paths.LogsDirectory, "api.log");
 
     public static async Task<List<string>> Run(JsonObject scenario)
     {
@@ -112,6 +123,8 @@ internal sealed class ScenarioRunner
             {
                 await held.DisposeAsync().ConfigureAwait(false);
             }
+
+            runner._locker?.Dispose();
 
             if (runner._engine is { } engine)
             {
@@ -229,6 +242,15 @@ internal sealed class ScenarioRunner
                 _held?.Dispose();
                 _held = null;
                 break;
+            case "lock":
+                // 另一個程式開始寫入、一直沒有結束：引擎的每次寫入都真的等到 SQLite 放棄（30 秒），所以產生器不用這個步驟。
+                _locker = Connect();
+                Execute(_locker, "BEGIN IMMEDIATE;");
+                break;
+            case "unlock":
+                _locker?.Dispose();
+                _locker = null;
+                break;
             case "sql":
                 try
                 {
@@ -340,6 +362,11 @@ internal sealed class ScenarioRunner
             Canonical.UserAgent,
             _clock.GetUtcNow(),
             _scenario.Text("app") ?? "0.4.0"));
+
+        // 先登記會失敗的，再登記記錄結果的：前一個失敗時，後一個照樣要收到。
+        engine.SnapshotPublished += _ => ThrowIfPlanned("snapshot");
+        engine.ToastReady += _ => ThrowIfPlanned("toast");
+        engine.UpdateCheckRecorded += _ => ThrowIfPlanned("record");
         engine.SnapshotPublished += OnSnapshot;
         engine.ToastReady += toast => _lines.AddRange(At(Canonical.Toast(toast)));
         engine.UpdateCheckRecorded += record =>
@@ -362,6 +389,16 @@ internal sealed class ScenarioRunner
         }));
         await Settle().ConfigureAwait(false);
         Observe(everything: true);
+    }
+
+    /// <summary>App 的處理常式出錯：情境的 <c>throws</c> 列出每一種事件的第幾次。種類在 Rust 版是 panic，見 Canonical.ErrorKind。</summary>
+    private void ThrowIfPlanned(string name)
+    {
+        var count = _raised[name] = _raised.GetValueOrDefault(name) + 1;
+        if (_scenario["throws"].List(name).Any(item => item!.Whole() == count))
+        {
+            throw new IndexOutOfRangeException("模擬處理常式出錯");
+        }
     }
 
     private async Task StopEngine()
@@ -563,8 +600,19 @@ internal sealed class ScenarioRunner
         ShowStatus();
     }
 
-    private IEnumerable<string> RequestLog() => NewText(Path.Combine(_workspace.Paths.LogsDirectory, "api.log"))
+    private IEnumerable<string> RequestLog() => NewText(ApiLogPath)
         .Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Select(line => "api " + line.Replace('\t', ' '));
+
+    /// <summary>啟動前記錄檔已經有這麼多位元組，快滿或已經超過上限；結果只看之後寫的。</summary>
+    private void FillLog(string path, long size)
+    {
+        if (size > 0)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, new string('x', (int)size - Environment.NewLine.Length) + Environment.NewLine);
+            _read[path] = size;
+        }
+    }
 
     /// <summary>上次讀到哪裡之後多出來的內容。檔案太大而換掉時，先把舊檔剩下的讀完。</summary>
     private string NewText(string path)
@@ -684,6 +732,11 @@ internal sealed class ScenarioRunner
     private void Execute(string sql)
     {
         using var connection = Connect();
+        Execute(connection, sql);
+    }
+
+    private static void Execute(SqliteConnection connection, string sql)
+    {
         using var command = connection.CreateCommand();
         command.CommandText = sql;
         command.ExecuteNonQuery();

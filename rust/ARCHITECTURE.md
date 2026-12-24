@@ -124,9 +124,9 @@ dotnet run --project rust/tools/golden-shell -c Release -- rust/crates/presenter
 上面的比對是一個函式一個輸入。監看引擎的結果要看前面發生過什麼，所以另外拿同一份**情境**跑兩個版本真的背景迴圈，逐行比對看得到的每一件事。
 
 - 情境與 C# 版的結果由 `rust/tools/engine-diff` 產生，Rust 版在 `crates/core/tests/differential`。假的 GitHub、時鐘與執行步驟的程式兩邊各寫一份，要一起改。
-- 放進 repo 的是 `crates/core/tests/golden/engine_scenarios_*.jsonl`，一行一個情境：`{"scenario":…,"trace":[…]}`，共 49 個，跑一次幾秒。
-  第 1 個檔是整個種子；第 2、3 個檔是縮小到剛好碰得到某一條規則的情境，名稱寫著那條規則。
-  挑選的依據：故意放進引擎的 82 個移植錯誤（差一秒、同分取錯、漏寫、順序對調、漏清除、標頭錯）抓得到 77 個，其他 5 個裡有 2 個沒有看得到的影響。
+- 放進 repo 的是 `crates/core/tests/golden/engine_scenarios_*.jsonl`，一行一個情境：`{"scenario":…,"trace":[…]}`，共 55 個，跑一次幾秒。
+  第 1 個檔是整個種子；第 2、3 個檔是縮小到剛好碰得到某一條規則的情境，第 4 個檔是手寫的，名稱寫著那條規則。
+  挑選的依據：故意放進引擎的 87 個移植錯誤（差一秒、同分取錯、漏寫、順序對調、漏清除、標頭錯）抓得到 85 個，其他 2 個沒有看得到的影響。
 
 ```powershell
 # 改了 C# 版的引擎：情境不變，重新產生結果
@@ -166,11 +166,13 @@ dotnet run --project rust/tools/engine-diff -c Release -- show 1
 | `app`、`settings` | App 的版本；和預設值不同的設定（`lang`、`mode`、`forks`、`collab`、`writes`、`updates`、`auth`、`tail`、`lastCheck`…） |
 | `tokens` | 依序給引擎的 token：`t` 是名稱（null 是沒有登入）、`fail` 是取得時出錯、`delay` 是 gh 要跑多久、`src` 是來源。用到最後一個之後重複它 |
 | `db` | 啟動前先執行的 SQL |
+| `logs` | 啟動前 `api`、`error` 兩個記錄檔已經有多少位元組（快滿或剛超過上限） |
+| `throws` | App 的處理常式出錯：`snapshot`、`toast`、`record` 各在第幾次丟例外 |
 | `world` | GitHub 的內容：`users`（token → 帳號）、`bad`（被拒的 token）、`scopes`、`rate`、`release`、`pageSize`、`moved`、`repos`，以及寫入受理之後的變化 `rerun`、`cancel`、`force-cancel` |
 | `world.repos[]` | `name`、`owner`、`list`（A 是自己與組織的清單，B 是協作）、`push`、`perm`、`fork`…；`wf` 是 `[id, 名稱, 路徑, 狀態]`；`runs`、`prs`、`jobs`、`logs` |
 | run | `id`、`n` 編號、`a` 第幾次、`st`、`con`、`wf`、`nm`、`ev`、`br`、`sha`、`cr`、`up`、`sa`、`prs`、`head`、`actor`；`old` 是不在第 1 頁；`x` 裡的欄位照原樣蓋過 GitHub 的 JSON |
 | `events[]` | `t` 到了就套用的改變 `do`，寫法同步驟的 `world` |
 | `rules[]` | 符合 `m` 方法、`u` 網址片段、`from`／`to` 時間的請求，略過前 `skip` 個、最多用 `n` 次：先做 `do` 的步驟、等 `delay`、加上標頭 `h`（`"@60"` 是現在加 60 秒的 epoch），`then` 是 `error`、`raw`、`net`、`hang`、`cut` 時就不照平常回應 |
-| `steps[]` | `run` 推進（第二個數字是每隔多久呼叫 Tick）、`jump` 直接跳過去、`wall`、`mono`、`zone`、`tick`、`cmd` 引擎的指令、`settings`、`copy`、`check`、`write`、`cancelUsers`、`world`、`rule`、`unrule`、`net`、`tokens`、`restart`、`corrupt` 資料表、`garbage` 檔頭、`hold`／`release` 佔住 cache.db、`sql`、`batch` 一次做完好幾個 |
+| `steps[]` | `run` 推進（第二個數字是每隔多久呼叫 Tick）、`jump` 直接跳過去、`wall`、`mono`、`zone`、`tick`、`cmd` 引擎的指令、`settings`、`copy`、`check`、`write`、`cancelUsers`、`world`、`rule`、`unrule`、`net`、`tokens`、`restart`、`corrupt` 資料表、`garbage` 檔頭、`hold`／`release` 佔住 cache.db（不讓別人改名）、`lock`／`unlock` 拿著它的寫入鎖（每次寫入真的等 30 秒，產生器不用）、`sql`、`batch` 一次做完好幾個 |
 
 翻譯過來的測試不夠：評估時故意放進 12 個移植錯誤，翻譯的測試抓到 4 個，拿兩邊輸出比對抓到 10 個。

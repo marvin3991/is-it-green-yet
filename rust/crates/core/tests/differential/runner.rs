@@ -65,6 +65,7 @@ pub fn run(scenario: &Value) -> Vec<String> {
         runner.dump_files();
         runner.dump_database();
         *runner.held.lock() = None;
+        *runner.locker.lock() = None;
         std::mem::take(&mut runner.view.state.lock().lines)
     })
 }
@@ -90,6 +91,12 @@ struct Runner {
     skipped: Mutex<bool>,
     read: Mutex<HashMap<PathBuf, u64>>,
     held: Mutex<Option<File>>,
+    /// 另一個程式的連線，拿著 cache.db 的寫入鎖。
+    locker: Mutex<Option<Connection>>,
+    /// 每一種事件的第幾次要讓處理常式 panic。
+    throws: Value,
+    /// 每一種事件呼叫過幾次處理常式。
+    raised: Arc<Mutex<HashMap<&'static str, i64>>>,
     /// 最後才釋放：資料庫與記錄檔都關好，暫存資料夾才刪得掉。
     workspace: TempWorkspace,
 }
@@ -126,6 +133,14 @@ impl Runner {
         let cache = Arc::new(CacheRepository::new(database_path, clock.clone()));
         let mut settings = AppSettings { check_for_updates: false, ..AppSettings::default() };
         patch(&mut settings, &scenario["settings"]);
+        let mut read = HashMap::new();
+        for (path, name) in [(paths.logs_directory().join("api.log"), "api"), (paths.error_log_path(), "error")] {
+            let size = number(&scenario["logs"], name, 0);
+            if size > 0 {
+                fill_log(&path, size as usize);
+                read.insert(path, size as u64);
+            }
+        }
         let view = Arc::new(View {
             clock: clock.clone(),
             server: std::sync::OnceLock::new(),
@@ -161,8 +176,11 @@ impl Runner {
                 operation: AtomicU32::new(0),
                 running: Arc::default(),
                 skipped: Mutex::default(),
-                read: Mutex::default(),
+                read: Mutex::new(read),
                 held: Mutex::default(),
+                locker: Mutex::default(),
+                throws: scenario["throws"].clone(),
+                raised: Arc::default(),
                 clock,
                 view,
                 server,
@@ -254,6 +272,13 @@ impl Runner {
                 }
             }
             "release" => *self.held.lock() = None,
+            "lock" => {
+                // 另一個程式開始寫入、一直沒有結束：引擎的每次寫入都真的等到 SQLite 放棄（30 秒），所以產生器不用這個步驟。
+                let connection = Connection::open(self.database_path()).expect("cache.db");
+                connection.execute_batch("BEGIN IMMEDIATE;").expect("nobody else is writing");
+                *self.locker.lock() = Some(connection);
+            }
+            "unlock" => *self.locker.lock() = None,
             "sql" => {
                 if let Err(code) = self.execute(string(&op[1])) {
                     self.view.add(format!("sql failed {code}"));
@@ -328,6 +353,14 @@ impl Runner {
             started_at_utc: self.clock.utc_now(),
             app_version: self.app_version.clone(),
         });
+
+        // 先登記會失敗的，再登記記錄結果的：前一個失敗時，後一個照樣要收到。
+        let fail = self.planned_failure("snapshot");
+        engine.on_snapshot(move |_| fail());
+        let fail = self.planned_failure("toast");
+        engine.on_toast(move |_| fail());
+        let fail = self.planned_failure("record");
+        engine.on_update_check_recorded(move |_| fail());
         let view = self.view.clone();
         engine.on_snapshot(move |snapshot| view.on_snapshot(snapshot));
         let view = self.view.clone();
@@ -349,6 +382,21 @@ impl Runner {
         }));
         self.settle().await;
         self.observe(true);
+    }
+
+    /// App 的處理常式出錯：情境的 `throws` 列出每一種事件的第幾次。
+    fn planned_failure(&self, name: &'static str) -> impl Fn() + Send + Sync + 'static {
+        let planned: Vec<i64> = list(&self.throws, name).iter().map(whole).collect();
+        let raised = self.raised.clone();
+        move || {
+            let count = {
+                let mut raised = raised.lock();
+                let count = raised.entry(name).or_default();
+                *count += 1;
+                *count
+            };
+            assert!(!planned.contains(&count), "模擬處理常式出錯");
+        }
     }
 
     async fn stop_engine(&self) {
@@ -756,6 +804,12 @@ fn kind(error: &CoreError) -> &'static str {
 
 fn milliseconds(value: &Value) -> TimeSpan {
     TimeSpan::from_millis(whole(value))
+}
+
+/// 啟動前記錄檔已經有這麼多位元組，快滿或已經超過上限；結果只看之後寫的。
+fn fill_log(path: &Path, size: usize) {
+    std::fs::create_dir_all(path.parent().expect("a folder")).expect("log folder");
+    std::fs::write(path, "x".repeat(size - NEW_LINE.len()) + NEW_LINE).expect("log");
 }
 
 fn read_from(path: &Path, position: u64) -> String {
