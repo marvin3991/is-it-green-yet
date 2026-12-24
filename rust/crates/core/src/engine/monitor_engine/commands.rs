@@ -82,7 +82,10 @@ impl MonitorEngine {
                 }
             }
 
-            EngineCommand::SettingsChanged(settings) => self.apply_settings(st, &settings, cancel).await?,
+            EngineCommand::SettingsChanged(settings) => {
+                let settings = self.last_queued_settings().unwrap_or(settings);
+                self.apply_settings(st, &settings, cancel).await?;
+            }
 
             EngineCommand::RecheckAuth => self.recheck_auth_now(st, cancel).await?,
 
@@ -300,6 +303,15 @@ impl MonitorEngine {
             self.schedule(st, &target, remaining.max(TimeSpan::ZERO))?;
         }
         Ok(())
+    }
+
+    /// 排在後面的指令裡最後一份設定。C# 版和 App 共用同一個設定物件：引擎還沒處理就又存了一次時，每個指令看到的都是最後的值，
+    /// 改掉又改回等於沒有改。這裡的指令各帶一份複本，所以先看後面有沒有更新的。
+    fn last_queued_settings(&self) -> Option<Box<AppSettings>> {
+        self.shared.commands.lock().iter().rev().find_map(|command| match command {
+            EngineCommand::SettingsChanged(settings) => Some(settings.clone()),
+            _ => None,
+        })
     }
 
     async fn apply_settings(&self, st: &mut StepState, settings: &AppSettings, cancel: &Cancel) -> Result<()> {

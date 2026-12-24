@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    拿同一份情境跑 C# 版的監看引擎，把看得到的東西（請求、快照、提示、記錄、狀態表、資料庫）寫成文字，給 Rust 版的
+    crates/core/tests/differential 逐行比對。只在改了 C# 版的引擎或情境的產生器時手動執行，做法見 rust/ARCHITECTURE.md。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IsItGreenYet.EngineDiff</RootNamespace>
+    <!-- Core 只讓這個名稱的組件看到 internal；借用它，不必為了比對去改 C# 版。 -->
+    <AssemblyName>IsItGreenYet.Core.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\IsItGreenYet.Core\IsItGreenYet.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    測試專案的時間與暫存資料夾直接沿用。其他三個用不上：
+    EngineHarness 與 FakeGitHub 的回應寫成 C# 的委派，兩邊沒辦法讀同一份，ETag 的算法和 Rust 版的 FakeGitHub 也不同，資料庫裡的值就不能直接比；
+    EngineClock 的計時器看不到什麼時候到期，也沒辦法一個一個觸發。
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\..\tests\IsItGreenYet.Core.Tests\TestSupport\ManualTimeProvider.cs" Link="TestSupport\ManualTimeProvider.cs" />
+    <Compile Include="..\..\..\tests\IsItGreenYet.Core.Tests\TestSupport\TempWorkspace.cs" Link="TestSupport\TempWorkspace.cs" />
+  </ItemGroup>
+
+</Project>

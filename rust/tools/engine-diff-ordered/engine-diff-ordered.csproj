@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    查差異用：和 ../engine-diff 同一個程式，但是直接編譯同一份 Core 原始碼，只把 Dictionary 與 HashSet 換成依放入順序走訪的版本
+    （Collections.cs）。.NET 的會把移除後的空格拿來重用，走訪順序因此不同；Rust 版一律依放入順序（rust/ARCHITECTURE.md）。
+    真的 C# 版和 Rust 版不同、這一版相同，原因就是走訪順序。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IsItGreenYet.EngineDiff</RootNamespace>
+    <AssemblyName>engine-diff-ordered</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\src\IsItGreenYet.Core\**\*.cs" Exclude="..\..\..\src\IsItGreenYet.Core\obj\**;..\..\..\src\IsItGreenYet.Core\bin\**" LinkBase="Core" />
+    <Compile Include="..\engine-diff\*.cs" LinkBase="EngineDiff" />
+    <Compile Include="..\..\..\tests\IsItGreenYet.Core.Tests\TestSupport\ManualTimeProvider.cs" Link="TestSupport\ManualTimeProvider.cs" />
+    <Compile Include="..\..\..\tests\IsItGreenYet.Core.Tests\TestSupport\TempWorkspace.cs" Link="TestSupport\TempWorkspace.cs" />
+  </ItemGroup>
+
+</Project>

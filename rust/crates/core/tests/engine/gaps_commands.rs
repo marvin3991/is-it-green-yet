@@ -7,7 +7,7 @@ use iigy_core::CoreError;
 use iigy_core::auth::AuthStatus;
 use iigy_core::cancel::Cancel;
 use iigy_core::engine::EngineCommand;
-use iigy_core::models::{RefreshMode, RepoOverride};
+use iigy_core::models::{AuthMode, RefreshMode, RepoOverride};
 use iigy_core::time::{TimeProvider, TimeSpan};
 use iigy_core::tuning;
 use iigy_test_support::engine_harness::{LIST_A_PATH, PROBE_A_PATH, PULLS_PATH, RUNS_PATH, other_fake_token, start};
@@ -104,6 +104,30 @@ async fn 標記靜音中repo的run不排E6() {
 
     assert!(h.last().watched_run_ids.contains(&9100));
     assert_eq!(h.github.count(STUCK_DETAIL_PATH), detail);
+}
+
+// ── 設定 ──────────────────────────────────────────────────────────
+
+/// 引擎還沒處理就又存了一次：兩個指令看到的都是最後的值（C# 版和 App 共用同一個設定物件），改掉又改回等於沒有改。
+/// 認證方式不會多取一次 token、多驗證一次；協作 repo 的時間界線也不會往後移。
+#[tokio::test]
+async fn 引擎處理之前改掉又改回的設定等於沒有改() {
+    let h = with_collaborator(|h| h.change_settings(|settings| settings.include_collaborator_repos = true));
+    h.drain().await;
+    h.advance(TICK).await;
+    let baseline = || h.cache.get_repo_states().unwrap()[&COLLABORATOR_REPO_ID].baseline_t0;
+    let (tokens, before) = (h.tokens.calls(), baseline());
+
+    for (collaborators, auth_mode) in [(false, AuthMode::Pat), (true, AuthMode::GhCli)] {
+        h.save_settings(|settings| {
+            settings.include_collaborator_repos = collaborators;
+            settings.auth_mode = auth_mode;
+        });
+    }
+
+    assert_eq!(h.drain().await, 0);
+    assert_eq!(h.tokens.calls(), tokens);
+    assert_eq!(baseline(), before);
 }
 
 // ── 協作 repo ─────────────────────────────────────────────────────

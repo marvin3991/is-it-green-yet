@@ -4,8 +4,12 @@ use std::fs;
 use std::os::windows::fs::OpenOptionsExt;
 
 use iigy_cli::cli_output::{CURRENT_SCHEMA_VERSION, exit_code, reason, state};
+use iigy_core::auth::{AuthStatus, TokenSource};
 use iigy_core::data::{StatusSnapshotRow, clear_all_pools, database_initializer};
+use iigy_core::engine::{LoadingProgress, MonitorEngine, MonitorSnapshot};
+use iigy_core::models::{ConnectionIssue, OverallState, RefreshMode};
 use iigy_core::status::{StatusCounts, StatusPayload, StatusRun, status_json};
+use iigy_core::tracking::StatusSummary;
 use iigy_core::{CoreError, tuning};
 use iigy_win::AppProbe;
 use serde_json::Value;
@@ -227,6 +231,75 @@ fn 退出碼state與reason的常數照spec的字面值() {
         ]
     );
     assert_eq!(SCHEMA_VERSION, CURRENT_SCHEMA_VERSION);
+}
+
+/// 引擎的整體狀態 → §10.6 第 12～15 列（App 寫的 overall 是什麼由引擎決定，命令列只認得這四種）。
+/// 引擎新增整體狀態時這裡編譯不過：命令列的白名單與退出碼要一起補，下面測試的清單也要加。
+fn engine_overall_contract(overall: OverallState) -> (i32, &'static str, Option<&'static str>) {
+    match overall {
+        OverallState::Failure => (EXIT_FAILURE, STATE_FAILURE, None),
+        OverallState::Pending => (EXIT_IN_PROGRESS, STATE_IN_PROGRESS, None),
+        OverallState::Success => (EXIT_SUCCESS, STATE_SUCCESS, None),
+        OverallState::NoData => (EXIT_NO_DATA, STATE_NO_DATA, Some(REASON_NO_DATA)),
+    }
+}
+
+/// 引擎發布的快照：已登入、沒有連線問題，只有整體狀態不同。
+fn engine_snapshot(overall: OverallState) -> MonitorSnapshot {
+    MonitorSnapshot {
+        rows: Default::default(),
+        summary: StatusSummary {
+            state: overall,
+            pending_count: 0,
+            failing_count: 0,
+            stale_repo_count: 0,
+            issues: ConnectionIssue::NONE,
+        },
+        last_updated_utc: Some(written_at()),
+        rate_limit: None,
+        repos: Default::default(),
+        banner: None,
+        loading: LoadingProgress { completed: 1, total: 1 },
+        auth: AuthStatus::Ok,
+        token_source: TokenSource::GhStored,
+        tray_issue_line: None,
+        offline: false,
+        refresh_mode: RefreshMode::Auto,
+        watched_run_ids: Default::default(),
+        eta: Default::default(),
+        completed_durations: Default::default(),
+        pull_request_numbers: Default::default(),
+        repo_list_fetched: false,
+        actions: Default::default(),
+        cancelling: Default::default(),
+        writes_enabled: false,
+        sequence: 0,
+    }
+}
+
+#[test]
+fn engine寫的每一種overall命令列都認得() {
+    for overall in [OverallState::Failure, OverallState::Pending, OverallState::Success, OverallState::NoData] {
+        let (exit_code, state, reason) = engine_overall_contract(overall);
+        let harness = Harness::new();
+        // 用 App 寫狀態表時同一個轉換組 overall（monitor_engine/status.rs），不經過命令列的常數
+        let payload = MonitorEngine::build_status_payload(
+            &engine_snapshot(overall),
+            APP_VERSION,
+            written_at(),
+            None,
+            Some(last_updated_at()),
+        );
+        harness.save(&row(&payload));
+
+        let result = harness.run(STATUS_ARGS);
+
+        assert_eq!(result.exit_code, exit_code, "{overall:?}：{result:?}");
+        let json = result.json();
+        assert_eq!(json["state"], state, "{overall:?}");
+        assert_eq!(json["reason"].as_str(), reason, "{overall:?}");
+        assert_eq!(json["overall"], payload.overall, "{overall:?}");
+    }
 }
 
 #[test]
