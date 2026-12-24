@@ -49,6 +49,12 @@ use support::{headless, stage, world};
 /// 60 筆分在 3 個 repo。
 const RUNS: usize = 60;
 
+/// 進行中的只有一筆，提示才是單獨一則。
+const FEW: usize = 11;
+
+/// 進行中的那一筆。
+const RUNNING: i64 = 9_000_002;
+
 /// 這個程式的視窗類別。
 const CLASS: &str = "IsItGreenYet.Window";
 
@@ -227,6 +233,15 @@ fn click_close(runtime: &Runtime) {
     click(runtime, &label);
 }
 
+/// 進行中的那一筆失敗了，馬上重抓。
+fn fail_the_running_one(runtime: &Runtime, world: &World) {
+    let repo = world.github.world(fake_data::REPO_NAME);
+    let run = repo.runs.lock().iter().find(|run| run.id() == RUNNING).cloned().expect("a running run");
+    // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
+    fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
+    tray(runtime, TrayAction::Refresh);
+}
+
 // ── 選單、寫入、篩選 ────────────────────────────────────────────────────
 
 #[test]
@@ -288,8 +303,6 @@ fn rerunning(script: Script, world: &World) -> Script {
 
 /// 取消進行中的那一筆：第一次按「不要」，第二次才真的取消。
 fn cancelling(script: Script, world: &World) -> Script {
-    /// 進行中的那一筆。
-    const RUNNING: i64 = 9_000_002;
     let list = |runtime: &Runtime| {
         let list = |app: &mut App| app.ui.main.as_ref().map(|main| main.logic.view(app.host.settings()).run_list);
         runtime.with_app(list).flatten().expect("the run list")
@@ -381,13 +394,11 @@ fn filtering(script: Script) -> Script {
 #[test]
 fn 從系統匣啟動_提示不搶焦點_點了開連結_收起來再結束() {
     one_after_another(&[("系統匣", |paths| {
-        // 只有 11 筆，進行中的只有一筆，提示才是單獨一則。
-        const FEW: usize = 11;
         save_settings(&paths, |_| {});
         let (mut setup, world) = arrange(&paths, FEW);
         setup.arguments = vec![TRAY_ARGUMENT.to_owned()];
         let taskbar = taskbar();
-        let (github, urls, icon) = (world.github.clone(), world.urls.clone(), taskbar.clone());
+        let (urls, icon) = (world.urls.clone(), taskbar.clone());
         let snapshot = |runtime: &Runtime| {
             let count = |app: &mut App| app.host.latest_snapshot().map_or(0, |snapshot| snapshot.rows.len());
             runtime.with_app(count) == Some(FEW)
@@ -395,11 +406,7 @@ fn 從系統匣啟動_提示不搶焦點_點了開連結_收起來再結束() {
         let script = Script::default()
             .step("引擎抓到資料，沒有任何視窗", snapshot, move |runtime| {
                 assert!(gone(main_window)(runtime));
-                let world = github.world(fake_data::REPO_NAME);
-                let run = world.runs.lock().iter().find(|run| run.id() == 9_000_002).cloned().expect("a running run");
-                // GitHub 的時間只到秒：和程式啟動在同一秒的話，會被當成啟動之前就結束的，不通知（兩個版本都一樣）。
-                fake_data::complete(&run, "failure", SystemClock.utc_now() + TimeSpan::from_secs(1));
-                tray(runtime, TrayAction::Refresh);
+                fail_the_running_one(runtime, &world);
             })
             .step(
                 "進行中的那一筆失敗了：跳提示，不搶焦點，主視窗沒有出來",
@@ -680,6 +687,24 @@ fn 對話框還沒建好主視窗就收起來_對話框照樣出現() {
                 assert!(test_desktop::is_enabled(open(runtime, main_window)));
             });
         assert_eq!(real::run(setup, |_| script), "", "沒有任何錯誤");
+    })]);
+}
+
+/// 開資料夾之類的動作自己也可能出錯：之後的提示不可以一直等它結束。
+#[test]
+fn 開資料夾途中panic_之後的提示照樣出現() {
+    one_after_another(&[("開資料夾", |paths| {
+        save_settings(&paths, |_| {});
+        let (mut setup, world) = arrange(&paths, FEW);
+        setup.outside.open_folder = Box::new(|_| panic!("測試用的開資料夾錯誤"));
+        let _taskbar = taskbar();
+        let script = Script::default()
+            .step("從系統匣開資料夾", loaded(FEW), |runtime| tray(runtime, TrayAction::OpenDataFolder))
+            .step("說明原因", shown(real::error), |runtime| press_escape(open(runtime, real::error)))
+            .step("一筆失敗了", gone(real::error), move |runtime| fail_the_running_one(runtime, &world))
+            .step("提示出現", shown(toast), |_| {});
+        let log = real::run(setup, |_| script);
+        assert!(log.contains("測試用的開資料夾錯誤"), "{log}");
     })]);
 }
 
