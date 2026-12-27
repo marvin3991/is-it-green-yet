@@ -22,7 +22,7 @@
     <AssemblyTitle>IsItGreenYet</AssemblyTitle>
     <Copyright>Copyright (c) 2026 Marvin (marvin3991)</Copyright>
     <Description>一眼看到自己名下所有 repo 的 GitHub Actions 是否綠燈（macOS）</Description>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- 視窗的建構式要傳相依物件，沒有無參數的公開建構式；不從執行階段的 XAML 載入器建立視窗，這個警告不適用。 -->
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
