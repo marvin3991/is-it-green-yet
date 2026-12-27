@@ -161,11 +161,12 @@ jobs:
       - name: 測試
         run: cargo test --workspace --locked --no-fail-fast
 
+      # 和 release.yml 跑同一個檢查（裡面會對兩個 exe 各跑一次 check-exe.ps1），壞掉的話不必等到打 tag 才看得到。輸出不上傳。
       - name: 發行建置（只檢查）
         run: |
           cargo build --release --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./tools/check-exe.ps1
+          ./tools/check-release.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0

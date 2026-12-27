@@ -4,7 +4,9 @@
     檢查建好的 IsItGreenYet.exe：大小、只用到 Windows 內建的 DLL、版本資訊、圖示、manifest，以及打不打得開。
 
 .DESCRIPTION
-    前面幾項只讀檔案。-Start 會真的執行它，只收 preview 功能建出來的（資料夾、認證、單一實例與開機啟動都和安裝的那一份分開）：
+    前面幾項只讀檔案。檔名是 IsItGreenYet-cli.exe 時當成命令列檢查：要是主控台程式，不看圖示與 manifest，也不能加 -Start。
+
+    -Start 會真的執行它，只收 preview 功能建出來的（資料夾、認證、單一實例與開機啟動都和安裝的那一份分開）：
 
     - 在自己建立、看不到的桌面上執行，不會出現在螢幕上，也不會搶焦點。
     - PATH 只留系統資料夾，找不到 gh，也就沒有 token；事先寫好的設定關掉檢查新版本。所以不會連網。
@@ -33,6 +35,9 @@ chcp 65001 > $null
 $ErrorActionPreference = 'Stop'
 
 $exe = (Resolve-Path -LiteralPath $Path).Path
+$cliName = 'IsItGreenYet-cli.exe'
+$isCli = (Split-Path -Leaf $exe) -eq $cliName
+if ($isCli -and $Start) { throw '-Start 只用在 App：命令列沒有視窗' }
 $problems = [Collections.Generic.List[string]]::new()
 $bytes = [IO.File]::ReadAllBytes($exe)
 '{0}：{1:N0} 位元組（{2:N1} MB）' -f $exe, $bytes.Length, ($bytes.Length / 1MB)
@@ -96,8 +101,12 @@ $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
 "版本 $($info.FileVersion)｜$($info.ProductVersion)｜$($info.ProductName)｜$($info.FileDescription)｜$($info.LegalCopyright)"
 if ($info.FileVersion -ne "$version.0") { $problems.Add("FileVersion 應該是 $version.0") }
 if (-not $info.ProductVersion.StartsWith($version)) { $problems.Add("ProductVersion 應該以 $version 開頭") }
-if ($info.ProductName -ne 'IsItGreenYet' -or $info.OriginalFilename -ne 'IsItGreenYet.exe') { $problems.Add('名稱不對') }
-if ($headers.PEHeader.Subsystem -ne 'WindowsGui') { $problems.Add('不是視窗程式：會多開一個主控台') }
+$originalName = $isCli ? $cliName : 'IsItGreenYet.exe'
+if ($info.ProductName -ne 'IsItGreenYet' -or $info.OriginalFilename -ne $originalName) { $problems.Add('名稱不對') }
+if ($isCli) {
+    if ($headers.PEHeader.Subsystem -ne 'WindowsCui') { $problems.Add('不是主控台程式：輸出接不到主控台') }
+}
+elseif ($headers.PEHeader.Subsystem -ne 'WindowsGui') { $problems.Add('不是視窗程式：會多開一個主控台') }
 
 Add-Type -Namespace Iigy -Name Exe -MemberDefinition @'
 [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -125,15 +134,18 @@ function Read-Resource([int]$Type) {
 $icon = Read-Resource 14
 $manifest = Read-Resource 24
 [void][Iigy.Exe]::FreeLibrary($module)
-if ($icon) {
-    # GRPICONDIR：數量在第 4 個位元組，之後每筆 14 個位元組，寬度在開頭，0 是 256。
-    $sizes = 0..([BitConverter]::ToUInt16($icon, 4) - 1) | ForEach-Object { $side = $icon[6 + 14 * $_]; $side ? $side : 256 }
-    "圖示 $($sizes -join '、')"
-}
-else { $problems.Add('沒有編號 1 的圖示') }
-$manifest = $manifest ? [Text.Encoding]::UTF8.GetString($manifest) : ''
-foreach ($needed in 'PerMonitorV2', 'asInvoker', 'Microsoft.Windows.Common-Controls') {
-    if (-not $manifest.Contains($needed)) { $problems.Add("manifest 裡沒有 $needed") }
+# 命令列沒有視窗，build.rs 沒有放圖示與 manifest。
+if (-not $isCli) {
+    if ($icon) {
+        # GRPICONDIR：數量在第 4 個位元組，之後每筆 14 個位元組，寬度在開頭，0 是 256。
+        $sizes = 0..([BitConverter]::ToUInt16($icon, 4) - 1) | ForEach-Object { $side = $icon[6 + 14 * $_]; $side ? $side : 256 }
+        "圖示 $($sizes -join '、')"
+    }
+    else { $problems.Add('沒有編號 1 的圖示') }
+    $manifest = $manifest ? [Text.Encoding]::UTF8.GetString($manifest) : ''
+    foreach ($needed in 'PerMonitorV2', 'asInvoker', 'Microsoft.Windows.Common-Controls') {
+        if (-not $manifest.Contains($needed)) { $problems.Add("manifest 裡沒有 $needed") }
+    }
 }
 
 # ── 執行一次 ────────────────────────────────────────────────────────────
