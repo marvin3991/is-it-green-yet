@@ -12,7 +12,7 @@ A Windows system tray tool that shows the GitHub Actions runs of your repos and 
 
 There's also a macOS menu bar version, which you currently build yourself; see [macOS version](docs/macos.md). The rest of this page is about the Windows version.
 
-The Windows version also exists rewritten in Rust: it needs no .NET Runtime and uses less memory. You currently build it yourself, too; see [Rust version](docs/rust.md).
+There are two Windows versions: the **Rust version**, a rewrite in Rust (recommended: it needs no .NET Runtime and uses less memory), and the original **.NET version**. They have the same features, and both are on [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest); for the differences, see [Rust version](docs/rust.md).
 
 ![Main window (sample data, English UI, default width 1000)](docs/images/main-window-en.png)
 
@@ -25,7 +25,7 @@ The Windows version also exists rewritten in Rust: it needs no .NET Runtime and 
 - **Re-run and cancel**: off by default; after you turn on write actions in Settings, the run menu can re-run or cancel a run, with a confirmation every time.
 - **Command line**: `IsItGreenYet-cli.exe status --json` prints the status as JSON and reports it through the exit code, for use in scripts.
 - **Sign-in**: reuses your gh CLI sign-in, or uses a fine-grained PAT (read-only permissions are enough if you only want to see status).
-- **No installer, two languages**: a single executable with no installer, though the computer needs the .NET 10 Desktop Runtime first (see [System requirements](#system-requirements)); the interface is in Traditional Chinese or English.
+- **No installer, two languages**: a single executable with no installer; the Rust version needs nothing else installed, and the .NET version needs the .NET 10 Desktop Runtime first (see [System requirements](#system-requirements)); the interface is in Traditional Chinese or English.
 
 ## Not supported
 
@@ -38,38 +38,53 @@ The Windows version also exists rewritten in Rust: it needs no .NET Runtime and 
 ## System requirements
 
 - Windows x64; tested on Windows 11 x64.
-- `IsItGreenYet.exe`: install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) first. You can also install it with winget; this command hasn't actually been run yet:
+- Rust version (`IsItGreenYet_rust.zip`): no runtime to install; the next three .NET items don't apply.
+- `IsItGreenYet.exe` of the .NET version (`IsItGreenYet_dotnet.zip`): install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) first. You can also install it with winget; this command hasn't actually been run yet:
 
   ```powershell
   winget install Microsoft.DotNet.DesktopRuntime.10
   ```
 
-- `IsItGreenYet-cli.exe`: needs only the .NET 10 Runtime. The Desktop Runtime already includes it, so there's nothing else to install if you have the Desktop Runtime.
+- `IsItGreenYet-cli.exe` of the .NET version: needs only the .NET 10 Runtime. The Desktop Runtime already includes it, so there's nothing else to install if you have the Desktop Runtime.
+- If the runtime is missing, the .NET version's message is in English: the app shows a dialog with a `Download it now` button, and the command line prints an error and a download link (for the exit code, see [Command line](docs/cli.md#exit-codes)). This was seen on 2026-11-05 in a simulation using an environment variable, not on a computer that really lacks the runtime, and the page the link opens hasn't been checked.
 - Signing in with the gh CLI (the default) needs [GitHub CLI](https://cli.github.com/) installed; if you'd rather not install it, use a fine-grained PAT (see [First use](#first-use)).
-- Administrator rights: the exe itself doesn't need them by design (running with standard rights hasn't been tested). The runtime installs for the whole computer, so installing it may need them: the winget manifest says `Scope: machine`, so a UAC prompt may appear (inferred).
-- If the runtime is missing, the message is in English: the app shows a dialog with a `Download it now` button, and the command line prints an error and a download link (for the exit code, see [Command line](docs/cli.md#exit-codes)). This was seen on 2026-11-05 in a simulation using an environment variable, not on a computer that really lacks the runtime, and the page the link opens hasn't been checked.
+- Administrator rights: the exe itself doesn't need them by design (running with standard rights hasn't been tested). The .NET version's runtime installs for the whole computer, so installing it may need them: the winget manifest says `Scope: machine`, so a UAC prompt may appear (inferred).
 
 ## Download and install
 
-Download from [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest). There's no installer: once the runtime in [System requirements](#system-requirements) is installed, copy the exe to a folder and run it.
+Download one of the zips and `SHA256SUMS.txt` from [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest). There's no installer: extract the zip, put the exe in a folder, and run it.
 
 | File | Choose it if you want | Size |
 |---|---|---|
-| `IsItGreenYet.exe` | The app; you always need it | about 3.5 MiB |
-| `IsItGreenYet-cli.exe` | The command line in scripts; only if you need it | about 3.2 MiB |
+| `IsItGreenYet_rust.zip` | The Rust version, the recommended one: no .NET Runtime to install, and less memory used while it sits in the tray | about 8.3 MiB |
+| `IsItGreenYet_dotnet.zip` | The .NET version: install the runtime in [System requirements](#system-requirements) first | about 3.3 MiB |
 
-The command line's `status --json` only reads the status written by the app, so it needs the app running. Exact sizes are in [Building from source](docs/building.md#the-two-executables).
+The file names inside the two zips are the same:
+
+| File in the zip | What it is |
+|---|---|
+| `IsItGreenYet.exe` | The app; you always need it |
+| `IsItGreenYet-cli.exe` | The command line in scripts; only if you need it |
+| `LICENSE`, `THIRD-PARTY-NOTICES.md` | The license and that version's third-party notices |
+
+- The exes of the two versions have the same names and share settings, sign-in, and cache, and only one can run at a time; don't extract both zips into the same folder. To change versions, just replace the exe; see [Rust version](docs/rust.md#switch-from-the-net-version).
+- The command line's `status --json` only reads the status written by the app, so it needs the app running.
+- For the exe sizes, see [Building from source](docs/building.md#the-two-executables) (.NET version) and [Rust version](docs/rust.md#build).
+- `v0.4.1` and earlier releases have no zips, only the .NET version's `IsItGreenYet.exe` and `IsItGreenYet-cli.exe`.
 
 To upgrade, exit the app and replace the exe with the new one at the same path.
 
+The Rust version's user interface is made with [Slint](https://slint.dev/):
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/v1.19.1/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
+
 ### No code signing
 
-The exes aren't code-signed, so Windows may show a warning, and each new version may show it again. The first time and for every upgrade, go in this order (when upgrading, compare the hash of the new exe in another folder first, then replace the old file):
+Neither version's exes are code-signed, so Windows may show a warning, and each new version may show it again. The first time and for every upgrade, go in this order (when upgrading, compare the hash of the new zip and extract it into another folder first, then replace the old file):
 
-1. **Download the exe and `SHA256SUMS.txt` only from this project's [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest)**, not from other sites or copies passed along by other people.
+1. **Download the zip and `SHA256SUMS.txt` only from this project's [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest)**, not from other sites or copies passed along by other people.
 2. **If Edge holds back the download**: Edge may not save the file right away because few people download it. After checking that the address is this project's Releases, choose to keep the file in Edge's download list (the exact button text hasn't been verified; go by what's on screen). If Edge says outright that the file is harmful, don't keep it; go to step 7.
-3. **Move it to a folder of your own**: don't put the exe in a folder that other people or your browser can write to (such as Downloads): a DLL or `gh.exe` with a matching name next to the exe gets loaded.
-4. **Compare the hashes**: put `SHA256SUMS.txt` in the same folder and run this in PowerShell; every file you downloaded should show `True`. If one shows `False`, don't run it; delete it and download it again. If nothing is shown, the file name doesn't match the list; change it back to the name in the list and compare again. This only guards against a damaged download, not a swapped file: the list is in the same release as the exe, so anyone who can replace the exe can replace the list too.
+3. **Compare the hashes**: put `SHA256SUMS.txt` in the same folder as the zip and run this in PowerShell; every file you downloaded should show `True`. If one shows `False`, don't extract it; delete it and download it again. If nothing is shown, the file name doesn't match the list; change it back to the name in the list and compare again. This only guards against a damaged download, not a swapped file: the list is in the same release as the zip, so anyone who can replace the zip can replace the list too.
 
    ```powershell
    Get-Content SHA256SUMS.txt | ForEach-Object {
@@ -78,11 +93,14 @@ The exes aren't code-signed, so Windows may show a warning, and each new version
    }
    ```
 
+4. **Extract it into a folder of your own**: in File Explorer, right-click the zip and choose "Extract All". Don't put the exe in a folder that other people or your browser can write to (such as Downloads): the .NET version loads a DLL or `gh.exe` with a matching name next to the exe (the Rust version doesn't; see [Rust version](docs/rust.md#differences-from-the-net-version)).
 5. **Double-click `IsItGreenYet.exe`.** Run `IsItGreenYet-cli.exe` from PowerShell.
-6. **If SmartScreen shows a warning**: the first screen says Microsoft Defender SmartScreen prevented an unrecognized app from starting and has only a button to not run it. After "More info", it shows the app's file name and an unknown publisher, and adds "Run anyway". Press "Run anyway" only if the file name is the one whose hash you just compared and the publisher is unknown.
+6. **If SmartScreen shows a warning**: the first screen says Microsoft Defender SmartScreen prevented an unrecognized app from starting and has only a button to not run it. After "More info", it shows the app's file name and an unknown publisher, and adds "Run anyway". Press "Run anyway" only if the file name is the one you just extracted from the zip whose hash you compared and the publisher is unknown.
 7. **If you get a red block, or Microsoft Defender quarantines the file**: stop, don't try to get around it, and report it in [Issues](https://github.com/marvin3991/is-it-green-yet/issues). The screen's color may follow your system theme, so don't go by color alone: no "Run anyway" button even after pressing "More info", or a statement that the file is harmful, counts too.
 
-The SmartScreen screens above were seen on Traditional Chinese Windows 11 on 2026-11-06 (the 0.3.0 exe with a mark of the web, n=1); the English wording and the Edge download screens haven't been captured yet. The text varies with the Windows and Edge version and language; go by what's on screen.
+The SmartScreen screens above were seen on Traditional Chinese Windows 11 on 2026-11-06 (the 0.3.0 exe with a mark of the web, n=1), when the release held the .NET version's exes on their own; nothing has been downloaded and looked at since the change to zips, and the Rust version's exes haven't been either. The English wording and the Edge download screens haven't been captured yet. The text varies with the Windows and Edge version and language; go by what's on screen.
+
+When File Explorer extracts a zip, the zip's mark of the web carries over to the extracted files, so SmartScreen still checks them; PowerShell's `Expand-Archive` doesn't carry it over (tested with dummy files on Windows 11 on 2026-12-27).
 
 Don't turn off SmartScreen for this app, and don't work around your company's security policies. A computer with Smart App Control on may not be able to run it at all (not tested), and a company-managed computer may be blocked by policy; in either case, don't use it for now, and you can report it in [Issues](https://github.com/marvin3991/is-it-green-yet/issues).
 

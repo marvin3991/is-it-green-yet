@@ -29,8 +29,9 @@ tools/publish.ps1              跑測試 → 產圖示 → 輸出兩個單一執
 tools/check-markdown-links.ps1 檢查所有 Markdown 的相對連結與錨點都存在（CI 會跑）
 tools/check-lock-files.ps1     確認鎖定模式開著、NuGet lock 檔沒有被產生或改寫（CI 與發版會跑）
 tools/check-release-exes.ps1   唯讀檢查發行的兩個 exe：bundle 清單、e_sqlite3.dll 雜湊、host 區段、著作權欄位（CI 與發版會跑）
-tools/release-check.ps1        發版前檢查：版本號、tag 在 main 上、第三方聲明的待辦標記
-tools/release-package.ps1      產生 SHA256SUMS.txt，把要附加到 release 的檔案放進一個資料夾
+tools/release-check.ps1        發版前檢查：版本號（兩個 csproj 與 rust/Cargo.toml 要相同）、tag 在 main 上、第三方聲明的待辦標記
+tools/release-package.ps1      把 .NET 版與 Rust 版各包成一個 zip，產生 SHA256SUMS.txt，放進一個資料夾
+tools/release-notes.md         draft release 的 release notes 開頭：下載說明與 Slint 的標章
 docs/                          給使用者看的文件（usage、cli、authentication、building、behavior、known-limitations，中英各一份）、開發說明（development.md）、設計規格、視覺設計說明（design-notes.md）、和設計規格的差異（spec-deviations.md）、實機驗收紀錄與手動測試清單（testing/）、英文與中文 README 的截圖、圖示預覽
 Directory.Build.props          NuGet lock 檔與鎖定模式的設定（見「鎖版本」）
 .github/workflows/ci.yml       CI：windows-latest 檢查文件連結、還原、lock 檔、建置、單元測試、發行（只做檢查）
