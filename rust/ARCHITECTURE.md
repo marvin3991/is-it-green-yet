@@ -223,6 +223,7 @@ Slint 自己建立視窗失敗會結束整個訊息迴圈，所以 `AppWindow::n
 cargo run -p iigy-app --example shots -- <資料夾>      # 不開視窗，把每個視窗畫成 PNG；IIGY_REFERENCES 設成參考圖的資料夾時順便比較
 pwsh -File tools/measure.ps1     # 啟動時間、記憶體與 CPU，用假的 GitHub 跑完整的 App（examples/demo.rs）；電腦閒著時才準
 pwsh -File tools/check-exe.ps1   # 建好的 exe：大小、匯入的 DLL、版本、圖示；加 -Start 時在看不到的桌面上執行一次（只收 preview 建置）
+pwsh -File tools/check-release.ps1   # 發行前：兩個 exe 各跑一次 check-exe.ps1，再看大小上限、版本與 commit、內嵌的聲明、路徑裡的使用者名稱（CI 與發版會跑；自己電腦建的過不了最後一項）
 ```
 
 `preview` 功能（`--features preview`）建出來的 App 用另一個資料夾、另一組名稱與認證，標題會標出來，可以和安裝的那一份同時開著。用 release 跑測試時要自己設環境變數

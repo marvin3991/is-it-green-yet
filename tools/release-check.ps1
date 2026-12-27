@@ -8,6 +8,8 @@
     THIRD-PARTY-NOTICES.md 不能有待辦標記。任一項不符就結束碼 1，所有問題一次列出來。
     dry-run（沒有 -Tag）：版本讀不到或是空的、兩個 csproj 彼此不一致、找不到聲明檔才算失敗；版本不是 SemVer、有待辦標記都只顯示警告。
 
+    Rust 版和 .NET 版放在同一個 release，所以 rust/Cargo.toml 的版本也要和 csproj 相同；讀不到或不同，dry-run 也算失敗。
+
     同名 release 已存在的檢查不在這裡：draft 要有 contents: write 才看得到，所以放在建立 release 的 job。
 
 .EXAMPLE
@@ -34,6 +36,9 @@ $projects = @(
     'src/IsItGreenYet.App/IsItGreenYet.App.csproj'
     'src/IsItGreenYet.Cli/IsItGreenYet.Cli.csproj'
 )
+# Rust 版的版本寫在工作區的這一段，每個 crate 都沿用它。
+$rustManifest = 'rust/Cargo.toml'
+$rustVersionTable = '[workspace.package]'
 $noticesFile = 'THIRD-PARTY-NOTICES.md'
 $noticesMarker = 'RELEASE-BLOCKER'
 $tagPrefix = 'v'
@@ -111,6 +116,39 @@ function Get-ProjectVersion {
     return $value
 }
 
+function Get-RustVersion {
+    $path = Join-Path $rootFull $rustManifest
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        Write-Failure "找不到 $rustManifest。"
+        return $null
+    }
+
+    # 只看 [workspace.package] 這一段：相依套件也有 version。
+    $inTable = $false
+    $values = @(foreach ($line in Get-Content -LiteralPath $path -Encoding utf8) {
+            $trimmed = $line.Trim()
+            if ($trimmed.StartsWith('[')) {
+                $inTable = $trimmed -ceq $rustVersionTable
+                continue
+            }
+
+            if ($inTable -and $trimmed -cmatch '\Aversion\s*=\s*"([^"]*)"\s*(?:#.*)?\z') {
+                $Matches[1]
+            }
+        })
+    if ($values.Count -ne 1) {
+        Write-Failure "$rustManifest 的 $rustVersionTable 應該剛好有一個 version，實際有 $($values.Count) 個。"
+        return $null
+    }
+
+    if ([string]::IsNullOrWhiteSpace($values[0])) {
+        Write-Failure "$rustManifest 的 version 是空的。"
+        return $null
+    }
+
+    return $values[0]
+}
+
 $versions = @($projects | ForEach-Object { Get-ProjectVersion $_ })
 $found = @($versions | Where-Object { $_ })
 $distinct = @($found | Sort-Object -Unique -CaseSensitive)
@@ -126,6 +164,16 @@ if ($found.Count -eq $projects.Count) {
         if ($version -cnotmatch $semVerPattern) {
             Write-Problem "<Version> 不是 SemVer：$version。"
         }
+    }
+}
+
+$rustVersion = Get-RustVersion
+if ($rustVersion -and $version) {
+    if ($rustVersion -ceq $version) {
+        Write-Host "$rustManifest 的版本也是 $version。"
+    }
+    else {
+        Write-Failure "Rust 版和 .NET 版的版本不一致：$rustManifest 是 $rustVersion，csproj 是 $version。兩個版本放在同一個 release，要相同。"
     }
 }
 

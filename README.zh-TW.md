@@ -12,7 +12,7 @@
 
 也有 macOS 選單列版本，目前要自己建置，見 [macOS 版](docs/macos.zh-TW.md)；以下說明以 Windows 版為主。
 
-Windows 版另有用 Rust 重寫的版本，不需要 .NET Runtime，用的記憶體也比較少；目前同樣要自己建置，見 [Rust 版](docs/rust.zh-TW.md)。
+Windows 版有兩個：用 Rust 重寫的 **Rust 版**（建議；不必安裝 .NET Runtime，用的記憶體也比較少）與原本的 **.NET 版**。功能相同，兩個都在 [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest)；差別見 [Rust 版](docs/rust.zh-TW.md)。
 
 ![主畫面（假資料、繁體中文介面、預設寬度 1000）](docs/images/main-window.png)
 
@@ -25,7 +25,7 @@ Windows 版另有用 Rust 重寫的版本，不需要 .NET Runtime，用的記�
 - **重跑與取消**：預設關閉；在設定頁開啟寫入功能後，run 選單可以重跑或取消，每次都先確認。
 - **命令列**：`IsItGreenYet-cli.exe status --json` 輸出 JSON，用退出碼表示狀態，給腳本用。
 - **登入**：沿用 gh CLI 的登入，或改用 fine-grained PAT（只看狀態時給唯讀權限即可）。
-- **沒有安裝程式、雙語**：單一執行檔，不需要安裝程式，但電腦要先裝 .NET 10 Desktop Runtime（見[系統需求](#系統需求)）；介面有繁體中文與 English。
+- **沒有安裝程式、雙語**：單一執行檔，不需要安裝程式；Rust 版不必另外裝東西，.NET 版要先裝 .NET 10 Desktop Runtime（見[系統需求](#系統需求)）；介面有繁體中文與 English。
 
 ## 不支援的項目
 
@@ -38,38 +38,53 @@ Windows 版另有用 Rust 重寫的版本，不需要 .NET Runtime，用的記�
 ## 系統需求
 
 - Windows x64；在 Windows 11 x64 上測試。
-- `IsItGreenYet.exe`：要先裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)。也可以用 winget 安裝，這行指令還沒有實際跑過：
+- Rust 版（`IsItGreenYet_rust.zip`）：不必另外安裝執行階段，下面三項 .NET 的需求都不適用。
+- .NET 版（`IsItGreenYet_dotnet.zip`）的 `IsItGreenYet.exe`：要先裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)。也可以用 winget 安裝，這行指令還沒有實際跑過：
 
   ```powershell
   winget install Microsoft.DotNet.DesktopRuntime.10
   ```
 
-- `IsItGreenYet-cli.exe`：只需要 .NET 10 Runtime。Desktop Runtime 已包含它，裝了 Desktop Runtime 就不用另外裝。
+- .NET 版的 `IsItGreenYet-cli.exe`：只需要 .NET 10 Runtime。Desktop Runtime 已包含它，裝了 Desktop Runtime 就不用另外裝。
+- .NET 版缺 Runtime 時的提示是英文：App 跳出對話框，上面有 `Download it now` 按鈕；命令列印錯誤訊息與下載連結，退出碼見[命令列](docs/cli.zh-TW.md#退出碼)。這是 2026-11-05 用環境變數模擬看到的，沒有在真的沒裝 Runtime 的電腦上試過，連結開到的頁面也沒有驗證。
 - 用 gh CLI 登入（預設）時要先裝 [GitHub CLI](https://cli.github.com/)；不想裝就用 fine-grained PAT（見[第一次使用](#第一次使用)）。
-- 系統管理員權限：exe 本身依設計不需要（以一般權限執行還沒有實測）。Runtime 是裝到整台電腦，安裝時可能需要：winget 的 manifest 寫 `Scope: machine`，可能跳出 UAC 確認（推論）。
-- 缺 Runtime 時的提示是英文：App 跳出對話框，上面有 `Download it now` 按鈕；命令列印錯誤訊息與下載連結，退出碼見[命令列](docs/cli.zh-TW.md#退出碼)。這是 2026-11-05 用環境變數模擬看到的，沒有在真的沒裝 Runtime 的電腦上試過，連結開到的頁面也沒有驗證。
+- 系統管理員權限：exe 本身依設計不需要（以一般權限執行還沒有實測）。.NET 版的 Runtime 是裝到整台電腦，安裝時可能需要：winget 的 manifest 寫 `Scope: machine`，可能跳出 UAC 確認（推論）。
 
 ## 下載與安裝
 
-從 [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 下載。沒有安裝程式：裝好[系統需求](#系統需求)的 Runtime 之後，把 exe 複製到資料夾直接執行。
+從 [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 下載其中一個 zip 與 `SHA256SUMS.txt`。沒有安裝程式：解壓縮之後把 exe 放到資料夾直接執行。
 
 | 檔案 | 什麼時候選它 | 大小 |
 |---|---|---|
-| `IsItGreenYet.exe` | App，一定要有 | 約 3.5 MiB |
-| `IsItGreenYet-cli.exe` | 要在腳本裡用命令列時才需要 | 約 3.2 MiB |
+| `IsItGreenYet_rust.zip` | Rust 版，建議選這個：不必安裝 .NET Runtime，常駐時用的記憶體比較少 | 約 8.3 MiB |
+| `IsItGreenYet_dotnet.zip` | .NET 版：要先裝[系統需求](#系統需求)的 Runtime | 約 3.3 MiB |
 
-命令列的 `status --json` 只讀 App 寫的狀態，所以要搭配執行中的 App 使用。精確的大小見[自行建置](docs/building.zh-TW.md#兩個執行檔)。
+兩個 zip 裡的檔名相同：
+
+| zip 裡的檔案 | 是什麼 |
+|---|---|
+| `IsItGreenYet.exe` | App，一定要有 |
+| `IsItGreenYet-cli.exe` | 要在腳本裡用命令列時才需要 |
+| `LICENSE`、`THIRD-PARTY-NOTICES.md` | 授權與那個版本的第三方聲明 |
+
+- 兩個版本的 exe 檔名相同，設定、登入與快取也共用，一次只能執行一個；不要把兩個 zip 解壓縮到同一個資料夾。要換版本時換掉 exe 就好，見 [Rust 版](docs/rust.zh-TW.md#從-net-版換過來)。
+- 命令列的 `status --json` 只讀 App 寫的狀態，所以要搭配執行中的 App 使用。
+- exe 的大小見[自行建置](docs/building.zh-TW.md#兩個執行檔)（.NET 版）與 [Rust 版](docs/rust.zh-TW.md#建置)。
+- `v0.4.1` 與更早的 release 沒有 zip，只有 .NET 版的 `IsItGreenYet.exe` 與 `IsItGreenYet-cli.exe`。
 
 升級時先結束程式，再用新的 exe 替換同一個路徑的舊檔。
 
+Rust 版的畫面用 [Slint](https://slint.dev/) 做的：
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/v1.19.1/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
+
 ### 沒有程式碼簽章
 
-exe 沒有程式碼簽章，Windows 可能跳出警告，每個新版本都可能再跳一次。第一次使用與每次升級都照這個順序（升級時，新的 exe 先放在另一個資料夾比對雜湊，再替換舊檔）：
+兩個版本的 exe 都沒有程式碼簽章，Windows 可能跳出警告，每個新版本都可能再跳一次。第一次使用與每次升級都照這個順序（升級時，新的 zip 先比對雜湊、解壓縮到另一個資料夾，再替換舊檔）：
 
-1. **只從本專案的 [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 下載** exe 與 `SHA256SUMS.txt`，不要用別的網站或別人轉傳的檔案。
+1. **只從本專案的 [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 下載** zip 與 `SHA256SUMS.txt`，不要用別的網站或別人轉傳的檔案。
 2. **Edge 攔下下載時**：Edge 可能因為這個檔案很少人下載，不直接存檔。確認網址是本專案的 Releases 之後，在 Edge 的下載清單選擇保留這個檔案（確切的按鈕文字還沒有驗證，以畫面為準）。Edge 明白說檔案有害時不要保留，照第 7 步處理。
-3. **移到自己專用的資料夾**：不要把 exe 放在別人或瀏覽器能寫入的資料夾（例如下載資料夾），exe 旁邊的同名 DLL 或 `gh.exe` 會被載入。
-4. **比對雜湊**：把 `SHA256SUMS.txt` 放在同一個資料夾，在 PowerShell 執行下面的指令；下載的每個檔案都應該顯示 `True`；顯示 `False` 就不要執行，刪掉重新下載；一行都沒有顯示表示檔名和清單不同，先改回清單上的檔名再比對。這只防下載損毀，不防掉包：清單和 exe 放在同一個 release，能換掉 exe 的人也能換掉清單。
+3. **比對雜湊**：把 `SHA256SUMS.txt` 和 zip 放在同一個資料夾，在 PowerShell 執行下面的指令；下載的每個檔案都應該顯示 `True`；顯示 `False` 就不要解壓縮，刪掉重新下載；一行都沒有顯示表示檔名和清單不同，先改回清單上的檔名再比對。這只防下載損毀，不防掉包：清單和 zip 放在同一個 release，能換掉 zip 的人也能換掉清單。
 
    ```powershell
    Get-Content SHA256SUMS.txt | ForEach-Object {
@@ -78,11 +93,14 @@ exe 沒有程式碼簽章，Windows 可能跳出警告，每個新版本都可�
    }
    ```
 
+4. **解壓縮到自己專用的資料夾**：在檔案總管對 zip 按右鍵選「解壓縮全部」。不要把 exe 放在別人或瀏覽器能寫入的資料夾（例如下載資料夾）：.NET 版會載入 exe 旁邊的同名 DLL 或 `gh.exe`（Rust 版不會，見 [Rust 版](docs/rust.zh-TW.md#和-net-版不同的地方)）。
 5. **雙擊 `IsItGreenYet.exe`**。`IsItGreenYet-cli.exe` 要在 PowerShell 裡執行。
-6. **SmartScreen 跳出警告時**：標題是「Windows 已保護您的電腦」，內文寫 Microsoft Defender SmartScreen 已防止某個無法辨識的應用程式啟動，只有「不要執行」一個按鈕。按「其他資訊」之後會列出應用程式的檔名與「發行者: 不明的發行者」，並多出「仍要執行」。檔名是你剛比對過雜湊的那一個、發行者是不明的發行者，才按「仍要執行」。
+6. **SmartScreen 跳出警告時**：標題是「Windows 已保護您的電腦」，內文寫 Microsoft Defender SmartScreen 已防止某個無法辨識的應用程式啟動，只有「不要執行」一個按鈕。按「其他資訊」之後會列出應用程式的檔名與「發行者: 不明的發行者」，並多出「仍要執行」。檔名是你剛從比對過雜湊的 zip 解壓縮出來的那一個、發行者是不明的發行者，才按「仍要執行」。
 7. **紅色封鎖，或 Microsoft Defender 把檔案隔離時**：停下來，不要想辦法放行，到 [Issues](https://github.com/marvin3991/is-it-green-yet/issues) 回報。畫面顏色可能跟著系統主題，不要只看顏色：按了「其他資訊」之後還是沒有「仍要執行」，或明白寫檔案有害，都算這一種。
 
-上面 SmartScreen 的文字是 2026-11-06 在繁體中文的 Windows 11 看到的（帶網路標記的 0.3.0，n=1）；Edge 的下載畫面還沒有實際截到。這些文字依 Windows、Edge 的版本與語言不同，以畫面為準。
+上面 SmartScreen 的文字是 2026-11-06 在繁體中文的 Windows 11 看到的（帶網路標記的 0.3.0，n=1），那時 release 放的是單獨的 .NET 版 exe；改成 zip 之後，以及 Rust 版的 exe，都還沒有實際下載看過。Edge 的下載畫面也還沒有實際截到。這些文字依 Windows、Edge 的版本與語言不同，以畫面為準。
+
+用檔案總管解壓縮時，zip 的網路標記會跟著到解出來的檔案上，所以 SmartScreen 照樣會檢查；PowerShell 的 `Expand-Archive` 不會帶過去（2026-12-27 在 Windows 11 用假檔案實測）。
 
 不要為了這個程式關閉 SmartScreen，也不要繞過公司的安全政策。開著 Smart App Control 的電腦可能完全跑不起來（沒有實測），公司管理的電腦可能被政策擋下；碰到這兩種情況就先不要用，可以到 [Issues](https://github.com/marvin3991/is-it-green-yet/issues) 回報。
 

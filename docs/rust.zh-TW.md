@@ -6,7 +6,7 @@
 
 同一個 Windows App 用 Rust 重寫的版本，不需要安裝 .NET Runtime，常駐時用的記憶體也少很多。功能、文字、快速鍵、設定檔、快取與命令列的輸出都和 .NET 版相同，所以[使用說明](usage.zh-TW.md)、[命令列](cli.zh-TW.md)、[行為、資料位置與例外處理](behavior.zh-TW.md)與[認證與權限](authentication.zh-TW.md)都適用。這一頁只寫不同的地方。
 
-[Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 裡的執行檔仍然是 .NET 版；Rust 版目前要自己建置。
+[Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) 裡的 `IsItGreenYet_rust.zip` 就是這個版本；下載、比對雜湊與第一次執行的步驟照 README 的[下載與安裝](../README.zh-TW.md#下載與安裝)。`v0.4.1` 與更早的 release 只有 .NET 版，那些版本的 Rust 版要自己[建置](#建置)。
 
 ## 差多少
 
@@ -23,7 +23,7 @@ Rust 版另外用 500 筆假資料量過：視窗開著時工作管理員約 18 
 
 ## 建置
 
-需要：
+不下載 zip、想自己建置時才需要：
 
 - [rustup](https://rustup.rs/)。Rust 的版本由 `rust/rust-toolchain.toml` 決定，第一次建置時自動安裝。
 - Visual Studio 2022 或 Build Tools 的「使用 C++ 的桌面開發」（連結器、C 編譯器與 Windows SDK）。
@@ -44,7 +44,7 @@ cargo build --release --locked
 ## 從 .NET 版換過來
 
 1. 在系統匣圖示按右鍵，選「結束」。
-2. 把 Rust 版的 exe 放到原本的位置，換掉 .NET 版的 exe。開機自動啟動記的是路徑，位置不變就不必重設。
+2. 把 Rust 版的 `IsItGreenYet.exe`（`IsItGreenYet_rust.zip` 裡的，或自己建置的）放到原本的位置，換掉 .NET 版的 exe；有用命令列的話，`IsItGreenYet-cli.exe` 也一樣換掉。開機自動啟動記的是路徑，位置不變就不必重設。
 3. 啟動它。設定、靜音、登入與快取都沿用。
 
 換回去也是同樣的步驟。兩個版本用同一個資料夾與同一個單一實例名稱，所以一次只會有一個在執行。
@@ -77,9 +77,8 @@ cargo build --release --locked -p iigy-app --features preview --target-dir targe
 
 ## 已知限制
 
-- 沒有發行檔。新版本的提示照常出現，但 release 裡的是 .NET 版；Rust 版要先用 `git pull` 更新原始碼，再重新建置。
-- 執行檔沒有程式碼簽章。
-- 自己建置的 exe 裡有建置時的資料夾路徑，包含你的 Windows 使用者名稱。
+- 執行檔沒有程式碼簽章，Windows 可能跳出警告，見 README 的[沒有程式碼簽章](../README.zh-TW.md#沒有程式碼簽章)。
+- 自己建置的 exe 裡有建置時的資料夾路徑，包含你的 Windows 使用者名稱。Releases 的是在 GitHub 的機器上建的，發行檢查發現 exe 裡有其他使用者的資料夾就會中止。
 - 少數罕用的符號（例如 ㍿、㌔）畫成空白。
 
 ## 授權

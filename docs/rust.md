@@ -6,7 +6,7 @@ Back to the [README](../README.md).
 
 The same Windows app, rewritten in Rust. It doesn't need the .NET Runtime and uses much less memory while it sits in the tray. Features, texts, keyboard shortcuts, settings, cache, and command-line output are the same as in the .NET version, so the [usage guide](usage.md), [command line](cli.md), [behavior, data locations, and error handling](behavior.md), and [authentication and permissions](authentication.md) all apply. This page only covers the differences.
 
-The files on [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest) are still the .NET version; for now, you build the Rust version yourself.
+On [Releases](https://github.com/marvin3991/is-it-green-yet/releases/latest), this version is `IsItGreenYet_rust.zip`; to download, compare the hash, and run it for the first time, follow [Download and install](../README.md#download-and-install) in the README. `v0.4.1` and earlier releases contain only the .NET version, so for those you [build](#build) the Rust version yourself.
 
 ## How much it saves
 
@@ -23,7 +23,7 @@ The Rust version was also measured with 500 made-up runs: with the window open, 
 
 ## Build
 
-You need:
+You only need this to build it yourself instead of downloading the zip. You need:
 
 - [rustup](https://rustup.rs/). `rust/rust-toolchain.toml` sets the Rust version, which is installed automatically on the first build.
 - Visual Studio 2022 or Build Tools with "Desktop development with C++" (linker, C compiler, and Windows SDK).
@@ -44,7 +44,7 @@ The two executables are in `rust\target\release\`. Each is a single file and nee
 ## Switch from the .NET version
 
 1. Right-click the tray icon and choose Exit.
-2. Put the Rust exe where the .NET exe was, replacing it. Start at sign-in remembers the path, so it keeps working if the path stays the same.
+2. Put the Rust `IsItGreenYet.exe` (from `IsItGreenYet_rust.zip`, or one you built) where the .NET exe was, replacing it; if you use the command line, replace `IsItGreenYet-cli.exe` the same way. Start at sign-in remembers the path, so it keeps working if the path stays the same.
 3. Start it. Settings, muted repos, sign-in, and cache carry over.
 
 Switching back works the same way. Both versions use the same data folder and the same single-instance name, so only one of them runs at a time.
@@ -77,9 +77,8 @@ The detailed list with reasons is in [rust/ARCHITECTURE.md](../rust/ARCHITECTURE
 
 ## Known limitations
 
-- There are no release files. New-version notifications still appear, but the release contains the .NET version; for the Rust version, update the source with `git pull` and build again.
-- The executables aren't code-signed.
-- An exe you build yourself contains the folder paths of the build, including your Windows user name.
+- The executables aren't code-signed, so Windows may show a warning; see [No code signing](../README.md#no-code-signing) in the README.
+- An exe you build yourself contains the folder paths of the build, including your Windows user name. The ones on Releases are built on GitHub's machines, and the release check stops if an exe contains any other user's folder.
 - A few rare symbols, such as ㍿ and ㌔, are drawn as blank space.
 
 ## License
