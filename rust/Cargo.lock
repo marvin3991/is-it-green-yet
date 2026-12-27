@@ -2095,7 +2095,7 @@ dependencies = [
 
 [[package]]
 name = "iigy-app"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "i-slint-backend-testing",
  "i-slint-core",
@@ -2114,7 +2114,7 @@ dependencies = [
 
 [[package]]
 name = "iigy-cli"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "iigy-core",
  "iigy-test-support",
@@ -2127,7 +2127,7 @@ dependencies = [
 
 [[package]]
 name = "iigy-core"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "chrono",
  "iigy-test-support",
@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "iigy-presenter"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "iigy-core",
  "iigy-test-support",
@@ -2153,7 +2153,7 @@ dependencies = [
 
 [[package]]
 name = "iigy-test-support"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "iigy-core",
  "parking_lot 0.13.0",
@@ -2165,11 +2165,11 @@ dependencies = [
 
 [[package]]
 name = "iigy-version"
-version = "0.4.1"
+version = "0.5.0"
 
 [[package]]
 name = "iigy-win"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "iigy-core",
  "iigy-test-support",
