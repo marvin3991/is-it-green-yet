@@ -275,6 +275,46 @@ M61～M63 與 M66 在 2026-11-05 做了不需要專案作者動手的部分；M6
   - 這次比較算數，因為 Zone 3 有跳警告。
 - **沒做**：用 Edge 或 Chrome 下載時的畫面；Zone 3 警告的文字（這次操作者沒看到）；按「仍要執行」之後的行為；Smart App Control；系統匣的「!」角標；設定頁的「授權與第三方聲明」對話框（這次沒有開）；#8 錯誤路徑在發行 exe 上的實際行為。
 
+## 0.5.0 發版驗證
+
+2026-12-28 推送 tag `v0.5.0`（main 的 `194318a`，[#16](https://github.com/marvin3991/is-it-green-yet/pull/16) 的 squash；這一版的內容是 [#11](https://github.com/marvin3991/is-it-green-yet/pull/11)～[#15](https://github.com/marvin3991/is-it-green-yet/pull/15)）之後，照[發版流程](../building.zh-TW.md#發版流程)第 4 步驗 draft。這是第一個同時附 [Rust 版](../rust.zh-TW.md)與 .NET 版的 release，發行檔從單獨的 exe 改成兩個 zip。專案作者自己驗過 draft 之後才發佈，那一部分沒有留下紀錄（見「沒做」）；下面是操作者做的檢查，只執行了命令列，沒有啟動 App。每一項都只做了 1 次（n=1）。
+
+- **發版 workflow**（run 52144537720）：四個 job 都通過，「建立 draft release」是改成 zip 之後第一次實跑。
+  - .NET 版：單元測試 2,483 個全過（`IsItGreenYet.Core.Tests` 2,438 個、`IsItGreenYet.App.Tests` 45 個），「檢查發行的 exe」通過。兩個 exe 的 bundle 各 9 個檔，`e_sqlite3.dll` 的雜湊和 0.4.1 相同，host 區段的四個字都是 0 次。
+  - Rust 版：測試 2,731 個通過、7 個略過；`rust/tools/notices.ps1 -Check` 通過（200 個套件、112 份授權文字）；`rust/tools/check-release.ps1` 通過，兩個 exe 路徑裡的使用者資料夾只有 `runneradmin`。
+- **建置環境**：
+  - .NET 版和 0.4.1 相同：SDK 10.0.405，apphost 10.0.16，host 的版本字串 `10.0.16 @Commit: 70751fcf866e05a69b085a8d9e233b5da81aef80`，host 區段 180,224 與 163,840 bytes。[第三方聲明](../../THIRD-PARTY-NOTICES.md)和 `v0.4.1` 的逐行相同。
+  - Rust 版：rustc 1.99.1（`rust/rust-toolchain.toml` 指定的版本）。
+- **draft 的檔案**：`IsItGreenYet_dotnet.zip`、`IsItGreenYet_rust.zip`、`SHA256SUMS.txt`。
+  - GitHub 記錄的雜湊和 `SHA256SUMS.txt` 相同。
+
+  | 檔案 | 大小（bytes） | SHA-256 |
+  |---|---|---|
+  | `IsItGreenYet_dotnet.zip` | 3,420,660 | `391b84e1f7ee035050d0f3af221f77e6625dda93bfc06b0fee6830d1b1407497` |
+  | `IsItGreenYet_rust.zip` | 8,741,183 | `1af7d7dc109aaa69d6abcafcfcf56a8669c1b256379377dc78d1f71f1519fa4f` |
+
+  - 兩個 zip 裡各有 `IsItGreenYet.exe`、`IsItGreenYet-cli.exe`、`LICENSE`、`THIRD-PARTY-NOTICES.md`，沒有資料夾。四個 exe 的 SHA-256 等於 workflow「檢查發行的 exe」印的，ProductVersion 都是 `0.5.0+194318a1142266f618c44ffc418ad72d3900d65e`。
+
+  | zip | 檔案 | 大小（bytes） | SHA-256 |
+  |---|---|---|---|
+  | .NET 版 | `IsItGreenYet.exe` | 3,699,200 | `0a0347da582a2d9b6633fcc399665c0a513bf6e77fb80b747afa6d496fd4f170` |
+  | .NET 版 | `IsItGreenYet-cli.exe` | 3,392,012 | `83aba63ce51c9b1fd20755b5d57334e02de69589c3aef162d58aa56df34a5b82` |
+  | Rust 版 | `IsItGreenYet.exe` | 16,202,240 | `fa07a0bf9b4e4cc370be4f49c97f2297f6334baf083f81dfde6e2b9cb4086066` |
+  | Rust 版 | `IsItGreenYet-cli.exe` | 1,777,664 | `e3855b675b682c3962b7d00aac061f2045ae8c6b12001529dddf85ae33228c62` |
+
+  - `LICENSE` 與兩份 `THIRD-PARTY-NOTICES.md` 的換行是 CRLF，轉成 LF 後和 `194318a` 的檔案相同（Rust 版的是 [rust/THIRD-PARTY-NOTICES.md](../../rust/THIRD-PARTY-NOTICES.md)）；四個 exe 內嵌的 `LICENSE` 與聲明，和同一個 zip 裡的檔逐位元相同。
+  - .NET 版的兩個 exe 和 main 的 CI（push `194318a`，run 52143252616）建的 SHA-256 相同。Rust 版的兩個 exe 和那次 CI 建的大小相同、SHA-256 不同，所以 Rust 版在不同的 runner 上建出來不是逐位元相同；原因沒有查。
+  - .NET 版比 0.4.1 大：App 多 53,760 bytes、命令列多 49,664 bytes，是 0.4.1 之後合併的修改加起來的，沒有分開量。
+- **release notes**：draft 建立時，開頭是 `tools/release-notes.md` 的下載說明與 Slint 的標章，後面是自動產生的變更清單。發佈前把自動產生的部分換成手寫的中英版，開頭那一段留著。
+- **下載**：發佈前用 `gh release download` 下載 draft；發佈後不帶登入，用 `curl.exe` 從 `releases/latest/download/` 下載三個檔案。兩次都用 README 的指令比對，兩個 zip 都是 `True`。這兩種方式都不寫網路標記。
+- **聲明**：兩個版本的 `IsItGreenYet-cli.exe notices` 退出碼都是 0，輸出等於同一個 zip 裡的 `LICENSE`、分隔線、`THIRD-PARTY-NOTICES.md` 依序接起來；`--help` 的退出碼也是 0。設定頁的對話框沒有開。
+- **發佈**：2026-12-28 發佈並標成 latest，`/releases/latest` 回的是 `v0.5.0`。
+- **沒做**，或做了但沒有紀錄：
+  - 專案作者驗 draft 時用的瀏覽器與下載畫面、SmartScreen 的畫面與文字、`status --json` 的 `appVersion`：沒有記下來。所以 [README](../../README.zh-TW.md#沒有程式碼簽章) 裡「改成 zip 之後，以及 Rust 版的 exe，都還沒有實際下載看過」那一句沒有改。
+  - 網路標記測試（Zone 2 與 Zone 3）、Smart App Control、設定頁的「授權與第三方聲明」對話框。
+  - 0.4.1 的 App 會不會通知有 0.5.0。
+  - Rust 版在發行的 exe 上的睡眠與喚醒、搭配報讀軟體使用。
+
 ## 軟體繪圖的記憶體
 
 2026-12-22 量的，決定視窗改用 CPU 繪圖（`RenderOptions.ProcessRenderMode = SoftwareOnly`）的依據。0.4.1 的原始碼（`74c78dd`）另外複製一份，把資料夾、鎖與事件名稱換掉，和平常使用的 App 分開；同一個 exe 用參數切換兩種繪圖方式。接真實的 GitHub 帳號，清單 513 筆，n=3。
